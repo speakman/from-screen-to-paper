@@ -170,8 +170,14 @@ html[data-js] .noscript-note {
   font-size: 0.9rem;
 }
 
-/* A term in the text: a button that reads as a word with a dotted underline. */
+/*
+ * A term in the text: a button that reads as a word with a dotted underline.
+ * Inside running text it is the one exception to the 44 px targets, since
+ * padding it would break the line spacing; its hit area covers the whole line
+ * box instead, without changing the layout.
+ */
 .term {
+  position: relative;
   padding: 0;
   font: inherit;
   color: inherit;
@@ -181,6 +187,12 @@ html[data-js] .noscript-note {
   text-decoration: underline dotted;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
+}
+
+.term::after {
+  content: '';
+  position: absolute;
+  inset: -0.3em -0.1em;
 }
 
 .term[aria-expanded='true'] {
