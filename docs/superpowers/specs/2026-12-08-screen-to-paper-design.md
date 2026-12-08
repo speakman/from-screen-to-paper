@@ -486,10 +486,14 @@ Three parts. Each can be replaced without touching the others.
   lobes, including the unwanted absorptions real dyes have (magenta takes some
   blue, cyan some green). Density adds. A surface-reflection term sets the
   black floor. The paper has a reflectance curve that sets its white.
-- Three papers differ only in documented parameters: glossy, lustre, matte.
-  Parameters are chosen so the model reproduces published values — maximum
-  density, lightness of black, paper-white coordinates — and each parameter
-  file cites its sources.
+- The three papers — glossy, lustre, matte — are three surfaces of one kind of
+  lab photo paper. They share the paper base, and so its white, and differ in
+  the surface term, which sets how dark their black is. Parameters are chosen
+  so the model reproduces published values — maximum density, lightness of
+  black, paper-white coordinates — and each parameter file cites its sources.
+  (A first draft gave matte the white of a cotton fine-art paper; that made
+  light yellows more saturated on matte than on glossy, which is true of that
+  paper and not of what "matte" means here.)
 - It is used directly, with spectra, by the dye lessons (module 3) and by the
   patch chart of step 5.5, under any lamp.
 - Not modelled, and said where it matters (3.3, 5.5): the fluorescence of
@@ -562,8 +566,11 @@ function printXyz(paper: PaperParams, dyeAmounts: Vec3, light: Spectrum): Vec3 /
    wavelength; each dye absorbs mainly its own third of the spectrum and has
    the documented unwanted absorption; the chroma of each solid dye and each
    pair lies inside stated plausibility limits.
-3. Boundary: zero at and beyond the paper's black and white; continuous over
-   hue; the committed table is reproduced byte for byte by the tool.
+3. Boundary: zero at and beyond the paper's black and white; without holes
+   inside that range; unchanged, to within half a unit of chroma, when the
+   sampling behind it is made twice as dense; the committed table is
+   reproduced byte for byte by the tool. (A gamut has cusps, so the boundary
+   is not smooth over hue and is not required to be.)
 4. Mapping: screen white lands exactly on paper white and black on paper
    black; a grey ramp lies on the straight line between them in linear light;
    `relative` leaves lightness and hue unchanged and clips chroma exactly at

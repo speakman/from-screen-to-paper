@@ -733,7 +733,13 @@ export function sampleTable(t: PrintTable, r: number, g: number, b: number, out:
 |---|---|---|
 | glossy | 96.0, 0.7, −4.5 | 3 |
 | lustre | 95.1, 0.6, −4.6 | 6 |
-| matte | 98.0, 0.0, 2.2 | 20 |
+| matte | 95.1, 0.6, −4.6 | 23.5 |
+
+**Corrected during the build (2026-12-08), after the implementer stopped at the decision point with measurements:**
+
+- The three papers are three surfaces of one kind of lab photo paper. They share the paper base and differ in the surface term, which sets the black level. The matte target above replaces the first draft's 98.0, 0.0, 2.2 and black 20, which mixed the white of a cotton fine-art inkjet paper with the density of a lab paper; a maximum density of 1.38 gives a black lightness of about 23.5, not 20. A warm, very light paper white makes light yellows more saturated than on glossy paper, which is true of that paper and not what "matte" means here.
+- `maxChroma` is the exact boundary along the ray at a fixed lightness and hue. For the three papers it is tabulated at the grid nodes by intersecting that ray with the sampled surface of the dye cube, and interpolated bilinearly between nodes. For `srgb` and `screen-on-<paper>` it is computed directly, by bisection with an inside test (the tone scaling is an invertible affine map of XYZ), and no table is stored for them. Only three boundary files are committed.
+- The test "neighbouring hues on the grid differ by less than 15" is withdrawn: a gamut has cusps, and sRGB itself differs by 78 between neighbouring hues near yellow. It is replaced by two tests of what it was meant to guard: no holes (inside a paper's lightness range, no node is 0 between positive neighbours in hue), and stability under refinement (doubling the density of the surface sampling changes no node by more than 0.5).
 
 - `tools/print-model/bake.ts` samples the surface of the dye cube (and of the sRGB cube, plain and tone-scaled) under the reference light, and writes, per gamut, the largest chroma on a grid of lightness 0–100 in steps of 2.5 and hue 0–355° in steps of 5°, rounded to two decimals. It is deterministic: no randomness, no dependence on time or machine.
 
@@ -772,8 +778,10 @@ for (const id of ['glossy', 'lustre', 'matte'] as const) {
 ```ts
 // gamut.test.ts
 // - for each paper: maxChroma is 0 at lightness below its black and above its white
-// - neighbouring hues on the grid differ by less than 15 at every lightness
-// - maxChroma('srgb', L, h) at the lightness and hue of encoded sRGB (1,0,0) is within 3 of that colour's own chroma
+// - for each paper: no hole — inside its lightness range no node is 0 between positive neighbours in hue
+// - for each paper: doubling the density of the surface sampling changes no node by more than 0.5
+// - maxChroma('srgb', L, h) at the lightness and hue of encoded sRGB (1,0,0) is within 0.5 of that colour's own chroma
+// - maxChroma('srgb', …) agrees within 0.5 with an independent bisection at 200 seeded lightness–hue pairs
 // - running the bake into a temp directory reproduces every committed boundary file byte for byte
 // mapping.test.ts, for each paper
 // - toneScaled(id, 1,1,1) is the Lab of paperWhite and toneScaled(id, 0,0,0) the Lab of paperBlack (1e-6)
