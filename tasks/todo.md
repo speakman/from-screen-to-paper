@@ -453,6 +453,8 @@ expect(resolveInitialLang({ query: null, stored: null, navigator: [] })).toBe('e
 
 ### Task 7: Page frame and navigation
 
+**Status:** done — commits `2540ca6`, `c4edf76`, `a8ff1bb`, `0c99e18`, `6d61d9e`; reviewed, approved after one fix round. As built: every page starts with a skip link to the main content; the browser's accent colour, text selection, scrollbars and tap highlight are grey; the note for readers without JavaScript is an element hidden once a small head script has run; fixture step `two` is a stub, which tests that a stub shows only its title and a note; `learnerStore()` gives one shared store per page; `isReleased()` decides the work-in-progress note and `noindex`.
+
 **Files:**
 - Create: `src/lib/course.ts`, `src/lib/course.test.ts`, `src/layouts/Step.astro`, `src/components/ModuleMap.astro`, `StepNav.astro`, `More.astro`, `Checklist.astro`, `src/ui/ui.css`, `src/pages/step/[id].astro`, `tests/e2e/fixture/frame.spec.ts`
 - Modify: `src/layouts/Base.astro`, `src/pages/index.astro`
