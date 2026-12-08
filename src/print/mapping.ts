@@ -41,8 +41,9 @@ export function printColour(paperId: PaperId, intent: IntentId, r: number, g: nu
   const h = (Math.atan2(b2 - b0, a - a0) * 180) / Math.PI
   const paperMax = maxChroma(paperId, l, h)
   const fitted = intent === 'relative' ? c : compressChroma(c, paperMax, maxChroma(`screen-on-${paperId}`, l, h))
-  // The paper's reach between table nodes errs short, so a colour can lie a
-  // hair beyond it after compression; the paper's reach is the hard limit.
+  // For 'relative' this is the clip. For 'perceptual' it holds the result on
+  // the paper where the screen's reach, found by bisection, falls a hair short
+  // of the colour's own chroma and compression would leave it a hair beyond.
   const scale = Math.min(fitted, paperMax) / c
   if (scale >= 1) return labToXyz(lab, REFERENCE_WHITE)
   return labToXyz([l, a0 + (a - a0) * scale, b0 + (b2 - b0) * scale], REFERENCE_WHITE)
