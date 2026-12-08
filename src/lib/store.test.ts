@@ -40,6 +40,25 @@ describe('createStore', () => {
     expect(createStore(mem).get().lastStep).toBe('paper-test')
   })
 
+  it('never lets stores on the same storage overwrite each other', () => {
+    const mem = fakeStorage()
+    const a = createStore(mem)
+    const b = createStore(mem)
+    a.update({ lang: 'en' })
+    b.update({ lastStep: 'paper-test' })
+    a.markVisited('start')
+    expect(b.get()).toEqual({ lang: 'en', lastStep: 'paper-test', visited: ['start'] })
+    expect(createStore(mem).get()).toEqual({ lang: 'en', lastStep: 'paper-test', visited: ['start'] })
+  })
+
+  it('warns once per store about unreadable stored state', () => {
+    const bad = fakeStorage({ [STORAGE_KEY]: 'not json' })
+    const s = createStore(bad)
+    s.get()
+    s.get()
+    expect(warn).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps working in memory when storage throws on every call', () => {
     const s = createStore(throwingStorage())
     s.update({ lastStep: 'x' })

@@ -76,22 +76,30 @@ function browserStorage(): StorageLike | null {
 /**
  * Without an argument the store uses the browser's `localStorage` when it can be reached;
  * `null` keeps the state in memory only.
+ *
+ * Every call reads the stored state again and applies its change to that, so several
+ * stores on one page (one per part of the page) never overwrite each other's fields.
+ * Without storage, or after a failed write, the store keeps its own state in memory.
  */
 export function createStore(storage: StorageLike | null = browserStorage()): LearnerStore {
   let backend = storage
+  let state: LearnerState = { visited: [] }
+  let readFailed = false
 
+  /** The stored state, or this store's own state when there is none to read. */
   function read(): LearnerState {
-    let stored: unknown
-    if (backend) {
-      try {
-        const raw = backend.getItem(STORAGE_KEY)
-        stored = raw === null ? undefined : JSON.parse(raw)
-      } catch (error) {
-        // Unreadable storage or malformed JSON: start empty; the next write replaces it.
+    if (!backend) return state
+    try {
+      const raw = backend.getItem(STORAGE_KEY)
+      return sanitize(raw === null ? undefined : JSON.parse(raw))
+    } catch (error) {
+      // Unreadable storage or malformed JSON: go on with this store's state; the next write replaces it.
+      if (!readFailed) {
         console.warn(`Learner state under "${STORAGE_KEY}" could not be read and will be overwritten (${errorName(error)}).`)
+        readFailed = true
       }
+      return state
     }
-    return sanitize(stored)
   }
 
   function write(): void {
@@ -105,15 +113,19 @@ export function createStore(storage: StorageLike | null = browserStorage()): Lea
     }
   }
 
-  let state = read()
+  state = read()
 
   return {
-    get: () => copy(state),
+    get() {
+      state = read()
+      return copy(state)
+    },
     update(patch) {
-      state = sanitize({ ...state, ...patch })
+      state = sanitize({ ...read(), ...patch })
       write()
     },
     markVisited(stepId) {
+      state = read()
       if (state.visited.includes(stepId)) return
       state = sanitize({ ...state, visited: [...state.visited, stepId] })
       write()
