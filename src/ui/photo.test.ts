@@ -272,6 +272,24 @@ describe('picking in the photograph view', () => {
     }
   })
 
+  it('leaves arrow keys and Enter with Alt, Ctrl, Meta or Shift to the browser', async () => {
+    const { onPick, control, marker, press } = await pickingView()
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) {
+      for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' ']) {
+        const event = new KeyboardEvent('keydown', { key, [modifier]: true, bubbles: true, cancelable: true })
+        control.dispatchEvent(event)
+        expect(event.defaultPrevented, `${modifier} ${key}`).toBe(false)
+      }
+    }
+    expect([marker.style.left, marker.style.top]).toEqual(['50%', '50%'])
+    expect(onPick).not.toHaveBeenCalled()
+
+    press('ArrowRight')
+    press('Enter')
+    expect(marker.style.left).toBe('52%')
+    expect(onPick).toHaveBeenLastCalledWith(520, 250, encodedAt(520, 250))
+  })
+
   it('names the picking control with pickLabel, describes it with the alt text, and re-reads the label on refresh', async () => {
     let lang = 'sv'
     const { view, control } = await pickingView(() => (lang === 'sv' ? 'Välj en punkt' : 'Pick a point'))

@@ -245,6 +245,8 @@ function createPicker(
     ArrowDown: [0, PICK_STEP],
   }
   control.addEventListener('keydown', (event) => {
+    // A key with a modifier is the browser's (Alt+← is Back, Shift+arrow selects), as on the rest of the page.
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     const move = moves[event.key]
     if (move) {
       moveTo(at.x + move[0], at.y + move[1])
