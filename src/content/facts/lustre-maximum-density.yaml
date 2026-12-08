@@ -1,7 +1,0 @@
-claim:
-  sv: För ett annat fotopapper för labbkopior anger samma tillverkare som startvärde för maximal täthet Status A R 2,20, G 2,20, B 2,10.
-  en: For another lab colour photo paper, the same maker gives starting maximum-density aims of Status A R 2.20, G 2.20, B 2.10.
-value: 'Status A R 2.20, G 2.20, B 2.10'
-source: https://asset.fujifilm.com/www/ca/files/2020-02/fc2dbe4ed0a35243ef558f40facc522f/CLP013-rev-E-Lambda-Aim-Values.pdf
-checkedOn: 2026-12-08
-status: verified

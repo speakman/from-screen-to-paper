@@ -38,19 +38,18 @@ describe.each(['glossy', 'lustre', 'matte'] as const)('the %s paper', (id) => {
     expect(share([1, 0, 0], 16)).toBeLessThan(0.9) // cyan takes some green
   })
 
-  // A plausibility limit, a judgement rather than a published figure: every
-  // solid dye and every pair of solid dyes is clearly coloured but no more so
-  // than a real print can be.
-  it.each([
-    [1, 0, 0],
-    [0, 1, 0],
-    [0, 0, 1],
-    [1, 1, 0],
-    [1, 0, 1],
-    [0, 1, 1],
-  ] as Vec3[])('gives a plausible chroma for the dye amounts %j', (...amounts) => {
-    const c = labToLch(xyzToLab(printXyz(p, amounts as Vec3, light), white))[1]
-    expect(c).toBeGreaterThan(40)
-    expect(c).toBeLessThan(120)
+  it('has the published maximum density in its black, within 0.15 near 620, 530 and 440 nm', () => {
+    const black = reflectance(p, [1, 1, 1])
+    // Grid indices: 620 nm = 24, 530 nm = 15, 440 nm = 6.
+    ;[24, 15, 6].forEach((index, i) => expect(Math.abs(-Math.log10(black[index]) - p.targets.density[i])).toBeLessThanOrEqual(0.15))
+  })
+
+  // Plausibility limits for the solids of a photo paper's dyes. They are a
+  // judgement, not a published figure.
+  it('has plausible solids', () => {
+    const lch = (amounts: Vec3) => labToLch(xyzToLab(printXyz(p, amounts, light), white))
+    expect(lch([1, 1, 0])[0]).toBeGreaterThanOrEqual(15) // blue, cyan and magenta
+    expect(lch([0, 1, 1])[1]).toBeLessThanOrEqual(90) // red, magenta and yellow
+    expect(lch([0, 0, 1])[1]).toBeLessThanOrEqual(108) // yellow
   })
 })

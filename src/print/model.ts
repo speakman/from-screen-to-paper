@@ -19,11 +19,16 @@ export type IntentId = 'relative' | 'perceptual'
 
 export const PAPER_IDS: readonly PaperId[] = ['glossy', 'lustre', 'matte']
 
-/** A Gaussian absorption band: centre and width (standard deviation) in nm, peak density at full amount. */
+/**
+ * A Gaussian absorption band: centre and width (standard deviation) in nm,
+ * peak density at full amount. `widthBelow`, when given, is the width on the
+ * short-wavelength side, for a band that falls off more steeply on one side.
+ */
 export interface Lobe {
   centre: number
   width: number
   height: number
+  widthBelow?: number
 }
 
 export interface PaperParams {
@@ -34,9 +39,16 @@ export interface PaperParams {
   surface: number
   /** Each dye's main lobe and its unwanted absorptions. */
   dyes: { c: Lobe[]; m: Lobe[]; y: Lobe[] }
-  /** Published values the parameters reproduce, Lab relative to the reference light's white. */
-  targets: { whiteLab: Vec3; blackL: number }
+  /**
+   * Values the parameters reproduce: the paper white (Lab relative to the
+   * reference light's white), the lightness of the full black, and the
+   * published maximum-density aims of the full black, Status A red, green and
+   * blue, taken here near 620, 530 and 440 nm.
+   */
+  targets: { whiteLab: Vec3; blackL: number; density: Vec3 }
   sources: { claim: string; url: string }[]
+  /** How the parameters were chosen, and which values are judgements. */
+  notes: string[]
 }
 
 function fail(id: string, what: string): never {
@@ -50,11 +62,12 @@ function finite(id: string, what: string, value: unknown): number {
 
 function lobes(id: string, what: string, value: unknown): Lobe[] {
   if (!Array.isArray(value) || value.length === 0) fail(id, `${what} must be a non-empty list of lobes`)
-  return value.map((lobe: { centre?: unknown; width?: unknown; height?: unknown }, i) => {
+  return value.map((lobe: { centre?: unknown; width?: unknown; height?: unknown; widthBelow?: unknown }, i) => {
     const width = finite(id, `${what}[${i}].width`, lobe.width)
+    const widthBelow = lobe.widthBelow === undefined ? width : finite(id, `${what}[${i}].widthBelow`, lobe.widthBelow)
     const height = finite(id, `${what}[${i}].height`, lobe.height)
-    if (width <= 0 || height < 0) fail(id, `${what}[${i}] needs a positive width and a height of at least 0`)
-    return { centre: finite(id, `${what}[${i}].centre`, lobe.centre), width, height }
+    if (width <= 0 || widthBelow <= 0 || height < 0) fail(id, `${what}[${i}] needs positive widths and a height of at least 0`)
+    return { centre: finite(id, `${what}[${i}].centre`, lobe.centre), width, widthBelow, height }
   })
 }
 
@@ -63,8 +76,9 @@ function parsePaper(expected: PaperId, data: typeof glossy): PaperParams {
   if (data.id !== expected) fail(expected, `id is "${data.id}"`)
   const surface = finite(expected, 'surface', data.surface)
   if (surface < 0 || surface >= 1) fail(expected, 'surface must lie in 0..1')
-  const whiteLab = data.targets.whiteLab
+  const { whiteLab, density } = data.targets
   if (whiteLab.length !== 3) fail(expected, 'targets.whiteLab must have three values')
+  if (density.length !== 3) fail(expected, 'targets.density must have three values')
   return {
     id: expected,
     base: {
@@ -77,10 +91,15 @@ function parsePaper(expected: PaperId, data: typeof glossy): PaperParams {
     targets: {
       whiteLab: [0, 1, 2].map((i) => finite(expected, `targets.whiteLab[${i}]`, whiteLab[i])) as Vec3,
       blackL: finite(expected, 'targets.blackL', data.targets.blackL),
+      density: [0, 1, 2].map((i) => finite(expected, `targets.density[${i}]`, density[i])) as Vec3,
     },
     sources: data.sources.map(({ claim, url }) => {
       if (!claim || !url.startsWith('https://')) fail(expected, 'each source needs a claim and an https address')
       return { claim, url }
+    }),
+    notes: data.notes.map((note) => {
+      if (!note) fail(expected, 'a note must not be empty')
+      return note
     }),
   }
 }
@@ -112,8 +131,8 @@ function baseAt(p: PaperParams, nm: number): number {
 
 function densityAt(lobes: Lobe[], nm: number): number {
   let d = 0
-  for (const { centre, width, height } of lobes) {
-    const t = (nm - centre) / width
+  for (const { centre, width, widthBelow = width, height } of lobes) {
+    const t = (nm - centre) / (nm < centre ? widthBelow : width)
     d += height * Math.exp(-0.5 * t * t)
   }
   return d

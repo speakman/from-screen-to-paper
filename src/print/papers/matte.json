@@ -1,46 +1,54 @@
 {
   "id": "matte",
   "base": {
-    "level": 0.8773,
+    "level": 0.8774,
     "tilt": -0.0249,
     "blueLift": 0.0745
   },
-  "surface": 0.0372,
+  "surface": 0.039,
   "dyes": {
     "c": [
       {
-        "centre": 650,
-        "width": 50,
-        "height": 2.39
+        "centre": 660,
+        "width": 45,
+        "widthBelow": 45,
+        "height": 3.155
       },
       {
-        "centre": 550,
+        "centre": 540,
         "width": 40,
-        "height": 0.359
+        "height": 0.379
       },
       {
         "centre": 440,
         "width": 30,
-        "height": 0.12
+        "height": 0.189
       }
     ],
     "m": [
       {
-        "centre": 540,
-        "width": 38,
-        "height": 2.39
+        "centre": 545,
+        "width": 40,
+        "widthBelow": 32,
+        "height": 1.964
       },
       {
         "centre": 440,
         "width": 35,
-        "height": 0.418
+        "height": 0.236
       }
     ],
     "y": [
       {
-        "centre": 440,
-        "width": 38,
-        "height": 2.39
+        "centre": 455,
+        "width": 30,
+        "widthBelow": 45,
+        "height": 2.04
+      },
+      {
+        "centre": 540,
+        "width": 35,
+        "height": 0.204
       }
     ]
   },
@@ -50,16 +58,28 @@
       0.6,
       -4.6
     ],
-    "blackL": 23.5
+    "blackL": 24.2,
+    "density": [
+      1.38,
+      1.38,
+      1.37
+    ]
   },
   "sources": [
     {
-      "claim": "The matte surface shares the paper base of the lustre paper: L*a*b* 95.1, 0.6, -4.6",
+      "claim": "Paper white of the pearl-surface inkjet resin-coated paper in this data sheet: L*a*b* 95.1, 0.6, -4.6",
       "url": "https://www.freestylephoto.com/pdf/product_pdfs/ilford/IlfordGaleriePrestigePearlData.pdf"
     },
     {
-      "claim": "Maximum-density aim of a deep matte lab colour paper: Status A R 1.38, G 1.38, B 1.37; black L* about 24 with Y = 10^-D",
+      "claim": "Maximum-density aims of the lab paper the source names Deep Matte/Velvet: Status A R 1.38, G 1.38, B 1.37",
       "url": "https://asset.fujifilm.com/www/ca/files/2020-02/fc2dbe4ed0a35243ef558f40facc522f/CLP013-rev-E-Lambda-Aim-Values.pdf"
     }
+  ],
+  "notes": [
+    "The three papers are three surfaces of one lab colour paper: they share the paper base and the dyes and differ only in the surface term.",
+    "The white target is the paper white of a pearl-surface inkjet resin-coated paper, standing in for the white of a lab paper until that is confirmed.",
+    "Each dye height is fitted so that the full black has the published maximum-density aims near 620, 530 and 440 nm (Status A red, green and blue); the surface term is fitted to them by least squares.",
+    "blackL is the CIE lightness of Y = 10^-D for the green aim D; it is computed, not published.",
+    "Plausibility limits, a judgement and not a published figure: solid blue no darker than L* 15, solid red chroma at most 90, solid yellow chroma at most 108, the black within 0.15 of each density aim."
   ]
 }

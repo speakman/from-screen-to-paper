@@ -1,6 +1,0 @@
-claim:
-  sv: Att bekräfta — en maximal täthet på 2,45 motsvarar en svärta med ljushet L* omkring 3, räknat som Y = 10^−D; talet är beräknat här och står inte i källan.
-  en: To be confirmed — a maximum density of 2.45 corresponds to a black of lightness L* about 3, computed as Y = 10^−D; the number is computed here and is not in the source.
-value: 'L* about 3 (computed from a density of 2.45)'
-source: https://asset.fujifilm.com/www/ca/files/2020-02/fc2dbe4ed0a35243ef558f40facc522f/CLP013-rev-E-Lambda-Aim-Values.pdf
-status: to-verify
