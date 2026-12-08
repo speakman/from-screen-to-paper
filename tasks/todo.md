@@ -281,6 +281,8 @@ for (const k of [2700, 5000, 6500]) {
 
 ### Task 4: Content model and build check
 
+**Status:** done — commits `fac08e7`, `31b0bff`, `89f65ec`; reviewed, approved after one fix round. As built: the check script runs with `tsx`; each content root has its own Astro cache directory; the check also enforces kebab-case file names, known modules, known `practice` targets, declared message keys and a single `editors/table.yaml`. Seven fact files exist, two of them verified.
+
 **Files:**
 - Create: `src/content/schemas.ts`, `src/content.config.ts`, `src/lib/rich.ts`, `src/lib/rich.test.ts`, `scripts/check-content.ts`, `scripts/check-content.test.ts`, `scripts/fixtures/<case>/…`, `src/content/modules/*.yaml` (all twelve), `src/content/ui.yaml`, `src/content/facts/*.yaml` (for Tasks 2–3), `tests/fixtures/content/…`
 - Modify: `package.json` (`check:content`, `check:release`; `build` becomes `npm run check:content && astro build`)
