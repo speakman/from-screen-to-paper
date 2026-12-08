@@ -80,7 +80,7 @@ test('the conditions are visible before any interaction, and the notice is not',
   await open(page)
   await expect(controls(page).getByText(messages['conditions']!.sv)).toBeVisible()
   await expect(page.locator('article .notice')).toBeHidden()
-  await expect(result(page)).toHaveText('')
+  await expect(controls(page).locator('.readout')).toBeHidden()
 })
 
 test('every control of the test is at least 44 px high and sits under the stage', async ({ page }) => {
@@ -96,6 +96,7 @@ test('a match is worded as a rounded estimate and reveals the notice', async ({ 
   await open(page)
   await range(page).fill('0.66')
   await expect(result(page)).toHaveText(text('result.times', 'sv', { times: 3 }))
+  await expect(controls(page).locator('.readout')).toBeVisible()
   await expect(page.locator('article .notice')).toBeVisible()
 })
 
@@ -135,6 +136,7 @@ test('after a reload the stored result is shown again, in the current language, 
   await expect(result(page)).toHaveText(text('result.times', 'sv', { times: 3 }))
 
   await page.reload()
+  await expect(controls(page).locator('.readout')).toBeVisible()
   await expect(range(page)).toHaveValue('0.66')
   await expect(result(page)).toHaveText(text('result.times', 'sv', { times: 3 }))
   expect(await centrePixel(page)).toEqual([168, 168, 168])

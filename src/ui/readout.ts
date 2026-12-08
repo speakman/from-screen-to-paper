@@ -1,6 +1,7 @@
 // A labelled value in tabular figures, announced politely to screen readers
 // whenever it changes. A caller updates it when a value is committed, not on
-// every drag event: the range input already announces its own value.
+// every drag event: the range input already announces its own value. Setting
+// the text it already shows changes nothing, so a redraw is not announced again.
 import type { Text } from './text'
 
 let count = 0
@@ -24,7 +25,7 @@ export function createReadout(label: Text): { el: HTMLElement; set(text: string)
   return {
     el,
     set(text: string) {
-      output.textContent = text
+      if (output.textContent !== text) output.textContent = text
     },
     refresh,
   }

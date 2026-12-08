@@ -19,4 +19,16 @@ describe('createReadout', () => {
     expect(r.el.textContent).not.toContain('Nivå')
     expect(value.textContent).toBe('42 %')
   })
+
+  it('leaves the value alone when it is set to the text it already shows, so that it is not announced again', () => {
+    const r = createReadout(() => 'Nivå')
+    r.set('42 %')
+    const value = r.el.querySelector('output')!
+    const shown = value.firstChild
+    r.set('42 %')
+    expect(value.firstChild).toBe(shown)
+    r.set('43 %')
+    expect(value.firstChild).not.toBe(shown)
+    expect(value.textContent).toBe('43 %')
+  })
 })

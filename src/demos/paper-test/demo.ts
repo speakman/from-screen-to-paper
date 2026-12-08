@@ -55,10 +55,9 @@ const paperTest: Demo<PaperTestParams> = {
     const conditions = document.createElement('p')
     const readout = env.readout(() => env.t('result'))
     const showResult = (): void => {
-      if (!result) {
-        readout.set('')
-        return
-      }
+      // The readout appears with the first result, or at once with a stored one.
+      readout.el.hidden = !result
+      if (!result) return
       const { key, times } = describeMatch(result.level, result.brighterThanScreen)
       readout.set(env.t(key, times === undefined ? undefined : { times }))
     }

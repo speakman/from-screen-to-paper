@@ -73,6 +73,7 @@ function harness(store: LearnerStore = createStore(null)) {
     input: controls.querySelector<HTMLInputElement>('input[type="range"]')!,
     brighter: () => [...controls.querySelectorAll('button')].find((b) => b.textContent === text(lang, 'brighter'))!,
     result: () => controls.querySelector('output')!.textContent,
+    readout: () => controls.querySelector<HTMLElement>('.readout')!,
     switchTo(next: Lang) {
       lang = next
       for (const part of refreshable) part.refresh()
@@ -136,15 +137,16 @@ describe('describeMatch', () => {
 
 describe('the paper test', () => {
   it('draws one grey patch at the start value and shows the conditions before any use', () => {
-    const { stage, controls, env } = harness()
+    const { stage, controls, env, readout } = harness()
     expect(stage.querySelectorAll('canvas')).toHaveLength(1)
+    expect(readout().hidden).toBe(true)
     expect(fills.at(-1)).toBe('rgb(255 255 255)')
     expect(controls.textContent).toContain(text('sv', 'conditions'))
     expect(env.interacted).not.toHaveBeenCalled()
   })
 
   it('follows the drag with the patch and stores the match on release', () => {
-    const { input, store, env, result } = harness()
+    const { input, store, env, result, readout } = harness()
     input.value = '0.66'
     input.dispatchEvent(new Event('input'))
     expect(fills.at(-1)).toBe(`rgb(${Math.round(0.66 * 255)} ${Math.round(0.66 * 255)} ${Math.round(0.66 * 255)})`)
@@ -157,6 +159,7 @@ describe('the paper test', () => {
     expect(stored.brighterThanScreen).toBe(false)
     expect(Number.isNaN(Date.parse(stored.takenAt))).toBe(false)
     expect(result()).toBe(text('sv', 'result.times', { times: 3 }))
+    expect(readout().hidden).toBe(false)
     expect(env.announce).not.toHaveBeenCalled()
   })
 
@@ -167,7 +170,7 @@ describe('the paper test', () => {
     expect(result()).not.toMatch(/\d/)
   })
 
-  it('stores full screen white and says so when the paper is brighter even at the top', () => {
+  it('stores full screen white and says so when the paper is brighter even at full brightness', () => {
     const { input, store, brighter, result, env } = harness()
     dragTo(input, 0.5)
     brighter().click()
@@ -184,9 +187,20 @@ describe('the paper test', () => {
     document.body.innerHTML = ''
 
     const again = harness(store)
+    expect(again.readout().hidden).toBe(false)
     expect(again.input.value).toBe('0.66')
     expect(again.result()).toBe(text('sv', 'result.times', { times: 3 }))
     expect(fills.at(-1)).toBe(`rgb(${Math.round(0.66 * 255)} ${Math.round(0.66 * 255)} ${Math.round(0.66 * 255)})`)
+  })
+
+  it('a drag after the button for brighter paper stores an ordinary match again', () => {
+    const { input, store, brighter, result } = harness()
+    brighter().click()
+    expect(store.get().paperTest!.brighterThanScreen).toBe(true)
+    dragTo(input, 0.66)
+    expect(store.get().paperTest).toMatchObject({ brighterThanScreen: false })
+    expect(store.get().paperTest!.level).toBeCloseTo(0.3931, 4)
+    expect(result()).toBe(text('sv', 'result.times', { times: 3 }))
   })
 
   it('a new match replaces the stored one', () => {
