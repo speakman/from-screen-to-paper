@@ -1,25 +1,27 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import Color from 'colorjs.io'
 import { describe, expect, it } from 'vitest'
-import { boundary, exactReach, FACE_SAMPLES, HUE_COUNT, HUE_STEP, LIGHTNESS_COUNT, LIGHTNESS_STEP, writeBoundaries } from '../../tools/print-model/bake'
 import { bradford, WHITE_D65 } from '../colour/adapt'
 import { labToLch, labToXyz, lchToLab, xyzToLab } from '../colour/lab'
 import { mul, type Vec3 } from '../colour/spaces'
 import { referenceLight } from '../colour/spectral'
-import { axisPoint, inside, maxChroma, reachAlongRay, reachBeyond, type GamutId } from './gamut'
+import { axisPoint, inside, maxChroma, paperMesh, reachAlongRay, reachBeyond, type GamutId } from './gamut'
 import { paper, paperBlack, paperWhite, PAPER_IDS } from './model'
+import { buildMesh, MESH_SAMPLES, meshReach } from './reach'
 import { seeded } from './seeded'
 import { REFERENCE_WHITE, screenXyz } from './tone'
 
 const light = referenceLight()
 const labOf = (xyz: Vec3) => xyzToLab(xyz, REFERENCE_WHITE)
 
-describe.each(PAPER_IDS)('the boundary of the %s paper', (id) => {
+/** The most triangles one query of a paper's reach may test. */
+const TRIANGLES_PER_QUERY = 600
+
+describe.each(PAPER_IDS)('the reach of the %s paper', (id) => {
   const p = paper(id)
   const black = labOf(paperBlack(p, light))
   const white = labOf(paperWhite(p, light))
+  const random = seeded(7)
+  const points: [number, number][] = Array.from({ length: 2000 }, () => [black[0] + (white[0] - black[0]) * random(), 360 * random()])
 
   it('has its neutral axis at the paper black and the paper white', () => {
     const [a0, b0] = axisPoint(id, black[0])
@@ -35,40 +37,29 @@ describe.each(PAPER_IDS)('the boundary of the %s paper', (id) => {
     }
   })
 
-  it('has no hole: inside its lightness range no node is 0 between positive neighbours in hue', () => {
-    for (let li = 0; li < LIGHTNESS_COUNT; li++) {
-      const l = li * LIGHTNESS_STEP
-      if (l <= black[0] || l >= white[0]) continue
-      const at = (k: number) => maxChroma(id, l, ((k + HUE_COUNT) % HUE_COUNT) * HUE_STEP)
-      for (let hi = 0; hi < HUE_COUNT; hi++) {
-        if (at(hi - 1) > 0 && at(hi + 1) > 0) expect(at(hi), `L ${l}, hue ${hi * HUE_STEP}`).toBeGreaterThan(0)
-      }
+  it('is never 0 strictly inside its range of lightness', () => {
+    for (let l = Math.ceil(black[0] * 4) / 4; l < white[0]; l += 0.25) {
+      if (l <= black[0]) continue
+      for (let hue = 0; hue < 360; hue += 2.5) expect(maxChroma(id, l, hue), `L ${l}, hue ${hue}`).toBeGreaterThan(0)
     }
   })
 
-  it('changes no node by more than 0.5 when the surface is sampled twice as densely', () => {
-    const coarse = boundary(p)
-    const fine = boundary(p, 2 * (FACE_SAMPLES - 1) + 1)
-    coarse.forEach((row, li) => row.forEach((v, hi) => expect(Math.abs(v - fine[li][hi])).toBeLessThanOrEqual(0.5)))
-  }, 30_000)
-
-  it('never reaches more than 1 beyond the exact boundary, at every cell centre and 20 seeds of 2,000 points', () => {
-    const exact = exactReach(p)
-    const points: [number, number][] = []
-    for (let li = 0; li < LIGHTNESS_COUNT - 1; li++) {
-      for (let hi = 0; hi < HUE_COUNT; hi++) points.push([(li + 0.5) * LIGHTNESS_STEP, (hi + 0.5) * HUE_STEP])
-    }
-    for (let seed = 1; seed <= 20; seed++) {
-      const random = seeded(100 + seed)
-      for (let i = 0; i < 2000; i++) points.push([100 * random(), 360 * random()])
-    }
-    let worst = { excess: -Infinity, l: 0, h: 0 }
+  it('changes by less than 0.5 at 2,000 seeded points when the surface is sampled twice as densely', () => {
+    const fine = buildMesh(p, 2 * (MESH_SAMPLES - 1) + 1)
     for (const [l, h] of points) {
-      const excess = maxChroma(id, l, h) - exact(l, h)
-      if (excess > worst.excess) worst = { excess, l, h }
+      expect(Math.abs(maxChroma(id, l, h) - meshReach(fine, axisPoint(id, l), l, h)), `L ${l}, hue ${h}`).toBeLessThan(0.5)
     }
-    expect(worst.excess, `L ${worst.l}, hue ${worst.h}`).toBeLessThanOrEqual(1)
-  }, 30_000)
+  })
+
+  it(`tests at most ${TRIANGLES_PER_QUERY} triangles per query`, () => {
+    // A query tests the triangles of one bin, so no bin may hold more.
+    for (const bin of paperMesh(id).bins) expect(bin.length / 9).toBeLessThanOrEqual(TRIANGLES_PER_QUERY)
+    for (const [l, h] of points) {
+      const stats = { triangles: 0 }
+      expect(meshReach(paperMesh(id), axisPoint(id, l), l, h, stats)).toBe(maxChroma(id, l, h))
+      expect(stats.triangles).toBeLessThanOrEqual(TRIANGLES_PER_QUERY)
+    }
+  })
 
   it('calls its white and its black inside, and a colour beyond its reach outside', () => {
     expect(inside(id, white)).toBe(true)
@@ -121,7 +112,7 @@ describe('the sRGB boundary', () => {
 })
 
 describe('reachBeyond', () => {
-  it.each(['glossy', 'lustre', 'matte', 'srgb', 'screen-on-lustre'] as GamutId[])('is 0 for %s over itself at the nodes', (of) => {
+  it.each(['glossy', 'lustre', 'matte', 'srgb', 'screen-on-lustre'] as GamutId[])('is 0 for %s over itself across lightness and hue', (of) => {
     for (let l = 10; l <= 90; l += 10) {
       for (let h = 0; h < 360; h += 12.5) expect(Math.abs(reachBeyond(of, of, l, h)), `L ${l}, hue ${h}`).toBeLessThanOrEqual(1e-6)
     }
@@ -166,19 +157,4 @@ describe('reachBeyond', () => {
       expect(Math.abs(reachBeyond(id, 'srgb', l, h) - (distance - srgbReach)), `${id} L ${l}, hue ${h}`).toBeLessThanOrEqual(0.2)
     }
   }, 120_000)
-})
-
-describe('the bake', () => {
-  it('reproduces every committed boundary file byte for byte', () => {
-    const directory = mkdtempSync(join(tmpdir(), 'print-boundaries-'))
-    try {
-      writeBoundaries(directory)
-      for (const id of PAPER_IDS) {
-        const committed = readFileSync(new URL(`./boundaries/${id}.json`, import.meta.url))
-        expect(readFileSync(join(directory, `${id}.json`)).equals(committed), id).toBe(true)
-      }
-    } finally {
-      rmSync(directory, { recursive: true, force: true })
-    }
-  }, 30_000)
 })

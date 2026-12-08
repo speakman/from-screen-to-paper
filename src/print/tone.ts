@@ -1,6 +1,6 @@
 // Tone scaling of a screen colour onto a paper, in linear light, under the
-// reference light. Kept apart from the mapping so that the tool that bakes the
-// boundary tables can use it without reading those tables.
+// reference light, and the paper's neutral axis that it defines. Kept apart
+// from the mapping because the gamut, which the mapping uses, needs it too.
 import { bradford, WHITE_D65 } from '../colour/adapt'
 import { labToXyz, xyzToLab } from '../colour/lab'
 import { mul, SRGB_TO_XYZ, type Vec3 } from '../colour/spaces'

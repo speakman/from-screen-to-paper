@@ -3,8 +3,8 @@
 // the gamut's neutral axis: for a paper, and for sRGB tone-scaled onto it, the
 // paper's own axis (its tinted greys); for sRGB, the Lab origin.
 //
-// For the papers it is read from the committed boundary tables, baked by
-// tools/print-model/bake.ts. For sRGB, plain or tone-scaled onto a paper, it
+// For the papers it is computed along the ray against the surface of the
+// paper's dye cube (see reach.ts). For sRGB, plain or tone-scaled onto a paper, it
 // is computed directly: both are a cube in linear light, so a colour is inside
 // when its linear RGB lies in 0..1, and the tone scaling is an invertible
 // affine map of XYZ.
@@ -16,41 +16,11 @@
 import { bradford, WHITE_D65 } from '../colour/adapt'
 import { labToXyz, xyzToLab } from '../colour/lab'
 import { mul, mulMat, XYZ_TO_SRGB, type Vec3 } from '../colour/spaces'
-import glossy from './boundaries/glossy.json'
-import lustre from './boundaries/lustre.json'
-import matte from './boundaries/matte.json'
 import { paper, type PaperId } from './model'
+import { buildMesh, meshReach, type Mesh } from './reach'
 import { paperAxis, paperEnds, REFERENCE_WHITE } from './tone'
 
 export type GamutId = PaperId | 'srgb' | `screen-on-${PaperId}`
-
-const LIGHTNESS_STEP = 2.5
-const HUE_STEP = 2.5
-const LIGHTNESS_COUNT = 41
-const HUE_COUNT = 144
-
-interface BoundaryFile {
-  lightnessStep: number
-  hueStep: number
-  chroma: number[][]
-}
-
-/** Checks the shape of a boundary file, so that a malformed file fails on load rather than in a lookup. */
-function parseBoundary(id: PaperId, data: BoundaryFile): number[][] {
-  const ok =
-    data.lightnessStep === LIGHTNESS_STEP &&
-    data.hueStep === HUE_STEP &&
-    data.chroma.length === LIGHTNESS_COUNT &&
-    data.chroma.every((row) => row.length === HUE_COUNT && row.every((v) => Number.isFinite(v) && v >= 0))
-  if (!ok) throw new Error(`Boundary file "${id}" does not hold a ${LIGHTNESS_COUNT} × ${HUE_COUNT} table of chroma`)
-  return data.chroma
-}
-
-const TABLES: Record<PaperId, number[][]> = {
-  glossy: parseBoundary('glossy', glossy),
-  lustre: parseBoundary('lustre', lustre),
-  matte: parseBoundary('matte', matte),
-}
 
 const isPaper = (of: GamutId): of is PaperId => of === 'glossy' || of === 'lustre' || of === 'matte'
 const paperOf = (of: Exclude<GamutId, 'srgb'>): PaperId => (isPaper(of) ? of : (of.slice('screen-on-'.length) as PaperId))
@@ -63,44 +33,16 @@ const RANGE: Record<PaperId, [number, number]> = Object.fromEntries(
   }),
 ) as Record<PaperId, [number, number]>
 
-/** A grid position within rounding error of a node is taken as the node. */
-function snap(position: number): number {
-  const node = Math.round(position)
-  return Math.abs(position - node) < 1e-9 ? node : position
-}
+const meshes = new Map<PaperId, Mesh>()
 
-/**
- * Between the nodes the value is conservative: it may fall short of the
- * boundary but does not overstate it, so a colour mapped to it stays on the
- * paper. In hue the smaller of the two neighbouring nodes is taken, because the
- * boundary has cliffs in hue. In lightness the two rows are blended linearly
- * only where the boundary bends outwards at both hue nodes, judged from the
- * rows above and below the cell: there a straight line between the rows lies
- * inside. Elsewhere (near the blue-violet cusp, for instance) and within one
- * step of the paper's black or white, where the solid narrows to a point, the
- * smaller row is taken. Beyond the black and the white the paper reaches
- * nothing.
- */
-function fromTable(id: PaperId, lightness: number, hue: number): number {
-  const [blackL, whiteL] = RANGE[id]
-  if (!(lightness >= blackL && lightness <= whiteL)) return 0
-  const table = TABLES[id]
-  const lf = snap(lightness / LIGHTNESS_STEP)
-  const l0 = Math.min(Math.floor(lf), LIGHTNESS_COUNT - 2)
-  const l1 = l0 + 1
-  const tl = lf - l0
-  const hf = snap((((hue % 360) + 360) % 360) / HUE_STEP)
-  const h0 = Math.floor(hf) % HUE_COUNT
-  const h1 = hf === Math.floor(hf) ? h0 : (h0 + 1) % HUE_COUNT
-  const row = (l: number) => Math.min(table[l][h0], table[l][h1])
-  if (tl === 0) return row(l0)
-  const smaller = Math.min(row(l0), row(l1))
-  const nearEnd = l0 * LIGHTNESS_STEP < blackL + LIGHTNESS_STEP || l1 * LIGHTNESS_STEP > whiteL - LIGHTNESS_STEP
-  if (nearEnd || l0 < 1 || l1 + 1 >= LIGHTNESS_COUNT) return smaller
-  const bendsOutwards = (h: number) =>
-    2 * table[l0][h] >= table[l0 - 1][h] + table[l1][h] && 2 * table[l1][h] >= table[l0][h] + table[l1 + 1][h]
-  if (!bendsOutwards(h0) || !bendsOutwards(h1)) return smaller
-  return (1 - tl) * row(l0) + tl * row(l1)
+/** The surface of a paper's dye cube, built on first use and reused after. */
+export function paperMesh(id: PaperId): Mesh {
+  let mesh = meshes.get(id)
+  if (!mesh) {
+    mesh = buildMesh(paper(id))
+    meshes.set(id, mesh)
+  }
+  return mesh
 }
 
 /** XYZ relative to the reference white to linear sRGB, adapting to D65. */
@@ -124,10 +66,8 @@ export function axisPoint(of: GamutId, lightness: number): [number, number] {
 
 /**
  * Whether a Lab colour is inside the gamut. For sRGB, plain or tone-scaled,
- * the test is exact. For a paper it uses `maxChroma`, which is conservative
- * between the table's nodes: a colour near the boundary may be called outside,
- * and a colour called inside lies at most 1 beyond the paper's boundary (the
- * tests check every cell centre and 40,000 seeded points per paper).
+ * the test is exact. For a paper it compares the colour's distance from the
+ * paper's axis with the paper's reach on the sampled surface of its dye cube.
  */
 export function inside(of: GamutId, lab: Vec3): boolean {
   if (isPaper(of)) {
@@ -171,12 +111,14 @@ export function reachAlongRay(isInside: (lab: Vec3) => boolean, axis: [number, n
 
 /**
  * The largest chroma, measured from the gamut's axis, at a lightness and hue.
- * For a paper it is conservative between the table's nodes (see `fromTable`);
- * an outline drawn of a paper's gamut should use the node values only, at
- * multiples of 2.5 in lightness and in hue.
+ * Beyond a paper's black and white it is 0.
  */
 export function maxChroma(of: GamutId, lightness: number, hueDegrees: number): number {
-  if (isPaper(of)) return fromTable(of, lightness, hueDegrees)
+  if (isPaper(of)) {
+    const [blackL, whiteL] = RANGE[of]
+    if (!(lightness >= blackL && lightness <= whiteL)) return 0
+    return meshReach(paperMesh(of), axisPoint(of, lightness), lightness, hueDegrees)
+  }
   return reachAlongRay((lab) => inside(of, lab), axisPoint(of, lightness), lightness, hueDegrees)
 }
 
