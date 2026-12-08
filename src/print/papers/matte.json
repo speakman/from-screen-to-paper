@@ -1,0 +1,65 @@
+{
+  "id": "matte",
+  "base": {
+    "level": 0.8773,
+    "tilt": -0.0249,
+    "blueLift": 0.0745
+  },
+  "surface": 0.0372,
+  "dyes": {
+    "c": [
+      {
+        "centre": 650,
+        "width": 50,
+        "height": 2.39
+      },
+      {
+        "centre": 550,
+        "width": 40,
+        "height": 0.359
+      },
+      {
+        "centre": 440,
+        "width": 30,
+        "height": 0.12
+      }
+    ],
+    "m": [
+      {
+        "centre": 540,
+        "width": 38,
+        "height": 2.39
+      },
+      {
+        "centre": 440,
+        "width": 35,
+        "height": 0.418
+      }
+    ],
+    "y": [
+      {
+        "centre": 440,
+        "width": 38,
+        "height": 2.39
+      }
+    ]
+  },
+  "targets": {
+    "whiteLab": [
+      95.1,
+      0.6,
+      -4.6
+    ],
+    "blackL": 23.5
+  },
+  "sources": [
+    {
+      "claim": "The matte surface shares the paper base of the lustre paper: L*a*b* 95.1, 0.6, -4.6",
+      "url": "https://www.freestylephoto.com/pdf/product_pdfs/ilford/IlfordGaleriePrestigePearlData.pdf"
+    },
+    {
+      "claim": "Maximum-density aim of a deep matte lab colour paper: Status A R 1.38, G 1.38, B 1.37; black L* about 24 with Y = 10^-D",
+      "url": "https://asset.fujifilm.com/www/ca/files/2020-02/fc2dbe4ed0a35243ef558f40facc522f/CLP013-rev-E-Lambda-Aim-Values.pdf"
+    }
+  ]
+}

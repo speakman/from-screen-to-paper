@@ -1,0 +1,65 @@
+{
+  "id": "glossy",
+  "base": {
+    "level": 0.8773,
+    "tilt": -0.0249,
+    "blueLift": 0.0745
+  },
+  "surface": 0.001,
+  "dyes": {
+    "c": [
+      {
+        "centre": 650,
+        "width": 50,
+        "height": 2.39
+      },
+      {
+        "centre": 550,
+        "width": 40,
+        "height": 0.359
+      },
+      {
+        "centre": 440,
+        "width": 30,
+        "height": 0.12
+      }
+    ],
+    "m": [
+      {
+        "centre": 540,
+        "width": 38,
+        "height": 2.39
+      },
+      {
+        "centre": 440,
+        "width": 35,
+        "height": 0.418
+      }
+    ],
+    "y": [
+      {
+        "centre": 440,
+        "width": 38,
+        "height": 2.39
+      }
+    ]
+  },
+  "targets": {
+    "whiteLab": [
+      96,
+      0.7,
+      -4.5
+    ],
+    "blackL": 3
+  },
+  "sources": [
+    {
+      "claim": "Paper white of a high-gloss resin-coated photo paper: L*a*b* 96.0, 0.7, -4.5",
+      "url": "https://www.freestylephoto.com/pdf/product_pdfs/ilford/IlfordGaleriePrestigeHiGlossData.pdf"
+    },
+    {
+      "claim": "Maximum-density aim of a glossy lab colour paper: Status A R 2.45, G 2.40, B 2.30; black L* about 3 with Y = 10^-D",
+      "url": "https://asset.fujifilm.com/www/ca/files/2020-02/fc2dbe4ed0a35243ef558f40facc522f/CLP013-rev-E-Lambda-Aim-Values.pdf"
+    }
+  ]
+}
