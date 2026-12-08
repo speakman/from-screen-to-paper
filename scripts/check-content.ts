@@ -287,7 +287,7 @@ export async function checkContent(o: {
   }
   for (const name of listFiles(photoDir, '').filter((name) => !name.startsWith('.'))) {
     if (!recorded.has(name)) {
-      add(relative(process.cwd(), join(photoDir, name)), '', 'this photo has no record in photos/')
+      add(relative(publicDir, join(photoDir, name)), '', 'this photo in the public folder has no record in photos/')
     }
   }
 

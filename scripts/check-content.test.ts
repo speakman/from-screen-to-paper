@@ -82,11 +82,15 @@ describe('checkContent finds exactly one problem per broken rule', () => {
   })
 
   it('a photo without a record', async () => {
-    expect((await only('photo-without-record')).file).toContain('p.jpg')
+    expect(await only('photo-without-record')).toMatchObject({ file: 'photos/p.jpg', field: '' })
   })
 
   it('a photo record without a photo', async () => {
     expect(await only('record-without-photo')).toMatchObject({ file: 'photos/p.yaml', field: 'file' })
+  })
+
+  it('a file name that is not a kebab-case id', async () => {
+    expect(await only('bad-file-name')).toMatchObject({ file: 'steps/Step_A.yaml', field: '' })
   })
 
   it('a stub step in a release', async () => {
