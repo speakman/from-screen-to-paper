@@ -1,0 +1,6 @@
+claim:
+  sv: Att bekräfta — luminansen hos en vanlig skärms vita så som människor har den inställd, i cd/m²; antagandet här är omkring 330 cd/m².
+  en: To be confirmed — the luminance of a typical screen's white as people have it set, in cd/m²; the value assumed here is about 330 cd/m².
+value: about 330 cd/m² (assumed, not yet sourced)
+source: https://doi.org/10.1016/j.displa.2021.102019
+status: to-verify

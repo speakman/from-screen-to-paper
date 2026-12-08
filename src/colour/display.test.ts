@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { WHITE_D65 } from './adapt'
-import { ASSUMED_LEVEL, levelFromPaperTest, overRange, printToDisplay } from './display'
+import { ASSUMED_LEVEL, levelFromPaperTest, overRange, printToDisplay, type Adaptation } from './display'
 import { luminance, type Vec3 } from './spaces'
 import { lightWhite, planck } from './spectral'
 
@@ -46,6 +46,32 @@ describe('printToDisplay', () => {
 
   it('rejects a level that is not above zero', () => {
     expect(() => printToDisplay(paperW, lw, paperW, { adaptation: 'lamp', level: 0 })).toThrow()
+  })
+
+  it('rejects a level that is not a finite number', () => {
+    expect(() => printToDisplay(paperW, lw, paperW, { adaptation: 'lamp', level: NaN })).toThrow(/level/)
+    expect(() => printToDisplay(paperW, lw, paperW, { adaptation: 'lamp', level: Infinity })).toThrow(/level/)
+  })
+
+  it('rejects a paper white with zero luminance', () => {
+    expect(() => printToDisplay(paperW, lw, [0, 0, 0], { adaptation: 'lamp', level: 0.4 })).toThrow(/paper/)
+  })
+
+  it('names the argument that is not finite', () => {
+    expect(() => printToDisplay([NaN, 0.5, 0.5], lw, paperW, { adaptation: 'lamp', level: 0.4 })).toThrow(/xyz/)
+    expect(() => printToDisplay(paperW, [lw[0], Infinity, lw[2]], paperW, { adaptation: 'lamp', level: 0.4 })).toThrow(
+      /lampWhite/,
+    )
+    expect(() => printToDisplay(paperW, lw, [NaN, 0.88, 0.8], { adaptation: 'screen', level: 0.4 })).toThrow(/paperWhite/)
+  })
+
+  it('blames a lamp white that cannot be adapted, not the paper', () => {
+    expect(() => printToDisplay(paperW, [0, 0, 0], paperW, { adaptation: 'lamp', level: 0.4 })).toThrow(/^lampWhite/)
+  })
+
+  it('rejects an unknown adaptation', () => {
+    const view = { adaptation: 'daylight' as Adaptation, level: 0.4 }
+    expect(() => printToDisplay(paperW, lw, paperW, view)).toThrow(/daylight/)
   })
 })
 

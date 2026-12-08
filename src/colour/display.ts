@@ -19,15 +19,32 @@ export interface View {
 }
 
 /**
- * Typical luminance of white paper in ordinary indoor light as a share of a
- * typical screen's white. Used, and labelled as assumed, when no paper test is stored.
+ * An assumption, not a measurement: white paper on an office desk
+ * (fact `office-desk-illuminance`, 471 lux) with an assumed reflectance of
+ * 0.88 has about 471 × 0.88 / π ≈ 132 cd/m², which is 0.4 of a screen white
+ * of about 330 cd/m² (fact `typical-screen-white`, still to be confirmed).
+ * The learner sees it labelled as an assumption, and their own paper test
+ * replaces it as soon as one is stored.
  */
 export const ASSUMED_LEVEL = 0.4
 
+function requireFinite(name: string, v: Vec3): void {
+  if (!v.every(Number.isFinite)) throw new RangeError(`${name} must have finite components, got [${v.join(', ')}]`)
+}
+
 function toScreen(xyz: Vec3, lampWhite: Vec3, paperWhite: Vec3, adaptation: Adaptation): Vec3 {
-  if (adaptation === 'screen') return mul(XYZ_TO_SRGB, xyz)
-  const adaptedWhite = adaptation === 'lamp' ? lampWhite : paperWhite
-  return mul(XYZ_TO_SRGB, mul(bradford(adaptedWhite, WHITE_D65), xyz))
+  switch (adaptation) {
+    case 'screen':
+      return mul(XYZ_TO_SRGB, xyz)
+    case 'lamp':
+      return mul(XYZ_TO_SRGB, mul(bradford(lampWhite, WHITE_D65), xyz))
+    case 'paper':
+      return mul(XYZ_TO_SRGB, mul(bradford(paperWhite, WHITE_D65), xyz))
+    default: {
+      const unknown: never = adaptation
+      throw new RangeError(`unknown adaptation: ${String(unknown)}`)
+    }
+  }
 }
 
 /**
@@ -42,7 +59,16 @@ export function printToDisplay(xyz: Vec3, lampWhite: Vec3, paperWhite: Vec3, vie
   if (!(view.level > 0) || !Number.isFinite(view.level)) {
     throw new RangeError(`level must be a finite number above 0, got ${view.level}`)
   }
-  const paperLuminance = luminance(toScreen(paperWhite, lampWhite, paperWhite, view.adaptation))
+  requireFinite('xyz', xyz)
+  requireFinite('lampWhite', lampWhite)
+  requireFinite('paperWhite', paperWhite)
+  const paperOnScreen = toScreen(paperWhite, lampWhite, paperWhite, view.adaptation)
+  if (!paperOnScreen.every(Number.isFinite)) {
+    // 'screen' applies no adaptation, so with finite inputs only these two can get here.
+    const [name, white] = view.adaptation === 'lamp' ? ['lampWhite', lampWhite] : ['paperWhite', paperWhite]
+    throw new RangeError(`${name} cannot be adapted to the screen's white: [${white.join(', ')}]`)
+  }
+  const paperLuminance = luminance(paperOnScreen)
   if (!(paperLuminance > 0)) {
     throw new RangeError(`the bare paper must have a luminance above 0, got ${paperLuminance}`)
   }

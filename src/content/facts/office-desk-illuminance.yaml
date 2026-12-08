@@ -1,0 +1,7 @@
+claim:
+  sv: I en fältstudie av 1 065 arbetsplatser i 64 kontorsbyggnader var medelbelysningsstyrkan på arbetsbordet 471 lux med arbetslampan släckt och 581 lux med den tänd.
+  en: In a field study of 1,065 workstations in 64 office buildings, the mean illuminance on the work surface was 471 lux with the task light off and 581 lux with it on.
+value: 471 lux (task light off), 581 lux (task light on)
+source: https://doi.org/10.1016/j.buildenv.2020.107458
+checkedOn: 2026-12-08
+status: verified
