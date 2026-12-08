@@ -65,14 +65,13 @@ astro.config.ts  package.json  tsconfig.json  .nvmrc  vitest.config.ts  playwrig
 CLAUDE.md  README.md  CREDITS.md
 .github/workflows/pages.yml
 scripts/check-content.ts            build-time content validation
-tools/print-model/bake.ts           offline: samples the dye model into tables of reachable colours
 tools/photos/prepare.ts             offline: crop, resize, sRGB, embed profile
 docs/device-checklist.md            the hand checklist for the two owner gates
 docs/contracts.md                   the frozen interfaces, written at the end of phase 2
 src/lib/        url.ts  store.ts  course.ts  rich.ts
 src/i18n/       lang.ts  T.astro  LangSwitch.astro
 src/colour/     transfer.ts  spaces.ts  adapt.ts  lab.ts  deltaE.ts  spectral.ts  cct.ts  display.ts
-src/print/      model.ts  gamut.ts  mapping.ts  table.ts  papers/{glossy,lustre,matte}.json  boundaries/*.json
+src/print/      model.ts  tone.ts  reach.ts  gamut.ts  mapping.ts  table.ts  seeded.ts  papers/{glossy,lustre,matte}.json
 src/ui/         slider.ts  segmented.ts  readout.ts  reset.ts  canvas.ts  photo.ts  ui.css
 src/components/ Stage.astro  Term.astro  More.astro  ModuleMap.astro  StepNav.astro  ViaBanner.astro  Checklist.astro  EditorTable.astro
 src/layouts/    Base.astro  Step.astro

@@ -23,7 +23,6 @@ built with Astro and published with GitHub Pages from `speakman/from-screen-to-p
 | `npm test` | Unit tests (Vitest); output in the terminal |
 | `npm run test:e2e` | Builds the real site and the fixture site under the base path, then runs Playwright; the report is written to `playwright-report/`, traces to `test-results/` |
 | `npm run build` | Content check, then the production build into `dist/` |
-| `npm run bake:print` | Regenerates the tables of reachable colours in `src/print/boundaries/` |
 | `npm run photos:prepare` | Prepares a photograph for `public/photos/` (offline tool) |
 
 Commands appear as the plan's tasks add them; a command missing from

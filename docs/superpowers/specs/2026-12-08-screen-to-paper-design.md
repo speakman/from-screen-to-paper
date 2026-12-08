@@ -3,7 +3,8 @@
 Date: 2026-12-08. Status: approved by the owner on 2026-12-08, together with
 the proposals in §12 (name, licence, a site that is public while it is built).
 Revised after the plan review (`tasks/reviews/plan-review-resolution.md` lists
-what changed and why).
+what changed and why). §9.3 was corrected while the print model was built,
+where measurements showed the first draft wrong; each correction says so.
 
 Inputs this design was synthesised from (all in this repository):
 
@@ -129,9 +130,10 @@ apart.
 turned out to be legally unavailable. P4 stays a non-goal **[owner]**. P3+ was
 the first draft of this design and was dropped after the plan review: viewing
 light is taught on a chart of patches whose dye amounts are known, which needs
-no solving. P2 is the fallback, and it is narrow: only the table of reachable
-colours is replaced (§9.3). The model is always labelled as a model of a
-typical glossy, lustre or matte paper, never as a named product.
+no solving. P2 was the fallback in case the dye model's range of colours
+turned out implausible; it was not needed (§9.3). The model is always
+labelled as a model of a typical glossy, lustre or matte paper, never as a
+named product.
 
 Later upgrade, not part of this design: own measurements of real lab prints
 (the measurer owns such data and may publish it), or written permission from a
@@ -501,9 +503,23 @@ Three parts. Each can be replaced without touching the others.
   light.
 
 **(b) What each paper can reach.** For every paper, the largest chroma at each
-lightness and hue, computed offline by sampling the dye model under the
-reference light, stored as a small table and committed. The tool that writes
-it is in the repository and is deterministic.
+lightness and hue, measured from the paper's own neutral axis: its tone-scaled
+greys, which carry the paper's tint. It is computed at run time from the dye
+model. The surface of the dye cube is sampled once per paper under the
+reference light, and a query follows the ray from the axis, at a lightness
+and hue, to where it first leaves the paper. Nothing is stored and nothing is
+generated offline. (The first version stored a table over lightness and hue.
+Interpolating it was wrong by up to 28 units of chroma at the cusps, and a
+conservative rule dulled colours that lie inside the paper.)
+
+- Two gamuts are compared in one frame, never by subtracting reaches that
+  were measured from different axes.
+- In its darkest saturated blue-violets and at its yellow cusp, a slice of a
+  paper at one lightness folds back on itself. The reach ends at the first
+  exit, so every colour within it is printable. Where a ray turns tangent to
+  the surface, the reach gains or loses the part beyond the gap at once. That
+  step is accepted: a reach without it would have to give up printable chroma
+  beside the step.
 
 **(c) How a photograph is mapped onto a paper.** No dye amounts are solved for.
 
@@ -512,17 +528,22 @@ it is in the repository and is deterministic.
    range from the paper's black to the paper's white. This is what editors
    call black point compensation. Neutral colours land on the paper's own
    neutral axis, tint included.
-3. Chroma, at unchanged lightness and hue: `relative` clips to the paper's
-   boundary; `perceptual` compresses, and only where the screen's range
-   exceeds the paper's — it never increases chroma, and leaves chroma below
-   60 % of the paper's boundary unchanged.
+3. Chroma, at unchanged lightness and hue, both measured from the paper's
+   neutral axis: `relative` clips to the paper's boundary; `perceptual`
+   compresses, and only where the screen's range exceeds the paper's — it
+   never increases chroma, and leaves chroma below 60 % of the paper's
+   boundary unchanged.
 4. The result is the colour of the print under the reference light. It is
    built into a 17 × 17 × 17 table at run time and applied to a photograph by
    tetrahedral interpolation.
 
 ```ts
+type GamutId = PaperId | 'srgb' | `screen-on-${PaperId}`                     // the last: sRGB after tone scaling onto that paper
 function printTable(paper: PaperId, intent: IntentId): PrintTable            // photographs, under the reference light
-function maxChroma(of: PaperId | 'srgb', lightness: number, hue: number): number
+function maxChroma(of: GamutId, lightness: number, hue: number): number      // from that gamut's own axis
+function axisPoint(of: GamutId, lightness: number): [number, number]         // a* and b* of the axis at that lightness
+function inside(of: GamutId, lab: Vec3): boolean
+function reachBeyond(of: GamutId, over: GamutId, lightness: number, hue: number): number // two gamuts in one frame
 function printXyz(paper: PaperParams, dyeAmounts: Vec3, light: Spectrum): Vec3 // dye lessons and patch charts, any lamp
 ```
 
@@ -566,27 +587,35 @@ function printXyz(paper: PaperParams, dyeAmounts: Vec3, light: Spectrum): Vec3 /
    wavelength; each dye absorbs mainly its own third of the spectrum and has
    the documented unwanted absorption; the chroma of each solid dye and each
    pair lies inside stated plausibility limits.
-3. Boundary: zero at and beyond the paper's black and white; without holes
-   inside that range; unchanged, to within half a unit of chroma, when the
-   sampling behind it is made twice as dense; the committed table is
-   reproduced byte for byte by the tool. (A gamut has cusps, so the boundary
-   is not smooth over hue and is not required to be.)
+3. Boundary: zero at and beyond the paper's black and white; positive
+   everywhere inside that range; unchanged, to within half a unit of chroma,
+   when the sampling behind it is made twice as dense (beside the step
+   described in (b), the two samplings place the step at slightly different
+   hues); and equal, to within half a unit, to the first exit found by
+   inverting the dye model directly, without the sampled surface. (A gamut
+   has cusps, so the boundary is not smooth over hue and is not required to
+   be.)
 4. Mapping: screen white lands exactly on paper white and black on paper
    black; a grey ramp lies on the straight line between them in linear light;
    `relative` leaves lightness and hue unchanged and clips chroma exactly at
    the boundary; `perceptual` never increases chroma and is monotonic along a
-   ramp of rising chroma at fixed lightness and hue.
+   ramp of rising chroma at fixed lightness and hue; no output lies outside
+   the paper.
 5. Qualitative shape: after tone scaling, pure sRGB blue and green lie well
-   outside every paper; within the lightness range the papers share, matte
-   reaches no further than glossy; glossy is expected to reach beyond sRGB
-   somewhere between yellow and cyan. If it does not, step 6.3's claim is
-   checked against a primary source before it is taught, or the step is cut.
+   outside every paper. Matte reaches less far than glossy in dark and
+   saturated colours and nearly as far in light tints: every sampled point of
+   matte's surface lies inside glossy's solid or within 4 ΔE of it, and at
+   every 15° of hue matte's largest chroma is at least 3 below glossy's. (It
+   is not true, and is never said, that every matte colour can be printed on
+   glossy.) Glossy is expected to reach beyond sRGB somewhere between yellow
+   and cyan. If it does not, step 6.3's claim is checked against a primary
+   source before it is taught, or the step is cut.
 
-Fallback: if the dye model's boundary turns out implausible and cannot be
-fixed within the slice, the boundary table (b) is replaced by a hand-specified
-one in the same format, with its numbers documented. Parts (a) and (c) and
-every demonstration stay as they are; (a) is then described as an illustration
-of how dyes work rather than as the source of the paper's range.
+Fallback, not used: had the dye model's range turned out implausible, the
+reach (b) would have been replaced by a hand-specified one, and (a) described
+as an illustration of how dyes work rather than as the source of the paper's
+range. With each dye fitted to published density aims, the model passed its
+shape tests, so (b) follows from (a) and there is no stored table to replace.
 
 ### 9.4 Demonstrations
 
@@ -618,6 +647,12 @@ A single host element on the step page loads the one implementation the step
 needs, on demand. A language switch calls `redraw()`; controls, focus and
 values stay as they are. The host handles resizing, reduced motion and
 teardown.
+
+As built, a demonstration receives two places instead of one root — a stage
+for its picture on the grey surround, and a controls area under it — and makes
+its controls through the environment, which refreshes them on a language
+change. The source of truth is `src/demos/types.ts` and, from the end of the
+first slice, `docs/contracts.md`.
 
 Shared interface pieces, built once: the stage with its surround and
 simulation label; a slider made of a native range input with step buttons and
@@ -780,8 +815,7 @@ None blocks planning; each is a single value or file.
 ## 13. Left to the builder
 
 - Exact markup, class names, and file layout below the folders named here.
-- The sampling method that turns the dye model into the table of reachable
-  colours.
+- The sampling method that turns the dye model into each paper's reach.
 - The parameterisation of the dye and paper curves, within the acceptance test.
 - Step sizes, ranges and default positions of controls, within principle 2.
 - The wording of every text, within the tone, the limits and the fact register.
