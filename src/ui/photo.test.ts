@@ -296,3 +296,37 @@ describe('picking in the photograph view', () => {
 function tabStops(root: HTMLElement): number {
   return [...root.querySelectorAll<HTMLElement>('*')].filter((e) => e.tabIndex >= 0 && e.hasAttribute('tabindex')).length
 }
+
+describe('the photograph view, loading and hatching', () => {
+  it('fetches and decodes its address once', async () => {
+    const { fetch } = stubLoad(1000, 500, () => [10, 20, 30])
+    const onDraw = vi.fn()
+    createPhotoView({ url: '/photos/once.jpg', alt: () => 'a', failedText: () => 'x', onDraw })
+    await vi.waitFor(() => expect(onDraw).toHaveBeenCalled())
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(createImageBitmap).toHaveBeenCalledTimes(1)
+  })
+
+  it('rejects when the file cannot be decoded, and the view then shows the failure text', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(new Blob(['not a jpeg']))))
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => Promise.reject(new DOMException('cannot decode', 'InvalidStateError'))))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    await expect(loadPhoto('/photos/broken.jpg', 480)).rejects.toThrow(/decode/)
+    const view = createPhotoView({ url: '/photos/broken.jpg', alt: () => 'a', failedText: () => 'failed' })
+    await vi.waitFor(() => expect(view.el.textContent).toBe('failed'))
+    expect(view.el.querySelector('canvas')).toBeNull()
+  })
+
+  it('hatches with as many stripes across a small copy as across the full picture', () => {
+    const darkRuns = (width: number) => {
+      const { ctx, put } = fakeContext()
+      drawPhoto(ctx, { width, height: 1, encoded: new Uint8ClampedArray(width * 4).fill(255) }, doubled)
+      const row = put[0]!.data
+      let runs = 0
+      for (let x = 0; x < width; x++) if (row[x * 4]! < 128 && (x === 0 || row[(x - 1) * 4]! >= 128)) runs++
+      return runs
+    }
+    expect(darkRuns(240)).toBeGreaterThan(10)
+    expect(darkRuns(720)).toBe(darkRuns(240))
+  })
+})

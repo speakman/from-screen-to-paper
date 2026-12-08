@@ -11,9 +11,13 @@ import type { Text } from './text'
 /** The long edge of the copy drawn while a control is being dragged. */
 const DRAG_EDGE = 480
 
-/** The hatching's diagonal stripes: their period and width in image pixels, and their tone, the page's text colour. */
-const HATCH_PERIOD = 6
-const HATCH_WIDTH = 2
+/**
+ * The hatching's diagonal stripes: as many across the picture's width at any
+ * size, so that the 480 px copy and the full file look alike; a third of each
+ * period dark, in the page's text colour; never finer than 3 pixels a period.
+ */
+const HATCH_STRIPES = 60
+const HATCH_MIN_PERIOD = 3
 const HATCH_TONE = 26
 
 /** A decoded photograph: RGBA bytes, sRGB-encoded, row by row. */
@@ -32,24 +36,34 @@ export type PixelMap = (r: number, g: number, b: number, out: Vec3) => void
  * Rejects when the image cannot be loaded or decoded.
  */
 export async function loadPhoto(url: string, longEdge: number): Promise<Photo> {
+  const [photo] = await loadPhotos(url, [longEdge])
+  return photo!
+}
+
+/** Fetches and decodes `url` once, and gives one photograph per long edge. */
+async function loadPhotos(url: string, longEdges: number[]): Promise<Photo[]> {
   const response = await fetch(url)
   if (!response.ok) throw new Error(`loadPhoto: ${url} answered ${response.status}`)
   const bitmap = await createImageBitmap(await response.blob())
   try {
-    const scale = Math.min(1, longEdge / Math.max(bitmap.width, bitmap.height))
-    const width = Math.max(1, Math.round(bitmap.width * scale))
-    const height = Math.max(1, Math.round(bitmap.height * scale))
-    const canvas = document.createElement('canvas')
-    canvas.width = width
-    canvas.height = height
-    const ctx = canvas.getContext('2d', { willReadFrequently: true })
-    if (!ctx) throw new Error('loadPhoto: the browser gave no 2D context')
-    ctx.imageSmoothingQuality = 'high'
-    ctx.drawImage(bitmap, 0, 0, width, height)
-    return { width, height, encoded: ctx.getImageData(0, 0, width, height).data }
+    return longEdges.map((longEdge) => scaled(bitmap, longEdge))
   } finally {
     bitmap.close()
   }
+}
+
+function scaled(bitmap: ImageBitmap, longEdge: number): Photo {
+  const scale = Math.min(1, longEdge / Math.max(bitmap.width, bitmap.height))
+  const width = Math.max(1, Math.round(bitmap.width * scale))
+  const height = Math.max(1, Math.round(bitmap.height * scale))
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) throw new Error('loadPhoto: the browser gave no 2D context')
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(bitmap, 0, 0, width, height)
+  return { width, height, encoded: ctx.getImageData(0, 0, width, height).data }
 }
 
 /**
@@ -66,13 +80,14 @@ export function drawPhoto(ctx: CanvasRenderingContext2D, photo: Photo, map?: Pix
     out.set(encoded)
   } else {
     const linear: Vec3 = [0, 0, 0]
+    const period = Math.max(HATCH_MIN_PERIOD, width / HATCH_STRIPES)
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         const i = (y * width + x) * 4
         map(encoded[i]! / 255, encoded[i + 1]! / 255, encoded[i + 2]! / 255, linear)
         const over = linear[0] > 1 || linear[1] > 1 || linear[2] > 1
         if (over) overRange = true
-        if (over && (x + y) % HATCH_PERIOD < HATCH_WIDTH) {
+        if (over && (x + y) % period < period / 3) {
           out[i] = out[i + 1] = out[i + 2] = HATCH_TONE
         } else {
           for (let c = 0; c < 3; c++) out[i + c] = Math.round(255 * srgbEncode(Math.min(1, Math.max(0, linear[c]!))))
@@ -154,9 +169,9 @@ export function createPhotoView(o: {
 
   // Only a failed load shows the failure text; an error in a draw (or in the
   // caller's onDraw) is not a load failure and propagates as such.
-  void Promise.all([loadPhoto(o.url, DRAG_EDGE), loadPhoto(o.url, Infinity)]).then(
+  void loadPhotos(o.url, [DRAG_EDGE, Infinity]).then(
     ([drag, full]) => {
-      photos = { drag, full }
+      photos = { drag: drag!, full: full! }
       draw()
     },
     (error: unknown) => {
