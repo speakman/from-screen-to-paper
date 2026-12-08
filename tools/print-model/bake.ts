@@ -95,13 +95,23 @@ export function paperLab(p: PaperParams): LabAt {
   return (c, m, y) => xyzToLab(printXyz(p, [c, m, y], light), REFERENCE_WHITE)
 }
 
-/** The exact reach of a paper along the ray from its axis at any lightness and hue, for the sampled surface. */
+/**
+ * The exact reach of a paper along the ray from its axis at any lightness and
+ * hue, for the sampled surface. Triangles are filed by the whole lightness
+ * units they span, so a query only cuts the triangles that can meet its plane.
+ */
 export function exactReach(p: PaperParams, samples = FACE_SAMPLES): (lightness: number, hue: number) => number {
-  const triangles = surface(paperLab(p), samples)
+  const buckets: Vec3[][][] = Array.from({ length: 101 }, () => [])
+  for (const tri of surface(paperLab(p), samples)) {
+    const lo = Math.max(0, Math.floor(Math.min(tri[0][0], tri[1][0], tri[2][0])))
+    const hi = Math.min(100, Math.floor(Math.max(tri[0][0], tri[1][0], tri[2][0])))
+    for (let k = lo; k <= hi; k++) buckets[k].push(tri)
+  }
   return (lightness, hue) => {
+    const bucket = buckets[Math.min(100, Math.max(0, Math.floor(lightness)))]
     const [ox, oy] = paperAxis(p, lightness)
     const rad = (hue * Math.PI) / 180
-    return farthestHit(crossSection(triangles, lightness), ox, oy, Math.cos(rad), Math.sin(rad))
+    return farthestHit(crossSection(bucket, lightness), ox, oy, Math.cos(rad), Math.sin(rad))
   }
 }
 

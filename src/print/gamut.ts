@@ -62,10 +62,13 @@ const RANGE: Record<PaperId, [number, number]> = Object.fromEntries(
  * Between the nodes the value is conservative: it may fall short of the
  * boundary but does not overstate it, so a colour mapped to it stays on the
  * paper. In hue the smaller of the two neighbouring nodes is taken, because the
- * boundary has cliffs in hue. In lightness the two rows are blended linearly,
- * except within one step of the paper's black or white, where the solid
- * narrows to a point and the smaller row is taken. Beyond the black and the
- * white the paper reaches nothing.
+ * boundary has cliffs in hue. In lightness the two rows are blended linearly
+ * only where the boundary bends outwards at both hue nodes, judged from the
+ * rows above and below the cell: there a straight line between the rows lies
+ * inside. Elsewhere (near the blue-violet cusp, for instance) and within one
+ * step of the paper's black or white, where the solid narrows to a point, the
+ * smaller row is taken. Beyond the black and the white the paper reaches
+ * nothing.
  */
 function fromTable(id: PaperId, lightness: number, hue: number): number {
   const [blackL, whiteL] = RANGE[id]
@@ -73,14 +76,20 @@ function fromTable(id: PaperId, lightness: number, hue: number): number {
   const table = TABLES[id]
   const lf = lightness / LIGHTNESS_STEP
   const l0 = Math.min(Math.floor(lf), LIGHTNESS_COUNT - 2)
+  const l1 = l0 + 1
   const tl = lf - l0
   const hf = (((hue % 360) + 360) % 360) / HUE_STEP
   const h0 = Math.floor(hf) % HUE_COUNT
   const h1 = hf === Math.floor(hf) ? h0 : (h0 + 1) % HUE_COUNT
   const row = (l: number) => Math.min(table[l][h0], table[l][h1])
   if (tl === 0) return row(l0)
-  const nearEnd = l0 * LIGHTNESS_STEP < blackL + LIGHTNESS_STEP || (l0 + 1) * LIGHTNESS_STEP > whiteL - LIGHTNESS_STEP
-  return nearEnd ? Math.min(row(l0), row(l0 + 1)) : (1 - tl) * row(l0) + tl * row(l0 + 1)
+  const smaller = Math.min(row(l0), row(l1))
+  const nearEnd = l0 * LIGHTNESS_STEP < blackL + LIGHTNESS_STEP || l1 * LIGHTNESS_STEP > whiteL - LIGHTNESS_STEP
+  if (nearEnd || l0 < 1 || l1 + 1 >= LIGHTNESS_COUNT) return smaller
+  const bendsOutwards = (h: number) =>
+    2 * table[l0][h] >= table[l0 - 1][h] + table[l1][h] && 2 * table[l1][h] >= table[l0][h] + table[l1 + 1][h]
+  if (!bendsOutwards(h0) || !bendsOutwards(h1)) return smaller
+  return (1 - tl) * row(l0) + tl * row(l1)
 }
 
 /** XYZ relative to the reference white to linear sRGB, adapting to D65. */
@@ -104,8 +113,10 @@ export function axisPoint(of: GamutId, lightness: number): [number, number] {
 
 /**
  * Whether a Lab colour is inside the gamut. For sRGB, plain or tone-scaled,
- * the test is exact. For a paper it uses `maxChroma`, so it errs on the side
- * of calling a colour near the boundary outside.
+ * the test is exact. For a paper it uses `maxChroma`, which is conservative
+ * between the table's nodes: a colour near the boundary may be called outside,
+ * and a colour called inside lies at most 1 beyond the paper's boundary (the
+ * tests check every cell centre and 40,000 seeded points per paper).
  */
 export function inside(of: GamutId, lab: Vec3): boolean {
   if (isPaper(of)) {

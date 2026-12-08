@@ -52,14 +52,22 @@ describe.each(PAPER_IDS)('the boundary of the %s paper', (id) => {
     coarse.forEach((row, li) => row.forEach((v, hi) => expect(Math.abs(v - fine[li][hi])).toBeLessThanOrEqual(0.5)))
   }, 30_000)
 
-  it('never reaches more than 1 beyond the exact boundary between the nodes', () => {
+  it('never reaches more than 1 beyond the exact boundary, at every cell centre and 20 seeds of 2,000 points', () => {
     const exact = exactReach(p)
-    const random = seeded(23)
-    for (let i = 0; i < 2000; i++) {
-      const l = 100 * random()
-      const h = 360 * random()
-      expect(maxChroma(id, l, h) - exact(l, h), `L ${l}, hue ${h}`).toBeLessThanOrEqual(1)
+    const points: [number, number][] = []
+    for (let li = 0; li < LIGHTNESS_COUNT - 1; li++) {
+      for (let hi = 0; hi < HUE_COUNT; hi++) points.push([(li + 0.5) * LIGHTNESS_STEP, (hi + 0.5) * HUE_STEP])
     }
+    for (let seed = 1; seed <= 20; seed++) {
+      const random = seeded(100 + seed)
+      for (let i = 0; i < 2000; i++) points.push([100 * random(), 360 * random()])
+    }
+    let worst = { excess: -Infinity, l: 0, h: 0 }
+    for (const [l, h] of points) {
+      const excess = maxChroma(id, l, h) - exact(l, h)
+      if (excess > worst.excess) worst = { excess, l, h }
+    }
+    expect(worst.excess, `L ${worst.l}, hue ${worst.h}`).toBeLessThanOrEqual(1)
   }, 30_000)
 
   it('calls its white and its black inside, and a colour beyond its reach outside', () => {
