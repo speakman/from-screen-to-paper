@@ -5,8 +5,17 @@
 // of the cube is sampled on a regular grid and split into triangles in Lab,
 // relative to the reference light's white. A query cuts the triangles that
 // can cross its lightness with the plane of that lightness and follows the ray
-// from the axis at its hue; the farthest crossing is the reach. The triangles
-// are filed by the lightness they span, so a query tests only a few of them.
+// from the axis at its hue; the nearest crossing, where the ray first leaves
+// the paper, is the reach. The triangles are filed by the lightness they span,
+// so a query tests only a few of them.
+//
+// In the dark blue-violet and at the yellow cusp, a slice of the paper at one
+// lightness folds back on itself: a ray from the axis leaves the paper, crosses
+// a gap and meets a thin part of it again. The reach stops at the first exit;
+// what lies beyond the gap is not counted, so every colour within the reach is
+// printable. Where a ray turns tangent to the surface as the hue changes, the
+// reach steps by the width of the gap at once. No reach that keeps lightness
+// and hue and stays inside the paper can avoid that step.
 import { xyzToLab } from '../colour/lab'
 import { referenceLight } from '../colour/spectral'
 import { printXyz, type PaperParams } from './model'
@@ -76,7 +85,7 @@ function hit(ox: number, oy: number, dx: number, dy: number, x0: number, y0: num
   return s >= 0 && s <= 1 && t > 0 ? t : 0
 }
 
-/** The farthest point along the ray from `axis` at a lightness and hue where the ray meets the surface. */
+/** The nearest point along the ray from `axis` at a lightness and hue where the ray meets the surface, or 0 if none. */
 export function meshReach(mesh: Mesh, axis: [number, number], lightness: number, hue: number, stats?: ReachStats): number {
   const bin = Math.floor(lightness / BIN_WIDTH)
   if (!(bin >= 0 && bin < BIN_COUNT)) return 0
@@ -85,7 +94,7 @@ export function meshReach(mesh: Mesh, axis: [number, number], lightness: number,
   const dx = Math.cos(rad)
   const dy = Math.sin(rad)
   const [ox, oy] = axis
-  let best = 0
+  let nearest = Infinity
   const cut = [0, 0, 0, 0]
   for (let t = 0; t < tris.length; t += 9) {
     let found = 0
@@ -98,8 +107,10 @@ export function meshReach(mesh: Mesh, axis: [number, number], lightness: number,
       cut[2 * found + 1] = tris[p + 2] + f * (tris[q + 2] - tris[p + 2])
       if (++found === 2) break
     }
-    if (found === 2) best = Math.max(best, hit(ox, oy, dx, dy, cut[0], cut[1], cut[2], cut[3]))
+    if (found !== 2) continue
+    const distance = hit(ox, oy, dx, dy, cut[0], cut[1], cut[2], cut[3])
+    if (distance > 0 && distance < nearest) nearest = distance
   }
   if (stats) stats.triangles += tris.length / 9
-  return best
+  return nearest === Infinity ? 0 : nearest
 }
