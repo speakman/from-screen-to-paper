@@ -1,0 +1,88 @@
+---
+// The bottom bar of a step: Previous, and Next named after the step it leads to.
+// The links carry `rel`, which the arrow keys on the step page follow.
+import T from '../i18n/T.astro'
+import { ui } from '../i18n/ui'
+import type { StepRef } from '../lib/course'
+import { href } from '../lib/url'
+
+interface Props {
+  previous?: StepRef | undefined
+  next?: StepRef | undefined
+}
+
+const { previous, next } = Astro.props
+const label = await ui('nav.steps')
+const previousLabel = await ui('nav.previous')
+const nextTo = await ui('nav.next-to')
+const nextLabel = next && {
+  sv: nextTo.sv.replace('{title}', next.title.sv),
+  en: nextTo.en.replace('{title}', next.title.en),
+}
+---
+
+<nav class="step-nav" aria-label={label.sv} data-label-sv={label.sv} data-label-en={label.en}>
+  {
+    previous && (
+      <a class="previous" rel="prev" href={href(`/step/${previous.id}/`)}>
+        <span class="chevron" aria-hidden="true" />
+        <T text={previousLabel} />
+      </a>
+    )
+  }
+  {
+    next && nextLabel && (
+      <a class="next" rel="next" href={href(`/step/${next.id}/`)}>
+        <T text={nextLabel} />
+        <span class="chevron" aria-hidden="true" />
+      </a>
+    )
+  }
+</nav>
+
+<style>
+  .step-nav {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: space-between;
+    padding: 0.5rem 1rem;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--tap);
+    padding: 0 0.75rem;
+    text-decoration: none;
+    background: var(--control);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+
+  .next {
+    margin-left: auto;
+    font-weight: bold;
+  }
+
+  .chevron {
+    flex: none;
+    width: 0.5em;
+    height: 0.5em;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+  }
+
+  .next .chevron {
+    transform: rotate(45deg);
+  }
+
+  .previous .chevron {
+    transform: rotate(-135deg);
+  }
+</style>

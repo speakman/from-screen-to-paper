@@ -4,13 +4,20 @@
 // it before first paint, so a visitor never sees the other language flash.
 import type { Bilingual } from '../content/schemas'
 import LangSwitch from '../i18n/LangSwitch.astro'
+import T from '../i18n/T.astro'
+import { ui } from '../i18n/ui'
 import { STORAGE_KEY } from '../lib/store'
+import '../ui/ui.css'
 
 interface Props {
   title: Bilingual
 }
 
 const { title } = Astro.props
+// Only a build with RELEASED=true is the finished course; any other build is marked
+// as work in progress and kept out of search engines.
+const released = process.env.RELEASED === 'true'
+const wipNote = await ui('work-in-progress.note')
 // `<title>` comes before the head script, so that the title the script sets is not overwritten.
 ---
 
@@ -19,6 +26,7 @@ const { title } = Astro.props
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {!released && <meta name="robots" content="noindex" />}
     <title>{title.sv}</title>
     <script is:inline define:vars={{ storageKey: STORAGE_KEY }}>
       // The rule of `resolveInitialLang` in `src/i18n/lang.ts`, repeated here because
@@ -51,6 +59,10 @@ const { title } = Astro.props
       html.lang = lang
       document.title = html.getAttribute('data-title-' + lang)
     </script>
+    <script is:inline>
+      // Marks a page whose scripts run; CSS shows notes meant for readers without JavaScript only otherwise.
+      document.documentElement.setAttribute('data-js', '')
+    </script>
     <script>
       import { applyLang, getLang } from '../i18n/lang'
 
@@ -59,42 +71,19 @@ const { title } = Astro.props
     </script>
   </head>
   <body>
-    <header class="site-header">
-      <LangSwitch />
-    </header>
+    <slot name="header">
+      <header class="site-header">
+        <LangSwitch />
+      </header>
+    </slot>
+    {
+      !released && (
+        <p class="wip-note">
+          <T text={wipNote} />
+        </p>
+      )
+    }
     <slot />
   </body>
 </html>
 
-<style is:global>
-  :root {
-    --bg: #eeeeee;
-    --surround: #777777;
-    --text: #1a1a1a;
-    --line: #c4c4c4;
-    --control: #dcdcdc;
-  }
-
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: system-ui, sans-serif;
-  }
-
-  /* The language not shown. */
-  html[lang='sv'] [data-l='en'],
-  html[lang='en'] [data-l='sv'] {
-    display: none !important;
-  }
-
-  .site-header {
-    position: sticky;
-    top: 0;
-    display: flex;
-    justify-content: flex-end;
-    padding: 0.5rem;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
-  }
-</style>

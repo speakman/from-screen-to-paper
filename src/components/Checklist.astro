@@ -1,0 +1,60 @@
+---
+// A checklist from `checklists/<id>.yaml`: one expandable group per entry in
+// `groups`, each with its items.
+import { getEntry } from 'astro:content'
+import T from '../i18n/T.astro'
+import { ui } from '../i18n/ui'
+
+interface Props {
+  id: string
+}
+
+const { id } = Astro.props
+const checklist = await getEntry('checklists', id)
+if (!checklist) throw new Error(`There is no checklist "${id}"`)
+const fallbackTitle = await ui('checklist.label')
+---
+
+<div class="checklist" data-checklist={id}>
+  {
+    checklist.data.groups.map((group) => (
+      <details data-group={group.id}>
+        <summary>
+          <T text={group.title ?? fallbackTitle} />
+        </summary>
+        <ul>
+          {group.items.map((item) => (
+            <li>
+              <T text={item} />
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .checklist {
+    margin: 1rem 0;
+  }
+
+  details {
+    border-top: 1px solid var(--line);
+  }
+
+  details:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  summary {
+    min-height: var(--tap);
+    padding: 0.625rem 0;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  li {
+    margin: 0.25rem 0;
+  }
+</style>

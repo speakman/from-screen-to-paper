@@ -2,13 +2,7 @@
 // Two buttons, one per language, each labelled with the language's own name.
 // `aria-pressed` tells assistive technology which language is shown; the group's
 // name follows the page language through `data-label-sv` and `data-label-en`.
-import { getEntry } from 'astro:content'
-
-async function ui(key: string) {
-  const entry = await getEntry('ui', key)
-  if (!entry) throw new Error(`ui.yaml has no key "${key}"`)
-  return entry.data
-}
+import { ui } from './ui'
 
 const label = await ui('lang.label')
 const name = await ui('lang.name')
@@ -29,12 +23,6 @@ const name = await ui('lang.name')
     min-width: 44px;
     min-height: 44px;
     padding: 0 0.75rem;
-    font: inherit;
-    color: var(--text);
-    background: var(--control);
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    cursor: pointer;
   }
 
   /* Follows <html lang> so that the current language shows before any script runs. */
@@ -42,11 +30,6 @@ const name = await ui('lang.name')
   :global(html[lang='en']) button[data-set-lang='en'] {
     font-weight: bold;
     border-color: var(--text);
-  }
-
-  button:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 2px;
   }
 </style>
 

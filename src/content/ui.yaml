@@ -57,3 +57,28 @@ stub.note:
 work-in-progress.note:
   sv: Kursen skrivs fortfarande; vissa steg saknar text.
   en: The course is still being written; some steps have no text yet.
+# The link to the next step; {title} is the next step's title.
+nav.next-to:
+  sv: "Nästa: {title}"
+  en: "Next: {title}"
+nav.steps:
+  sv: Föregående och nästa steg
+  en: Previous and next step
+nav.visited:
+  sv: besökt
+  en: visited
+start.learn:
+  sv: Förstå från grunden
+  en: Understand from the ground up
+start.problem:
+  sv: Jag har ett problem med en utskrift
+  en: I have a problem with a print
+start.continue:
+  sv: Fortsätt där du var
+  en: Continue where you left off
+checklist.label:
+  sv: Checklista
+  en: Checklist
+nav.close:
+  sv: Stäng
+  en: Close

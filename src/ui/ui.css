@@ -1,0 +1,133 @@
+/*
+ * Colour tokens and base styles of every page. The interface is achromatic and
+ * never pure white, so that simulated paper white is never the darker white on
+ * screen. One light theme: `prefers-color-scheme: dark` is deliberately ignored.
+ */
+:root {
+  --bg: #eeeeee;
+  --surround: #777777;
+  --text: #1a1a1a;
+  --line: #c4c4c4;
+  --control: #dcdcdc;
+  --tap: 44px;
+  /* Keeps native controls in their light appearance in every browser. */
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* `hidden` wins over any display a component sets. */
+[hidden] {
+  display: none !important;
+}
+
+/* The language not shown. */
+html[lang='sv'] [data-l='en'],
+html[lang='en'] [data-l='sv'] {
+  display: none !important;
+}
+
+a {
+  color: var(--text);
+}
+
+/* Native controls and surfaces default to white in some browsers; they take the tokens instead. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--text);
+  background-color: var(--control);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+button {
+  cursor: pointer;
+}
+
+dialog,
+[popover] {
+  color: var(--text);
+  background-color: var(--bg);
+  border: 1px solid var(--line);
+}
+
+::backdrop {
+  background-color: rgb(26 26 26 / 0.4);
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.5rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Shown only where scripts do not run; the head of every page marks `<html data-js>` otherwise. */
+.noscript-note {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+html[data-js] .noscript-note {
+  display: none;
+}
+
+.wip-note {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}

@@ -1,0 +1,35 @@
+---
+// "More": a longer text that expands in place, closed at first.
+import type { Bilingual } from '../content/schemas'
+import T from '../i18n/T.astro'
+import { ui } from '../i18n/ui'
+import { renderRich } from '../lib/rich'
+
+interface Props {
+  text: Bilingual
+}
+
+const { text } = Astro.props
+const label = await ui('more.label')
+const html = { sv: renderRich(text.sv, 'sv'), en: renderRich(text.en, 'en') }
+---
+
+<details class="more">
+  <summary><T text={label} /></summary>
+  <T as="div" text={html} rich />
+</details>
+
+<style>
+  .more {
+    margin: 1rem 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  summary {
+    min-height: var(--tap);
+    padding: 0.625rem 0;
+    cursor: pointer;
+    font-weight: bold;
+  }
+</style>

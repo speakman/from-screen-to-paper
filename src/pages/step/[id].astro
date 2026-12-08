@@ -1,0 +1,20 @@
+---
+// One page per step. Steps with a demonstration get an empty stage, where the
+// demonstration is mounted.
+import { getCollection } from 'astro:content'
+import Step from '../../layouts/Step.astro'
+import { orderedSteps } from '../../lib/course'
+
+export async function getStaticPaths() {
+  const modules = (await getCollection('modules')).map((entry) => ({ id: entry.id, ...entry.data }))
+  const steps = (await getCollection('steps')).map((entry) => ({ id: entry.id, ...entry.data }))
+  const ordered = orderedSteps(modules, steps)
+  return steps.map((step) => ({ params: { id: step.id }, props: { step, modules, ordered } }))
+}
+
+const { step, modules, ordered } = Astro.props
+---
+
+<Step step={step} modules={modules} ordered={ordered}>
+  {step.demo && step.status !== 'stub' && <div slot="stage" class="stage" data-stage data-demo={step.demo.kind} />}
+</Step>

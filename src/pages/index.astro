@@ -1,14 +1,88 @@
 ---
-import { getEntry } from 'astro:content'
+// The start page: the two ways into the course and, once the learner has been
+// on a step, a link back to it.
+import { getCollection } from 'astro:content'
 import T from '../i18n/T.astro'
+import { ui } from '../i18n/ui'
 import Base from '../layouts/Base.astro'
+import { orderedSteps } from '../lib/course'
+import { href } from '../lib/url'
 
-const siteName = await getEntry('ui', 'site.name')
-if (!siteName) throw new Error('ui.yaml has no key "site.name"')
+const modules = (await getCollection('modules')).map((entry) => ({ id: entry.id, ...entry.data }))
+const steps = (await getCollection('steps')).map((entry) => ({ id: entry.id, ...entry.data }))
+const first = orderedSteps(modules, steps)[0]
+
+const siteName = await ui('site.name')
+const learn = await ui('start.learn')
+const problem = await ui('start.problem')
+const resume = await ui('start.continue')
 ---
 
-<Base title={siteName.data}>
-  <main>
-    <T as="h1" text={siteName.data} />
+<Base title={siteName}>
+  <main class="start">
+    <h1><T text={siteName} /></h1>
+    <a class="continue" data-continue data-steps={steps.map((step) => step.id).join(' ')} href={href('/')} hidden>
+      <T text={resume} />
+    </a>
+    <ul class="entrances">
+      {
+        first && (
+          <li>
+            <a href={href(`/step/${first.id}/`)}>
+              <T text={learn} />
+            </a>
+          </li>
+        )
+      }
+      <li>
+        <a href={href('/troubleshooting/')}>
+          <T text={problem} />
+        </a>
+      </li>
+    </ul>
   </main>
 </Base>
+
+<script>
+  import { learnerStore } from '../lib/store'
+  import { href } from '../lib/url'
+
+  // Shown only for a step this build still has.
+  const link = document.querySelector<HTMLAnchorElement>('a[data-continue]')
+  const lastStep = learnerStore().get().lastStep
+  if (link && lastStep && (link.dataset.steps ?? '').split(' ').includes(lastStep)) {
+    link.href = href(`/step/${lastStep}/`)
+    link.hidden = false
+  }
+</script>
+
+<style>
+  .start {
+    max-width: 40rem;
+    padding: 1rem;
+  }
+
+  .entrances {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: 0.5rem 1rem;
+    text-decoration: none;
+    background: var(--control);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+
+  .continue {
+    font-weight: bold;
+    border: 2px solid var(--text);
+  }
+</style>

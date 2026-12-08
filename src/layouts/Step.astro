@@ -1,0 +1,372 @@
+---
+// The frame of every step, in the order a learner meets it: top bar (map,
+// place in the course, language), progress through the module, title, task,
+// stage and controls, notice, text, and the bar to the previous and next step.
+// "Do first, read second". A stub step shows only its title and a note.
+import Checklist from '../components/Checklist.astro'
+import ModuleMap from '../components/ModuleMap.astro'
+import More from '../components/More.astro'
+import StepNav from '../components/StepNav.astro'
+import type { Bilingual } from '../content/schemas'
+import LangSwitch from '../i18n/LangSwitch.astro'
+import T from '../i18n/T.astro'
+import { ui } from '../i18n/ui'
+import { moduleNumber, neighbours, type ModuleEntry, type StepEntry, type StepRef } from '../lib/course'
+import { renderRich } from '../lib/rich'
+import { asset, href } from '../lib/url'
+import Base from './Base.astro'
+
+interface Props {
+  step: StepEntry
+  modules: ModuleEntry[]
+  /** Every step of the course, in order. */
+  ordered: StepRef[]
+}
+
+const { step, modules, ordered } = Astro.props
+const module = modules.find((entry) => entry.id === step.module)
+if (!module) throw new Error(`Step "${step.id}" names an unknown module "${step.module}"`)
+
+const inModule = ordered.filter((ref) => ref.module === module.id)
+const position = inModule.findIndex((ref) => ref.id === step.id) + 1
+const { previous, next } = neighbours(ordered, step.id)
+const stub = step.status === 'stub'
+
+const rich = (text: Bilingual): Bilingual => ({ sv: renderRich(text.sv, 'sv'), en: renderRich(text.en, 'en') })
+
+const siteName = await ui('site.name')
+const mapLabel = await ui('nav.map')
+const stubNote = await ui('stub.note')
+const noscriptNote = await ui('noscript.note')
+const noticeLabel = await ui('notice.label')
+const practiceLabel = await ui('practice.label')
+
+const practiceTarget = step.practice && ordered.find((ref) => ref.id === step.practice?.step)
+if (step.practice && !practiceTarget) {
+  throw new Error(`Step "${step.id}" practises an unknown step "${step.practice.step}"`)
+}
+if (step.block?.kind === 'checklist' && !step.block.ref) {
+  throw new Error(`Step "${step.id}" has a checklist block without a ref`)
+}
+
+const pageTitle = {
+  sv: `${step.title.sv} · ${siteName.sv}`,
+  en: `${step.title.en} · ${siteName.en}`,
+}
+// A slot filled conditionally by the page still counts as present, so its content decides.
+const stage = Astro.slots.has('stage') ? (await Astro.slots.render('stage')).trim() : ''
+const controls = Astro.slots.has('controls') ? (await Astro.slots.render('controls')).trim() : ''
+const hasStage = stage !== ''
+---
+
+<Base title={pageTitle}>
+  <header slot="header" class="top-bar">
+    <button type="button" class="map-button" popovertarget="module-map">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" />
+      </svg>
+      <span class="visually-hidden"><T text={mapLabel} /></span>
+    </button>
+    <p class="place">
+      {moduleNumber(module) && <span class="module-number">{moduleNumber(module)}</span>}
+      <T text={module.title} />
+      <span class="position">· {position}/{inModule.length}</span>
+    </p>
+    <LangSwitch />
+  </header>
+
+  <div class="frame">
+    <ModuleMap modules={modules} ordered={ordered} current={step.id} />
+
+    <main>
+      <p class="noscript-note">
+        <T text={noscriptNote} />
+      </p>
+
+      <article data-step={step.id} class:list={['step', { 'has-stage': hasStage }]}>
+        <ol class="dots" aria-hidden="true">
+          {inModule.map((ref) => <li data-step-ref={ref.id} class:list={{ current: ref.id === step.id }} />)}
+        </ol>
+
+        <h1><T text={step.title} /></h1>
+
+        {
+          stub ? (
+            <p class="stub-note">
+              <T text={stubNote} />
+            </p>
+          ) : (
+            <>
+              {step.task && (
+                <div class="task">
+                  <T as="div" text={rich(step.task)} rich />
+                </div>
+              )}
+              {hasStage && (
+                <div class="surround">
+                  <Fragment set:html={stage} />
+                </div>
+              )}
+              {controls && (
+                <div class="controls">
+                  <Fragment set:html={controls} />
+                </div>
+              )}
+              <div class="text">
+                {step.notice && (
+                  <div class="notice">
+                    <strong>
+                      <T text={noticeLabel} />
+                    </strong>
+                    <T as="div" text={rich(step.notice)} rich />
+                  </div>
+                )}
+                {step.body && <T as="div" text={rich(step.body)} rich />}
+                {step.practice && practiceTarget && (
+                  <div class="practice">
+                    <strong>
+                      <T text={practiceLabel} />
+                    </strong>
+                    <T as="div" text={rich(step.practice.text)} rich />
+                    <a href={href(`/step/${practiceTarget.id}/`)}>
+                      {practiceTarget.number && <span class="number">{practiceTarget.number}</span>}
+                      <T text={practiceTarget.title} />
+                    </a>
+                  </div>
+                )}
+                {step.more && <More text={step.more} />}
+                {step.block?.kind === 'checklist' && step.block.ref && <Checklist id={step.block.ref} />}
+                {step.download && (
+                  <p>
+                    <a class="download" href={asset(step.download.file)} download>
+                      <T text={step.download.label} />
+                    </a>
+                  </p>
+                )}
+              </div>
+            </>
+          )
+        }
+      </article>
+
+      <StepNav previous={previous} next={next} />
+    </main>
+  </div>
+</Base>
+
+<script>
+  import { learnerStore } from '../lib/store'
+
+  const article = document.querySelector<HTMLElement>('article[data-step]')
+  const id = article?.dataset.step
+  if (id) {
+    const store = learnerStore()
+    store.markVisited(id)
+    store.update({ lastStep: id })
+
+    // Visited steps in the map and the progress dots.
+    const visited = new Set(store.get().visited)
+    for (const element of document.querySelectorAll<HTMLElement>('[data-step-ref]')) {
+      if (!visited.has(element.dataset.stepRef ?? '')) continue
+      element.dataset.visited = ''
+      element.querySelector('.visited-label')?.removeAttribute('hidden')
+    }
+  }
+
+  // ← and → go to the previous and next step, except where the keys move a control.
+  const KEEPS_ARROWS = 'input, select, textarea, [role="slider"], [contenteditable]'
+  document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    const rel = event.key === 'ArrowLeft' ? 'prev' : event.key === 'ArrowRight' ? 'next' : undefined
+    if (!rel) return
+    if (document.activeElement?.closest(KEEPS_ARROWS)) return
+    const link = document.querySelector<HTMLAnchorElement>(`.step-nav a[rel="${rel}"]`)
+    if (link) location.assign(link.href)
+  })
+</script>
+
+<style>
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.5rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .map-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--tap);
+    min-height: var(--tap);
+  }
+
+  .place {
+    flex: 1 1 12rem;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .module-number {
+    margin-right: 0.3em;
+    font-weight: bold;
+  }
+
+  .position {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+  }
+
+  .step {
+    flex: 1;
+    width: 100%;
+    max-width: 75rem;
+    padding: 0.5rem 1rem 2rem;
+  }
+
+  /* Steps in this module: empty circle, filled circle once visited, larger ring for the current one. */
+  .dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dots li {
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 2px solid var(--text);
+    border-radius: 50%;
+  }
+
+  .dots li[data-visited] {
+    background: var(--text);
+  }
+
+  .dots li.current {
+    background: var(--text);
+    box-shadow:
+      0 0 0 2px var(--bg),
+      0 0 0 4px var(--text);
+  }
+
+  h1 {
+    margin: 0.75rem 0 0.5rem;
+    font-size: 1.6rem;
+    line-height: 1.25;
+  }
+
+  .task {
+    position: relative;
+    margin: 0.5rem 0;
+    padding-left: 1.25rem;
+    font-weight: bold;
+  }
+
+  .task :global(p) {
+    margin: 0;
+  }
+
+  /* A play-like triangle before the task: do this first. */
+  .task::before {
+    content: '';
+    position: absolute;
+    top: 0.45em;
+    left: 0;
+    border-top: 0.35em solid transparent;
+    border-bottom: 0.35em solid transparent;
+    border-left: 0.6em solid var(--text);
+  }
+
+  .surround {
+    grid-area: stage;
+    margin: 1rem 0;
+    padding: 12px;
+    background: var(--surround);
+  }
+
+  .controls {
+    grid-area: controls;
+  }
+
+  .text {
+    grid-area: text;
+  }
+
+  .step:not([data-interacted]) .notice {
+    display: none;
+  }
+
+  .notice,
+  .practice {
+    margin: 1rem 0;
+  }
+
+  .practice a,
+  .download {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: var(--tap);
+  }
+
+  .number {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 64em) {
+    .map-button {
+      display: none;
+    }
+
+    .frame {
+      grid-template-columns: 18rem minmax(0, 1fr);
+    }
+
+    /* The stage beside the text. */
+    .step.has-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-areas:
+        'dots dots'
+        'title title'
+        'task task'
+        'stage text'
+        'controls text';
+      grid-template-rows: auto auto auto auto 1fr;
+      column-gap: 2rem;
+      align-content: start;
+    }
+
+    .step.has-stage .dots {
+      grid-area: dots;
+    }
+
+    .step.has-stage h1 {
+      grid-area: title;
+    }
+
+    .step.has-stage .task {
+      grid-area: task;
+    }
+  }
+</style>
