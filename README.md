@@ -5,10 +5,29 @@ photo prints: how light and colour work, why a print can never look exactly
 like a glowing screen, and what to do so that prints from a photo lab hold no
 surprises.
 
-**Status: under construction.** Nothing is published yet.
+**Site:** <https://speakman.github.io/from-screen-to-paper/> — unfinished;
+it is published while it is being built.
 
 - Design: [`docs/superpowers/specs/2026-12-08-screen-to-paper-design.md`](docs/superpowers/specs/2026-12-08-screen-to-paper-design.md)
 - Implementation plan: [`tasks/todo.md`](tasks/todo.md) and [`tasks/module-packages.md`](tasks/module-packages.md)
 - Image credits: [`CREDITS.md`](CREDITS.md)
 
 The site is static, collects nothing, and makes no request to any third party.
+
+## Development
+
+Node 24 (see `.nvmrc`).
+
+| Command | What it does |
+|---|---|
+| `npm ci` | Installs the dependencies from the lockfile |
+| `npm run dev` | Starts the development server |
+| `npm test` | Runs the unit tests |
+| `npm run test:e2e` | Builds the site and the test fixture site, then runs the browser tests (install the browsers once with `npx playwright install`) |
+| `npm run build` | Checks the content, then builds the site into `dist/` |
+
+## Licence
+
+- Code: MIT, see [`LICENSE`](LICENSE).
+- Text and graphics: CC BY 4.0, see [`LICENSE-CONTENT.md`](LICENSE-CONTENT.md).
+- Photographs: each has its own licence, see [`CREDITS.md`](CREDITS.md).
