@@ -1,0 +1,6 @@
+claim:
+  sv: Vitt papper i vanlig inomhusbelysning har ungefär 0,4 gånger luminansen hos en vanlig skärms vita. Ett arbetsbord i kontor får omkring 470 till 580 lux, så vitt papper med reflektansen 0,88 har omkring 130 till 160 cd/m².
+  en: White paper in ordinary indoor light has about 0.4 times the luminance of a typical screen's white. An office desk receives about 470 to 580 lux, so white paper with a reflectance of 0.88 has about 130 to 160 cd/m².
+value: "0.4"
+source: https://doi.org/10.1016/j.buildenv.2020.107458
+status: to-verify
