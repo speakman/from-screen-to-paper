@@ -92,6 +92,8 @@ tests/e2e/site/           tests of real steps and pages
 
 ### Task 0: Local repository and project instructions
 
+**Status:** done — commit `a0c79bb` on `main`; branch `foundation` cut from it.
+
 **Files:**
 - Create: `.gitignore`, `README.md`, `CLAUDE.md`, `CREDITS.md`
 
@@ -109,6 +111,8 @@ Verify: `git log --oneline` shows one commit; `git status` is clean.
 # Phase 1 — Foundation
 
 ### Task 1: Project scaffold, base-path helper, test runners
+
+**Status:** done — commit `42ba11a`; reviewed, approved. As built: the fixture build also takes `PUBLIC_DIR=tests/fixtures/public`; Playwright has a project per browser for the real site and a twin named `<browser>-fixture` for the fixture site; Vitest sets `BASE_URL` through `test.env`.
 
 **Files:**
 - Create: `package.json`, `astro.config.ts`, `tsconfig.json`, `.nvmrc`, `vitest.config.ts`, `playwright.config.ts`, `src/lib/url.ts`, `src/lib/url.test.ts`, `src/pages/index.astro`, `tests/e2e/site/smoke.spec.ts`
@@ -830,7 +834,7 @@ export function createPhotoView(o: { url: string; alt: () => string; map?: Pixel
 - [ ] **Step 2:** Run locally what the workflow runs: `npm ci && npm run check:content && npm run check && npm test && npm run test:e2e`. Expected: every command exits 0.
 - [ ] **Step 3:** Commit: `ci: check and test on every push`.
 - [ ] **Step 4 — decided by the owner on 2026-12-08:** a public repository named `from-screen-to-paper` under the account `speakman` (the `gh` CLI is signed in as that account); MIT for code and CC BY 4.0 for text and graphics; and the unfinished site is public while it is built: `deploy` runs on every push to `main`, and every page shows the work-in-progress note and is hidden from search engines until `RELEASED` is set at release.
-- [ ] **Step 5 — needs the owner before the first push:** the commits carry the e-mail address of his git identity, which is a personal address and would become public. Ask whether to keep it or to use GitHub's no-reply address; if the latter, rewrite the author of the unpublished commits before pushing.
+- [ ] **Step 5 — decided by the owner on 2026-12-08:** the commits keep the e-mail address of his git identity. Nothing is rewritten before the first push.
 - [ ] **Step 6:** Check that no committed file contains a local absolute path or other personal detail (`git grep -nE '/(Users|home)/[a-z]'` prints nothing); create the repository (`gh repo create speakman/from-screen-to-paper --public --source . --remote origin`); add the licence file; set the variables (`SITE_URL=https://speakman.github.io`, `BASE_PATH=/from-screen-to-paper/`, `RELEASED=false`); enable Pages with GitHub Actions as source; add the `deploy` job as chosen; push. Verify with `gh run list` that the run is green and, if published, that the address returns 200 and shows the work-in-progress note.
 
 ---
