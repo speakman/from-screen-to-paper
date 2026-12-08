@@ -1,10 +1,10 @@
 // Chromatic adaptation with the Bradford cone-response transform.
-import { invert, mul, mulMat, type Mat3, type Vec3 } from './spaces'
+import { D50_XY, D65_XY, fromChromaticity, frozen, invert, mul, mulMat, type Mat3, type Vec3 } from './spaces'
 
 /** CIE D65 white, Y = 1. */
-export const WHITE_D65: Vec3 = [0.3127 / 0.329, 1, (1 - 0.3127 - 0.329) / 0.329]
+export const WHITE_D65: Vec3 = frozen(fromChromaticity(...D65_XY))
 /** CIE D50 white, Y = 1. */
-export const WHITE_D50: Vec3 = [0.3457 / 0.3585, 1, (1 - 0.3457 - 0.3585) / 0.3585]
+export const WHITE_D50: Vec3 = frozen(fromChromaticity(...D50_XY))
 
 const BRADFORD: Mat3 = [
   0.8951, 0.2664, -0.1614,

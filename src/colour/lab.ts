@@ -27,6 +27,8 @@ export function labToLch(lab: Vec3): Vec3 {
   const [l, a, b] = lab
   let hue = (Math.atan2(b, a) * 180) / Math.PI
   if (hue < 0) hue += 360
+  // A hue a hair below zero rounds to exactly 360 when 360 is added.
+  if (hue >= 360) hue -= 360
   return [l, Math.hypot(a, b), hue]
 }
 

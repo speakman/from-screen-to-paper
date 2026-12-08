@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { WHITE_D50, WHITE_D65 } from './adapt'
 import {
   A98_TO_XYZ,
   invert,
@@ -44,6 +45,10 @@ describe('RGB to XYZ', () => {
     expect(w[2]).toBeCloseTo(1.0891, 4)
   })
 
+  it('maps sRGB white exactly onto the exported D65 white', () => {
+    mul(SRGB_TO_XYZ, [1, 1, 1]).forEach((v, i) => expect(v).toBeCloseTo(WHITE_D65[i], 12))
+  })
+
   it('maps Display P3 and Adobe RGB white to the same D65', () => {
     const s = mul(SRGB_TO_XYZ, [1, 1, 1])
     for (const m of [P3_TO_XYZ, A98_TO_XYZ]) {
@@ -68,5 +73,20 @@ describe('luminance', () => {
   it('weights linear sRGB', () => {
     expect(luminance([1, 1, 1])).toBeCloseTo(1, 6)
     expect(luminance([0, 1, 0])).toBeCloseTo(0.7152, 6)
+  })
+})
+
+describe('exported constants', () => {
+  it('are frozen, so an in-place write throws', () => {
+    for (const m of [SRGB_TO_XYZ, XYZ_TO_SRGB, P3_TO_XYZ, XYZ_TO_P3, A98_TO_XYZ, XYZ_TO_A98]) {
+      expect(() => {
+        m[0] = 0
+      }).toThrow(TypeError)
+    }
+    for (const w of [WHITE_D65, WHITE_D50]) {
+      expect(() => {
+        w[1] = 0
+      }).toThrow(TypeError)
+    }
   })
 })

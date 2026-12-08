@@ -41,6 +41,12 @@ describe('LCh', () => {
     }
   })
 
+  it('wraps a hue a hair below zero into 0..360 rather than onto 360', () => {
+    const h = labToLch([50, 1, -1e-17])[2]
+    expect(h).toBeGreaterThanOrEqual(0)
+    expect(h).toBeLessThan(360)
+  })
+
   it('round-trips', () => {
     expectVecClose(lchToLab(labToLch([60, -20, 35])), [60, -20, 35], 12)
   })

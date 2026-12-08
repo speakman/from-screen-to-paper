@@ -37,12 +37,26 @@ export function invert(m: Mat3): Mat3 {
   ]
 }
 
+/**
+ * Freezes an exported constant so that an accidental in-place write throws
+ * instead of corrupting every caller. The declared type stays mutable so that
+ * the constant can still be passed wherever a `Vec3` or `Mat3` is expected.
+ */
+export function frozen<T extends object>(value: T): T {
+  return Object.freeze(value) as T
+}
+
 /** XYZ with Y = 1 for a chromaticity x, y. */
-function fromChromaticity(x: number, y: number): Vec3 {
+export function fromChromaticity(x: number, y: number): Vec3 {
   return [x / y, 1, (1 - x - y) / y]
 }
 
-type Xy = [number, number]
+export type Xy = [number, number]
+
+/** CIE D65 chromaticity, as used by sRGB, Display P3 and Adobe RGB. */
+export const D65_XY: Xy = frozen([0.3127, 0.329])
+/** CIE D50 chromaticity, the white of print viewing and of ICC profiles. */
+export const D50_XY: Xy = frozen([0.3457, 0.3585])
 
 /** The matrix taking linear RGB to XYZ for the given primaries and white. */
 function rgbToXyz(red: Xy, green: Xy, blue: Xy, white: Xy): Mat3 {
@@ -56,19 +70,17 @@ function rgbToXyz(red: Xy, green: Xy, blue: Xy, white: Xy): Mat3 {
   ]
 }
 
-const D65: Xy = [0.3127, 0.329]
-
 /** sRGB (IEC 61966-2-1), D65. */
-export const SRGB_TO_XYZ = rgbToXyz([0.64, 0.33], [0.3, 0.6], [0.15, 0.06], D65)
-export const XYZ_TO_SRGB = invert(SRGB_TO_XYZ)
+export const SRGB_TO_XYZ = frozen(rgbToXyz([0.64, 0.33], [0.3, 0.6], [0.15, 0.06], D65_XY))
+export const XYZ_TO_SRGB = frozen(invert(SRGB_TO_XYZ))
 
 /** Display P3: DCI-P3 primaries with a D65 white. */
-export const P3_TO_XYZ = rgbToXyz([0.68, 0.32], [0.265, 0.69], [0.15, 0.06], D65)
-export const XYZ_TO_P3 = invert(P3_TO_XYZ)
+export const P3_TO_XYZ = frozen(rgbToXyz([0.68, 0.32], [0.265, 0.69], [0.15, 0.06], D65_XY))
+export const XYZ_TO_P3 = frozen(invert(P3_TO_XYZ))
 
 /** Adobe RGB (1998), D65. */
-export const A98_TO_XYZ = rgbToXyz([0.64, 0.33], [0.21, 0.71], [0.15, 0.06], D65)
-export const XYZ_TO_A98 = invert(A98_TO_XYZ)
+export const A98_TO_XYZ = frozen(rgbToXyz([0.64, 0.33], [0.21, 0.71], [0.15, 0.06], D65_XY))
+export const XYZ_TO_A98 = frozen(invert(A98_TO_XYZ))
 
 /** Relative luminance of linear sRGB, with the Rec. 709 weights. */
 export function luminance(linearSrgb: Vec3): number {
