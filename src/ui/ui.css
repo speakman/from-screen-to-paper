@@ -12,6 +12,16 @@
   --tap: 44px;
   /* Keeps native controls in their light appearance in every browser. */
   color-scheme: light;
+  /* The parts browsers draw in their own accent colour (range thumb and track, checked
+     boxes, progress), the scrollbars and the tap flash stay grey. */
+  accent-color: var(--text);
+  scrollbar-color: var(--surround) var(--bg);
+  -webkit-tap-highlight-color: rgb(26 26 26 / 0.15);
+}
+
+::selection {
+  background: var(--line);
+  color: var(--text);
 }
 
 *,
@@ -78,6 +88,34 @@ dialog,
 :focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;
+}
+
+/* The first stop for the keyboard on every page; shown only while focused. */
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 1rem;
+  background: var(--control);
+  border: 2px solid var(--text);
+  border-radius: 4px;
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#main:focus {
+  outline: none;
 }
 
 /* Read by screen readers, not shown. */

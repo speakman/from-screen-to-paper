@@ -16,8 +16,9 @@ const label = await ui('nav.steps')
 const previousLabel = await ui('nav.previous')
 const nextTo = await ui('nav.next-to')
 const nextLabel = next && {
-  sv: nextTo.sv.replace('{title}', next.title.sv),
-  en: nextTo.en.replace('{title}', next.title.en),
+  // A replacer function, so that `$&` or `$1` in a title stay literal.
+  sv: nextTo.sv.replace('{title}', () => next.title.sv),
+  en: nextTo.en.replace('{title}', () => next.title.en),
 }
 ---
 

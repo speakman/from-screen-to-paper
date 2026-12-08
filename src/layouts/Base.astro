@@ -6,6 +6,7 @@ import type { Bilingual } from '../content/schemas'
 import LangSwitch from '../i18n/LangSwitch.astro'
 import T from '../i18n/T.astro'
 import { ui } from '../i18n/ui'
+import { isReleased } from '../lib/release'
 import { STORAGE_KEY } from '../lib/store'
 import '../ui/ui.css'
 
@@ -16,8 +17,9 @@ interface Props {
 const { title } = Astro.props
 // Only a build with RELEASED=true is the finished course; any other build is marked
 // as work in progress and kept out of search engines.
-const released = process.env.RELEASED === 'true'
+const released = isReleased(process.env.RELEASED)
 const wipNote = await ui('work-in-progress.note')
+const skip = await ui('nav.skip')
 // `<title>` comes before the head script, so that the title the script sets is not overwritten.
 ---
 
@@ -68,9 +70,16 @@ const wipNote = await ui('work-in-progress.note')
 
       // The head script chose the language; this sets what depends on it, such as labels.
       applyLang(getLang())
+
+      // Moves focus to the main content (`<main id="main" tabindex="-1">` on every page),
+      // which a fragment link alone does not do in every browser.
+      document.querySelector('.skip-link')?.addEventListener('click', () => {
+        document.getElementById('main')?.focus()
+      })
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main"><T text={skip} /></a>
     <slot name="header">
       <header class="site-header">
         <LangSwitch />

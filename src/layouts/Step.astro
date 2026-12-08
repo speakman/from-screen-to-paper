@@ -78,7 +78,7 @@ const hasStage = stage !== ''
   <div class="frame">
     <ModuleMap modules={modules} ordered={ordered} current={step.id} />
 
-    <main>
+    <main id="main" tabindex="-1">
       <p class="noscript-note">
         <T text={noscriptNote} />
       </p>
@@ -174,12 +174,27 @@ const hasStage = stage !== ''
   }
 
   // ← and → go to the previous and next step, except where the keys move a control.
-  const KEEPS_ARROWS = 'input, select, textarea, [role="slider"], [contenteditable]'
+  // The event path also covers a control inside a shadow root.
+  const KEEPS_ARROWS = [
+    'input',
+    'select',
+    'textarea',
+    '[contenteditable]',
+    '[role="slider"]',
+    '[role="spinbutton"]',
+    '[role="radiogroup"]',
+    '[role="tablist"]',
+    '[role="listbox"]',
+    '[role="menu"]',
+    '[role="grid"]',
+    '[role="tree"]',
+    '[role="toolbar"]',
+  ].join(', ')
   document.addEventListener('keydown', (event) => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     const rel = event.key === 'ArrowLeft' ? 'prev' : event.key === 'ArrowRight' ? 'next' : undefined
     if (!rel) return
-    if (document.activeElement?.closest(KEEPS_ARROWS)) return
+    if (event.composedPath().some((target) => target instanceof Element && target.matches(KEEPS_ARROWS))) return
     const link = document.querySelector<HTMLAnchorElement>(`.step-nav a[rel="${rel}"]`)
     if (link) location.assign(link.href)
   })

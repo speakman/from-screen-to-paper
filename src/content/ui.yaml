@@ -82,3 +82,6 @@ checklist.label:
 nav.close:
   sv: Stäng
   en: Close
+nav.skip:
+  sv: Hoppa till innehållet
+  en: Skip to the content

@@ -47,11 +47,37 @@ test.describe('moving between steps', () => {
     expect(errors).toEqual([])
   })
 
+  test('Next from one names two, a stub, which still leads on to three', async ({ page }) => {
+    await page.goto(step('one'))
+    await expect(nextLink(page)).toContainText(titles.two!)
+    await nextLink(page).click()
+    await expect(page).toHaveURL(new RegExp(`${base}step/two/$`))
+    await expect(nextLink(page)).toContainText(titles.three!)
+  })
+
   test('ArrowRight and ArrowLeft on the page go to the next and previous step', async ({ page }) => {
     await page.goto(step('one'))
     await page.locator('body').press('ArrowRight')
     await expect(page).toHaveURL(new RegExp(`${base}step/two/$`))
     await page.locator('body').press('ArrowLeft')
+    await expect(page).toHaveURL(new RegExp(`${base}step/one/$`))
+  })
+
+  test('arrow keys inside a toolbar, also in a shadow root, stay with it', async ({ page }) => {
+    await page.goto(step('one'))
+    await page.evaluate(() => {
+      const host = document.createElement('div')
+      const toolbar = document.createElement('div')
+      toolbar.setAttribute('role', 'toolbar')
+      const button = document.createElement('button')
+      button.id = 'shadow-button'
+      toolbar.append(button)
+      host.attachShadow({ mode: 'open' }).append(toolbar)
+      document.querySelector('article')!.append(host)
+      button.focus()
+    })
+    await page.keyboard.press('ArrowRight')
+    await page.waitForTimeout(300)
     await expect(page).toHaveURL(new RegExp(`${base}step/one/$`))
   })
 
@@ -91,6 +117,11 @@ test.describe('the module map', () => {
     await button.focus()
     await page.keyboard.press('Enter')
     await expect(map).toBeVisible()
+    await page.keyboard.press('Tab')
+    await expect(map.getByRole('button', { name: ui['nav.close']!.sv })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(map).toBeHidden()
+    await expect(button).toBeFocused()
   })
 
   test('is a sidebar on a wide window', async ({ page }) => {
@@ -132,22 +163,52 @@ test.describe('the layout', () => {
     })
   }
 
-  test('is grey, never pure white, with the map open as well', async ({ page }) => {
-    for (const path of ['./', ...order.map(step)]) {
-      await page.goto(path)
-      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(238, 238, 238)')
-      if (path !== './' && (page.viewportSize()?.width ?? 0) < 1024) {
-        await page.getByRole('button', { name: ui['nav.map']!.sv }).click()
+  for (const width of [390, 1280]) {
+    test(`uses only greys and never pure white at ${width} px, with the map and every details open`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      for (const path of ['./', ...order.map(step)]) {
+        await page.goto(path)
+        await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(238, 238, 238)')
+        await expect(page.locator('html')).toHaveCSS('accent-color', 'rgb(26, 26, 26)')
+        const withMap = path !== './' && width < 1024
+        if (withMap) await page.getByRole('button', { name: ui['nav.map']!.sv }).click()
+        await page.locator('details').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)))
+        const problems = await page.evaluate((withMap) => {
+          const properties = [
+            'background-color',
+            'color',
+            'border-top-color',
+            'border-right-color',
+            'border-bottom-color',
+            'border-left-color',
+            'outline-color',
+          ]
+          const found: string[] = []
+          const check = (label: string, style: CSSStyleDeclaration) => {
+            for (const property of properties) {
+              const value = style.getPropertyValue(property)
+              const match = /^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/.exec(value)
+              if (!match) {
+                found.push(`${label} ${property}: ${value}`)
+                continue
+              }
+              const [, r, g, b, alpha] = match
+              const opaqueWhite = r === '255' && g === '255' && b === '255' && (alpha === undefined || alpha === '1')
+              if (r !== g || g !== b || (property === 'background-color' && opaqueWhite)) {
+                found.push(`${label} ${property}: ${value}`)
+              }
+            }
+          }
+          for (const element of document.querySelectorAll('*')) {
+            check(element.outerHTML.slice(0, 60), getComputedStyle(element))
+          }
+          if (withMap) check('#module-map::backdrop', getComputedStyle(document.getElementById('module-map')!, '::backdrop'))
+          return found
+        }, withMap)
+        expect(problems, path).toEqual([])
       }
-      await page.locator('details').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)))
-      const white = await page.evaluate(() =>
-        [...document.querySelectorAll('*')]
-          .filter((element) => getComputedStyle(element).backgroundColor === 'rgb(255, 255, 255)')
-          .map((element) => element.outerHTML.slice(0, 80)),
-      )
-      expect(white, path).toEqual([])
-    }
-  })
+    })
+  }
 })
 
 test.describe('content', () => {
@@ -171,6 +232,15 @@ test.describe('content', () => {
     expect(path).toBe(`${base}downloads/reference.txt`)
     const response = await page.request.get(path!)
     expect(response.status()).toBe(200)
+  })
+
+  test('a stub shows its title and the stub note, and nothing of its draft content', async ({ page }) => {
+    await page.goto(step('two'))
+    await expect(page.locator('article h1')).toContainText(titles.two!)
+    await expect(page.getByText(ui['stub.note']!.sv)).toBeVisible()
+    await expect(page.locator('article .task, article .surround, article .text, [data-stage]')).toHaveCount(0)
+    await nextLink(page).click()
+    await expect(page).toHaveURL(new RegExp(`${base}step/three/$`))
   })
 
   test('the notice stays hidden until the step has been used', async ({ page }) => {
@@ -204,7 +274,24 @@ test.describe('without JavaScript', () => {
 
 test('with JavaScript the note about JavaScript is hidden', async ({ page }) => {
   await page.goto(step('one'))
-  await expect(page.getByText(ui['noscript.note']!.sv)).toBeHidden()
+  const note = page.getByText(ui['noscript.note']!.sv)
+  await expect(note).toHaveCount(1)
+  await expect(note).toBeHidden()
+})
+
+test.describe('the skip link', () => {
+  for (const path of ['./', step('one')]) {
+    test(`is the first Tab stop on ${path} and moves focus to the main content`, async ({ page, browserName }) => {
+      await page.goto(path)
+      // WebKit moves to links with Tab only together with Alt, as Safari does by default.
+      await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
+      const skip = page.getByRole('link', { name: ui['nav.skip']!.sv })
+      await expect(skip).toBeFocused()
+      await expect(skip).toBeVisible()
+      await page.keyboard.press('Enter')
+      await expect(page.locator('#main')).toBeFocused()
+    })
+  }
 })
 
 test.describe('the start page', () => {
