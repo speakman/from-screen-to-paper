@@ -1,22 +1,32 @@
 // The `<demo-host>` element: loads the one demonstration a step needs, on
-// demand, mounts it once and calls its `redraw()` after a language change and a
-// resize. The page renders the host inside the stage:
+// demand, mounts it once and keeps it in step with the page: a language change
+// refreshes the controls it made through its environment and then calls its
+// `redraw()`; a resize calls `redraw()`. The page renders the host inside the
+// stage and an empty controls area under it:
 //
 //   <demo-host data-kind="probe">
 //     <script type="application/json">{ "params": …, "messages": … }</script>
 //     <p data-demo-failed hidden>…the failure text in both languages…</p>
 //   </demo-host>
+//   …
+//   <div data-demo-controls></div>
 //
-// When the demonstration cannot start, the failure text is shown and the error is logged.
-import { getLang, onLangChange } from '../i18n/lang'
+// When the demonstration cannot start, or its `mount` or `redraw` throws, the
+// error is logged once, everything it built is removed and the failure text is shown.
+import { getLang, onLangChange, type Lang } from '../i18n/lang'
 import { learnerStore } from '../lib/store'
 import { asset } from '../lib/url'
+import { createReadout } from '../ui/readout'
+import { createReset } from '../ui/reset'
+import { createSegmented } from '../ui/segmented'
+import { createSlider } from '../ui/slider'
 import type { Demo, DemoEnv } from './types'
 
 type Loader = () => Promise<{ default: Demo<any> }>
 type Messages = Record<string, { sv: string; en: string }>
 
 const PLACEHOLDER = /\{([^{}\s]+)\}/g
+const LOCALES: Record<Lang, string> = { sv: 'sv-SE', en: 'en-GB' }
 
 /** The kind of a demonstration from its path relative to this folder: `./room-light/demo.ts` → `room-light`. */
 export function kindOf(globKey: string): string {
@@ -64,22 +74,47 @@ function onResize(element: HTMLElement, cb: () => void, signal: AbortSignal): vo
   })
 }
 
-function createEnv(host: HTMLElement, kind: string, messages: Messages, live: HTMLElement, signal: AbortSignal): DemoEnv {
+interface Parts {
+  host: HTMLElement
+  stage: HTMLElement
+  controls: HTMLElement
+  live: HTMLElement
+}
+
+function createEnv(
+  parts: Parts,
+  kind: string,
+  messages: Messages,
+  signal: AbortSignal,
+  controls: { refresh(): void }[],
+): DemoEnv {
+  const { host, live } = parts
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const store = learnerStore()
+  const kept = <C extends { refresh(): void }>(control: C): C => {
+    controls.push(control)
+    return control
+  }
   return {
+    slider: (options) => kept(createSlider(options)),
+    segmented: (options) => kept(createSegmented(options)),
+    readout: (label) => kept(createReadout(label)),
+    reset: (label, onReset) => kept(createReset(label, onReset)),
     get lang() {
       return getLang()
     },
     t(key, vars) {
       if (!Object.hasOwn(messages, key)) throw new Error(`Demonstration "${kind}" has no message "${key}"`)
-      return messages[key]![getLang()].replace(PLACEHOLDER, (whole, name: string) =>
-        vars && Object.hasOwn(vars, name) ? String(vars[name]) : whole,
-      )
+      return messages[key]![getLang()].replace(PLACEHOLDER, (_, name: string) => {
+        if (!vars || !Object.hasOwn(vars, name)) {
+          throw new Error(`Demonstration "${kind}" gave no value for "{${name}}" in message "${key}"`)
+        }
+        return String(vars[name])
+      })
     },
     format(n, digits) {
-      const text = digits === undefined ? String(n) : n.toFixed(digits)
-      return getLang() === 'sv' ? text.replace('.', ',') : text
+      const decimals = digits === undefined ? { maximumFractionDigits: 3 } : { minimumFractionDigits: digits, maximumFractionDigits: digits }
+      return new Intl.NumberFormat(LOCALES[getLang()], { notation: 'standard', ...decimals }).format(n)
     },
     get reducedMotion() {
       return motion.matches
@@ -100,33 +135,66 @@ function createEnv(host: HTMLElement, kind: string, messages: Messages, live: HT
   }
 }
 
-async function start(host: HTMLElement, loaders: Record<string, Loader>, signal: AbortSignal): Promise<void> {
+async function start(host: HTMLElement, loaders: Record<string, Loader>, hostSignal: AbortSignal): Promise<void> {
   const kind = host.dataset.kind ?? ''
-  let root: HTMLElement | undefined
+  // Stops this demonstration's listeners when the host leaves the page or the demonstration fails.
+  const run = new AbortController()
+  hostSignal.addEventListener('abort', () => run.abort(), { signal: run.signal })
+  let parts: Parts | undefined
+
+  const fail = (error: unknown): void => {
+    run.abort()
+    if (parts) {
+      parts.stage.remove()
+      parts.live.remove()
+      parts.controls.replaceChildren()
+      host.closest('.surround')?.removeAttribute('data-simulated')
+    }
+    console.error(`Demonstration "${kind}" failed:`, error)
+    host.querySelector('[data-demo-failed]')?.removeAttribute('hidden')
+  }
+
   try {
-    // A parser that builds the host in one go (as `innerHTML` does) connects it
-    // before appending its children; they are in place one microtask later.
+    // In the unit tests' DOM, `innerHTML` connects the host before appending
+    // its children; they are in place one microtask later. A browser's parser
+    // has appended them before the page's module script defines the element.
     await Promise.resolve()
     const { params, messages } = readData(host)
+    const controls = host.closest('[data-step]')?.querySelector<HTMLElement>('[data-demo-controls]')
+    if (!controls) throw new Error('the page has no controls area for the demonstration')
     const load = Object.hasOwn(loaders, kind) ? loaders[kind] : undefined
     if (!load) throw new Error('no demonstration of this kind exists')
     const demo = (await load()).default
-    if (signal.aborted) return
+    if (run.signal.aborted) return
 
-    root = document.createElement('div')
-    root.className = 'demo-root'
+    const stage = document.createElement('div')
+    stage.className = 'demo-stage'
     const live = document.createElement('p')
     live.className = 'visually-hidden'
     live.setAttribute('aria-live', 'polite')
-    host.append(root, live)
+    host.append(stage, live)
+    parts = { host, stage, controls, live }
 
-    const { redraw } = demo.mount(root, params, createEnv(host, kind, messages, live, signal))
-    onLangChange(() => redraw(), signal)
-    onResize(host, redraw, signal)
+    const made: { refresh(): void }[] = []
+    const { redraw } = demo.mount({ stage, controls }, params, createEnv(parts, kind, messages, run.signal, made))
+
+    const guarded = (update: () => void) => () => {
+      try {
+        update()
+      } catch (error) {
+        fail(error)
+      }
+    }
+    onLangChange(
+      guarded(() => {
+        for (const control of made) control.refresh()
+        redraw()
+      }),
+      run.signal,
+    )
+    onResize(host, guarded(redraw), run.signal)
   } catch (error) {
-    root?.remove()
-    console.error(`Demonstration "${kind}" could not start:`, error)
-    host.querySelector('[data-demo-failed]')?.removeAttribute('hidden')
+    fail(error)
   }
 }
 

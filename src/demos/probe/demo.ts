@@ -1,17 +1,15 @@
 // A minimal demonstration, used by the fixture site: a slider, a readout of its
-// value in percent, and a choice between a plain and a simulated view.
-import { createReadout } from '../../ui/readout'
-import { createSegmented } from '../../ui/segmented'
-import { createSlider } from '../../ui/slider'
+// value in percent, and a choice between a plain and a simulated view. It has
+// no picture, so its stage stays empty.
 import type { Demo } from '../types'
 import type { ProbeParams } from './meta'
 
 const probe: Demo<ProbeParams> = {
-  mount(root, params, env) {
+  mount({ controls }, params, env) {
     const percent = (v: number): string => env.t('value', { n: env.format(v * 100, 0) })
 
-    const readout = createReadout(() => env.t('slider'))
-    const slider = createSlider({
+    const readout = env.readout(() => env.t('slider'))
+    const slider = env.slider({
       min: 0,
       max: 1,
       step: 0.01,
@@ -23,7 +21,7 @@ const probe: Demo<ProbeParams> = {
       onInput: () => env.interacted(),
       onCommit: (v) => readout.set(percent(v)),
     })
-    const view = createSegmented({
+    const view = env.segmented({
       options: [
         { id: 'plain', label: () => env.t('view.plain') },
         { id: 'simulated', label: () => env.t('view.simulated') },
@@ -37,13 +35,10 @@ const probe: Demo<ProbeParams> = {
     })
 
     readout.set(percent(slider.value))
-    root.append(slider.el, readout.el, view.el)
+    controls.append(slider.el, readout.el, view.el)
 
     return {
       redraw() {
-        slider.refresh()
-        view.refresh()
-        readout.refresh()
         readout.set(percent(slider.value))
       },
     }

@@ -3,18 +3,19 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { parse } from 'yaml'
 import { setLang } from '../i18n/lang'
 import { defineHost, kindOf } from './host'
-import type { Demo, DemoEnv } from './types'
+import type { Demo, DemoEnv, DemoParts } from './types'
 
 const ui = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Record<string, { sv: string; en: string }>
 const failedText = ui['demo.failed']!
 
-// A fake demonstration that records what the host gives it.
-let mounted: { root: HTMLElement; params: unknown; env: DemoEnv } | undefined
+// A fake demonstration that records what the host gives it; a test may replace `mount`'s behaviour.
+let mounted: { parts: DemoParts; params: unknown; env: DemoEnv } | undefined
 const redraw = vi.fn()
-const mount = vi.fn((root: HTMLElement, params: unknown, env: DemoEnv) => {
-  mounted = { root, params, env }
+const record = (parts: DemoParts, params: unknown, env: DemoEnv) => {
+  mounted = { parts, params, env }
   return { redraw }
-})
+}
+const mount = vi.fn(record)
 const fake: Demo<unknown> = { mount }
 
 const messages = {
@@ -22,7 +23,7 @@ const messages = {
   count: { sv: '{n} stycken', en: '{n} items' },
 }
 
-/** A step page as the site renders it: the step, the stage on its surround, and the host. */
+/** A step page as the site renders it: the step, the stage on its surround with the host, and the controls area. */
 function page(kind: string, data: unknown = { params: { start: 0.25 }, messages }): HTMLElement {
   document.body.innerHTML = `
     <article data-step="one">
@@ -35,9 +36,13 @@ function page(kind: string, data: unknown = { params: { start: 0.25 }, messages 
           </demo-host>
         </div>
       </div>
+      <div class="controls"><div data-demo-controls></div></div>
     </article>`
   return document.querySelector('demo-host')!
 }
+
+const controlsArea = () => document.querySelector<HTMLElement>('[data-demo-controls]')!
+const failure = () => document.querySelector<HTMLElement>('[data-demo-failed]')!
 
 async function mountedEnv(): Promise<DemoEnv> {
   page('fake')
@@ -55,13 +60,15 @@ beforeAll(() => {
 beforeEach(() => {
   document.documentElement.lang = 'sv'
   mounted = undefined
-  mount.mockClear()
-  redraw.mockClear()
+  mount.mockReset()
+  mount.mockImplementation(record)
+  redraw.mockReset()
 })
 
 afterEach(() => {
   document.body.innerHTML = ''
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 describe('kindOf', () => {
@@ -71,11 +78,12 @@ describe('kindOf', () => {
 })
 
 describe('<demo-host>', () => {
-  it('mounts once with the parsed params and messages', async () => {
+  it('mounts once with the parsed params and messages, a stage in the host and the controls area', async () => {
     const host = page('fake')
     await vi.waitFor(() => expect(mount).toHaveBeenCalledTimes(1))
     expect(mounted!.params).toEqual({ start: 0.25 })
-    expect(host.contains(mounted!.root)).toBe(true)
+    expect(host.contains(mounted!.parts.stage)).toBe(true)
+    expect(mounted!.parts.controls).toBe(controlsArea())
     expect(mounted!.env.t('title')).toBe('Titel')
   })
 
@@ -85,6 +93,32 @@ describe('<demo-host>', () => {
     setLang('en')
     expect(redraw).toHaveBeenCalledTimes(before + 1)
     expect(mount).toHaveBeenCalledTimes(1)
+  })
+
+  it('refreshes the controls made through env on a language change, before redraw', async () => {
+    const env = await mountedEnv()
+    const slider = env.slider({
+      min: 0,
+      max: 1,
+      step: 0.1,
+      value: 0.5,
+      label: () => env.t('title'),
+      decrease: () => env.t('title'),
+      increase: () => env.t('title'),
+      onInput() {},
+    })
+    const view = env.segmented({ options: [{ id: 'a', label: () => env.t('title') }], value: 'a', label: () => env.t('title'), onChange() {} })
+    const readout = env.readout(() => env.t('title'))
+    const reset = env.reset(() => env.t('title'), () => {})
+    const input = slider.el.querySelector('input')!
+    const seen: string[] = []
+    redraw.mockImplementation(() =>
+      seen.push(
+        [input.getAttribute('aria-label'), view.el.getAttribute('aria-label'), readout.el.textContent, reset.el.textContent].join('|'),
+      ),
+    )
+    setLang('en')
+    expect(seen).toEqual(['Title|Title|Title |Title'])
   })
 
   it('aborts env.signal when the element is removed', async () => {
@@ -120,11 +154,25 @@ describe('<demo-host>', () => {
     expect(() => env.t('nope')).toThrow(/nope/)
   })
 
-  it('formats with a decimal comma in Swedish and a point in English', async () => {
+  it('throws, naming the kind, the key and the placeholder, for a placeholder without a value', async () => {
+    const env = await mountedEnv()
+    for (const vars of [undefined, { m: 1 }]) {
+      expect(() => env.t('count', vars)).toThrow(/fake/)
+      expect(() => env.t('count', vars)).toThrow(/count/)
+      expect(() => env.t('count', vars)).toThrow(/\{n\}/)
+    }
+  })
+
+  it('formats in the notation of the current language', async () => {
     const env = await mountedEnv()
     expect(env.format(0.5, 1)).toBe('0,5')
+    expect(env.format(2, 2)).toBe('2,00')
+    expect(env.format(1 / 3)).toBe('0,333')
+    expect(env.format(1e21)).not.toMatch(/e/i)
     document.documentElement.lang = 'en'
     expect(env.format(0.5, 1)).toBe('0.5')
+    expect(env.format(1 / 3)).toBe('0.333')
+    expect(env.format(1e-7)).toBe('0')
   })
 
   it('marks the step as used on the first interaction only', async () => {
@@ -169,13 +217,99 @@ describe('<demo-host>', () => {
   for (const kind of ['missing', 'broken']) {
     it(`shows the failure text and logs the error once for ${kind === 'missing' ? 'an unknown kind' : 'a loader that rejects'}`, async () => {
       const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-      const host = page(kind)
-      const failed = host.querySelector<HTMLElement>('[data-demo-failed]')!
-      await vi.waitFor(() => expect(failed.hidden).toBe(false))
-      expect(failed.textContent).toContain(failedText.sv)
-      expect(failed.textContent).toContain(failedText.en)
+      page(kind)
+      await vi.waitFor(() => expect(failure().hidden).toBe(false))
+      expect(failure().textContent).toContain(failedText.sv)
+      expect(failure().textContent).toContain(failedText.en)
       expect(error).toHaveBeenCalledTimes(1)
-      expect(String(error.mock.calls[0])).toContain(kind === 'missing' ? 'missing' : 'network down')
+      expect(String(error.mock.calls[0])).toContain(kind)
+      expect(String(error.mock.calls[0])).toContain(kind === 'missing' ? 'no demonstration of this kind' : 'network down')
     })
   }
+
+  it('leaves nothing behind when mount throws', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    let env: DemoEnv | undefined
+    const onLangChangeListener = vi.fn()
+    mount.mockImplementation((parts, _params, given) => {
+      env = given
+      parts.stage.append(document.createElement('canvas'))
+      parts.controls.append(given.slider({ min: 0, max: 1, step: 1, value: 0, label: () => 'L', decrease: () => '-', increase: () => '+', onInput() {} }).el)
+      given.setSimulation(true)
+      document.addEventListener('langchange', onLangChangeListener, { signal: given.signal })
+      throw new Error('mount broke')
+    })
+    const host = page('fake')
+    await vi.waitFor(() => expect(failure().hidden).toBe(false))
+    expect(host.querySelector('canvas, .demo-stage, [aria-live]')).toBeNull()
+    expect(controlsArea().childElementCount).toBe(0)
+    expect(document.querySelector('.surround')!.hasAttribute('data-simulated')).toBe(false)
+    expect(env!.signal.aborted).toBe(true)
+    setLang('en')
+    expect(onLangChangeListener).not.toHaveBeenCalled()
+    expect(error).toHaveBeenCalledTimes(1)
+    expect(String(error.mock.calls[0])).toContain('fake')
+    expect(String(error.mock.calls[0])).toContain('mount broke')
+  })
+
+  it('stops the demonstration when redraw throws, logging once', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const env = await mountedEnv()
+    redraw.mockImplementation(() => {
+      throw new Error('redraw broke')
+    })
+    setLang('en')
+    setLang('sv')
+    expect(redraw).toHaveBeenCalledTimes(1)
+    expect(error).toHaveBeenCalledTimes(1)
+    expect(String(error.mock.calls[0])).toContain('fake')
+    expect(String(error.mock.calls[0])).toContain('redraw broke')
+    expect(failure().hidden).toBe(false)
+    expect(document.querySelector('demo-host .demo-stage')).toBeNull()
+    expect(env.signal.aborted).toBe(true)
+  })
+
+  describe('on a resize', () => {
+    let observe: (width: number) => void
+    let frames: FrameRequestCallback[]
+
+    beforeEach(() => {
+      frames = []
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: ResizeObserverCallback) {
+            observe = (width) => callback([{ contentRect: { width } } as ResizeObserverEntry], this as unknown as ResizeObserver)
+          }
+          observe() {}
+          disconnect() {}
+        },
+      )
+      vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb))
+      vi.stubGlobal('cancelAnimationFrame', () => {})
+    })
+
+    const runFrames = () => frames.splice(0).forEach((cb) => cb(0))
+
+    it('redraws once per frame after the width changes, and not for an unchanged width', async () => {
+      await mountedEnv()
+      observe(300) // the size it was mounted at
+      runFrames()
+      expect(redraw).not.toHaveBeenCalled()
+
+      observe(400)
+      observe(500)
+      runFrames()
+      expect(redraw).toHaveBeenCalledTimes(1)
+
+      observe(500)
+      runFrames()
+      expect(redraw).toHaveBeenCalledTimes(1)
+
+      observe(320)
+      runFrames()
+      expect(redraw).toHaveBeenCalledTimes(2)
+      expect(mount).toHaveBeenCalledTimes(1)
+    })
+  })
 })
