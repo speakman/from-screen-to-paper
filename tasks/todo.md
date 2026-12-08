@@ -359,6 +359,8 @@ Plus: `countWords('Ett [[paper-white|vitt papper]] här')` is `4`; `termIds` of 
 
 ### Task 5: Learner state
 
+**Status:** done — commits `aac6bb1`, `de60486`; reviewed, approved. As built: when stored state cannot be read, or saving fails, one warning naming the storage key is written to the developer console, without any stored value.
+
 **Files:**
 - Create: `src/lib/store.ts`, `src/lib/store.test.ts`
 
