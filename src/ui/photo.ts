@@ -85,13 +85,26 @@ export function drawPhoto(ctx: CanvasRenderingContext2D, photo: Photo, map?: Pix
   return { overRange }
 }
 
+/** How far one press of an arrow key moves the picking marker: 2 % of the picture's width or height. */
+const PICK_STEP = 0.02
+
+let count = 0
+
 /**
  * A photograph on a canvas that fills its container's width. `setMap(map, false)`
  * draws the 480 px copy, for every event of a drag; `setMap(map, true)` draws
  * the full file, once the value is settled. `onDraw` receives the result of
- * every draw: the first after the load and one per `setMap`. `onPick` receives the tapped pixel of the full file, its column and
- * row and its encoded values on 0..1. A failed load replaces the canvas with
- * `failedText()`, logs the error and ignores later maps.
+ * every draw: the first after the load and one per `setMap`.
+ *
+ * With `onPick` (which needs `pickLabel`, the name of the picking control), a
+ * layer over the picture is one tab stop. A marker shows the point to pick,
+ * starting at the centre: a tap moves it there and picks, the arrow keys move
+ * it by 2 % of the picture's width or height, and Enter or Space picks.
+ * `onPick` receives the pixel of the full file under the point, its column and
+ * row and its encoded values on 0..1.
+ *
+ * A failed load replaces the picture with `failedText()`, logs the error and
+ * ignores later maps.
  */
 export function createPhotoView(o: {
   url: string
@@ -99,11 +112,14 @@ export function createPhotoView(o: {
   map?: PixelMap
   onDraw?(result: { overRange: boolean }): void
   onPick?(x: number, y: number, rgb: Vec3): void
+  pickLabel?: Text
   failedText: Text
 }): { el: HTMLElement; setMap(map: PixelMap | undefined, settled: boolean): void; refresh(): void } {
+  if (o.onPick && !o.pickLabel) throw new Error('createPhotoView: onPick needs a pickLabel')
   const el = document.createElement('div')
   el.className = 'photo-view'
   const canvas = document.createElement('canvas')
+  canvas.id = `photo-${++count}`
   canvas.setAttribute('role', 'img')
   el.append(canvas)
 
@@ -125,22 +141,13 @@ export function createPhotoView(o: {
     o.onDraw?.(result)
   }
 
+  let pickControl: HTMLElement | undefined
+  if (o.onPick) pickControl = createPicker(el, canvas, o.onPick, () => photos?.full)
+
   const refresh = (): void => {
     canvas.setAttribute('aria-label', o.alt())
+    if (pickControl) pickControl.setAttribute('aria-label', o.pickLabel!())
     if (failed) failed.textContent = o.failedText()
-  }
-
-  if (o.onPick) {
-    const onPick = o.onPick
-    canvas.addEventListener('click', (event) => {
-      if (!photos) return
-      const { full } = photos
-      const rect = canvas.getBoundingClientRect()
-      const x = Math.min(full.width - 1, Math.max(0, Math.floor(((event.clientX - rect.left) / rect.width) * full.width)))
-      const y = Math.min(full.height - 1, Math.max(0, Math.floor(((event.clientY - rect.top) / rect.height) * full.height)))
-      const i = (y * full.width + x) * 4
-      onPick(x, y, [full.encoded[i]! / 255, full.encoded[i + 1]! / 255, full.encoded[i + 2]! / 255])
-    })
   }
 
   refresh()
@@ -156,7 +163,7 @@ export function createPhotoView(o: {
       console.error(error)
       failed = document.createElement('p')
       failed.className = 'photo-failed'
-      canvas.replaceWith(failed)
+      el.replaceChildren(failed)
       refresh()
     },
   )
@@ -170,4 +177,68 @@ export function createPhotoView(o: {
     },
     refresh,
   }
+}
+
+/**
+ * The picking layer over `canvas`: a focusable element with the marker inside.
+ * It is an application region, so that a screen reader in browse mode hands it
+ * the arrow keys, and it is described by the picture's alt text.
+ */
+function createPicker(
+  el: HTMLElement,
+  canvas: HTMLCanvasElement,
+  onPick: (x: number, y: number, rgb: Vec3) => void,
+  full: () => Photo | undefined,
+): HTMLElement {
+  const control = document.createElement('div')
+  control.className = 'photo-pick'
+  control.tabIndex = 0
+  control.setAttribute('role', 'application')
+  control.setAttribute('aria-describedby', canvas.id)
+  const marker = document.createElement('div')
+  marker.className = 'photo-marker'
+  control.append(marker)
+  el.append(control)
+
+  // The marker's place as a share of the picture's width and height.
+  let at = { x: 0.5, y: 0.5 }
+  const clamp = (v: number) => Math.min(1, Math.max(0, Math.round(v * 1e6) / 1e6))
+  const moveTo = (x: number, y: number): void => {
+    at = { x: clamp(x), y: clamp(y) }
+    marker.style.left = `${at.x * 100}%`
+    marker.style.top = `${at.y * 100}%`
+  }
+  const pick = (): void => {
+    const photo = full()
+    if (!photo) return
+    const x = Math.min(photo.width - 1, Math.floor(at.x * photo.width))
+    const y = Math.min(photo.height - 1, Math.floor(at.y * photo.height))
+    const i = (y * photo.width + x) * 4
+    onPick(x, y, [photo.encoded[i]! / 255, photo.encoded[i + 1]! / 255, photo.encoded[i + 2]! / 255])
+  }
+  moveTo(at.x, at.y)
+
+  control.addEventListener('click', (event) => {
+    const rect = canvas.getBoundingClientRect()
+    moveTo((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height)
+    pick()
+  })
+  const moves: Record<string, [number, number]> = {
+    ArrowLeft: [-PICK_STEP, 0],
+    ArrowRight: [PICK_STEP, 0],
+    ArrowUp: [0, -PICK_STEP],
+    ArrowDown: [0, PICK_STEP],
+  }
+  control.addEventListener('keydown', (event) => {
+    const move = moves[event.key]
+    if (move) {
+      moveTo(at.x + move[0], at.y + move[1])
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      pick()
+    } else {
+      return
+    }
+    event.preventDefault()
+  })
+  return control
 }

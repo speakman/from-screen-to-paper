@@ -311,10 +311,39 @@ html[data-js] .noscript-note {
 }
 
 /* A photograph fills its place's width; the canvas keeps the picture's proportions. */
+.photo-view {
+  position: relative;
+}
+
 .photo-view canvas {
   display: block;
   width: 100%;
   height: auto;
+}
+
+/* The picking layer lies exactly over the picture; its focus ring is the page's. */
+.photo-pick {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+}
+
+/*
+ * The point to pick: a dark ring between two light ones, so that it shows on
+ * light and on dark parts of a picture. It is never drawn into the canvas and
+ * it does not animate.
+ */
+.photo-marker {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    inset 0 0 0 2px var(--bg);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 /* Shown in place of a photograph that could not be loaded, legible on the grey surround. */

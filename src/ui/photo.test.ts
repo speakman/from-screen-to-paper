@@ -190,3 +190,109 @@ describe('createPhotoView', () => {
     await vi.waitFor(() => expect(view.el.textContent).toBe('failed'))
   })
 })
+
+describe('picking in the photograph view', () => {
+  // A 1000 × 500 picture whose pixels tell where they are.
+  const pixel = (x: number, y: number): Vec3 => [x & 255, y & 255, x >> 8]
+  const encodedAt = (x: number, y: number) => pixel(x, y).map((v) => v / 255)
+  const rect = { left: 10, top: 20, width: 500, height: 250, right: 510, bottom: 270, x: 10, y: 20 } as DOMRect
+
+  async function pickingView(label = () => 'Välj en punkt') {
+    stubLoad(1000, 500, pixel)
+    const onPick = vi.fn()
+    const onDraw = vi.fn()
+    const view = createPhotoView({ url: '/photos/p.jpg', alt: () => 'a', failedText: () => 'x', onPick, pickLabel: label, onDraw })
+    document.body.append(view.el)
+    view.el.querySelector('canvas')!.getBoundingClientRect = () => rect
+    await vi.waitFor(() => expect(onDraw).toHaveBeenCalled())
+    const control = view.el.querySelector<HTMLElement>('[tabindex="0"]')!
+    const marker = view.el.querySelector<HTMLElement>('.photo-marker')!
+    const click = (clientX: number, clientY: number) =>
+      control.dispatchEvent(new MouseEvent('click', { clientX, clientY, bubbles: true }))
+    const press = (key: string, times = 1) => {
+      for (let i = 0; i < times; i++) control.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    }
+    return { view, onPick, control, marker, click, press }
+  }
+
+  it('maps a tap to the full file, clamped at the edges, also while the 480 px copy is on view', async () => {
+    const { view, onPick, marker, click } = await pickingView()
+    click(10 + 250, 20 + 125)
+    expect(onPick).toHaveBeenLastCalledWith(500, 250, encodedAt(500, 250))
+    expect([marker.style.left, marker.style.top]).toEqual(['50%', '50%'])
+    click(0, 0)
+    expect(onPick).toHaveBeenLastCalledWith(0, 0, encodedAt(0, 0))
+    click(10 + 500, 20 + 250)
+    expect(onPick).toHaveBeenLastCalledWith(999, 499, encodedAt(999, 499))
+    click(600, 400)
+    expect(onPick).toHaveBeenLastCalledWith(999, 499, encodedAt(999, 499))
+    expect([marker.style.left, marker.style.top]).toEqual(['100%', '100%'])
+
+    view.setMap(doubled, false)
+    click(10 + 150, 20 + 50)
+    expect(onPick).toHaveBeenLastCalledWith(300, 100, encodedAt(300, 100))
+  })
+
+  it('moves a marker from the centre with the arrow keys by 2 % and picks with Enter or Space, as a tap there would', async () => {
+    const { onPick, control, marker, click, press } = await pickingView()
+    expect(control.tabIndex).toBe(0)
+    expect(tabStops(control.parentElement!)).toBe(1)
+    expect([marker.style.left, marker.style.top]).toEqual(['50%', '50%'])
+
+    press('ArrowRight', 5)
+    press('ArrowDown', 3)
+    press('Enter')
+    expect(onPick).toHaveBeenLastCalledWith(600, 280, encodedAt(600, 280))
+    click(10 + 0.6 * 500, 20 + 0.56 * 250)
+    expect(onPick.mock.calls.at(-1)).toEqual(onPick.mock.calls.at(-2))
+
+    press('ArrowLeft', 2)
+    press('ArrowUp', 1)
+    press(' ')
+    expect(onPick).toHaveBeenLastCalledWith(560, 270, encodedAt(560, 270))
+
+    press('ArrowLeft', 60)
+    press('ArrowUp', 60)
+    expect([marker.style.left, marker.style.top]).toEqual(['0%', '0%'])
+    press('Enter')
+    expect(onPick).toHaveBeenLastCalledWith(0, 0, encodedAt(0, 0))
+    press('ArrowRight', 60)
+    press('ArrowDown', 60)
+    expect([marker.style.left, marker.style.top]).toEqual(['100%', '100%'])
+    press('Enter')
+    expect(onPick).toHaveBeenLastCalledWith(999, 499, encodedAt(999, 499))
+  })
+
+  it('keeps the arrow keys and Space from scrolling the page', async () => {
+    const { control } = await pickingView()
+    for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' ']) {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+      control.dispatchEvent(event)
+      expect(event.defaultPrevented, key).toBe(true)
+    }
+  })
+
+  it('names the picking control with pickLabel, describes it with the alt text, and re-reads the label on refresh', async () => {
+    let lang = 'sv'
+    const { view, control } = await pickingView(() => (lang === 'sv' ? 'Välj en punkt' : 'Pick a point'))
+    expect(control.getAttribute('aria-label')).toBe('Välj en punkt')
+    const canvas = view.el.querySelector('canvas')!
+    expect(control.getAttribute('aria-describedby')).toBe(canvas.id)
+    lang = 'en'
+    view.refresh()
+    expect(control.getAttribute('aria-label')).toBe('Pick a point')
+  })
+
+  it('has no tab stop and no marker without onPick, and needs pickLabel with onPick', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})))
+    const plain = createPhotoView({ url: '/photos/p.jpg', alt: () => 'a', failedText: () => 'x' })
+    expect(tabStops(plain.el)).toBe(0)
+    expect(plain.el.querySelector('.photo-marker')).toBeNull()
+    expect(() => createPhotoView({ url: '/photos/p.jpg', alt: () => 'a', failedText: () => 'x', onPick: () => {} })).toThrow(/pickLabel/)
+  })
+})
+
+/** How many elements inside `root` are in the tab order. */
+function tabStops(root: HTMLElement): number {
+  return [...root.querySelectorAll<HTMLElement>('*')].filter((e) => e.tabIndex >= 0 && e.hasAttribute('tabindex')).length
+}
