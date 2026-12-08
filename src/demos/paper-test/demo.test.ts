@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { parse } from 'yaml'
 import type { Lang } from '../../i18n/lang'
 import { createStore, type LearnerStore } from '../../lib/store'
+import { createButton } from '../../ui/button'
 import { createReadout } from '../../ui/readout'
 import { createReset } from '../../ui/reset'
 import { createSegmented } from '../../ui/segmented'
@@ -43,6 +44,7 @@ function harness(store: LearnerStore = createStore(null)) {
     segmented: (options) => keep(createSegmented(options)),
     readout: (label) => keep(createReadout(label)),
     reset: (label, onReset) => keep(createReset(label, onReset)),
+    button: (label, onClick) => keep(createButton(label, onClick)),
     keep,
     fail: vi.fn(),
     stepHref: (id) => `/step/${id}/`,

@@ -207,7 +207,8 @@ html[data-js] .noscript-note {
 .slider,
 .segmented,
 .readout,
-.reset {
+.reset,
+.action {
   margin: 0.5rem 0;
 }
 
@@ -220,7 +221,8 @@ html[data-js] .noscript-note {
 .slider-step,
 .slider-stops button,
 .segmented button,
-.reset {
+.reset,
+.action {
   min-width: var(--tap);
   min-height: var(--tap);
   padding: 0 0.75rem;

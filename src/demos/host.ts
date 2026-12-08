@@ -17,6 +17,7 @@
 import { getLang, onLangChange, type Lang } from '../i18n/lang'
 import { learnerStore } from '../lib/store'
 import { asset, href } from '../lib/url'
+import { createButton } from '../ui/button'
 import { createReadout } from '../ui/readout'
 import { createReset } from '../ui/reset'
 import { createSegmented } from '../ui/segmented'
@@ -112,6 +113,7 @@ function createEnv(parts: Parts, kind: string, messages: Messages, run: Run): De
     segmented: (options) => keep(createSegmented({ ...options, onChange: guard(options.onChange) })),
     readout: (label) => keep(createReadout(label)),
     reset: (label, onReset) => keep(createReset(label, guard(onReset))),
+    button: (label, onClick) => keep(createButton(label, guard(onClick))),
     keep,
     fail: run.fail,
     stepHref: (stepId) => href(`/step/${stepId}/`),

@@ -110,15 +110,16 @@ describe('<demo-host>', () => {
     const view = env.segmented({ options: [{ id: 'a', label: () => env.t('title') }], value: 'a', label: () => env.t('title'), onChange() {} })
     const readout = env.readout(() => env.t('title'))
     const reset = env.reset(() => env.t('title'), () => {})
+    const button = env.button(() => env.t('title'), () => {})
     const input = slider.el.querySelector('input')!
     const seen: string[] = []
     redraw.mockImplementation(() =>
       seen.push(
-        [input.getAttribute('aria-label'), view.el.getAttribute('aria-label'), readout.el.textContent, reset.el.textContent].join('|'),
+        [input.getAttribute('aria-label'), view.el.getAttribute('aria-label'), readout.el.textContent, reset.el.textContent, button.el.textContent].join('|'),
       ),
     )
     setLang('en')
-    expect(seen).toEqual(['Title|Title|Title |Title'])
+    expect(seen).toEqual(['Title|Title|Title |Title|Title'])
   })
 
   it('aborts env.signal when the element is removed', async () => {
@@ -359,6 +360,19 @@ describe('<demo-host>', () => {
               () => 'R',
               () => {
                 throw new Error('onReset broke')
+              },
+            )
+            .el.click()
+        },
+      ],
+      [
+        'onClick',
+        (env) => {
+          env
+            .button(
+              () => 'B',
+              () => {
+                throw new Error('onClick broke')
               },
             )
             .el.click()

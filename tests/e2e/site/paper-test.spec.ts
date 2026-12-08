@@ -119,6 +119,16 @@ test('paper brighter than full white is stored at screen white and given its own
   await expect(range(page)).toHaveValue('1')
 })
 
+test('the button for brighter paper is in the keyboard order and works from the keyboard', async ({ page }) => {
+  await open(page)
+  const button = brighter(page)
+  expect(await button.evaluate((el) => (el as HTMLButtonElement).tabIndex)).toBe(0)
+  await button.focus()
+  await page.keyboard.press('Enter')
+  await expect(result(page)).toHaveText(messages['result.screen-dimmer']!.sv)
+  await expect(button).toBeFocused()
+})
+
 test('after a reload the stored result is shown again, in the current language, and a new match replaces it', async ({ page }) => {
   await open(page)
   await range(page).fill('0.66')

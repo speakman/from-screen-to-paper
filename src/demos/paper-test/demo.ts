@@ -84,32 +84,17 @@ const paperTest: Demo<PaperTestParams> = {
       onCommit: (v) => store(matchLevel(v), false),
     })
 
-    const brighter = document.createElement('button')
-    brighter.type = 'button'
-    brighter.style.alignSelf = 'flex-start'
-    brighter.style.minHeight = 'var(--tap)'
-    brighter.style.padding = '0 0.75rem'
-    env.keep({
-      refresh() {
-        brighter.textContent = env.t('brighter')
-      },
-    }).refresh()
-    brighter.addEventListener(
-      'click',
+    const brighter = env.button(
+      () => env.t('brighter'),
       () => {
-        try {
-          env.interacted()
-          slider.value = 1
-          paint(1)
-          store(1, true)
-        } catch (error) {
-          env.fail(error)
-        }
+        env.interacted()
+        slider.value = 1
+        paint(1)
+        store(1, true)
       },
-      { signal: env.signal },
     )
 
-    controls.append(conditions, slider.el, brighter, readout.el)
+    controls.append(conditions, slider.el, brighter.el, readout.el)
 
     const redraw = (): void => {
       context = fitCanvas(canvas)

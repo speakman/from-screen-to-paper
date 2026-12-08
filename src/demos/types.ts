@@ -1,6 +1,7 @@
 import type { ZodType } from 'astro/zod'
 import type { Lang } from '../i18n/lang'
 import type { LearnerStore } from '../lib/store'
+import type { createButton } from '../ui/button'
 import type { createReadout } from '../ui/readout'
 import type { createReset } from '../ui/reset'
 import type { createSegmented } from '../ui/segmented'
@@ -33,6 +34,8 @@ export interface DemoEnv {
   segmented<T extends string>(options: Parameters<typeof createSegmented<T>>[0]): ReturnType<typeof createSegmented<T>>
   readout(label: Text): ReturnType<typeof createReadout>
   reset(label: Text, onReset: () => void): ReturnType<typeof createReset>
+  /** A plain action button named by `label`. */
+  button(label: Text, onClick: () => void): ReturnType<typeof createButton>
   /**
    * Hands the host any other part with a `refresh()` (such as a photo view's
    * alt and failure texts), to be refreshed with the controls. Controls and
