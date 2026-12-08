@@ -1,0 +1,173 @@
+import { readFileSync } from 'node:fs'
+import { expect, test, type Page } from '@playwright/test'
+import { parse } from 'yaml'
+import { greyProblems } from '../fixture/colours'
+import { otherLanguageTexts } from '../fixture/languages'
+
+type Bilingual = { sv: string; en: string }
+const messages = parse(readFileSync('src/content/steps/paper-test.yaml', 'utf8')).demo.messages as Record<string, Bilingual>
+
+const stepPath = './step/paper-test/'
+const controls = (page: Page) => page.locator('[data-demo-controls]')
+const range = (page: Page) => controls(page).locator('input[type="range"]')
+const patch = (page: Page) => page.locator('demo-host canvas')
+const result = (page: Page) => controls(page).locator('.readout output')
+const brighter = (page: Page, lang: 'sv' | 'en' = 'sv') => controls(page).getByRole('button', { name: messages['brighter']![lang] })
+const text = (key: string, lang: 'sv' | 'en', vars: Record<string, number> = {}) =>
+  messages[key]![lang].replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name]))
+
+/** Collects the uncaught errors of the page, for a test to expect none. */
+function collectErrors(page: Page): string[] {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  return errors
+}
+
+/** Opens the step and waits until the demonstration has mounted. */
+async function open(page: Page, query = ''): Promise<void> {
+  await page.goto(`${stepPath}${query}`)
+  await expect(range(page)).toHaveCount(1)
+}
+
+/** The red, green and blue of the pixel at the centre of the patch, read from the canvas itself. */
+function centrePixel(page: Page): Promise<number[]> {
+  return patch(page).evaluate((canvas: HTMLCanvasElement) => {
+    const { data } = canvas.getContext('2d')!.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1)
+    return [data[0]!, data[1]!, data[2]!]
+  })
+}
+
+/** Clicks the language button for `lang` from script, like an assistive technology, so that focus stays where it is. */
+async function switchLanguage(page: Page, lang: 'sv' | 'en'): Promise<void> {
+  await page.locator(`button[data-set-lang="${lang}"]`).evaluate((button) => (button as HTMLButtonElement).click())
+  await expect(page.locator('html')).toHaveAttribute('lang', lang)
+}
+
+test.use({ locale: 'sv-SE' })
+
+test('the patch is the slider value in all three channels', async ({ page }) => {
+  const errors = collectErrors(page)
+  await open(page)
+  for (const v of [1, 0.66, 0.2]) {
+    await range(page).fill(String(v))
+    const n = Math.round(v * 255)
+    expect(await centrePixel(page), `at ${v}`).toEqual([n, n, n])
+  }
+  expect(errors).toEqual([])
+})
+
+for (const width of [390, 1280]) {
+  test(`the patch is no wider than 40 % of the stage, on its grey surround, at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await open(page)
+    const stage = (await page.locator('[data-stage]').boundingBox())!
+    const box = (await patch(page).boundingBox())!
+    expect(box.width).toBeGreaterThan(0)
+    expect(box.width).toBeLessThanOrEqual(stage.width * 0.4 + 0.5)
+    await expect(page.locator('.surround [data-stage] canvas')).toHaveCount(1)
+  })
+
+  test(`outside the patch the page shows only greys at ${width} px, with a result shown`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await open(page)
+    await range(page).fill('0.66')
+    await expect(result(page)).toHaveText(text('result.times', 'sv', { times: 3 }))
+    expect(await greyProblems(page)).toEqual([])
+  })
+}
+
+test('the conditions are visible before any interaction, and the notice is not', async ({ page }) => {
+  await open(page)
+  await expect(controls(page).getByText(messages['conditions']!.sv)).toBeVisible()
+  await expect(page.locator('article .notice')).toBeHidden()
+  await expect(result(page)).toHaveText('')
+})
+
+test('every control of the test is at least 44 px high and sits under the stage', async ({ page }) => {
+  await open(page)
+  await expect(page.locator('.surround input, .surround button')).toHaveCount(0)
+  for (const control of await controls(page).locator('input, button').all()) {
+    const box = await control.boundingBox()
+    expect(box?.height).toBeGreaterThanOrEqual(44 - 1 / 60)
+  }
+})
+
+test('a match is worded as a rounded estimate and reveals the notice', async ({ page }) => {
+  await open(page)
+  await range(page).fill('0.66')
+  await expect(result(page)).toHaveText(text('result.times', 'sv', { times: 3 }))
+  await expect(page.locator('article .notice')).toBeVisible()
+})
+
+test('a match at the bottom of the slider says many times, without a number', async ({ page }) => {
+  await open(page)
+  await range(page).fill('0.2')
+  await expect(result(page)).toHaveText(messages['result.many-times']!.sv)
+  await expect(result(page)).not.toHaveText(/\d/)
+})
+
+test('paper brighter than full white is stored at screen white and given its own message', async ({ page }) => {
+  await open(page)
+  await range(page).fill('0.5')
+  await brighter(page).click()
+  await expect(result(page)).toHaveText(messages['result.screen-dimmer']!.sv)
+  await expect(range(page)).toHaveValue('1')
+  expect(await centrePixel(page)).toEqual([255, 255, 255])
+
+  await page.reload()
+  await expect(result(page)).toHaveText(messages['result.screen-dimmer']!.sv)
+  await expect(range(page)).toHaveValue('1')
+})
+
+test('after a reload the stored result is shown again, in the current language, and a new match replaces it', async ({ page }) => {
+  await open(page)
+  await range(page).fill('0.66')
+  await expect(result(page)).toHaveText(text('result.times', 'sv', { times: 3 }))
+
+  await page.reload()
+  await expect(range(page)).toHaveValue('0.66')
+  await expect(result(page)).toHaveText(text('result.times', 'sv', { times: 3 }))
+  expect(await centrePixel(page)).toEqual([168, 168, 168])
+
+  await switchLanguage(page, 'en')
+  await page.reload()
+  await expect(result(page)).toHaveText(text('result.times', 'en', { times: 3 }))
+
+  await range(page).fill('0.9')
+  await expect(result(page)).toHaveText(messages['result.close']!.en)
+  await page.reload()
+  await expect(result(page)).toHaveText(messages['result.close']!.en)
+})
+
+test('a language switch keeps focus and value on the slider and leaves no text of the other language', async ({ page }) => {
+  await open(page)
+  const input = range(page)
+  await input.focus()
+  for (let i = 0; i < 3; i++) await input.press('ArrowLeft')
+  await expect(input).toHaveValue('0.97')
+  await expect(result(page)).toHaveText(messages['result.close']!.sv)
+  expect(await otherLanguageTexts(page, messages)).toEqual([])
+
+  await switchLanguage(page, 'en')
+  await expect(input).toBeFocused()
+  await expect(input).toHaveValue('0.97')
+  await expect(result(page)).toHaveText(messages['result.close']!.en)
+  await expect(controls(page).getByText(messages['conditions']!.en)).toBeVisible()
+  await expect(brighter(page, 'en')).toBeVisible()
+  expect(await otherLanguageTexts(page, messages)).toEqual([])
+
+  await switchLanguage(page, 'sv')
+  await expect(input).toBeFocused()
+  await expect(input).toHaveValue('0.97')
+  expect(await otherLanguageTexts(page, messages)).toEqual([])
+})
+
+test('in English the step opens with the English texts', async ({ page }) => {
+  const errors = collectErrors(page)
+  await open(page, '?lang=en')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(controls(page).getByText(messages['conditions']!.en)).toBeVisible()
+  await expect(brighter(page, 'en')).toBeVisible()
+  expect(await otherLanguageTexts(page, messages)).toEqual([])
+  expect(errors).toEqual([])
+})

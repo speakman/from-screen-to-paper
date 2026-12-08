@@ -1,0 +1,38 @@
+status: ready
+module: brightness
+order: 1
+title:
+  sv: Papperstestet
+  en: The paper test
+task:
+  sv: Håll ett vanligt vitt papper bredvid skärmen. Dra reglaget tills den grå ytan är lika ljus som papperet.
+  en: Hold a plain white sheet of paper beside the screen. Drag the slider until the grey patch is as bright as the paper.
+notice:
+  sv: Ju mörkare ytan behövde bli, desto ljusare är skärmens vita jämfört med papperet i rummets ljus.
+  en: The darker the patch had to become, the brighter the screen's white is compared with the paper in the room's light.
+body:
+  sv: Skärmen lyser med eget ljus, men papperet kastar bara tillbaka en del av ljuset i rummet. Det du jämför är [[luminance|luminans]], hur mycket ljus som når ögat från ytan. Är skärmen mycket ljusare än papperet ser bilder ljusare ut på skärmen än de blir i en utskrift. Resultatet sparas bara i din webbläsare.
+  en: The screen shines with its own light, but the paper only reflects part of the light in the room. What you compare is [[luminance|luminance]], how much light reaches the eye from the surface. If the screen is much brighter than the paper, pictures look brighter on screen than in a print. The result is kept only in your browser.
+more:
+  sv: Resultatet är en uppskattning. Verktyget räknar om reglagets läge till ljus med tonkurvan i färgrymden sRGB och utgår från att din skärm följer den. Halva vägen på reglaget är därför inte halva ljuset. Hur du håller papperet spelar också roll; lutar det bort från ljuset blir det mörkare. Resultatet gäller ljuset i rummet just nu, så gör om testet när ljuset ändras. Är papperet ljusare än ytan även högst upp vet verktyget bara att papperet är minst lika ljust som skärmens vita, inte hur mycket ljusare det är.
+  en: The result is an estimate. The tool converts the slider's position to light with the tone curve of the sRGB colour space and assumes that your screen follows it. Half way along the slider is therefore not half the light. How you hold the paper matters too; tilted away from the light, it looks darker. The result applies to the light in the room right now, so take the test again when the light changes. If the paper is brighter than the patch even at the top, the tool knows only that the paper is at least as bright as the screen's white, not how much brighter it is.
+demo:
+  kind: paper-test
+  params: { start: 1 }
+  messages:
+    slider: { sv: Ytans ljusstyrka, en: Brightness of the patch }
+    slider.decrease: { sv: Mörkare, en: Darker }
+    slider.increase: { sv: Ljusare, en: Brighter }
+    brighter: { sv: Papperet är ljusare även högst upp, en: The paper is brighter even at the top }
+    result: { sv: Resultat, en: Result }
+    result.close: { sv: Skärmens vita och papperet är ungefär lika ljusa i det här ljuset., en: The screen's white and the paper are about equally bright in this light. }
+    result.times: { sv: "Skärmens vita är ungefär {times} gånger ljusare än papperet i det här ljuset.", en: "The screen's white is roughly {times} times brighter than the paper in this light." }
+    result.many-times: { sv: Skärmens vita är många gånger ljusare än papperet i det här ljuset., en: The screen's white is many times brighter than the paper in this light. }
+    result.screen-dimmer:
+      sv: Papperet är minst lika ljust som skärmens vita; hur mycket ljusare kan testet inte mäta. Utskriftens vita ser alltså inte mörkare ut än skärmens i det här ljuset.
+      en: The paper is at least as bright as the screen's white; the test cannot measure how much brighter. The white of a print therefore does not look darker than the screen's in this light.
+    conditions:
+      sv: Vanligt vitt papper, belyst av rummet och inte av skärmen, bredvid skärmen och sett rakt framifrån. Jämför ljusstyrkan och bortse från skillnader i färgton. Automatisk ljusstyrka och HDR avstängda.
+      en: Plain white paper, lit by the room and not by the screen, held beside the screen and seen straight on. Compare brightness and ignore any difference in tint. Automatic brightness and HDR off.
+introduces: [luminance]
+facts: [srgb-transfer-function]

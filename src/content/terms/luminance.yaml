@@ -1,0 +1,6 @@
+status: ready
+term: { sv: luminans, en: luminance }
+definition:
+  sv: Hur mycket ljus en yta sänder ut eller kastar tillbaka mot den som tittar, vägt efter ögats känslighet för olika våglängder.
+  en: How much light a surface emits or reflects towards the viewer, weighted by the eye's sensitivity to different wavelengths.
+introducedIn: paper-test
