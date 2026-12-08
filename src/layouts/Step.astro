@@ -6,13 +6,15 @@
 import Checklist from '../components/Checklist.astro'
 import ModuleMap from '../components/ModuleMap.astro'
 import More from '../components/More.astro'
+import Stage from '../components/Stage.astro'
 import StepNav from '../components/StepNav.astro'
+import Term from '../components/Term.astro'
 import type { Bilingual } from '../content/schemas'
 import LangSwitch from '../i18n/LangSwitch.astro'
 import T from '../i18n/T.astro'
 import { ui } from '../i18n/ui'
 import { moduleNumber, neighbours, type ModuleEntry, type StepEntry, type StepRef } from '../lib/course'
-import { renderRich } from '../lib/rich'
+import { renderRich, termIds } from '../lib/rich'
 import { asset, href } from '../lib/url'
 import Base from './Base.astro'
 
@@ -33,6 +35,10 @@ const { previous, next } = neighbours(ordered, step.id)
 const stub = step.status === 'stub'
 
 const rich = (text: Bilingual): Bilingual => ({ sv: renderRich(text.sv, 'sv'), en: renderRich(text.en, 'en') })
+
+// Every term marked in the texts the page shows, for their explanations.
+const shownTexts = stub ? [] : [step.task, step.notice, step.body, step.practice?.text, step.more]
+const terms = shownTexts.flatMap((text) => (text ? [...termIds(text.sv), ...termIds(text.en)] : []))
 
 const siteName = await ui('site.name')
 const mapLabel = await ui('nav.map')
@@ -103,9 +109,9 @@ const hasStage = stage !== ''
                 </div>
               )}
               {hasStage && (
-                <div class="surround">
+                <Stage>
                   <Fragment set:html={stage} />
-                </div>
+                </Stage>
               )}
               {controls && (
                 <div class="controls">
@@ -150,6 +156,7 @@ const hasStage = stage !== ''
       </article>
 
       <StepNav previous={previous} next={next} />
+      {terms.length > 0 && <Term ids={terms} ordered={ordered} />}
     </main>
   </div>
 </Base>
@@ -312,11 +319,8 @@ const hasStage = stage !== ''
     border-left: 0.6em solid var(--text);
   }
 
-  .surround {
+  .step > :global(.surround) {
     grid-area: stage;
-    margin: 1rem 0;
-    padding: 12px;
-    background: var(--surround);
   }
 
   .controls {

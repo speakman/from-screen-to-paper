@@ -169,3 +169,131 @@ html[data-js] .noscript-note {
   border-bottom: 1px solid var(--line);
   font-size: 0.9rem;
 }
+
+/* A term in the text: a button that reads as a word with a dotted underline. */
+.term {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.term[aria-expanded='true'] {
+  text-decoration-style: solid;
+}
+
+/*
+ * The shared controls of the demonstrations (src/ui/*.ts). Every part is drawn
+ * from the tokens, including the range track and thumb in each engine, so that
+ * no browser default colour reaches the page.
+ */
+.slider,
+.segmented,
+.readout,
+.reset {
+  margin: 0.5rem 0;
+}
+
+.slider-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.slider-step,
+.slider-stops button,
+.segmented button,
+.reset {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 0.75rem;
+}
+
+.slider-step {
+  flex: none;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.slider input[type='range'] {
+  flex: 1;
+  min-width: 0;
+  height: var(--tap);
+  margin: 0;
+  background-color: transparent;
+  border: 0;
+  appearance: none;
+}
+
+.slider input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  background-color: var(--surround);
+  border-radius: 3px;
+}
+
+.slider input[type='range']::-webkit-slider-thumb {
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  background-color: var(--text);
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+  appearance: none;
+}
+
+.slider input[type='range']::-moz-range-track {
+  height: 6px;
+  background-color: var(--surround);
+  border-radius: 3px;
+}
+
+.slider input[type='range']::-moz-range-progress {
+  height: 6px;
+  background-color: var(--text);
+  border-radius: 3px;
+}
+
+.slider input[type='range']::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  background-color: var(--text);
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+}
+
+.slider-stops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  justify-content: space-between;
+}
+
+/* The chosen option or stop: bold with a dark border, never a colour. */
+.slider-stops button[aria-pressed='true'],
+.segmented button[aria-checked='true'] {
+  font-weight: bold;
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.readout output {
+  font-variant-numeric: tabular-nums;
+  font-weight: bold;
+}
+
+.reset {
+  display: inline-flex;
+  gap: 0.4em;
+  align-items: center;
+}

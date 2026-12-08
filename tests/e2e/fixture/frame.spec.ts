@@ -24,6 +24,46 @@ function collectErrors(page: Page): string[] {
   return errors
 }
 
+/**
+ * Every colour on the page that is not a grey, and every opaque pure white
+ * background: in the computed styles of all elements and, if `backdropOf` names
+ * an open popover or dialog, of its backdrop.
+ */
+function greyProblems(page: Page, backdropOf?: string): Promise<string[]> {
+  return page.evaluate((backdropOf) => {
+    const properties = [
+      'background-color',
+      'color',
+      'border-top-color',
+      'border-right-color',
+      'border-bottom-color',
+      'border-left-color',
+      'outline-color',
+    ]
+    const found: string[] = []
+    const check = (label: string, style: CSSStyleDeclaration) => {
+      for (const property of properties) {
+        const value = style.getPropertyValue(property)
+        const match = /^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/.exec(value)
+        if (!match) {
+          found.push(`${label} ${property}: ${value}`)
+          continue
+        }
+        const [, r, g, b, alpha] = match
+        const opaqueWhite = r === '255' && g === '255' && b === '255' && (alpha === undefined || alpha === '1')
+        if (r !== g || g !== b || (property === 'background-color' && opaqueWhite)) {
+          found.push(`${label} ${property}: ${value}`)
+        }
+      }
+    }
+    for (const element of document.querySelectorAll('*')) {
+      check(element.outerHTML.slice(0, 60), getComputedStyle(element))
+    }
+    if (backdropOf) check(`${backdropOf}::backdrop`, getComputedStyle(document.querySelector(backdropOf)!, '::backdrop'))
+    return found
+  }, backdropOf)
+}
+
 test.use({ locale: 'sv-SE' })
 
 test.describe('moving between steps', () => {
@@ -173,40 +213,19 @@ test.describe('the layout', () => {
         const withMap = path !== './' && width < 1024
         if (withMap) await page.getByRole('button', { name: ui['nav.map']!.sv }).click()
         await page.locator('details').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)))
-        const problems = await page.evaluate((withMap) => {
-          const properties = [
-            'background-color',
-            'color',
-            'border-top-color',
-            'border-right-color',
-            'border-bottom-color',
-            'border-left-color',
-            'outline-color',
-          ]
-          const found: string[] = []
-          const check = (label: string, style: CSSStyleDeclaration) => {
-            for (const property of properties) {
-              const value = style.getPropertyValue(property)
-              const match = /^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/.exec(value)
-              if (!match) {
-                found.push(`${label} ${property}: ${value}`)
-                continue
-              }
-              const [, r, g, b, alpha] = match
-              const opaqueWhite = r === '255' && g === '255' && b === '255' && (alpha === undefined || alpha === '1')
-              if (r !== g || g !== b || (property === 'background-color' && opaqueWhite)) {
-                found.push(`${label} ${property}: ${value}`)
-              }
-            }
-          }
-          for (const element of document.querySelectorAll('*')) {
-            check(element.outerHTML.slice(0, 60), getComputedStyle(element))
-          }
-          if (withMap) check('#module-map::backdrop', getComputedStyle(document.getElementById('module-map')!, '::backdrop'))
-          return found
-        }, withMap)
+        const problems = await greyProblems(page, withMap ? '#module-map' : undefined)
         expect(problems, path).toEqual([])
       }
+    })
+  }
+
+  for (const width of [390, 1280]) {
+    test(`uses only greys and never pure white at ${width} px with a term explanation open`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto(step('one'))
+      await page.locator('button.term:visible').click()
+      await expect(page.locator('[data-term-explanation]:popover-open')).toHaveCount(1)
+      expect(await greyProblems(page)).toEqual([])
     })
   }
 })
@@ -259,6 +278,16 @@ test.describe('content', () => {
       await page.goto(step(id))
       await expect(page.locator('.surround, [data-stage]')).toHaveCount(0)
     }
+  })
+  test('the stage shows the simulation label only while a demonstration asks for it', async ({ page }) => {
+    await page.goto(step('one'))
+    const surround = page.locator('.surround')
+    const label = surround.getByText(ui['simulation.label']!.sv)
+    await expect(label).toBeHidden()
+    await surround.evaluate((element) => element.setAttribute('data-simulated', ''))
+    await expect(label).toBeVisible()
+    await surround.evaluate((element) => element.removeAttribute('data-simulated'))
+    await expect(label).toBeHidden()
   })
 })
 

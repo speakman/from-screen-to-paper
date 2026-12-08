@@ -85,3 +85,11 @@ nav.close:
 nav.skip:
   sv: Hoppa till innehållet
   en: Skip to the content
+# In a term's explanation: the link to the step that introduces the term.
+term.introduced-in:
+  sv: Införs i
+  en: Introduced in
+# In a term's explanation: the term as English software menus name it.
+term.menu-label:
+  sv: I engelska menyer
+  en: In menus

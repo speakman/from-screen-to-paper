@@ -1,0 +1,39 @@
+---
+// The stage of a demonstration: a fixed mid-grey surround with at least 12 px
+// around what it holds, the same for every learner. The label that marks a
+// simulated print view is in place but hidden; a demonstration shows it by
+// setting `data-simulated` on the surround and hides it by removing it.
+import T from '../i18n/T.astro'
+import { ui } from '../i18n/ui'
+
+const simulationLabel = await ui('simulation.label')
+---
+
+<div class="surround">
+  <p class="simulation-label">
+    <T text={simulationLabel} />
+  </p>
+  <slot />
+</div>
+
+<style>
+  .surround {
+    margin: 1rem 0;
+    padding: 12px;
+    background: var(--surround);
+  }
+
+  .simulation-label {
+    display: none;
+    width: fit-content;
+    margin: 0 0 12px;
+    padding: 0.15rem 0.5rem;
+    background: var(--bg);
+    font-size: 0.9rem;
+    font-weight: bold;
+  }
+
+  .surround[data-simulated] .simulation-label {
+    display: block;
+  }
+</style>

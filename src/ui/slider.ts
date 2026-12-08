@@ -1,0 +1,106 @@
+// A native range input between a "−" and a "+" button, with optional stops
+// (buttons under it that jump to a value). Dragging reports through `onInput`;
+// the release, a button step and a stop also report through `onCommit`.
+import type { Text } from './text'
+
+export interface SliderOptions {
+  min: number
+  max: number
+  step: number
+  value: number
+  label: Text
+  /** The value in words, for assistive technology. */
+  format?: (v: number) => string
+  stops?: { value: number; label: Text }[]
+  onInput(v: number): void
+  onCommit?(v: number): void
+}
+
+export function createSlider(o: SliderOptions): { el: HTMLElement; value: number; refresh(): void } {
+  // Rounding to 12 decimals removes the binary noise of decimal steps (0.1 + 0.2).
+  const snap = (v: number): number => {
+    const stepped = o.min + Math.round((v - o.min) / o.step) * o.step
+    return Math.min(o.max, Math.max(o.min, Number(stepped.toFixed(12))))
+  }
+
+  const el = document.createElement('div')
+  el.className = 'slider'
+  const row = document.createElement('div')
+  row.className = 'slider-row'
+
+  const stepButton = (direction: 'down' | 'up', glyph: string): HTMLButtonElement => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'slider-step'
+    button.dataset.step = direction
+    button.textContent = glyph
+    return button
+  }
+  const down = stepButton('down', '−')
+  const up = stepButton('up', '+')
+
+  const input = document.createElement('input')
+  input.type = 'range'
+  input.min = String(o.min)
+  input.max = String(o.max)
+  input.step = String(o.step)
+  row.append(down, input, up)
+  el.append(row)
+
+  const stops = (o.stops ?? []).map((stop) => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.dataset.stop = String(stop.value)
+    return { button, stop }
+  })
+  if (stops.length > 0) {
+    const list = document.createElement('div')
+    list.className = 'slider-stops'
+    list.append(...stops.map(({ button }) => button))
+    el.append(list)
+  }
+
+  let value = snap(o.value)
+
+  const show = (): void => {
+    input.value = String(value)
+    if (o.format) input.setAttribute('aria-valuetext', o.format(value))
+    for (const { button, stop } of stops) button.setAttribute('aria-pressed', String(snap(stop.value) === value))
+  }
+
+  /** Takes `next`; reports it when it differs from the current value. */
+  const change = (next: number, commit: boolean): void => {
+    const snapped = snap(next)
+    if (snapped === value) return
+    value = snapped
+    show()
+    o.onInput(value)
+    if (commit) o.onCommit?.(value)
+  }
+
+  down.addEventListener('click', () => change(value - o.step, true))
+  up.addEventListener('click', () => change(value + o.step, true))
+  for (const { button, stop } of stops) button.addEventListener('click', () => change(stop.value, true))
+  input.addEventListener('input', () => change(Number(input.value), false))
+  input.addEventListener('change', () => o.onCommit?.(value))
+
+  const refresh = (): void => {
+    input.setAttribute('aria-label', o.label())
+    for (const { button, stop } of stops) button.textContent = stop.label()
+    show()
+  }
+  refresh()
+
+  return {
+    el,
+    get value() {
+      return value
+    },
+    /** Sets the value without reporting it, for example on reset. */
+    set value(next: number) {
+      value = snap(next)
+      show()
+    },
+    refresh,
+  }
+}

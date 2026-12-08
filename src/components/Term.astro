@@ -1,0 +1,246 @@
+---
+// The explanations of the terms on a page, one popover per term: the term in
+// Swedish and English, the English menu label if there is one, the definition
+// (or the stub note for a term not written yet) and a link to the step that
+// introduces it. A tap or click on a term in the text opens its explanation;
+// Escape, a tap outside it or a tap on another term closes it, and so does
+// tapping the same term again. Switching the language leaves it open. Nothing
+// opens on hover. Below 640 px it is a sheet at the bottom of the window;
+// above, the script below places it next to the term.
+import { getEntry } from 'astro:content'
+import T from '../i18n/T.astro'
+import { ui } from '../i18n/ui'
+import type { StepRef } from '../lib/course'
+import { href } from '../lib/url'
+
+interface Props {
+  /** Ids of the terms marked in the page's texts. */
+  ids: string[]
+  /** Every step of the course, in order. */
+  ordered: StepRef[]
+}
+
+const { ids, ordered } = Astro.props
+
+const introducedLabel = await ui('term.introduced-in')
+const menuLabel = await ui('term.menu-label')
+const stubNote = await ui('stub.note')
+const close = await ui('nav.close')
+
+const terms = await Promise.all(
+  [...new Set(ids)].map(async (id) => {
+    const entry = await getEntry('terms', id)
+    if (!entry) throw new Error(`The text names an unknown term "${id}"`)
+    const step = ordered.find((ref) => ref.id === entry.data.introducedIn)
+    if (!step) throw new Error(`Term "${id}" is introduced in an unknown step "${entry.data.introducedIn}"`)
+    return { id, ...entry.data, step }
+  }),
+)
+---
+
+{
+  terms.map((term) => (
+    <div
+      id={`term-${term.id}`}
+      class="term-explanation"
+      popover="manual"
+      role="dialog"
+      aria-labelledby={`term-${term.id}-names`}
+      tabindex="-1"
+      data-term-explanation={term.id}
+    >
+      <p class="names" id={`term-${term.id}-names`}>
+        <strong lang="sv">{term.term.sv}</strong> · <strong lang="en">{term.term.en}</strong>
+      </p>
+      {term.menuLabel && (
+        <p>
+          <T text={menuLabel} />: <span lang="en">{term.menuLabel}</span>
+        </p>
+      )}
+      {term.status === 'stub' || !term.definition ? <T as="p" text={stubNote} /> : <T as="p" text={term.definition} />}
+      <p class="introduced">
+        <T text={introducedLabel} />
+        <a href={href(`/step/${term.step.id}/`)}>
+          {term.step.number && <span class="number">{term.step.number}</span>}
+          <T text={term.step.title} />
+        </a>
+      </p>
+      <button type="button" class="close" data-term-close>
+        <T text={close} />
+      </button>
+    </div>
+  ))
+}
+
+<style>
+  .term-explanation {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    overflow: auto;
+  }
+
+  .term-explanation p {
+    margin: 0 0 0.5rem;
+  }
+
+  .introduced a {
+    display: inline-flex;
+    gap: 0.4em;
+    align-items: center;
+    min-height: var(--tap);
+    margin-left: 0.3em;
+  }
+
+  .number {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .close {
+    display: block;
+    min-width: var(--tap);
+    min-height: var(--tap);
+    margin-left: auto;
+    padding: 0 0.75rem;
+  }
+
+  /* A sheet across the bottom of a narrow window. */
+  @media (max-width: 639.98px) {
+    .term-explanation {
+      position: fixed;
+      inset: auto 0 0;
+      width: 100%;
+      max-width: none;
+      max-height: 60vh;
+      border-width: 1px 0 0;
+    }
+  }
+
+  /* Next to the term; the script sets the position in page coordinates. */
+  @media (min-width: 640px) {
+    .term-explanation {
+      position: absolute;
+      inset: auto;
+      top: var(--term-top, 0);
+      left: var(--term-left, 0);
+      width: max-content;
+      max-width: min(24rem, calc(100vw - 2rem));
+    }
+  }
+</style>
+
+<script>
+  import { getLang, onLangChange } from '../i18n/lang'
+
+  // Matches the breakpoint of the styles above.
+  const wide = matchMedia('(min-width: 640px)')
+  const gap = 8
+
+  let current: { id: string; panel: HTMLElement; opener: HTMLButtonElement } | undefined
+
+  const panels = new Map(
+    [...document.querySelectorAll<HTMLElement>('[data-term-explanation]')].map((panel) => [
+      panel.dataset.termExplanation ?? '',
+      panel,
+    ]),
+  )
+  const termButtons = (id: string) =>
+    [...document.querySelectorAll<HTMLButtonElement>('button.term')].filter((button) => button.dataset.term === id)
+  const isShown = (element: Element) => element.getClientRects().length > 0
+
+  for (const [id, panel] of panels) {
+    for (const button of termButtons(id)) {
+      button.setAttribute('aria-controls', panel.id)
+      button.setAttribute('aria-expanded', 'false')
+    }
+  }
+
+  /** The term button for `id` in the language shown: the one that opened it if it still shows, else the first shown. */
+  function visibleTerm(id: string, opener?: HTMLButtonElement): HTMLButtonElement | undefined {
+    const lang = getLang()
+    if (opener && opener.dataset.lTerm === lang && isShown(opener)) return opener
+    const inLang = termButtons(id).filter((button) => button.dataset.lTerm === lang)
+    return inLang.find(isShown) ?? inLang[0]
+  }
+
+  function place(): void {
+    if (!current) return
+    const { panel } = current
+    if (!wide.matches) {
+      panel.style.removeProperty('--term-top')
+      panel.style.removeProperty('--term-left')
+      return
+    }
+    const anchor = visibleTerm(current.id, current.opener)
+    if (!anchor) return
+    const term = anchor.getBoundingClientRect()
+    const box = panel.getBoundingClientRect()
+    const viewWidth = document.documentElement.clientWidth
+    // Below the term, or above it when it fits there and not below.
+    const fitsBelow = term.bottom + gap + box.height <= innerHeight
+    const fitsAbove = term.top - gap - box.height >= 0
+    const top = !fitsBelow && fitsAbove ? term.top - gap - box.height : term.bottom + gap
+    const left = Math.max(gap, Math.min(term.left, viewWidth - box.width - gap))
+    panel.style.setProperty('--term-top', `${top + scrollY}px`)
+    panel.style.setProperty('--term-left', `${left + scrollX}px`)
+  }
+
+  function setExpanded(id: string, expanded: boolean): void {
+    for (const button of termButtons(id)) button.setAttribute('aria-expanded', String(expanded))
+  }
+
+  function open(id: string, opener: HTMLButtonElement): void {
+    const panel = panels.get(id)
+    if (!panel) throw new Error(`No explanation for the term "${id}"`)
+    hide(false)
+    panel.showPopover()
+    current = { id, panel, opener }
+    setExpanded(id, true)
+    place()
+    panel.focus({ preventScroll: true })
+  }
+
+  /** Closes the open explanation; with `returnFocus`, focus goes to its term in the language shown. */
+  function hide(returnFocus: boolean): void {
+    if (!current) return
+    const { id, panel, opener } = current
+    current = undefined
+    panel.hidePopover()
+    setExpanded(id, false)
+    if (returnFocus) visibleTerm(id, opener)?.focus()
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null
+    if (target?.closest('[data-term-close]')) {
+      hide(true)
+      return
+    }
+    const button = target?.closest<HTMLButtonElement>('button.term')
+    const id = button?.dataset.term
+    if (!button || !id || !panels.has(id)) return
+    if (current?.id === id) hide(true)
+    else open(id, button)
+  })
+
+  // A tap outside closes it, except on the language switch and on a term (handled on click).
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (!current) return
+      const target = event.target instanceof Element ? event.target : null
+      if (target && (current.panel.contains(target) || target.closest('.lang-switch, button.term'))) return
+      hide(false)
+    },
+    true,
+  )
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !current) return
+    event.preventDefault()
+    hide(true)
+  })
+
+  // A new language shows other words, so the term to sit next to and the size change.
+  onLangChange(place)
+  addEventListener('resize', place)
+</script>

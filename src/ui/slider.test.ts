@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest'
+import { createSlider } from './slider'
+
+const click = (element: Element) => (element as HTMLElement).click()
+
+describe('createSlider', () => {
+  it('steps up and down with the buttons, clamps at the ends and reports each change once', () => {
+    const seen: number[] = []
+    const s = createSlider({ min: 0, max: 1, step: 0.25, value: 0.5, label: () => 'L', onInput: (v) => seen.push(v) })
+    click(s.el.querySelector('[data-step="up"]')!)
+    expect(s.value).toBe(0.75)
+    click(s.el.querySelector('[data-step="up"]')!)
+    click(s.el.querySelector('[data-step="up"]')!)
+    expect(s.value).toBe(1) // clamps
+    click(s.el.querySelector('[data-step="down"]')!)
+    expect(s.value).toBe(0.75)
+    expect(seen).toEqual([0.75, 1, 0.75])
+  })
+
+  it('re-reads its label on refresh', () => {
+    let name = 'A'
+    const r = createSlider({ min: 0, max: 1, step: 1, value: 0, label: () => name, onInput() {} })
+    expect(r.el.querySelector('input')!.getAttribute('aria-label')).toBe('A')
+    name = 'B'
+    r.refresh()
+    expect(r.el.querySelector('input')!.getAttribute('aria-label')).toBe('B')
+  })
+
+  it('is a native range input between a minus and a plus button', () => {
+    const s = createSlider({ min: 0, max: 10, step: 2, value: 4, label: () => 'L', onInput() {} })
+    const input = s.el.querySelector('input')!
+    expect(input.type).toBe('range')
+    expect([input.min, input.max, input.step, input.value]).toEqual(['0', '10', '2', '4'])
+    const parts = [...s.el.querySelectorAll('[data-step], input')].map((e) => e.getAttribute('data-step') ?? 'input')
+    expect(parts).toEqual(['down', 'input', 'up'])
+  })
+
+  it('reports dragging through onInput and the release through onCommit', () => {
+    const inputs: number[] = []
+    const commits: number[] = []
+    const s = createSlider({
+      min: 0,
+      max: 1,
+      step: 0.1,
+      value: 0,
+      label: () => 'L',
+      onInput: (v) => inputs.push(v),
+      onCommit: (v) => commits.push(v),
+    })
+    const input = s.el.querySelector('input')!
+    input.value = '0.3'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    expect(inputs).toEqual([0.3])
+    expect(commits).toEqual([])
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(commits).toEqual([0.3])
+    expect(s.value).toBe(0.3)
+  })
+
+  it('commits a button step at once, and keeps decimal steps exact', () => {
+    const commits: number[] = []
+    const s = createSlider({ min: 0, max: 1, step: 0.1, value: 0.2, label: () => 'L', onInput() {}, onCommit: (v) => commits.push(v) })
+    click(s.el.querySelector('[data-step="up"]')!)
+    expect(s.value).toBe(0.3)
+    expect(commits).toEqual([0.3])
+  })
+
+  it('formats the value for assistive technology and follows the language on refresh', () => {
+    let unit = 'procent'
+    const s = createSlider({
+      min: 0,
+      max: 1,
+      step: 0.5,
+      value: 0.5,
+      label: () => 'L',
+      format: (v) => `${v * 100} ${unit}`,
+      onInput() {},
+    })
+    const input = s.el.querySelector('input')!
+    expect(input.getAttribute('aria-valuetext')).toBe('50 procent')
+    click(s.el.querySelector('[data-step="up"]')!)
+    expect(input.getAttribute('aria-valuetext')).toBe('100 procent')
+    unit = 'percent'
+    s.refresh()
+    expect(input.getAttribute('aria-valuetext')).toBe('100 percent')
+  })
+
+  it('jumps to a stop, marks the stop it is on and relabels the stops on refresh', () => {
+    const seen: number[] = []
+    let lang = 'sv'
+    const s = createSlider({
+      min: 0,
+      max: 1,
+      step: 0.25,
+      value: 0,
+      label: () => 'L',
+      stops: [
+        { value: 0, label: () => (lang === 'sv' ? 'Av' : 'Off') },
+        { value: 1, label: () => (lang === 'sv' ? 'Full' : 'Full on') },
+      ],
+      onInput: (v) => seen.push(v),
+    })
+    const stops = [...s.el.querySelectorAll<HTMLButtonElement>('button[data-stop]')]
+    expect(stops.map((b) => b.textContent)).toEqual(['Av', 'Full'])
+    expect(stops.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false'])
+    click(stops[1]!)
+    expect(s.value).toBe(1)
+    expect(seen).toEqual([1])
+    expect(stops.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true'])
+    lang = 'en'
+    s.refresh()
+    expect(stops.map((b) => b.textContent)).toEqual(['Off', 'Full on'])
+  })
+
+  it('takes a value set from outside without reporting it', () => {
+    const seen: number[] = []
+    const s = createSlider({ min: 0, max: 1, step: 0.25, value: 0.5, label: () => 'L', onInput: (v) => seen.push(v) })
+    s.value = 2
+    expect(s.value).toBe(1)
+    expect(s.el.querySelector('input')!.value).toBe('1')
+    expect(seen).toEqual([])
+  })
+})
