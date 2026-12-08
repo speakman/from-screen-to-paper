@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { createSlider } from './slider'
 
 const click = (element: Element) => (element as HTMLElement).click()
+const names = { decrease: () => 'Less', increase: () => 'More' }
 
 describe('createSlider', () => {
   it('steps up and down with the buttons, clamps at the ends and reports each change once', () => {
     const seen: number[] = []
-    const s = createSlider({ min: 0, max: 1, step: 0.25, value: 0.5, label: () => 'L', onInput: (v) => seen.push(v) })
+    const s = createSlider({ min: 0, max: 1, step: 0.25, value: 0.5, label: () => 'L', ...names, onInput: (v) => seen.push(v) })
     click(s.el.querySelector('[data-step="up"]')!)
     expect(s.value).toBe(0.75)
     click(s.el.querySelector('[data-step="up"]')!)
@@ -19,7 +20,7 @@ describe('createSlider', () => {
 
   it('re-reads its label on refresh', () => {
     let name = 'A'
-    const r = createSlider({ min: 0, max: 1, step: 1, value: 0, label: () => name, onInput() {} })
+    const r = createSlider({ min: 0, max: 1, step: 1, value: 0, label: () => name, ...names, onInput() {} })
     expect(r.el.querySelector('input')!.getAttribute('aria-label')).toBe('A')
     name = 'B'
     r.refresh()
@@ -27,7 +28,7 @@ describe('createSlider', () => {
   })
 
   it('is a native range input between a minus and a plus button', () => {
-    const s = createSlider({ min: 0, max: 10, step: 2, value: 4, label: () => 'L', onInput() {} })
+    const s = createSlider({ min: 0, max: 10, step: 2, value: 4, label: () => 'L', ...names, onInput() {} })
     const input = s.el.querySelector('input')!
     expect(input.type).toBe('range')
     expect([input.min, input.max, input.step, input.value]).toEqual(['0', '10', '2', '4'])
@@ -43,7 +44,7 @@ describe('createSlider', () => {
       max: 1,
       step: 0.1,
       value: 0,
-      label: () => 'L',
+      label: () => 'L', ...names,
       onInput: (v) => inputs.push(v),
       onCommit: (v) => commits.push(v),
     })
@@ -59,7 +60,7 @@ describe('createSlider', () => {
 
   it('commits a button step at once, and keeps decimal steps exact', () => {
     const commits: number[] = []
-    const s = createSlider({ min: 0, max: 1, step: 0.1, value: 0.2, label: () => 'L', onInput() {}, onCommit: (v) => commits.push(v) })
+    const s = createSlider({ min: 0, max: 1, step: 0.1, value: 0.2, label: () => 'L', ...names, onInput() {}, onCommit: (v) => commits.push(v) })
     click(s.el.querySelector('[data-step="up"]')!)
     expect(s.value).toBe(0.3)
     expect(commits).toEqual([0.3])
@@ -72,7 +73,7 @@ describe('createSlider', () => {
       max: 1,
       step: 0.5,
       value: 0.5,
-      label: () => 'L',
+      label: () => 'L', ...names,
       format: (v) => `${v * 100} ${unit}`,
       onInput() {},
     })
@@ -93,7 +94,7 @@ describe('createSlider', () => {
       max: 1,
       step: 0.25,
       value: 0,
-      label: () => 'L',
+      label: () => 'L', ...names,
       stops: [
         { value: 0, label: () => (lang === 'sv' ? 'Av' : 'Off') },
         { value: 1, label: () => (lang === 'sv' ? 'Full' : 'Full on') },
@@ -112,9 +113,37 @@ describe('createSlider', () => {
     expect(stops.map((b) => b.textContent)).toEqual(['Off', 'Full on'])
   })
 
+  it('names its step buttons, follows the language on refresh and hides the glyphs', () => {
+    let lang = 'sv'
+    const s = createSlider({
+      min: 0,
+      max: 1,
+      step: 0.5,
+      value: 0,
+      label: () => 'L',
+      decrease: () => (lang === 'sv' ? 'Mörkare' : 'Darker'),
+      increase: () => (lang === 'sv' ? 'Ljusare' : 'Lighter'),
+      onInput() {},
+    })
+    const down = s.el.querySelector('[data-step="down"]')!
+    const up = s.el.querySelector('[data-step="up"]')!
+    expect([down.getAttribute('aria-label'), up.getAttribute('aria-label')]).toEqual(['Mörkare', 'Ljusare'])
+    lang = 'en'
+    s.refresh()
+    expect([down.getAttribute('aria-label'), up.getAttribute('aria-label')]).toEqual(['Darker', 'Lighter'])
+    for (const [button, glyph] of [
+      [down, '−'],
+      [up, '+'],
+    ] as const) {
+      const mark = button.querySelector('[aria-hidden="true"]')!
+      expect(mark.textContent).toBe(glyph)
+      expect(button.textContent).toBe(glyph)
+    }
+  })
+
   it('takes a value set from outside without reporting it', () => {
     const seen: number[] = []
-    const s = createSlider({ min: 0, max: 1, step: 0.25, value: 0.5, label: () => 'L', onInput: (v) => seen.push(v) })
+    const s = createSlider({ min: 0, max: 1, step: 0.25, value: 0.5, label: () => 'L', ...names, onInput: (v) => seen.push(v) })
     s.value = 2
     expect(s.value).toBe(1)
     expect(s.el.querySelector('input')!.value).toBe('1')

@@ -9,6 +9,9 @@ export interface SliderOptions {
   step: number
   value: number
   label: Text
+  /** Names of the "−" and "+" buttons, such as "Darker" and "Lighter". */
+  decrease: Text
+  increase: Text
   /** The value in words, for assistive technology. */
   format?: (v: number) => string
   stops?: { value: number; label: Text }[]
@@ -33,7 +36,10 @@ export function createSlider(o: SliderOptions): { el: HTMLElement; value: number
     button.type = 'button'
     button.className = 'slider-step'
     button.dataset.step = direction
-    button.textContent = glyph
+    const mark = document.createElement('span')
+    mark.setAttribute('aria-hidden', 'true')
+    mark.textContent = glyph
+    button.append(mark)
     return button
   }
   const down = stepButton('down', '−')
@@ -86,6 +92,8 @@ export function createSlider(o: SliderOptions): { el: HTMLElement; value: number
 
   const refresh = (): void => {
     input.setAttribute('aria-label', o.label())
+    down.setAttribute('aria-label', o.decrease())
+    up.setAttribute('aria-label', o.increase())
     for (const { button, stop } of stops) button.textContent = stop.label()
     show()
   }
