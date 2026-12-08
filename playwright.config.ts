@@ -17,7 +17,17 @@ const servers = {
 }
 
 const browsers = [
-  { name: 'chromium', use: devices['Desktop Chrome'] },
+  {
+    name: 'chromium',
+    use: {
+      ...devices['Desktop Chrome'],
+      // Chromium on Linux antialiases text with coloured subpixel fringes,
+      // which are the system's rendering of the glyph edges and no colour the
+      // page specifies. Grey antialiasing, as on macOS, lets the tests that
+      // look for chromatic pixels in the interface see only what the page draws.
+      launchOptions: { args: ['--disable-lcd-text'] },
+    },
+  },
   { name: 'firefox', use: devices['Desktop Firefox'] },
   { name: 'webkit', use: devices['Desktop Safari'] },
   {
