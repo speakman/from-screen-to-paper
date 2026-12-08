@@ -607,9 +607,13 @@ function printXyz(paper: PaperParams, dyeAmounts: Vec3, light: Spectrum): Vec3 /
    matte's surface lies inside glossy's solid or within 4 ΔE of it, and at
    every 15° of hue matte's largest chroma is at least 3 below glossy's. (It
    is not true, and is never said, that every matte colour can be printed on
-   glossy.) Glossy is expected to reach beyond sRGB somewhere between yellow
-   and cyan. If it does not, step 6.3's claim is checked against a primary
-   source before it is taught, or the step is cut.
+   glossy.) At lightness 50 and above, glossy never reaches beyond sRGB in
+   blue, violet, magenta and red (absolute hue from 275° through 0° to 45°),
+   and it reaches beyond sRGB, by more than 2, somewhere between yellow and
+   cyan (90° to 230°); both are measured in one frame. **[owner, 2026-12-08]**
+   The model has that region — from about 52° to 269°, by up to 17 units of
+   chroma — so step 6.3 is taught; its claim about real papers is still
+   checked against a primary source, as every claim is.
 
 Fallback, not used: had the dye model's range turned out implausible, the
 reach (b) would have been replaced by a hand-specified one, and (a) described
