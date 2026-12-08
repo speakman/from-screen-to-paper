@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
+import { bradford, WHITE_D65 } from '../colour/adapt'
 import { labToXyz, xyzToLab } from '../colour/lab'
-import type { Vec3 } from '../colour/spaces'
+import { mul, mulMat, XYZ_TO_SRGB, type Vec3 } from '../colour/spaces'
 import { referenceLight } from '../colour/spectral'
-import { srgbDecode } from '../colour/transfer'
+import { srgbDecode, srgbEncode } from '../colour/transfer'
 import { axisPoint, maxChroma } from './gamut'
 import { compressChroma, printColour, toneScaled } from './mapping'
 import { paper, paperBlack, paperWhite, PAPER_IDS } from './model'
+import { buildMesh, MESH_SAMPLES, meshReach } from './reach'
 import { seeded } from './seeded'
-import { REFERENCE_WHITE } from './tone'
+import { paperEnds, REFERENCE_WHITE } from './tone'
 
 const random = seeded(5)
 const colours: Vec3[] = Array.from({ length: 500 }, () => [random(), random(), random()])
@@ -96,6 +98,51 @@ describe.each(PAPER_IDS)('the mapping onto the %s paper', (id) => {
     }
   })
 
+  // A mesh twice as dense stands in for the paper's exact surface.
+  const fine = buildMesh(p, 2 * (MESH_SAMPLES - 1) + 1)
+  const exactReach = (l: number, h: number) => meshReach(fine, axisPoint(id, l), l, h)
+
+  it.each(intents)("never puts a colour more than 0.5 outside the paper with '%s'", (intent) => {
+    for (const [r, g, b] of colours) {
+      const [l, c, h] = aboutAxis(lab(printColour(id, intent, r, g, b)))
+      expect(c - exactReach(l, h), `${r}, ${g}, ${b}`).toBeLessThanOrEqual(0.5)
+    }
+  })
+
+  /** Encoded sRGB whose tone-scaled colour on this paper is the given Lab, or null outside the screen. */
+  const { white: pw, black: pb } = paperEnds(p)
+  const toScreen = mulMat(XYZ_TO_SRGB, bradford(REFERENCE_WHITE, WHITE_D65))
+  const screenFor = (target: Vec3): Vec3 | null => {
+    const xyz = labToXyz(target, REFERENCE_WHITE)
+    const screen = [0, 1, 2].map((i) => ((xyz[i] - pb[i]) * REFERENCE_WHITE[i]) / (pw[i] - pb[i])) as Vec3
+    const linear = mul(toScreen, screen)
+    return linear.every((v) => v >= 0 && v <= 1) ? (linear.map(srgbEncode) as Vec3) : null
+  }
+
+  it("'relative' rises without jumps along ramps of chroma at fixed lightness and hue", () => {
+    // Matte paper has no colour at lightness 20: its black is lighter.
+    for (const l of [20, 50, 80].filter((l) => l > lab(black)[0])) {
+      for (let h = 0; h < 360; h += 15) {
+        const [a0, b0] = axisPoint(id, l)
+        const rad = (h * Math.PI) / 180
+        let previous: number | null = null
+        let steps = 0
+        for (let c = 0; ; c += 1) {
+          const rgb = screenFor([l, a0 + c * Math.cos(rad), b0 + c * Math.sin(rad)])
+          if (!rgb) break
+          const out = aboutAxis(lab(printColour(id, 'relative', ...rgb)))[1]
+          if (previous !== null) {
+            expect(out - previous, `L ${l}, hue ${h}, chroma ${c}`).toBeGreaterThanOrEqual(-1e-9)
+            expect(out - previous, `L ${l}, hue ${h}, chroma ${c}`).toBeLessThanOrEqual(1.5)
+          }
+          previous = out
+          steps++
+        }
+        expect(steps, `L ${l}, hue ${h}`).toBeGreaterThan(1)
+      }
+    }
+  })
+
   it("'perceptual' leaves colours below the knee unchanged", () => {
     let below = 0
     for (const [r, g, b] of colours) {
@@ -105,5 +152,32 @@ describe.each(PAPER_IDS)('the mapping onto the %s paper', (id) => {
       expect(Math.abs(aboutAxis(lab(printColour(id, 'perceptual', r, g, b)))[1] - c0)).toBeLessThanOrEqual(1e-6)
     }
     expect(below).toBeGreaterThan(50)
+  })
+})
+
+describe('a colour inside the glossy paper', () => {
+  const fine = buildMesh(paper('glossy'), 2 * (MESH_SAMPLES - 1) + 1)
+  const check = (r: number, g: number, b: number) => {
+    const before = toneScaled('glossy', r, g, b)
+    const after = xyzToLab(printColour('glossy', 'relative', r, g, b), REFERENCE_WHITE)
+    const [a0, b0] = axisPoint('glossy', before[0])
+    const c0 = Math.hypot(before[1] - a0, before[2] - b0)
+    const h = (Math.atan2(before[2] - b0, before[1] - a0) * 180) / Math.PI
+    const reach = meshReach(fine, [a0, b0], before[0], h)
+    const c = Math.hypot(after[1] - a0, after[2] - b0)
+    return { c0, c, reach }
+  }
+
+  it('is unchanged by relative: a sunflower yellow', () => {
+    const { c0, c, reach } = check(1, 204 / 255, 0)
+    expect(c0).toBeLessThan(reach)
+    expect(Math.abs(c - c0)).toBeLessThanOrEqual(0.5)
+  })
+
+  it('keeps its chroma along the ramp rgb(255, G, 0) where inside, and lands on the boundary where outside', () => {
+    for (let g = 150; g <= 255; g += 5) {
+      const { c0, c, reach } = check(1, g / 255, 0)
+      expect(Math.abs(c - Math.min(c0, reach)), `G ${g}`).toBeLessThanOrEqual(0.5)
+    }
   })
 })
