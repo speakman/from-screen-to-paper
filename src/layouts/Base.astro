@@ -1,0 +1,100 @@
+---
+// The frame of every page. Both languages are in the HTML; `<html lang>` decides
+// which one is shown. The page ships in Swedish and the head script below switches
+// it before first paint, so a visitor never sees the other language flash.
+import type { Bilingual } from '../content/schemas'
+import LangSwitch from '../i18n/LangSwitch.astro'
+import { STORAGE_KEY } from '../lib/store'
+
+interface Props {
+  title: Bilingual
+}
+
+const { title } = Astro.props
+// `<title>` comes before the head script, so that the title the script sets is not overwritten.
+---
+
+<!doctype html>
+<html lang="sv" data-title-sv={title.sv} data-title-en={title.en}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title.sv}</title>
+    <script is:inline define:vars={{ storageKey: STORAGE_KEY }}>
+      // The rule of `resolveInitialLang` in `src/i18n/lang.ts`, repeated here because
+      // this script runs before first paint and cannot import a module. Change both together.
+      //   resolveInitialLang                       this script
+      //   1. query parameter `lang`, if sv or en   1. URLSearchParams `lang`
+      //   2. stored `lang`, if sv or en            2. `lang` in localStorage[storageKey]
+      //   3. sv if a browser language starts       3. navigator.languages
+      //      with `sv`, otherwise en
+      // Blocked storage and malformed JSON fall through to the browser languages.
+      var isLang = function (value) {
+        return value === 'sv' || value === 'en'
+      }
+      var lang = new URLSearchParams(location.search).get('lang')
+      if (!isLang(lang)) {
+        try {
+          lang = JSON.parse(localStorage.getItem(storageKey)).lang
+        } catch (error) {
+          lang = null
+        }
+      }
+      if (!isLang(lang)) {
+        var tags = navigator.languages || [navigator.language || '']
+        lang = 'en'
+        for (var i = 0; i < tags.length; i++) {
+          if (String(tags[i]).toLowerCase().indexOf('sv') === 0) lang = 'sv'
+        }
+      }
+      var html = document.documentElement
+      html.lang = lang
+      document.title = html.getAttribute('data-title-' + lang)
+    </script>
+    <script>
+      import { applyLang, getLang } from '../i18n/lang'
+
+      // The head script chose the language; this sets what depends on it, such as labels.
+      applyLang(getLang())
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <LangSwitch />
+    </header>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #eeeeee;
+    --surround: #777777;
+    --text: #1a1a1a;
+    --line: #c4c4c4;
+    --control: #dcdcdc;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, sans-serif;
+  }
+
+  /* The language not shown. */
+  html[lang='sv'] [data-l='en'],
+  html[lang='en'] [data-l='sv'] {
+    display: none !important;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.5rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+</style>

@@ -1,0 +1,73 @@
+---
+// Two buttons, one per language, each labelled with the language's own name.
+// `aria-pressed` tells assistive technology which language is shown; the group's
+// name follows the page language through `data-label-sv` and `data-label-en`.
+import { getEntry } from 'astro:content'
+
+async function ui(key: string) {
+  const entry = await getEntry('ui', key)
+  if (!entry) throw new Error(`ui.yaml has no key "${key}"`)
+  return entry.data
+}
+
+const label = await ui('lang.label')
+const name = await ui('lang.name')
+---
+
+<div class="lang-switch" role="group" aria-label={label.sv} data-label-sv={label.sv} data-label-en={label.en}>
+  <button type="button" data-set-lang="sv" lang="sv" aria-pressed="true">{name.sv}</button>
+  <button type="button" data-set-lang="en" lang="en" aria-pressed="false">{name.en}</button>
+</div>
+
+<style>
+  .lang-switch {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    font: inherit;
+    color: var(--text);
+    background: var(--control);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  /* Follows <html lang> so that the current language shows before any script runs. */
+  :global(html[lang='sv']) button[data-set-lang='sv'],
+  :global(html[lang='en']) button[data-set-lang='en'] {
+    font-weight: bold;
+    border-color: var(--text);
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  import { getLang, onLangChange, setLang, type Lang } from './lang'
+
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('button[data-set-lang]')]
+
+  function showPressed(lang: Lang): void {
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.setLang === lang))
+    }
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const lang = button.dataset.setLang === 'en' ? 'en' : 'sv'
+      if (lang !== getLang()) setLang(lang)
+    })
+  }
+
+  showPressed(getLang())
+  onLangChange(showPressed)
+</script>

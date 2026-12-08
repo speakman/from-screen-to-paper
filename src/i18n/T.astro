@@ -1,0 +1,30 @@
+---
+// A text in both languages: the element is rendered once per language, and the
+// CSS in `src/layouts/Base.astro` hides the one that does not match `<html lang>`.
+// `rich` inserts the texts as HTML; use it only for content from this repository.
+import type { HTMLTag } from 'astro/types'
+import type { Bilingual } from '../content/schemas'
+
+interface Props {
+  text: Bilingual
+  /** Element name, such as `h1` or `p`; `span` when left out. */
+  as?: HTMLTag
+  rich?: boolean
+}
+
+const { text, as: Tag = 'span', rich = false } = Astro.props
+---
+
+{
+  rich ? (
+    <>
+      <Tag data-l="sv" lang="sv" set:html={text.sv} />
+      <Tag data-l="en" lang="en" set:html={text.en} />
+    </>
+  ) : (
+    <>
+      <Tag data-l="sv" lang="sv">{text.sv}</Tag>
+      <Tag data-l="en" lang="en">{text.en}</Tag>
+    </>
+  )
+}

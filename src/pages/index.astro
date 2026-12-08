@@ -1,8 +1,14 @@
-<!doctype html>
-<html lang="sv">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-  </head>
-  <body></body>
-</html>
+---
+import { getEntry } from 'astro:content'
+import T from '../i18n/T.astro'
+import Base from '../layouts/Base.astro'
+
+const siteName = await getEntry('ui', 'site.name')
+if (!siteName) throw new Error('ui.yaml has no key "site.name"')
+---
+
+<Base title={siteName.data}>
+  <main>
+    <T as="h1" text={siteName.data} />
+  </main>
+</Base>

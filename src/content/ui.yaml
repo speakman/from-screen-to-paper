@@ -23,6 +23,13 @@ nav.glossary:
 lang.switch:
   sv: In English
   en: På svenska
+lang.label:
+  sv: Språk
+  en: Language
+# Each language's own name, written in that language.
+lang.name:
+  sv: Svenska
+  en: English
 simulation.label:
   sv: Simulerat tryck
   en: Simulated print
