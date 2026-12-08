@@ -31,11 +31,11 @@ function lobe(nm: number, mean: number, widthBelow: number, widthAbove: number):
 /**
  * CIE 1931 2° x̄, ȳ, z̄ at a wavelength in nm, from the analytic fit cited above.
  *
- * The fit is least accurate at the red end, which dominates a cool light. The
- * chromaticity of a Planck radiator computed from its spectrum with this fit
- * deviates from the closed-form Planckian locus by up to 0.0047 at 1500 K,
- * 0.0024 at 2000 K, 0.0011 at 3000 K and 0.0006 at 4000 K, and by 0.0004 or
- * less from 8000 K upward.
+ * The fit is least accurate at the red end, which dominates the light of a
+ * low-temperature radiator (warm light, low kelvin). The chromaticity of a
+ * Planck radiator computed from its spectrum with this fit deviates from the
+ * closed-form Planckian locus by up to 0.0047 at 1500 K, 0.0024 at 2000 K and
+ * 0.0011 at 3000 K, and by 0.0006 or less from 4000 K upward.
  */
 export function cmf(nm: number): Vec3 {
   return [

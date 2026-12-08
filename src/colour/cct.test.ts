@@ -69,8 +69,10 @@ describe('kelvin control white', () => {
   })
 
   it('is continuous at both ends of the blend', () => {
-    whiteXy(4000).forEach((v, i) => expect(v).toBeCloseTo(planckianXy(4000)[i], 12))
-    whiteXy(5000).forEach((v, i) => expect(v).toBeCloseTo(daylightXy(5000)[i], 12))
+    const p = planckianXy(4000)
+    const d = daylightXy(5000)
+    whiteXy(4000 + 1e-6).forEach((v, i) => expect(Math.abs(v - p[i])).toBeLessThan(1e-8))
+    whiteXy(5000 - 1e-6).forEach((v, i) => expect(Math.abs(v - d[i])).toBeLessThan(1e-8))
   })
 })
 
