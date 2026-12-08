@@ -1,6 +1,7 @@
 ---
-// The start page: the two ways into the course and, once the learner has been
-// on a step, a link back to it.
+// The start page: the ways into the course and, once the learner has been on a
+// step, a link back to it. An entrance is offered only when its page is part of
+// the site.
 import { getCollection } from 'astro:content'
 import T from '../i18n/T.astro'
 import { ui } from '../i18n/ui'
@@ -11,6 +12,8 @@ import { href } from '../lib/url'
 const modules = (await getCollection('modules')).map((entry) => ({ id: entry.id, ...entry.data }))
 const steps = (await getCollection('steps')).map((entry) => ({ id: entry.id, ...entry.data }))
 const first = orderedSteps(modules, steps)[0]
+// The troubleshooting entrance appears once the troubleshooting page exists in this folder.
+const hasTroubleshooting = Object.keys(import.meta.glob('./troubleshooting/index.astro')).length > 0
 
 const siteName = await ui('site.name')
 const learn = await ui('start.learn')
@@ -34,11 +37,15 @@ const resume = await ui('start.continue')
           </li>
         )
       }
-      <li>
-        <a href={href('/troubleshooting/')}>
-          <T text={problem} />
-        </a>
-      </li>
+      {
+        hasTroubleshooting && (
+          <li>
+            <a href={href('/troubleshooting/')}>
+              <T text={problem} />
+            </a>
+          </li>
+        )
+      }
     </ul>
   </main>
 </Base>
