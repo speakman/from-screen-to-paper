@@ -133,10 +133,14 @@ function checkTexts(file: string, data: unknown, termIdSet: Set<string>, problem
   })
 }
 
+const DEMO_FOLDER = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/
+
 /**
- * Every demonstration's description, by kind. A folder of `demosDir` must have
- * a kebab-case name, and its `meta.ts` must name the folder as its kind: the
- * site finds a demonstration's code by its folder.
+ * Every demonstration's description, by folder name. A folder of `demosDir` must
+ * be a kebab-case id that starts with a letter (the site finds a demonstration's
+ * code by its folder, and skips any other folder), and its `meta.ts` must name
+ * the folder as its kind. A demonstration whose kind differs is still known by
+ * its folder, so that the steps using it are not also reported.
  */
 async function loadDemos(demosDir: string, problems: Problem[]): Promise<Map<string, DemoMeta<unknown>>> {
   const demos = new Map<string, DemoMeta<unknown>>()
@@ -144,8 +148,8 @@ async function loadDemos(demosDir: string, problems: Problem[]): Promise<Map<str
   for (const name of readdirSync(demosDir).sort()) {
     if (!statSync(join(demosDir, name)).isDirectory()) continue
     const folder = `demos/${name}`
-    if (!ID.test(name)) {
-      problems.push({ file: folder, field: '', message: `the demonstration folder "${name}" is not a kebab-case id` })
+    if (!DEMO_FOLDER.test(name)) {
+      problems.push({ file: folder, field: '', message: `the demonstration folder "${name}" is not a kebab-case id starting with a letter` })
       continue
     }
     const metaFile = join(demosDir, name, 'meta.ts')
@@ -153,9 +157,8 @@ async function loadDemos(demosDir: string, problems: Problem[]): Promise<Map<str
     const meta = (await import(pathToFileURL(metaFile).href)).default as DemoMeta<unknown>
     if (meta.kind !== name) {
       problems.push({ file: `${folder}/meta.ts`, field: 'kind', message: `the kind "${meta.kind}" differs from its folder "${name}"` })
-      continue
     }
-    demos.set(meta.kind, meta)
+    demos.set(name, meta)
   }
   return demos
 }
