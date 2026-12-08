@@ -2,9 +2,12 @@
 // for: the sRGB colour is adapted to the reference light's white, its tone
 // range is scaled onto the paper's (black point compensation), and its chroma
 // is then fitted to the paper's boundary at unchanged lightness and hue.
-import { labToLch, labToXyz, lchToLab, xyzToLab } from '../colour/lab'
+// Chroma and hue are measured from the paper's neutral axis, so neutrals are
+// never changed and screen white and black land exactly on paper white and
+// black.
+import { labToXyz, xyzToLab } from '../colour/lab'
 import type { Vec3 } from '../colour/spaces'
-import { maxChroma } from './gamut'
+import { axisPoint, maxChroma } from './gamut'
 import { paper, type IntentId, type PaperId } from './model'
 import { REFERENCE_WHITE, screenXyz, toneScaleXyz } from './tone'
 
@@ -30,10 +33,17 @@ export function compressChroma(c: number, paperMax: number, screenMax: number): 
 
 /** Encoded sRGB to XYZ of the print under the reference light, relative to that light's white. */
 export function printColour(paperId: PaperId, intent: IntentId, r: number, g: number, b: number): Vec3 {
-  const [l, c, h] = labToLch(toneScaled(paperId, r, g, b))
+  const lab = toneScaled(paperId, r, g, b)
+  const [l, a, b2] = lab
+  const [a0, b0] = axisPoint(paperId, l)
+  const c = Math.hypot(a - a0, b2 - b0)
+  if (c === 0) return labToXyz(lab, REFERENCE_WHITE)
+  const h = (Math.atan2(b2 - b0, a - a0) * 180) / Math.PI
   const paperMax = maxChroma(paperId, l, h)
   const fitted = intent === 'relative' ? c : compressChroma(c, paperMax, maxChroma(`screen-on-${paperId}`, l, h))
-  // The boundaries are sampled, so a colour can sit a hair beyond the
-  // interpolated screen boundary; the paper's boundary is the hard limit.
-  return labToXyz(lchToLab([l, Math.min(fitted, paperMax), h]), REFERENCE_WHITE)
+  // The paper's reach between table nodes errs short, so a colour can lie a
+  // hair beyond it after compression; the paper's reach is the hard limit.
+  const scale = Math.min(fitted, paperMax) / c
+  if (scale >= 1) return labToXyz(lab, REFERENCE_WHITE)
+  return labToXyz([l, a0 + (a - a0) * scale, b0 + (b2 - b0) * scale], REFERENCE_WHITE)
 }

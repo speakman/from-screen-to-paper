@@ -1,29 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { labToLch, labToXyz, xyzToLab } from '../colour/lab'
+import { labToXyz, xyzToLab } from '../colour/lab'
 import type { Vec3 } from '../colour/spaces'
 import { referenceLight } from '../colour/spectral'
 import { srgbDecode } from '../colour/transfer'
-import { maxChroma } from './gamut'
+import { axisPoint, maxChroma } from './gamut'
 import { compressChroma, printColour, toneScaled } from './mapping'
 import { paper, paperBlack, paperWhite, PAPER_IDS } from './model'
+import { seeded } from './seeded'
 import { REFERENCE_WHITE } from './tone'
-
-function seeded(seed: number): () => number {
-  let state = seed >>> 0
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0
-    let t = state
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
 
 const random = seeded(5)
 const colours: Vec3[] = Array.from({ length: 500 }, () => [random(), random(), random()])
+const intents = ['relative', 'perceptual'] as const
 
 /** Hue difference in degrees, across the 0/360 seam. */
 const hueDifference = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180)
+const distance = (p: Vec3, q: Vec3) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])
 
 function expectVec(actual: Vec3, expected: Vec3, tolerance: number) {
   actual.forEach((v, i) => expect(Math.abs(v - expected[i])).toBeLessThanOrEqual(tolerance))
@@ -51,10 +43,28 @@ describe.each(PAPER_IDS)('the mapping onto the %s paper', (id) => {
   const light = referenceLight()
   const white = paperWhite(p, light)
   const black = paperBlack(p, light)
+  const lab = (xyz: Vec3) => xyzToLab(xyz, REFERENCE_WHITE)
+  /** Lightness, chroma and hue about the paper's neutral axis. */
+  const aboutAxis = ([l, a, b]: Vec3): Vec3 => {
+    const [a0, b0] = axisPoint(id, l)
+    const h = (Math.atan2(b - b0, a - a0) * 180) / Math.PI
+    return [l, Math.hypot(a - a0, b - b0), h < 0 ? h + 360 : h]
+  }
 
-  it('takes screen white to paper white and screen black to paper black', () => {
-    expectVec(toneScaled(id, 1, 1, 1), xyzToLab(white, REFERENCE_WHITE), 1e-6)
-    expectVec(toneScaled(id, 0, 0, 0), xyzToLab(black, REFERENCE_WHITE), 1e-6)
+  it('takes screen white to paper white and screen black to paper black, after tone scaling', () => {
+    expectVec(toneScaled(id, 1, 1, 1), lab(white), 1e-6)
+    expectVec(toneScaled(id, 0, 0, 0), lab(black), 1e-6)
+  })
+
+  it.each(intents)("puts screen white and black exactly on the paper's with '%s'", (intent) => {
+    expect(distance(lab(printColour(id, intent, 1, 1, 1)), lab(white))).toBeLessThan(0.01)
+    expect(distance(lab(printColour(id, intent, 0, 0, 0)), lab(black))).toBeLessThan(0.01)
+  })
+
+  it.each(intents)("leaves every grey of the ramp unchanged with '%s'", (intent) => {
+    for (let v = 0; v <= 1; v += 1 / 32) {
+      expectVec(lab(printColour(id, intent, v, v, v)), toneScaled(id, v, v, v), 1e-6)
+    }
   })
 
   it('scales neutrals linearly in light from paper black to paper white', () => {
@@ -65,22 +75,35 @@ describe.each(PAPER_IDS)('the mapping onto the %s paper', (id) => {
     }
   })
 
-  it("'relative' keeps lightness and hue and clips chroma to the paper's boundary", () => {
+  it("'relative' keeps lightness and hue and clips chroma to the paper's reach", () => {
     for (const [r, g, b] of colours) {
-      const [l0, c0, h0] = labToLch(toneScaled(id, r, g, b))
-      const [l, c, h] = labToLch(xyzToLab(printColour(id, 'relative', r, g, b), REFERENCE_WHITE))
+      const [l0, c0, h0] = aboutAxis(toneScaled(id, r, g, b))
+      const [l, c, h] = aboutAxis(lab(printColour(id, 'relative', r, g, b)))
       expect(Math.abs(l - l0)).toBeLessThanOrEqual(1e-6)
       if (c > 1e-6) expect(hueDifference(h, h0)).toBeLessThanOrEqual(1e-6)
       expect(Math.abs(c - Math.min(c0, maxChroma(id, l0, h0)))).toBeLessThanOrEqual(1e-6)
     }
   })
 
-  it("'perceptual' never raises chroma and never leaves the paper's boundary", () => {
+  it("'perceptual' keeps lightness and hue, never raises chroma and never leaves the paper's reach", () => {
     for (const [r, g, b] of colours) {
-      const [l0, c0, h0] = labToLch(toneScaled(id, r, g, b))
-      const c = labToLch(xyzToLab(printColour(id, 'perceptual', r, g, b), REFERENCE_WHITE))[1]
+      const [l0, c0, h0] = aboutAxis(toneScaled(id, r, g, b))
+      const [l, c, h] = aboutAxis(lab(printColour(id, 'perceptual', r, g, b)))
+      expect(Math.abs(l - l0)).toBeLessThanOrEqual(1e-6)
+      if (c > 1e-6) expect(hueDifference(h, h0)).toBeLessThanOrEqual(1e-6)
       expect(c).toBeLessThanOrEqual(c0 + 1e-9)
       expect(c).toBeLessThanOrEqual(maxChroma(id, l0, h0) + 1e-9)
     }
+  })
+
+  it("'perceptual' leaves colours below the knee unchanged", () => {
+    let below = 0
+    for (const [r, g, b] of colours) {
+      const [l0, c0, h0] = aboutAxis(toneScaled(id, r, g, b))
+      if (c0 > 0.6 * maxChroma(id, l0, h0)) continue
+      below++
+      expect(Math.abs(aboutAxis(lab(printColour(id, 'perceptual', r, g, b)))[1] - c0)).toBeLessThanOrEqual(1e-6)
+    }
+    expect(below).toBeGreaterThan(50)
   })
 })
