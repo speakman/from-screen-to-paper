@@ -1,11 +1,12 @@
 // Bakes the boundary tables of the papers: the largest chroma C*ab at each
-// lightness and hue angle, Lab relative to the reference light's white.
+// lightness and hue angle, Lab relative to the reference light's white, with
+// chroma and hue measured from the paper's own neutral axis.
 //
 // A paper's gamut is the image of the unit cube of dye amounts. Each face of
-// the cube is sampled on a regular grid and split into triangles in
-// Lab. For each lightness on the table's grid, the plane of that lightness cuts
-// the triangles into segments; for each hue, a ray from the neutral axis at
-// that hue meets the segments, and the farthest meeting point is the largest
+// the cube is sampled on a regular grid and split into triangles in Lab. For
+// each lightness on the table's grid, the plane of that lightness cuts the
+// triangles into segments; for each hue, a ray from the neutral axis at that
+// hue meets the segments, and the farthest meeting point is the largest
 // chroma. No randomness and no dependence on time or machine.
 //
 // Usage: tsx tools/print-model/bake.ts [output directory]
@@ -16,17 +17,18 @@ import { xyzToLab } from '../../src/colour/lab'
 import type { Vec3 } from '../../src/colour/spaces'
 import { referenceLight } from '../../src/colour/spectral'
 import { paper, PAPER_IDS, printXyz, type PaperParams } from '../../src/print/model'
-import { REFERENCE_WHITE } from '../../src/print/tone'
+import { paperAxis, REFERENCE_WHITE } from '../../src/print/tone'
 
 export const LIGHTNESS_STEP = 2.5
 export const LIGHTNESS_COUNT = 41 // 0..100
-export const HUE_STEP = 5
-export const HUE_COUNT = 72 // 0..355
+export const HUE_STEP = 2.5
+export const HUE_COUNT = 144 // 0..357.5
 
 /** Samples per edge of each cube face. */
 export const FACE_SAMPLES = 65
 
 type LabAt = (u: number, v: number, w: number) => Vec3
+type Segment = [number, number, number, number]
 
 /** Lab triangles covering the surface of the image of the unit cube. */
 function surface(labAt: LabAt, samples: number): Vec3[][] {
@@ -41,9 +43,7 @@ function surface(labAt: LabAt, samples: number): Vec3[][] {
         p[(axis + 2) % 3] = j / n
         return labAt(p[0], p[1], p[2])
       }
-      const grid = Array.from({ length: samples }, (_, i) =>
-        Array.from({ length: samples }, (_, j) => point(i, j)),
-      )
+      const grid = Array.from({ length: samples }, (_, i) => Array.from({ length: samples }, (_, j) => point(i, j)))
       for (let i = 0; i < n; i++) {
         for (let j = 0; j < n; j++) {
           triangles.push([grid[i][j], grid[i + 1][j], grid[i + 1][j + 1]])
@@ -56,16 +56,14 @@ function surface(labAt: LabAt, samples: number): Vec3[][] {
 }
 
 /** The segments, in the a*b* plane, where the plane of `lightness` cuts the triangles. */
-function crossSection(triangles: Vec3[][], lightness: number): [number, number, number, number][] {
-  const segments: [number, number, number, number][] = []
+function crossSection(triangles: Vec3[][], lightness: number): Segment[] {
+  const segments: Segment[] = []
   for (const tri of triangles) {
     const points: [number, number][] = []
     for (let k = 0; k < 3; k++) {
       const p = tri[k]
       const q = tri[(k + 1) % 3]
-      const pAbove = p[0] >= lightness
-      const qAbove = q[0] >= lightness
-      if (pAbove === qAbove) continue
+      if (p[0] >= lightness === q[0] >= lightness) continue
       const t = (lightness - p[0]) / (q[0] - p[0])
       points.push([p[1] + t * (q[1] - p[1]), p[2] + t * (q[2] - p[2])])
     }
@@ -74,12 +72,14 @@ function crossSection(triangles: Vec3[][], lightness: number): [number, number, 
   return segments
 }
 
-/** The farthest distance from the origin along the unit direction (dx, dy) at which the ray meets a segment. */
-function farthestHit(segments: [number, number, number, number][], dx: number, dy: number): number {
+/** The farthest distance from (ox, oy) along the unit direction (dx, dy) at which the ray meets a segment. */
+function farthestHit(segments: Segment[], ox: number, oy: number, dx: number, dy: number): number {
   let best = 0
-  for (const [x0, y0, x1, y1] of segments) {
-    const ex = x1 - x0
-    const ey = y1 - y0
+  for (const [sx0, sy0, sx1, sy1] of segments) {
+    const x0 = sx0 - ox
+    const y0 = sy0 - oy
+    const ex = sx1 - sx0
+    const ey = sy1 - sy0
     const denom = dx * ey - dy * ex
     if (denom === 0) continue
     // Solve t·d = p0 + s·e for the distance t along the ray and the position s on the segment.
@@ -90,38 +90,46 @@ function farthestHit(segments: [number, number, number, number][], dx: number, d
   return best
 }
 
-const round2 = (v: number) => Math.round(v * 100) / 100
-
-/** The largest chroma at each lightness (rows) and hue (columns), rounded to two decimals. */
-export function boundary(labAt: LabAt, samples = FACE_SAMPLES): number[][] {
-  const triangles = surface(labAt, samples)
-  return Array.from({ length: LIGHTNESS_COUNT }, (_, li) => {
-    const segments = crossSection(triangles, li * LIGHTNESS_STEP)
-    return Array.from({ length: HUE_COUNT }, (_, hi) => {
-      const rad = (hi * HUE_STEP * Math.PI) / 180
-      // Normalise -0 to 0 so the output does not depend on the sign of a zero.
-      return round2(farthestHit(segments, Math.cos(rad), Math.sin(rad))) + 0
-    })
-  })
-}
-
 export function paperLab(p: PaperParams): LabAt {
   const light = referenceLight()
   return (c, m, y) => xyzToLab(printXyz(p, [c, m, y], light), REFERENCE_WHITE)
 }
 
-function serialise(tables: Record<string, number[][]>): string {
-  const header = { lightnessStep: LIGHTNESS_STEP, hueStep: HUE_STEP }
-  const parts = Object.entries(tables).map(
-    ([key, rows]) => `  ${JSON.stringify(key)}: [\n${rows.map((row) => `    ${JSON.stringify(row)}`).join(',\n')}\n  ]`,
-  )
-  const head = Object.entries(header).map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`)
-  return `{\n${[...head, ...parts].join(',\n')}\n}\n`
+/** The exact reach of a paper along the ray from its axis at any lightness and hue, for the sampled surface. */
+export function exactReach(p: PaperParams, samples = FACE_SAMPLES): (lightness: number, hue: number) => number {
+  const triangles = surface(paperLab(p), samples)
+  return (lightness, hue) => {
+    const [ox, oy] = paperAxis(p, lightness)
+    const rad = (hue * Math.PI) / 180
+    return farthestHit(crossSection(triangles, lightness), ox, oy, Math.cos(rad), Math.sin(rad))
+  }
+}
+
+const round2 = (v: number) => Math.round(v * 100) / 100
+
+/** The largest chroma at each lightness (rows) and hue (columns), rounded to two decimals. */
+export function boundary(p: PaperParams, samples = FACE_SAMPLES): number[][] {
+  const triangles = surface(paperLab(p), samples)
+  return Array.from({ length: LIGHTNESS_COUNT }, (_, li) => {
+    const lightness = li * LIGHTNESS_STEP
+    const segments = crossSection(triangles, lightness)
+    const [ox, oy] = paperAxis(p, lightness)
+    return Array.from({ length: HUE_COUNT }, (_, hi) => {
+      const rad = (hi * HUE_STEP * Math.PI) / 180
+      // Normalise -0 to 0 so the output does not depend on the sign of a zero.
+      return round2(farthestHit(segments, ox, oy, Math.cos(rad), Math.sin(rad))) + 0
+    })
+  })
+}
+
+function serialise(chroma: number[][]): string {
+  const rows = chroma.map((row) => `    ${JSON.stringify(row)}`).join(',\n')
+  return `{\n  "lightnessStep": ${LIGHTNESS_STEP},\n  "hueStep": ${HUE_STEP},\n  "chroma": [\n${rows}\n  ]\n}\n`
 }
 
 /** The contents of every boundary file, by file name. */
 export function bakeBoundaries(): Record<string, string> {
-  return Object.fromEntries(PAPER_IDS.map((id) => [`${id}.json`, serialise({ chroma: boundary(paperLab(paper(id))) })]))
+  return Object.fromEntries(PAPER_IDS.map((id) => [`${id}.json`, serialise(boundary(paper(id)))]))
 }
 
 export function writeBoundaries(directory: string): void {

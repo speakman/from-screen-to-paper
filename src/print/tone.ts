@@ -2,6 +2,7 @@
 // reference light. Kept apart from the mapping so that the tool that bakes the
 // boundary tables can use it without reading those tables.
 import { bradford, WHITE_D65 } from '../colour/adapt'
+import { labToXyz, xyzToLab } from '../colour/lab'
 import { mul, SRGB_TO_XYZ, type Vec3 } from '../colour/spaces'
 import { lightWhite, referenceLight } from '../colour/spectral'
 import { srgbDecode } from '../colour/transfer'
@@ -29,6 +30,20 @@ export function paperEnds(p: PaperParams): { white: Vec3; black: Vec3 } {
     ends.set(p, found)
   }
   return found
+}
+
+/**
+ * The paper's neutral axis at a lightness: the tone-scaled screen grey with
+ * that lightness, as a* and b*. Neutrals land on this axis, tint included, so
+ * a paper's reach is measured from it. Outside the paper's range of lightness
+ * it is the paper's black or white.
+ */
+export function paperAxis(p: PaperParams, lightness: number): [number, number] {
+  const { white, black } = paperEnds(p)
+  const y = labToXyz([lightness, 0, 0], REFERENCE_WHITE)[1]
+  const t = Math.min(1, Math.max(0, (y - black[1]) / (white[1] - black[1])))
+  const [, a, b] = xyzToLab([0, 1, 2].map((i) => black[i] + (white[i] - black[i]) * t) as Vec3, REFERENCE_WHITE)
+  return [a, b]
 }
 
 /**
