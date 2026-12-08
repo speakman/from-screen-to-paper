@@ -853,6 +853,8 @@ export function createPhotoView(o: { url: string; alt: () => string; map?: Pixel
 
 ### Task 13: Continuous integration, and the question of publication
 
+**Status:** done — commits `7c78fc2`, `4533fdf`, `760b9f7`, `47f782d`, `ccc329d`; reviewed, approved after two fix rounds. The repository `speakman/from-screen-to-paper` was created and pushed on the owner's go on 2026-12-08, and the site is published at <https://speakman.github.io/from-screen-to-paper/> with the work-in-progress note and `noindex`. As built: `.github/workflows/pages.yml` runs `check`, `unit` and `e2e` on every push and pull request, and `deploy` after all three on pushes to `main` and — until that branch is merged — to `foundation`; the Pages environment allows both branches. The repository variables are `SITE_URL`, `BASE_PATH` and `RELEASED=false`. `LICENSE` (MIT) and `LICENSE-CONTENT.md` (CC BY 4.0) exist. The first run on Linux found two tests that depended on macOS: the Chromium projects now run with grey text antialiasing (`--disable-lcd-text`), and the module map moves focus to its close button when it opens as a sheet and back to the map button when it closes, unless focus is already elsewhere. This task ran after Task 14.
+
 **Files:**
 - Create: `.github/workflows/pages.yml`
 
