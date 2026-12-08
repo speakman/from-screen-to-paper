@@ -1,0 +1,55 @@
+# Interface strings shared by every page. Each key is one entry.
+site.name:
+  sv: Från skärm till papper
+  en: From Screen to Paper
+nav.next:
+  sv: Nästa
+  en: Next
+nav.previous:
+  sv: Föregående
+  en: Previous
+nav.map:
+  sv: Karta över kursen
+  en: Course map
+nav.course:
+  sv: Kursen
+  en: The course
+nav.troubleshooting:
+  sv: Felsökning
+  en: Troubleshooting
+nav.glossary:
+  sv: Ordlista
+  en: Glossary
+lang.switch:
+  sv: In English
+  en: På svenska
+simulation.label:
+  sv: Simulerat tryck
+  en: Simulated print
+more.label:
+  sv: Mer
+  en: More
+notice.label:
+  sv: Lägg märke till
+  en: Notice
+practice.label:
+  sv: Öva
+  en: Practice
+noscript.note:
+  sv: Demonstrationerna på den här sidan behöver JavaScript. Texten går att läsa utan.
+  en: The demonstrations on this page need JavaScript. The text can be read without it.
+photo.failed:
+  sv: Bilden kunde inte laddas.
+  en: The picture could not be loaded.
+demo.failed:
+  sv: Demonstrationen kunde inte starta.
+  en: The demonstration could not start.
+reset.label:
+  sv: Börja om
+  en: Reset
+stub.note:
+  sv: Det här steget är inte skrivet än.
+  en: This step has not been written yet.
+work-in-progress.note:
+  sv: Kursen skrivs fortfarande; vissa steg saknar text.
+  en: The course is still being written; some steps have no text yet.

@@ -1,0 +1,8 @@
+part: B
+order: 5
+title:
+  sv: 'Vitt ljus: färgtemperatur och vitbalans'
+  en: 'White light: colour temperature and white balance'
+goal:
+  sv: Förstå att ljus har en färg, att ögat anpassar sig till den, och vad vitbalansen säger till programmet.
+  en: Understand that light has a colour, that the eye adapts to it, and what white balance tells the program.

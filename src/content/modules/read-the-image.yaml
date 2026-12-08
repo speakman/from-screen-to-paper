@@ -1,0 +1,8 @@
+part: C
+order: 8
+title:
+  sv: Läs bilden
+  en: Read the image
+goal:
+  sv: Kontrollera bilden med histogram, klippningsvarning och pipett, oberoende av skärmen.
+  en: Check the image with the histogram, the clipping warning and the eyedropper, independently of the screen.

@@ -1,0 +1,10 @@
+claim:
+  sv: Wyman, Sloan och Shirley (2013) ger analytiska funktioner som ersätter tabellerna för CIE 1931:s färgmatchningsfunktioner.
+  en: Wyman, Sloan and Shirley (2013) give analytic functions that replace the tables of the CIE 1931 colour-matching functions.
+value: >-
+  Measured in this repository with the multi-lobe fit: chromaticities of Planck
+  spectra deviate from the closed-form Planckian locus by up to 0.0024 at 2000 K,
+  0.0011 at 3000 K, and 0.0006 or less from 4000 K upward.
+source: https://jcgt.org/published/0002/02/01/
+checkedOn: 2026-12-08
+status: verified

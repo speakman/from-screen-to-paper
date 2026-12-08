@@ -1,0 +1,8 @@
+part: B
+order: 7
+title:
+  sv: Färgrymder och profiler
+  en: Colour spaces and profiles
+goal:
+  sv: Förstå att samma tal ger olika färg på olika enheter, och att den inbäddade profilen säger vad talen betyder.
+  en: Understand that the same numbers give different colours on different devices, and that the embedded profile says what the numbers mean.

@@ -1,0 +1,8 @@
+part: A
+order: 3
+title:
+  sv: 'Papperet: färg av färgämnen och bläck'
+  en: 'The paper: colour from dyes and ink'
+goal:
+  sv: Förstå att papper inte lyser, att färgämnen filtrerar bort ljus, och att du lämnar RGB-filer till labbet.
+  en: Understand that paper does not glow, that dyes filter light away, and that you deliver RGB files to the lab.

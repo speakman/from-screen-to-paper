@@ -1,0 +1,8 @@
+part: A
+order: 2
+title:
+  sv: 'Skärmen: färg av ljus'
+  en: 'The screen: colour from light'
+goal:
+  sv: Förstå att skärmen blandar rött, grönt och blått ljus, och att filens tal är andelar av skärmens största ljus, inte en ljusstyrka.
+  en: Understand that a screen mixes red, green and blue light, and that the file's numbers are shares of the screen's maximum, not a brightness.

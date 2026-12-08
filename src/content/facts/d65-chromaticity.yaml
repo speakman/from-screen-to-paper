@@ -1,0 +1,6 @@
+claim:
+  sv: Vitpunkten i sRGB är CIE:s normalljus D65, med kromaticiteten x 0,3127, y 0,3290.
+  en: The white point of sRGB is the CIE standard illuminant D65, with the chromaticity x 0.3127, y 0.3290.
+value: 'x = 0.3127, y = 0.3290'
+source: https://webstore.iec.ch/en/publication/6169
+status: to-verify
