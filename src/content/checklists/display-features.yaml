@@ -6,8 +6,8 @@ groups:
         en: "Automatically adjust brightness (Ambient light compensation on some displays): turn off under System Settings > Displays."
       - sv: "True Tone: stäng av under Systeminställningar > Bildskärmar."
         en: "True Tone: turn off under System Settings > Displays."
-      - sv: "Night Shift: under Systeminställningar > Bildskärmar > Night Shift, stäng av schemat (Schema) och Slå på tills imorgon."
-        en: "Night Shift: under System Settings > Displays > Night Shift, turn off the schedule (Schedule) and Turn on until tomorrow."
+      - sv: "Night Shift: under Systeminställningar > Bildskärmar > Night Shift, stäng av schemat (Schema) och alternativet ”Slå på tills imorgon”."
+        en: "Night Shift: under System Settings > Displays > Night Shift, turn off the schedule (Schedule) and the option “Turn on until tomorrow”."
   - id: windows
     title: { sv: Windows, en: Windows }
     items:
@@ -15,8 +15,8 @@ groups:
         en: "Brightness that changes automatically when lighting changes: turn off under Settings > System > Display > Brightness."
       - sv: "Ändra ljusstyrka baserat på innehåll: välj Av under Inställningar > System > Bildskärm > Ljusstyrka."
         en: "Change brightness based on content: choose Off under Settings > System > Display > Brightness."
-      - sv: "Nattljus: stäng av Nattljus och Schemalägg nattläge under Inställningar > System > Bildskärm > Nattljus."
-        en: "Night light: turn off Night light and Schedule night light under Settings > System > Display > Night light."
+      - sv: "Nattljus: stäng av Nattljus under Inställningar > System > Bildskärm, och Schemalägg nattläge under Nattljus."
+        en: "Night light: turn off Night light under Settings > System > Display, and Schedule night light under Night light."
       - sv: "HDR: stäng av under Inställningar > System > Bildskärm."
         en: "HDR: turn off under Settings > System > Display."
   - id: ios
@@ -33,7 +33,7 @@ groups:
     items:
       - sv: "Anpassad ljusstyrka: stäng av bland skärminställningarna i Inställningar."
         en: "Adaptive brightness: turn off among the display settings in Settings."
-      - sv: "Nattljus: stäng av Nattljus och schemat för nattljuset bland skärminställningarna i Inställningar."
-        en: "Night Light: turn off Night Light and its schedule among the display settings in Settings."
+      - sv: "Nattljus: stäng av Nattljus bland skärminställningarna i Inställningar, och se till att inget schema slår på det igen."
+        en: "Night Light: turn off Night Light among the display settings in Settings, and make sure no schedule turns it back on."
       - sv: "Var inställningarna ligger, och ibland vad de heter, skiljer sig mellan telefoner."
         en: "Where these settings are, and sometimes what they are called, differs between phones."
