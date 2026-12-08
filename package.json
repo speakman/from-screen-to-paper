@@ -14,7 +14,8 @@
     "check:content": "tsx scripts/check-content.ts",
     "check:release": "tsx scripts/check-content.ts --release",
     "test": "vitest run",
-    "test:e2e": "BASE_PATH=/from-screen-to-paper/ astro build && BASE_PATH=/from-screen-to-paper/ CONTENT_ROOT=tests/fixtures/content OUT_DIR=dist-fixture PUBLIC_DIR=tests/fixtures/public astro build && playwright test"
+    "test:e2e": "BASE_PATH=/from-screen-to-paper/ astro build && BASE_PATH=/from-screen-to-paper/ CONTENT_ROOT=tests/fixtures/content OUT_DIR=dist-fixture PUBLIC_DIR=tests/fixtures/public astro build && playwright test",
+    "photos:prepare": "tsx tools/photos/prepare.ts"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
@@ -23,6 +24,7 @@
     "astro": "7.4.14",
     "colorjs.io": "0.7.1",
     "happy-dom": "21.0.4",
+    "sharp": "0.35.6",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vitest": "5.1.2",

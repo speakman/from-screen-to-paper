@@ -309,3 +309,19 @@ html[data-js] .noscript-note {
   gap: 0.4em;
   align-items: center;
 }
+
+/* A photograph fills its place's width; the canvas keeps the picture's proportions. */
+.photo-view canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Shown in place of a photograph that could not be loaded, legible on the grey surround. */
+.photo-failed {
+  margin: 0;
+  padding: 1rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
