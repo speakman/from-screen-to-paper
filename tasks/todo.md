@@ -874,6 +874,8 @@ Every task in this phase also writes the term files for the terms its steps intr
 
 ### Task 14: The preliminary step
 
+**Status:** done — commits `b495e94`, `ab71598`, `aa1da1c`, `8c2ce2b`; reviewed, approved after two fix rounds (the reviewers opened every source in English and in Swedish). As built: the step introduces no term; its checklist has thirteen items in the four groups, and every night-mode item also has the learner switch off the schedule, so that the feature does not come back on; thirteen fact files, each verified against the vendor's own help page on 2026-12-08. The interface string `simulation.label` was brought to the design's wording in `d6880e6`. For the owner at the first gate: whether Windows in Swedish says "Nattljus" (Microsoft's settings path) or "nattläge" (its running text).
+
 **Files:**
 - Create: `src/content/steps/before-you-start.yaml`, `src/content/checklists/display-features.yaml`, `tests/e2e/site/before-you-start.spec.ts`
 
