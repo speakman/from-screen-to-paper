@@ -14,14 +14,18 @@
 // a gap and meets a thin part of it again. The reach stops at the first exit;
 // what lies beyond the gap is not counted, so every colour within the reach is
 // printable. Where a ray turns tangent to the surface as the hue changes, the
-// reach steps by the width of the gap at once. No reach that keeps lightness
-// and hue and stays inside the paper can avoid that step.
+// reach gains or loses the part beyond the gap at once. A reach without that
+// step would have to give up printable chroma beside it.
 import { xyzToLab } from '../colour/lab'
 import { referenceLight } from '../colour/spectral'
 import { printXyz, type PaperParams } from './model'
 import { REFERENCE_WHITE } from './tone'
 
-/** Samples per edge of each cube face. Doubling the density changes no reach by more than 0.5. */
+/**
+ * Samples per edge of each cube face. Doubling the density changes no reach by
+ * more than 0.5, except within about 0.01° of hue of a ray tangent to the
+ * surface, where the two densities place the step at slightly different hues.
+ */
 export const MESH_SAMPLES = 33
 
 /** Width in lightness of the bins the triangles are filed in. */
