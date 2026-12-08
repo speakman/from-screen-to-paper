@@ -1,0 +1,6 @@
+claim:
+  sv: Vissa datorer med Windows 11 justerar ljusstyrka och kontrast efter innehållet på skärmen; listrutan Ändra ljusstyrka baserat på innehåll under Inställningar > System > Bildskärm > Ljusstyrka har valen Av, Alltid och Endast vid batteridrift.
+  en: Some Windows 11 PCs adjust brightness and contrast to the content on the screen; the drop-down Change brightness based on content under Settings > System > Display > Brightness has the choices Off, Always and On battery only.
+source: https://support.microsoft.com/en-us/windows/change-display-brightness-and-color-in-windows-18fe903a-e0a1-8326-4c68-fd23d7aaf136
+checkedOn: 2026-12-08
+status: verified

@@ -1,0 +1,73 @@
+import { expect, test, type Page } from '@playwright/test'
+import { greyProblems } from '../fixture/colours'
+
+const stepPath = './step/before-you-start/'
+const systems = ['macos', 'windows', 'ios', 'android']
+const groupTitles = ['macOS', 'Windows', 'iOS', 'Android']
+
+/** Collects the uncaught errors of the page, for a test to expect none. */
+function collectErrors(page: Page): string[] {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  return errors
+}
+
+const groups = (page: Page) => page.locator('.checklist details')
+
+test.describe('the preliminary step in Swedish', () => {
+  test.use({ locale: 'sv-SE' })
+
+  test('shows one checklist group per system, in order, each with at least two items', async ({ page }) => {
+    const errors = collectErrors(page)
+    await page.goto(stepPath)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
+    await expect(groups(page)).toHaveCount(systems.length)
+    expect(await groups(page).evaluateAll((all) => all.map((d) => (d as HTMLElement).dataset.group))).toEqual(systems)
+
+    for (const [i, title] of groupTitles.entries()) {
+      const group = groups(page).nth(i)
+      await expect(group.locator('summary')).toHaveText(title, { useInnerText: true })
+      await expect(group.locator('li').first()).toBeHidden()
+      await group.locator('summary').click()
+      const items = group.locator('li:visible')
+      expect(await items.count(), title).toBeGreaterThanOrEqual(2)
+    }
+    expect(errors).toEqual([])
+  })
+
+  test('says that every print view is a simulation', async ({ page }) => {
+    await page.goto(stepPath)
+    await expect(page.locator('article .text')).toContainText(/varje tryckvy i kursen är en simulering/i, { useInnerText: true })
+  })
+
+  test('has a task and no demonstration', async ({ page }) => {
+    await page.goto(stepPath)
+    await expect(page.locator('article .task')).toBeVisible()
+    await expect(page.locator('demo-host')).toHaveCount(0)
+    await expect(page.locator('article .surround, [data-stage]')).toHaveCount(0)
+  })
+
+  for (const width of [390, 1280]) {
+    test(`uses only greys and never pure white at ${width} px with every group open`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto(stepPath)
+      await groups(page).evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)))
+      expect(await greyProblems(page)).toEqual([])
+    })
+  }
+})
+
+test.describe('the preliminary step in English', () => {
+  test.use({ locale: 'en-GB' })
+
+  test('shows the same groups and the simulation statement in English', async ({ page }) => {
+    const errors = collectErrors(page)
+    await page.goto(`${stepPath}?lang=en`)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(groups(page).locator('summary')).toHaveText(groupTitles, { useInnerText: true })
+    await expect(page.locator('article .text')).toContainText(/every print view in this course is a simulation/i, { useInnerText: true })
+    await groups(page).first().locator('summary').click()
+    expect(await groups(page).first().locator('li:visible').count()).toBeGreaterThanOrEqual(2)
+    expect(errors).toEqual([])
+  })
+})

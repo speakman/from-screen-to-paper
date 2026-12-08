@@ -1,0 +1,6 @@
+claim:
+  sv: I Windows 11 slås HDR på och av under Inställningar > System > Bildskärm; när HDR är på styrs ljusstyrkan för vanligt innehåll (SDR) av ett eget reglage.
+  en: In Windows 11, HDR is turned on and off under Settings > System > Display; while HDR is on, the brightness of ordinary (SDR) content is set by a slider of its own.
+source: https://support.microsoft.com/en-us/windows/hdr-settings-in-windows-2d767185-38ec-7fdc-6f97-bbc6c5ef24e6
+checkedOn: 2026-12-08
+status: verified

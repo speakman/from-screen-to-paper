@@ -1,0 +1,30 @@
+status: ready
+module: start
+order: 0
+title:
+  sv: Innan du börjar
+  en: Before you start
+task:
+  sv: Öppna listan för din enhet och stäng av det som står där, så att ljusstyrka och färger står still medan du går kursen.
+  en: Open the list for your device and switch off what it names, so that brightness and colours stay fixed while you take the course.
+body:
+  sv: Många skärmar ändrar ljusstyrka och färg av sig själva, efter ljuset i rummet eller tiden på dygnet. Då ser samma bild olika ut från gång till gång. Varje tryckvy i kursen är en simulering. Den visar skillnaden mellan skärm och papper, inte exakt hur din utskrift blir.
+  en: Many screens change their brightness and colour by themselves, following the light in the room or the time of day. The same picture then looks different from one time to the next. Every print view in this course is a simulation. It shows the difference between screen and paper, not exactly how your print will look.
+more:
+  sv: Automatisk ljusstyrka följer omgivningsljuset, så skärmen blir ljusare eller mörkare medan du tittar. True Tone anpassar skärmens färger efter omgivningsljuset. Night Shift och Nattljus gör färgerna varmare. Vissa datorer med Windows ändrar också ljusstyrkan efter vad skärmen visar. När HDR är på i Windows styrs ljusstyrkan för vanliga bilder av ett eget reglage. Allt i listan finns inte på alla enheter; hoppa över det som saknas. Du kan slå på funktionerna igen när du är klar.
+  en: Automatic brightness follows the ambient light, so the screen gets brighter or darker while you look. True Tone adapts the screen's colours to the ambient light. Night Shift and Night Light make the colours warmer. Some Windows PCs also change the brightness according to what the screen shows. While HDR is on in Windows, the brightness of ordinary pictures is set by a slider of its own. Not everything in the list exists on every device; skip what is missing. You can switch the features back on when you are done.
+block: { kind: checklist, ref: display-features }
+facts:
+  - macos-automatic-brightness
+  - macos-true-tone
+  - macos-night-shift
+  - windows-automatic-brightness
+  - windows-content-brightness
+  - windows-night-light
+  - windows-hdr
+  - ios-auto-brightness
+  - ios-true-tone
+  - ios-night-shift
+  - android-adaptive-brightness
+  - android-night-light
+  - android-display-settings

@@ -1,0 +1,39 @@
+groups:
+  - id: macos
+    title: { sv: macOS, en: macOS }
+    items:
+      - sv: "Justera ljusstyrka automatiskt (på vissa bildskärmar Kompensation för omgivningsljus): stäng av under Systeminställningar > Bildskärmar."
+        en: "Automatically adjust brightness (Ambient light compensation on some displays): turn off under System Settings > Displays."
+      - sv: "True Tone: stäng av under Systeminställningar > Bildskärmar."
+        en: "True Tone: turn off under System Settings > Displays."
+      - sv: "Night Shift: stäng av under Systeminställningar > Bildskärmar > Night Shift, eller i Kontrollcenter."
+        en: "Night Shift: turn off under System Settings > Displays > Night Shift, or in Control Center."
+  - id: windows
+    title: { sv: Windows, en: Windows }
+    items:
+      - sv: "Ljusstyrka som ändras automatiskt när belysningen ändras: stäng av under Inställningar > System > Bildskärm > Ljusstyrka."
+        en: "Brightness that changes automatically when lighting changes: turn off under Settings > System > Display > Brightness."
+      - sv: "Ändra ljusstyrka baserat på innehåll: välj Av under Inställningar > System > Bildskärm > Ljusstyrka."
+        en: "Change brightness based on content: choose Off under Settings > System > Display > Brightness."
+      - sv: "Nattljus: stäng av under Inställningar > System > Bildskärm."
+        en: "Night light: turn off under Settings > System > Display."
+      - sv: "HDR: stäng av under Inställningar > System > Bildskärm."
+        en: "HDR: turn off under Settings > System > Display."
+  - id: ios
+    title: { sv: iOS, en: iOS }
+    items:
+      - sv: "Automatisk ljusstyrka: stäng av under Inställningar > Hjälpmedel > Skärm och textstorlek."
+        en: "Auto-Brightness: turn off under Settings > Accessibility > Display & Text Size."
+      - sv: "True Tone: stäng av under Inställningar > Visning och ljusstyrka."
+        en: "True Tone: turn off under Settings > Display & Brightness."
+      - sv: "Night Shift: stäng av i Kontrollcenter, och stäng av Schemalagd under Inställningar > Visning och ljusstyrka > Night Shift."
+        en: "Night Shift: turn off in Control Center, and turn off Scheduled under Settings > Display & Brightness > Night Shift."
+  - id: android
+    title: { sv: Android, en: Android }
+    items:
+      - sv: "Anpassad ljusstyrka: stäng av bland skärminställningarna i Inställningar."
+        en: "Adaptive brightness: turn off among the display settings in Settings."
+      - sv: "Nattljus: stäng av bland skärminställningarna i Inställningar."
+        en: "Night Light: turn off among the display settings in Settings."
+      - sv: "Var inställningarna ligger, och ibland vad de heter, skiljer sig mellan telefoner."
+        en: "Where these settings are, and sometimes what they are called, differs between phones."

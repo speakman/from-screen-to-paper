@@ -1,0 +1,6 @@
+claim:
+  sv: På vissa datorer med Windows 11 kan ljusstyrkan ändras automatiskt när belysningen ändras; inställningen finns under Inställningar > System > Bildskärm > Ljusstyrka.
+  en: On some Windows 11 PCs, the brightness can change automatically when lighting changes; the setting is under Settings > System > Display > Brightness.
+source: https://support.microsoft.com/en-us/windows/change-display-brightness-and-color-in-windows-18fe903a-e0a1-8326-4c68-fd23d7aaf136
+checkedOn: 2026-12-08
+status: verified
