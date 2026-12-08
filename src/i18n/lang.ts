@@ -1,9 +1,17 @@
 // The page language. Every page carries both languages; `<html lang>` decides
 // which one is shown (see the CSS in `src/layouts/Base.astro`). Changing it never
 // reloads the page, so controls and their state stay exactly as they were.
-import { createStore } from '../lib/store'
+import { createStore, type LearnerStore } from '../lib/store'
 
 export type Lang = 'sv' | 'en'
+
+let store: LearnerStore | undefined
+
+/** One store for the language, created on first use. */
+function learnerStore(): LearnerStore {
+  store ??= createStore()
+  return store
+}
 
 function isLang(value: unknown): value is Lang {
   return value === 'sv' || value === 'en'
@@ -49,8 +57,7 @@ export function applyLang(lang: Lang): void {
  */
 export function setLang(lang: Lang): void {
   applyLang(lang)
-  // A fresh store reads what is stored now, so fields written elsewhere are kept.
-  createStore().update({ lang })
+  learnerStore().update({ lang })
 
   const { search } = location
   const replaced = search.replace(/([?&])lang=[^&]*/g, `$1lang=${lang}`)

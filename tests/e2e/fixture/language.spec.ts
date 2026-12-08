@@ -47,6 +47,21 @@ test.describe('a Swedish browser', () => {
     expect(errors).toEqual([])
   })
 
+  test('lets ?lang= win over a stored choice', async ({ page }) => {
+    await page.addInitScript((key) => localStorage.setItem(key, JSON.stringify({ lang: 'sv', visited: [] })), STORAGE_KEY)
+    await page.goto('./?lang=en')
+    await expect(html(page)).toHaveAttribute('lang', 'en')
+  })
+
+  test('does not store the language of a ?lang= link', async ({ page }) => {
+    await page.goto('./?lang=en')
+    await expect(html(page)).toHaveAttribute('lang', 'en')
+    const stored = await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)
+    expect(stored === null ? undefined : JSON.parse(stored).lang).toBeUndefined()
+    await page.goto('./')
+    await expect(html(page)).toHaveAttribute('lang', 'sv')
+  })
+
   test('treats an unknown ?lang= like no parameter', async ({ page }) => {
     await page.goto('./?lang=xx')
     await expect(html(page)).toHaveAttribute('lang', 'sv')
@@ -61,6 +76,14 @@ test.describe('an English browser', () => {
     await expect(html(page)).toHaveAttribute('lang', 'en')
     await page.goto('./?lang=xx')
     await expect(html(page)).toHaveAttribute('lang', 'en')
+  })
+
+  test('opens in Swedish when any of the browser languages is Swedish', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, 'languages', { get: () => ['en-GB', 'sv-SE'] })
+    })
+    await page.goto('./')
+    await expect(html(page)).toHaveAttribute('lang', 'sv')
   })
 
   test('opens in Swedish with ?lang=sv', async ({ page }) => {
@@ -145,8 +168,12 @@ test.describe('the switch', () => {
     await expect(html(page)).toHaveAttribute('lang', 'en')
     expect(errors).toEqual([])
   })
+})
 
-  test('keeps working when storage cannot even be reached', async ({ page }) => {
+test.describe('an English browser with unusable storage', () => {
+  test.use({ locale: 'en-GB' })
+
+  test('opens in the browser language and switches when storage cannot even be reached', async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(window, 'localStorage', {
         get() {
@@ -156,19 +183,19 @@ test.describe('the switch', () => {
     })
     const errors = collectErrors(page)
     await page.goto('./')
-    await expect(html(page)).toHaveAttribute('lang', 'sv')
-    await button(page, 'en').click()
     await expect(html(page)).toHaveAttribute('lang', 'en')
+    await button(page, 'sv').click()
+    await expect(html(page)).toHaveAttribute('lang', 'sv')
     expect(errors).toEqual([])
   })
 
-  test('falls back to the browser language when the stored state is malformed', async ({ page }) => {
+  test('opens in the browser language and switches when the stored state is malformed', async ({ page }) => {
     await page.addInitScript((key) => localStorage.setItem(key, '{not json'), STORAGE_KEY)
     const errors = collectErrors(page)
     await page.goto('./')
-    await expect(html(page)).toHaveAttribute('lang', 'sv')
-    await button(page, 'en').click()
     await expect(html(page)).toHaveAttribute('lang', 'en')
+    await button(page, 'sv').click()
+    await expect(html(page)).toHaveAttribute('lang', 'sv')
     expect(errors).toEqual([])
   })
 })

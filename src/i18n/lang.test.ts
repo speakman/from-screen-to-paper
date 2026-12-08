@@ -25,6 +25,12 @@ describe('resolveInitialLang', () => {
   })
 })
 
+/** The module with a store of its own, so that one test's storage failures do not reach the next. */
+async function freshModule(): Promise<typeof import('./lang')> {
+  vi.resetModules()
+  return import('./lang')
+}
+
 describe('setLang', () => {
   beforeEach(() => {
     document.documentElement.lang = 'sv'
@@ -58,20 +64,23 @@ describe('setLang', () => {
     expect(document.querySelector('button')?.getAttribute('aria-label')).toBe('Language')
   })
 
-  it('stores the choice', () => {
-    setLang('en')
+  it('stores the choice', async () => {
+    const lang = await freshModule()
+    lang.setLang('en')
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').lang).toBe('en')
   })
 
-  it('keeps working in memory when storage refuses to save', () => {
+  it('keeps working in memory when storage refuses to save, and warns only once', async () => {
+    const lang = await freshModule()
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const setItem = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
       throw new Error('blocked')
     })
     try {
-      setLang('en')
-      expect(getLang()).toBe('en')
-      expect(warn).toHaveBeenCalled()
+      lang.setLang('en')
+      lang.setLang('sv')
+      expect(lang.getLang()).toBe('sv')
+      expect(warn).toHaveBeenCalledTimes(1)
     } finally {
       setItem.mockRestore()
       warn.mockRestore()
