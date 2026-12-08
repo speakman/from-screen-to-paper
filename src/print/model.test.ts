@@ -46,6 +46,19 @@ describe.each(['glossy', 'lustre', 'matte'] as const)('the %s paper', (id) => {
 
   // Plausibility limits for the solids of a photo paper's dyes. They are a
   // judgement, not a published figure.
+  it.each([
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+    [1, 1, 0],
+    [1, 0, 1],
+    [0, 1, 1],
+  ] as Vec3[])('gives the dye amounts %j a chroma between 40 and 120', (...amounts) => {
+    const c = labToLch(xyzToLab(printXyz(p, amounts as Vec3, light), white))[1]
+    expect(c).toBeGreaterThan(40)
+    expect(c).toBeLessThan(120)
+  })
+
   it('has plausible solids', () => {
     const lch = (amounts: Vec3) => labToLch(xyzToLab(printXyz(p, amounts, light), white))
     expect(lch([1, 1, 0])[0]).toBeGreaterThanOrEqual(15) // blue, cyan and magenta
