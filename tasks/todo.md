@@ -559,6 +559,8 @@ name = 'B'; r.refresh(); expect(r.el.querySelector('input')!.getAttribute('aria-
 
 ### Task 9: Demonstration host and contract
 
+**Status:** done — commits `16fc7e1`, `f4baf80`, `9f67b38`, `9e6a41d`, `20479f1`; reviewed, approved after two fix rounds. **The contract as built differs from the interface below, and the built one binds every later task:** `mount(parts: { stage, controls }, params, env)` — the picture goes in `parts.stage`, on the grey surround; controls and readouts go in `parts.controls`, under the stage on the page background. A demonstration makes its controls with `env.slider`, `env.segmented`, `env.readout` and `env.reset` and hands any other refreshable part to `env.keep`; the host refreshes them on a language change before `redraw()`. Their callbacks run under the same guard as `redraw()`. `env` also has `fail(error)` and `stepHref(stepId)`; `t()` throws on a missing placeholder value; `format()` uses the language's number notation. The source of truth is `src/demos/types.ts`. End-to-end specs of demonstrations use the shared helpers `tests/e2e/fixture/colours.ts` (only greys) and `tests/e2e/fixture/languages.ts` (no text of the other language left after a switch).
+
 **Files:**
 - Create: `src/demos/types.ts`, `src/demos/host.ts`, `src/demos/host.test.ts`, `src/demos/probe/meta.ts`, `src/demos/probe/demo.ts`, `tests/e2e/fixture/host.spec.ts`
 - Modify: `src/layouts/Step.astro`, `src/pages/step/[id].astro`
