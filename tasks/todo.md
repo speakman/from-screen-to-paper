@@ -623,6 +623,8 @@ expect(kindOf('./room-light/demo.ts')).toBe('room-light')
 
 ### Task 10: From print colour to screen colour
 
+**Status:** done — commits `8d4a505`, `a075f1b`, `22afc1f`; reviewed, approved after one fix round (the reviewer recomputed all three adaptation modes independently: agreement to 1e-4). As built: `ASSUMED_LEVEL` is 0.4 and is documented as an assumption, not a fact — it follows from the measured illuminance on office desks (fact `office-desk-illuminance`, verified), an assumed paper reflectance of 0.88, and an assumed screen white of about 330 cd/m² (fact `typical-screen-white`, still to verify; a release is blocked until it is). Non-finite inputs and an unknown adaptation value throw.
+
 **Files:**
 - Create: `src/colour/display.ts`, `src/colour/display.test.ts`, `src/content/facts/assumed-level.yaml`
 
