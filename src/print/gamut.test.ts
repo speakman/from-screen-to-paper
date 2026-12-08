@@ -8,7 +8,7 @@ import { bradford, WHITE_D65 } from '../colour/adapt'
 import { labToLch, labToXyz, lchToLab, xyzToLab } from '../colour/lab'
 import { mul, type Vec3 } from '../colour/spaces'
 import { referenceLight } from '../colour/spectral'
-import { axisPoint, inside, maxChroma, reachAlongRay, type GamutId } from './gamut'
+import { axisPoint, inside, maxChroma, reachAlongRay, reachBeyond, type GamutId } from './gamut'
 import { paper, paperBlack, paperWhite, PAPER_IDS } from './model'
 import { seeded } from './seeded'
 import { REFERENCE_WHITE, screenXyz } from './tone'
@@ -118,6 +118,45 @@ describe('the sRGB boundary', () => {
       expect(reach).toBe(maxChroma(of, l, h))
     }
   })
+})
+
+describe('reachBeyond', () => {
+  it.each(['glossy', 'lustre', 'matte', 'srgb', 'screen-on-lustre'] as GamutId[])('is 0 for %s over itself at the nodes', (of) => {
+    for (let l = 10; l <= 90; l += 10) {
+      for (let h = 0; h < 360; h += 12.5) expect(Math.abs(reachBeyond(of, of, l, h)), `L ${l}, hue ${h}`).toBeLessThanOrEqual(1e-6)
+    }
+  })
+
+  it('finds glossy about 13 beyond sRGB in blue-cyan and level with it in orange at lightness 50', () => {
+    expect(reachBeyond('glossy', 'srgb', 50, 252.5)).toBeGreaterThan(12.5)
+    expect(reachBeyond('glossy', 'srgb', 50, 252.5)).toBeLessThan(14)
+    expect(Math.abs(reachBeyond('glossy', 'srgb', 50, 52.5))).toBeLessThanOrEqual(0.5)
+  })
+
+  // An independent check in absolute Lab: from the paper's boundary point, a
+  // fine scan along the ray from the Lab origin finds where sRGB ends, with
+  // the sRGB matrices taken from colorjs.io.
+  it('agrees within 0.2 with an independent check in absolute Lab at 200 seeded points', () => {
+    const toD65 = bradford(REFERENCE_WHITE, WHITE_D65)
+    const inSrgb = (lab: Vec3) => {
+      const rgb = new Color('xyz-d65', mul(toD65, labToXyz(lab, REFERENCE_WHITE))).to('srgb-linear').coords as number[]
+      return rgb.every((v) => v >= -1e-9 && v <= 1 + 1e-9)
+    }
+    const random = seeded(29)
+    for (let i = 0; i < 200; i++) {
+      const id = PAPER_IDS[i % 3]
+      const l = 10 + 80 * random()
+      const h = 360 * random()
+      const [a0, b0] = axisPoint(id, l)
+      const reach = maxChroma(id, l, h)
+      const point = [a0 + reach * Math.cos((h * Math.PI) / 180), b0 + reach * Math.sin((h * Math.PI) / 180)]
+      const distance = Math.hypot(point[0], point[1])
+      const [ux, uy] = [point[0] / distance, point[1] / distance]
+      let srgbReach = 0
+      for (let c = 0.02; c <= 200; c += 0.02) if (inSrgb([l, c * ux, c * uy])) srgbReach = c
+      expect(Math.abs(reachBeyond(id, 'srgb', l, h) - (distance - srgbReach)), `${id} L ${l}, hue ${h}`).toBeLessThanOrEqual(0.2)
+    }
+  }, 120_000)
 })
 
 describe('the bake', () => {

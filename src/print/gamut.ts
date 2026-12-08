@@ -8,6 +8,11 @@
 // is computed directly: both are a cube in linear light, so a colour is inside
 // when its linear RGB lies in 0..1, and the tone scaling is an invertible
 // affine map of XYZ.
+//
+// Values of `maxChroma` for different gamuts are measured about different
+// centres, so they must not be subtracted from one another: at the same
+// lightness and hue they lie on two different rays. To compare two gamuts use
+// `reachBeyond`, which works in one frame.
 import { bradford, WHITE_D65 } from '../colour/adapt'
 import { labToXyz, xyzToLab } from '../colour/lab'
 import { mul, mulMat, XYZ_TO_SRGB, type Vec3 } from '../colour/spaces'
@@ -58,6 +63,12 @@ const RANGE: Record<PaperId, [number, number]> = Object.fromEntries(
   }),
 ) as Record<PaperId, [number, number]>
 
+/** A grid position within rounding error of a node is taken as the node. */
+function snap(position: number): number {
+  const node = Math.round(position)
+  return Math.abs(position - node) < 1e-9 ? node : position
+}
+
 /**
  * Between the nodes the value is conservative: it may fall short of the
  * boundary but does not overstate it, so a colour mapped to it stays on the
@@ -74,11 +85,11 @@ function fromTable(id: PaperId, lightness: number, hue: number): number {
   const [blackL, whiteL] = RANGE[id]
   if (!(lightness >= blackL && lightness <= whiteL)) return 0
   const table = TABLES[id]
-  const lf = lightness / LIGHTNESS_STEP
+  const lf = snap(lightness / LIGHTNESS_STEP)
   const l0 = Math.min(Math.floor(lf), LIGHTNESS_COUNT - 2)
   const l1 = l0 + 1
   const tl = lf - l0
-  const hf = (((hue % 360) + 360) % 360) / HUE_STEP
+  const hf = snap((((hue % 360) + 360) % 360) / HUE_STEP)
   const h0 = Math.floor(hf) % HUE_COUNT
   const h1 = hf === Math.floor(hf) ? h0 : (h0 + 1) % HUE_COUNT
   const row = (l: number) => Math.min(table[l][h0], table[l][h1])
@@ -167,4 +178,25 @@ export function reachAlongRay(isInside: (lab: Vec3) => boolean, axis: [number, n
 export function maxChroma(of: GamutId, lightness: number, hueDegrees: number): number {
   if (isPaper(of)) return fromTable(of, lightness, hueDegrees)
   return reachAlongRay((lab) => inside(of, lab), axisPoint(of, lightness), lightness, hueDegrees)
+}
+
+/**
+ * How far one gamut reaches beyond another, in one frame. The boundary point
+ * of `of` at a lightness and at a hue about its own axis is taken as an
+ * absolute Lab colour; the result is its distance from `over`'s axis point
+ * minus `over`'s reach along the ray from that axis point through it. It is
+ * positive when the point lies beyond `over`, and 0 or less when it is inside.
+ */
+export function reachBeyond(of: GamutId, over: GamutId, lightness: number, hue: number): number {
+  const [a0, b0] = axisPoint(of, lightness)
+  const reach = maxChroma(of, lightness, hue)
+  const rad = (hue * Math.PI) / 180
+  const [a1, b1] = axisPoint(over, lightness)
+  const da = a0 + reach * Math.cos(rad) - a1
+  const db = b0 + reach * Math.sin(rad) - b1
+  const distance = Math.hypot(da, db)
+  if (distance === 0) return -maxChroma(over, lightness, hue)
+  let towards = (Math.atan2(db, da) * 180) / Math.PI
+  if (towards < 0) towards += 360
+  return distance - maxChroma(over, lightness, towards)
 }
