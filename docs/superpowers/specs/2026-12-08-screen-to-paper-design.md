@@ -648,7 +648,11 @@ dragged and full size on release.
 ### 9.6 Accessibility and reach
 
 - Every control is a native input or has full keyboard operation; every drag
-  has a tap and a key equivalent; targets are at least 44 px.
+  has a tap and a key equivalent; targets are at least 44 px. The one
+  exception is a term inside running text: it stays inline, as §6.2 draws it,
+  and its hit area is extended to the full height of its line. **[design]** —
+  the owner judges on his phone at the first gate whether terms are easy to
+  tap.
 - Every demonstration has a text result (notice line and readouts) announced
   to screen readers.
 - No lesson depends on telling two hues apart (principle 4).

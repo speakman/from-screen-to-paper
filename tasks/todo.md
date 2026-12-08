@@ -23,7 +23,7 @@
 - Word limits per language: task ≤ 25, body ≤ 60, notice ≤ 30, more ≤ 150.
 - Identifiers (steps, terms, facts, demonstrations, symptoms, photos) are English kebab-case. URLs are language-neutral.
 - Interface is achromatic: `--bg: #eeeeee`, `--surround: #777777`, `--text: #1a1a1a`, `--line: #c4c4c4`, `--control: #dcdcdc`. No pure white, no accent colour, no dark theme, no web fonts (system font stack, tabular figures in readouts).
-- Nothing opens on hover. Touch targets ≥ 44 px. Every drag has a tap and a key equivalent.
+- Nothing opens on hover. Touch targets ≥ 44 px, with one exception: a term inside running text stays inline, and its hit area is the full height of its line. Every drag has a tap and a key equivalent.
 - Rendering is sRGB for everyone (default canvas colour space). Only the "more" text of step 7.1 uses CSS `color(display-p3 …)`.
 - Photographs: CC0 or public domain only, each with a complete record; JPEG with the sRGB ICC profile embedded, served from `public/photos/`, never through `astro:assets`.
 - No third-party data tables are committed. Spectra come from formulas and from lamp definitions in this repository.
@@ -507,6 +507,8 @@ expect(symptomPath({ causes: [{ steps: ['a', 'b'] }, { steps: ['b', 'c'] }] } as
 - [ ] **Step 6:** Commit: `feat: add step page frame and navigation`.
 
 ### Task 8: Shared controls and term explanations
+
+**Status:** done — commits `5c7be31`, `2273b17`, `a41935c`, `0349e7d`, `41a7fdd`, `db6b2b8`; reviewed, approved after one fix round. As built, differing from the interface below: `SliderOptions` also requires `decrease: Text` and `increase: Text`, the accessible names of the "−" and "+" buttons; the slider and the segmented control have value setters; a segmented control throws on a value that is not one of its options; the term explanation has a Close button and closes on a second tap of the same term; a term that occurs several times keeps its explanation at the occurrence the learner opened, also across a language switch; `src/ui/text.ts` holds the shared `Text` type.
 
 **Files:**
 - Create: `src/ui/slider.ts`, `segmented.ts`, `readout.ts`, `reset.ts`, `canvas.ts`, each with a `.test.ts` where it has logic; `src/components/Stage.astro`, `Term.astro`; `tests/e2e/fixture/terms.spec.ts`
