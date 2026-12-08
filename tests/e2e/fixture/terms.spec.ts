@@ -26,103 +26,154 @@ function collectErrors(page: Page): string[] {
 
 test.use({ locale: 'sv-SE' })
 
-test.beforeEach(async ({ page }) => {
-  await page.goto('./step/one/')
-})
+test.describe('on a step with one term', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('./step/one/')
+  })
 
-test('opens on click, not on hover, and closes on Escape with focus back on the term', async ({ page }) => {
-  const errors = collectErrors(page)
-  await expect(visibleTerm(page)).toHaveCount(1)
-  const button = visibleTerm(page)
-  await expect(button).toHaveText(term.term.sv)
-  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  test('opens on click, not on hover, and closes on Escape with focus back on the term', async ({ page }) => {
+    const errors = collectErrors(page)
+    await expect(visibleTerm(page)).toHaveCount(1)
+    const button = visibleTerm(page)
+    await expect(button).toHaveText(term.term.sv)
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
 
-  await button.hover()
-  await page.waitForTimeout(300)
-  await expect(explanation(page)).toBeHidden()
+    await button.hover()
+    await page.waitForTimeout(300)
+    await expect(explanation(page)).toBeHidden()
 
-  await button.click()
-  const panel = explanation(page)
-  await expect(panel).toBeVisible()
-  await expect(button).toHaveAttribute('aria-expanded', 'true')
-  await expect(panel).toContainText(term.term.sv)
-  await expect(panel).toContainText(term.term.en)
-  await expect(panel).toContainText(term.definition.sv)
-  await expect(panel.getByRole('link')).toHaveAttribute('href', `${base}step/${term.introducedIn}/`)
-  await expect(panel).toContainText(ui['term.introduced-in']!.sv)
-
-  await page.keyboard.press('Escape')
-  await expect(panel).toBeHidden()
-  await expect(button).toBeFocused()
-  await expect(button).toHaveAttribute('aria-expanded', 'false')
-  expect(errors).toEqual([])
-})
-
-test('opens by keyboard and closes with its close button', async ({ page }) => {
-  const button = visibleTerm(page)
-  await button.focus()
-  await page.keyboard.press('Enter')
-  await expect(explanation(page)).toBeVisible()
-  await explanation(page).getByRole('button', { name: ui['nav.close']!.sv }).click()
-  await expect(explanation(page)).toBeHidden()
-  await expect(button).toBeFocused()
-})
-
-test('a second tap on the term closes it', async ({ page }) => {
-  await visibleTerm(page).click()
-  await expect(explanation(page)).toBeVisible()
-  await visibleTerm(page).click()
-  await expect(explanation(page)).toBeHidden()
-})
-
-test('is a sheet at the bottom of a phone, and next to the term on a wider window', async ({ page }, info) => {
-  await visibleTerm(page).click()
-  const box = (await explanation(page).boundingBox())!
-  const viewport = page.viewportSize()!
-  if (info.project.name === 'phone-fixture') {
-    expect(Math.abs(box.y + box.height - viewport.height)).toBeLessThanOrEqual(1)
-    expect(box.x).toBeLessThanOrEqual(1)
-    expect(box.width).toBeGreaterThanOrEqual(viewport.width - 1)
-  } else {
-    const anchor = (await visibleTerm(page).boundingBox())!
-    expect(box.y + box.height < anchor.y || box.y > anchor.y + anchor.height - 1).toBe(true)
-    expect(Math.abs(box.y - (anchor.y + anchor.height))).toBeLessThanOrEqual(16)
-    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
-  }
-})
-
-for (const way of ['pointer', 'keyboard'] as const) {
-  test(`stays open when the language is switched by ${way}, and Escape then focuses the term in the new language`, async ({
-    page,
-  }) => {
-    await visibleTerm(page).click()
+    await button.click()
     const panel = explanation(page)
     await expect(panel).toBeVisible()
-    if (way === 'pointer') {
-      await langButton(page, 'en').click()
-    } else {
-      await langButton(page, 'en').focus()
-      await page.keyboard.press('Enter')
-    }
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-    await expect(panel).toBeVisible()
-    await expect(panel.getByText(term.definition.en)).toBeVisible()
-    await expect(panel.getByText(term.definition.sv)).toBeHidden()
-    await expect(panel.getByText(ui['term.introduced-in']!.en)).toBeVisible()
+    await expect(button).toHaveAttribute('aria-expanded', 'true')
+    await expect(panel).toContainText(term.term.sv)
+    await expect(panel).toContainText(term.term.en)
+    await expect(panel).toContainText(term.definition.sv)
+    await expect(panel.getByRole('link')).toHaveAttribute('href', `${base}step/${term.introducedIn}/`)
+    await expect(panel).toContainText(ui['term.introduced-in']!.sv)
 
     await page.keyboard.press('Escape')
     await expect(panel).toBeHidden()
-    const english = page.locator('button.term[data-l-term="en"]')
-    await expect(english).toBeVisible()
-    await expect(english).toBeFocused()
+    await expect(button).toBeFocused()
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(errors).toEqual([])
   })
-}
 
-test('a tap outside closes it', async ({ page, isMobile }) => {
-  await visibleTerm(page).click()
-  await expect(explanation(page)).toBeVisible()
-  const outside = page.locator('article h1')
-  if (isMobile) await outside.tap()
-  else await outside.click()
-  await expect(explanation(page)).toBeHidden()
+  test('opens by keyboard and closes with its close button', async ({ page }) => {
+    const button = visibleTerm(page)
+    await button.focus()
+    await page.keyboard.press('Enter')
+    await expect(explanation(page)).toBeVisible()
+    await explanation(page).getByRole('button', { name: ui['nav.close']!.sv }).click()
+    await expect(explanation(page)).toBeHidden()
+    await expect(button).toBeFocused()
+  })
+
+  test('a second tap on the term closes it', async ({ page }) => {
+    await visibleTerm(page).click()
+    await expect(explanation(page)).toBeVisible()
+    await visibleTerm(page).click()
+    await expect(explanation(page)).toBeHidden()
+  })
+
+  test('is a sheet at the bottom of a phone, and next to the term on a wider window', async ({ page }, info) => {
+    await visibleTerm(page).click()
+    const box = (await explanation(page).boundingBox())!
+    const viewport = page.viewportSize()!
+    if (info.project.name === 'phone-fixture') {
+      expect(Math.abs(box.y + box.height - viewport.height)).toBeLessThanOrEqual(1)
+      expect(box.x).toBeLessThanOrEqual(1)
+      expect(box.width).toBeGreaterThanOrEqual(viewport.width - 1)
+    } else {
+      const anchor = (await visibleTerm(page).boundingBox())!
+      expect(box.y + box.height < anchor.y || box.y > anchor.y + anchor.height - 1).toBe(true)
+      expect(Math.abs(box.y - (anchor.y + anchor.height))).toBeLessThanOrEqual(16)
+      expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
+    }
+  })
+
+  for (const way of ['pointer', 'keyboard'] as const) {
+    test(`stays open when the language is switched by ${way}, and Escape then focuses the term in the new language`, async ({
+      page,
+    }) => {
+      await visibleTerm(page).click()
+      const panel = explanation(page)
+      await expect(panel).toBeVisible()
+      if (way === 'pointer') {
+        await langButton(page, 'en').click()
+      } else {
+        await langButton(page, 'en').focus()
+        await page.keyboard.press('Enter')
+      }
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+      await expect(panel).toBeVisible()
+      await expect(panel.getByText(term.definition.en)).toBeVisible()
+      await expect(panel.getByText(term.definition.sv)).toBeHidden()
+      await expect(panel.getByText(ui['term.introduced-in']!.en)).toBeVisible()
+
+      await page.keyboard.press('Escape')
+      await expect(panel).toBeHidden()
+      const english = page.locator('button.term[data-l-term="en"]')
+      await expect(english).toBeVisible()
+      await expect(english).toBeFocused()
+    })
+  }
+
+  test('a tap outside closes it', async ({ page, isMobile }) => {
+    await visibleTerm(page).click()
+    await expect(explanation(page)).toBeVisible()
+    const outside = page.locator('article h1')
+    if (isMobile) await outside.tap()
+    else await outside.click()
+    await expect(explanation(page)).toBeHidden()
+  })
+
+  test('a tap just above the word, within the line, opens it', async ({ page, isMobile }) => {
+    const box = (await visibleTerm(page).boundingBox())!
+    const point = { x: box.x + box.width / 2, y: box.y - 3 }
+    if (isMobile) await page.touchscreen.tap(point.x, point.y)
+    else await page.mouse.click(point.x, point.y)
+    await expect(explanation(page)).toBeVisible()
+  })
+})
+
+test.describe('on a step that marks the term twice', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('./step/three/')
+  })
+
+  const occurrences = (page: Page, lang: 'sv' | 'en') => page.locator(`button.term[data-l-term="${lang}"]`)
+
+  test('keeps its place at the second occurrence when the language changes', async ({ page, isMobile }) => {
+    await expect(visibleTerm(page)).toHaveCount(2)
+    await occurrences(page, 'sv').nth(1).click()
+    await expect(explanation(page)).toBeVisible()
+    await langButton(page, 'en').click()
+    await expect(explanation(page)).toBeVisible()
+    const second = occurrences(page, 'en').nth(1)
+    if (!isMobile) {
+      const box = (await explanation(page).boundingBox())!
+      const anchor = (await second.boundingBox())!
+      expect(Math.abs(box.x - anchor.x)).toBeLessThanOrEqual(1)
+    }
+    await page.keyboard.press('Escape')
+    await expect(explanation(page)).toBeHidden()
+    await expect(second).toBeFocused()
+  })
+
+  test('a tap on another occurrence moves it there instead of closing it', async ({ page, isMobile }) => {
+    const [first, second] = [occurrences(page, 'sv').nth(0), occurrences(page, 'sv').nth(1)]
+    await first.click()
+    await expect(explanation(page)).toBeVisible()
+    if (isMobile) await second.tap()
+    else await second.click()
+    await expect(explanation(page)).toBeVisible()
+    if (!isMobile) {
+      const box = (await explanation(page).boundingBox())!
+      const anchor = (await second.boundingBox())!
+      expect(Math.abs(box.x - anchor.x)).toBeLessThanOrEqual(1)
+    }
+    await page.keyboard.press('Escape')
+    await expect(second).toBeFocused()
+  })
 })

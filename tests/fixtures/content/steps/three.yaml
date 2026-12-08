@@ -2,7 +2,10 @@ status: ready
 module: alpha
 order: 3
 title: { sv: Tre, en: Three }
-body: { sv: Ladda ner filen., en: Download the file. }
+# The fixture's term twice, for the explanation of a term marked more than once.
+body:
+  sv: Ett [[sample-term|provord]] här och samma [[sample-term|provord]] igen. Ladda ner filen.
+  en: A [[sample-term|sample word]] here and the same [[sample-term|sample word]] again. Download the file.
 download:
   file: /downloads/reference.txt
   label: { sv: Ladda ner referensfilen, en: Download the reference file }

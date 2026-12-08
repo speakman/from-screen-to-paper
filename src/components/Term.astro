@@ -154,11 +154,19 @@ const terms = await Promise.all(
     }
   }
 
-  /** The term button for `id` in the language shown: the one that opened it if it still shows, else the first shown. */
+  /**
+   * The term button for `id` in the language shown, at the place of `opener`: a term
+   * marked more than once is paired across the languages by its position among the
+   * term's buttons of one language. Without a shown pair, the first shown button.
+   */
   function visibleTerm(id: string, opener?: HTMLButtonElement): HTMLButtonElement | undefined {
-    const lang = getLang()
-    if (opener && opener.dataset.lTerm === lang && isShown(opener)) return opener
-    const inLang = termButtons(id).filter((button) => button.dataset.lTerm === lang)
+    const all = termButtons(id)
+    const inLang = all.filter((button) => button.dataset.lTerm === getLang())
+    if (opener) {
+      const index = all.filter((button) => button.dataset.lTerm === opener.dataset.lTerm).indexOf(opener)
+      const paired = inLang[index]
+      if (paired && isShown(paired)) return paired
+    }
     return inLang.find(isShown) ?? inLang[0]
   }
 
@@ -218,7 +226,8 @@ const terms = await Promise.all(
     const button = target?.closest<HTMLButtonElement>('button.term')
     const id = button?.dataset.term
     if (!button || !id || !panels.has(id)) return
-    if (current?.id === id) hide(true)
+    // The same place closes it; another occurrence of the same term moves it there.
+    if (current && visibleTerm(current.id, current.opener) === button) hide(true)
     else open(id, button)
   })
 
