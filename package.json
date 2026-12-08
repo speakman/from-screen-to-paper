@@ -1,0 +1,26 @@
+{
+  "name": "from-screen-to-paper",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "test:e2e": "BASE_PATH=/from-screen-to-paper/ astro build && BASE_PATH=/from-screen-to-paper/ CONTENT_ROOT=tests/fixtures/content OUT_DIR=dist-fixture PUBLIC_DIR=tests/fixtures/public astro build && playwright test"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "astro": "7.4.14",
+    "happy-dom": "21.0.4",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

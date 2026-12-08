@@ -1,0 +1,68 @@
+import { defineConfig, devices } from '@playwright/test'
+
+// `npm run test:e2e` builds both sites under this base path before Playwright starts.
+const basePath = '/from-screen-to-paper/'
+
+const servers = {
+  site: { port: 4321, env: { BASE_PATH: basePath } },
+  fixture: {
+    port: 4322,
+    env: {
+      BASE_PATH: basePath,
+      CONTENT_ROOT: 'tests/fixtures/content',
+      OUT_DIR: 'dist-fixture',
+      PUBLIC_DIR: 'tests/fixtures/public',
+    },
+  },
+}
+
+const browsers = [
+  { name: 'chromium', use: devices['Desktop Chrome'] },
+  { name: 'firefox', use: devices['Desktop Firefox'] },
+  { name: 'webkit', use: devices['Desktop Safari'] },
+  {
+    name: 'phone',
+    use: {
+      ...devices['iPhone 15'],
+      browserName: 'webkit' as const,
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    },
+  },
+]
+
+// Each browser runs twice: against the real site (tests/e2e/site/, project
+// named after the browser) and against the fixture site (tests/e2e/fixture/,
+// project name with the suffix `-fixture`).
+export default defineConfig({
+  testDir: 'tests/e2e',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  workers: process.env.CI ? 1 : undefined,
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: { trace: 'retain-on-failure' },
+  projects: browsers.flatMap(({ name, use }) => [
+    {
+      name,
+      testDir: 'tests/e2e/site',
+      use: { ...use, baseURL: `http://localhost:${servers.site.port}${basePath}` },
+    },
+    {
+      name: `${name}-fixture`,
+      testDir: 'tests/e2e/fixture',
+      use: { ...use, baseURL: `http://localhost:${servers.fixture.port}${basePath}` },
+    },
+  ]),
+  // `--ignore-lock` keeps each preview server in the foreground, where Playwright
+  // can stop it, and lets two of them run side by side: without it Astro allows
+  // one preview server per project and moves it to the background when it
+  // detects a coding agent.
+  webServer: Object.values(servers).map(({ port, env }) => ({
+    command: `npx astro preview --port ${port} --ignore-lock`,
+    url: `http://localhost:${port}${basePath}`,
+    env,
+    reuseExistingServer: !process.env.CI,
+  })),
+})
