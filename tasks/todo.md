@@ -220,6 +220,8 @@ expect(deltaE2000([50, 2.8361, -74.0200], [50, 0, -82.7485])).toBeCloseTo(3.4412
 
 ### Task 3: Spectra, light sources, colour temperature
 
+**Status:** done — commits `896d6cd`, `32bfabd`, `7c1a843`, `324c7f2`; reviewed, approved (every formula coefficient confirmed against its published source). As built: the Planck closed form is checked against the spectrum-derived chromaticity from 2000 K to 25000 K; below 2000 K the analytic colour-matching fit is not accurate enough for that check, and the tool uses no light below 2000 K.
+
 **Files:**
 - Create: `src/colour/spectral.ts`, `src/colour/cct.ts`, each with a `.test.ts`
 
