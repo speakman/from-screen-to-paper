@@ -186,8 +186,11 @@ export function maxChroma(of: GamutId, lightness: number, hueDegrees: number): n
  * absolute Lab colour; the result is its distance from `over`'s axis point
  * minus `over`'s reach along the ray from that axis point through it. It is
  * positive when the point lies beyond `over`, and 0 or less when it is inside.
+ * Where `of` has no colour at that lightness it reaches beyond nothing: 0.
  */
 export function reachBeyond(of: GamutId, over: GamutId, lightness: number, hue: number): number {
+  const [lowest, highest] = of === 'srgb' ? [0, 100] : RANGE[paperOf(of)]
+  if (!(lightness >= lowest && lightness <= highest)) return 0
   const [a0, b0] = axisPoint(of, lightness)
   const reach = maxChroma(of, lightness, hue)
   const rad = (hue * Math.PI) / 180

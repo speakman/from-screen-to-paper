@@ -127,6 +127,13 @@ describe('reachBeyond', () => {
     }
   })
 
+  it('finds a paper beyond nothing at a lightness where it has no colour', () => {
+    for (const h of [0, 90, 180, 270]) {
+      expect(reachBeyond('glossy', 'srgb', 100, h)).toBe(0)
+      expect(reachBeyond('matte', 'srgb', 10, h)).toBe(0)
+    }
+  })
+
   it('finds glossy about 13 beyond sRGB in blue-cyan and level with it in orange at lightness 50', () => {
     expect(reachBeyond('glossy', 'srgb', 50, 252.5)).toBeGreaterThan(12.5)
     expect(reachBeyond('glossy', 'srgb', 50, 252.5)).toBeLessThan(14)
@@ -145,7 +152,9 @@ describe('reachBeyond', () => {
     const random = seeded(29)
     for (let i = 0; i < 200; i++) {
       const id = PAPER_IDS[i % 3]
-      const l = 10 + 80 * random()
+      const blackL = labOf(paperBlack(paper(id), light))[0]
+      const whiteL = labOf(paperWhite(paper(id), light))[0]
+      const l = blackL + (whiteL - blackL) * random()
       const h = 360 * random()
       const [a0, b0] = axisPoint(id, l)
       const reach = maxChroma(id, l, h)
