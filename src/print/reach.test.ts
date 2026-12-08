@@ -107,15 +107,29 @@ const violation = (x: Vec3) => Math.max(0, ...x.map((v) => -v), ...x.map((v) => 
  * colour the dyes print; 0 when it is printed. A colour just outside the paper
  * is printed by amounts just outside the cube: the amount that lies furthest
  * outside is set to its bound, and the other two are fitted to the colour by
- * Gauss–Newton on that face of the cube.
+ * Gauss–Newton on that face of the cube. The result is the distance to a
+ * colour the dyes print, so it never understates.
+ *
+ * `near`, when given, is tried first: a solution for a neighbouring colour.
+ * When it converges, the cube is left or entered from there; otherwise every
+ * start is tried. Infinity when no solve converges.
  */
-function distanceOutside(id: PaperId, lab: Vec3): number {
+function distanceOutside(id: PaperId, lab: Vec3, near?: Vec3): { distance: number; amounts: Vec3 | null } {
   const p = paper(id)
   const target = labToXyz(lab, REFERENCE_WHITE)
-  const solutions = STARTS.map((start) => solve(p, target, start)).filter((x): x is Vec3 => x !== null)
-  if (solutions.length === 0) return Infinity
-  if (solutions.some(inCube)) return 0
+  const nearby = near ? solve(p, target, near) : null
+  const solutions: Vec3[] = nearby ? [nearby] : []
+  if (!nearby) {
+    for (const start of STARTS) {
+      const x = solve(p, target, start)
+      if (!x) continue
+      if (inCube(x)) return { distance: 0, amounts: x }
+      solutions.push(x)
+    }
+  }
+  if (solutions.length === 0) return { distance: Infinity, amounts: null }
   const x = solutions.reduce((best, s) => (violation(s) < violation(best) ? s : best))
+  if (inCube(x)) return { distance: 0, amounts: x }
   const fixed = [0, 1, 2].reduce((worst, k) => (Math.max(-x[k], x[k] - 1) > Math.max(-x[worst], x[worst] - 1) ? k : worst), 0)
   const free = [0, 1, 2].filter((k) => k !== fixed)
   let y = x.map((v) => Math.min(1, Math.max(0, v))) as Vec3
@@ -156,7 +170,7 @@ function distanceOutside(id: PaperId, lab: Vec3): number {
     }
     if (!improved) break
   }
-  return best
+  return { distance: best, amounts: x }
 }
 
 /** How far outside the paper an output may lie: well within the mesh's own error. */
@@ -165,9 +179,22 @@ const OUTSIDE_LIMIT = 0.1
 const WALK_STEP = 0.5
 
 /**
+ * Whether a colour on the ray is printed, following the dye amounts from a
+ * neighbouring colour on the same ray. Where the amounts converge, the colour
+ * is printed exactly when they lie in 0..1; only where they do not converge
+ * are the other starts tried. The amounts found are returned as well.
+ */
+function printedFrom(p: PaperParams, lab: Vec3, near: Vec3): { printed: boolean; amounts: Vec3 } {
+  const x = solve(p, labToXyz(lab, REFERENCE_WHITE), near)
+  if (x) return { printed: inCube(x), amounts: x }
+  const found = dyesFor(p, lab)
+  return { printed: found !== null, amounts: found ?? near }
+}
+
+/**
  * The first chroma, walking outwards from the paper's axis at a lightness and
- * hue in steps of `WALK_STEP`, at which no dye amounts print the colour; found
- * to within 0.01 by bisection in the last step.
+ * hue in steps of `WALK_STEP`, at which the dye amounts that print the colour
+ * leave 0..1; found to within 0.01 by bisection in the last step.
  */
 function firstExit(id: PaperId, l: number, h: number): number {
   const p = paper(id)
@@ -175,19 +202,19 @@ function firstExit(id: PaperId, l: number, h: number): number {
   if (!x) throw new Error(`${id}: no dye amounts print the axis at L ${l}`)
   let c = 0
   for (;;) {
-    const next = dyesFor(p, along(id, l, h, c + WALK_STEP), x)
-    if (!next) break
-    x = next
+    const next = printedFrom(p, along(id, l, h, c + WALK_STEP), x)
+    if (!next.printed) break
+    x = next.amounts
     c += WALK_STEP
   }
   let lo = c
   let hi = c + WALK_STEP
   while (hi - lo > 0.01) {
     const mid = (lo + hi) / 2
-    const found = dyesFor(p, along(id, l, h, mid), x)
-    if (found) {
+    const found = printedFrom(p, along(id, l, h, mid), x)
+    if (found.printed) {
       lo = mid
-      x = found
+      x = found.amounts
     } else hi = mid
   }
   return (lo + hi) / 2
@@ -309,12 +336,23 @@ describe.each(PAPER_IDS)('the mapping onto the %s paper, against the dye model',
   // Measured as the distance to the nearest printable colour rather than along
   // the ray: where a ray from the axis meets the surface almost tangentially, a
   // tiny error of the sampled surface moves the exit far along the ray.
+  // Both intents often give the same colour; its distance is computed once.
+  const distances = new Map<string, number>()
   it.each(['relative', 'perceptual'] as const)("puts every 8-bit value of two blue ramps on the paper with '%s'", (intent) => {
     for (const [name, rgb] of RAMPS) {
+      let near: Vec3 | undefined
       for (let v = 0; v <= 255; v++) {
         const before = toneScaled(id, ...rgb(v / 255))
         const after = xyzToLab(printColour(id, intent, ...rgb(v / 255)), REFERENCE_WHITE)
-        expect(distanceOutside(id, after), `${name}, ${v}`).toBeLessThanOrEqual(OUTSIDE_LIMIT)
+        const key = after.join()
+        let distance = distances.get(key)
+        if (distance === undefined) {
+          const found = distanceOutside(id, after, near)
+          distance = found.distance
+          near = found.amounts ?? undefined
+          distances.set(key, distance)
+        }
+        expect(distance, `${name}, ${v}`).toBeLessThanOrEqual(OUTSIDE_LIMIT)
         expect(chroma(after), `${name}, ${v}`).toBeLessThanOrEqual(chroma(before) + 1e-9)
       }
     }
