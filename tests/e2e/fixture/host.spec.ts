@@ -102,6 +102,15 @@ test('on step one the probe mounts its controls under the stage, every control a
     expect(box?.height, await control.evaluate((element) => element.outerHTML.slice(0, 80))).toBeGreaterThanOrEqual(44 - 1 / 60)
   }
   await expect(host(page).locator('[data-demo-failed]')).toBeHidden()
+
+  // The controls stack one under the other with the same gap between each.
+  const gaps = await controls(page).evaluate((area) => {
+    const boxes = [...area.children].map((child) => child.getBoundingClientRect())
+    return boxes.slice(1).map((box, i) => Math.round(box.top - boxes[i]!.bottom))
+  })
+  expect(gaps.length).toBeGreaterThan(1)
+  expect(new Set(gaps).size, gaps.join(', ')).toBe(1)
+  expect(gaps[0]).toBeGreaterThan(0)
   expect(errors).toEqual([])
 })
 

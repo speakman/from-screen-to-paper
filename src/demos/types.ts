@@ -25,12 +25,27 @@ export interface DemoMeta<P> {
 export interface DemoEnv {
   /**
    * The shared controls of `src/ui/`. The host keeps every control made here
-   * and refreshes its labels on a language change, before `redraw()`.
+   * and refreshes its labels on a language change, before `redraw()`. The
+   * callbacks given to them run under the same guard as `redraw()`: one that
+   * throws stops the demonstration, as `fail()` does.
    */
   slider(options: SliderOptions): ReturnType<typeof createSlider>
   segmented<T extends string>(options: Parameters<typeof createSegmented<T>>[0]): ReturnType<typeof createSegmented<T>>
   readout(label: Text): ReturnType<typeof createReadout>
   reset(label: Text, onReset: () => void): ReturnType<typeof createReset>
+  /**
+   * Hands the host any other part with a `refresh()` (such as a photo view's
+   * alt and failure texts), to be refreshed with the controls. Controls and
+   * kept parts are created once, during `mount`.
+   */
+  keep<C extends { refresh(): void }>(part: C): C
+  /**
+   * Stops the demonstration for a failure found after `mount` (an asynchronous
+   * load, for example): logs `error`, removes what was built and shows the failure text.
+   */
+  fail(error: unknown): void
+  /** The base-prefixed address of another step, for a link in a demonstration's text. */
+  stepHref(stepId: string): string
   /** The language currently shown. */
   readonly lang: Lang
   /**
@@ -57,7 +72,12 @@ export interface DemoEnv {
 
 /** Where a demonstration lives on the page. */
 export interface DemoParts {
-  /** On the stage's mid-grey surround: the picture only. */
+  /**
+   * The demonstration's own element for its picture, inside the page's stage
+   * (`[data-stage]` on the mid-grey surround with the simulation label), which
+   * is a different element. An attribute a demonstration sets about its
+   * picture, such as `data-over-range`, goes on this element.
+   */
   stage: HTMLElement
   /** Under the stage, on the page background: the controls and readouts. */
   controls: HTMLElement

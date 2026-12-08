@@ -11,11 +11,12 @@
 //   …
 //   <div data-demo-controls></div>
 //
-// When the demonstration cannot start, or its `mount` or `redraw` throws, the
-// error is logged once, everything it built is removed and the failure text is shown.
+// When the demonstration cannot start, its `mount`, `redraw` or a control
+// callback throws, or it calls `env.fail()`, the error is logged once,
+// everything it built is removed and the failure text is shown.
 import { getLang, onLangChange, type Lang } from '../i18n/lang'
 import { learnerStore } from '../lib/store'
-import { asset } from '../lib/url'
+import { asset, href } from '../lib/url'
 import { createReadout } from '../ui/readout'
 import { createReset } from '../ui/reset'
 import { createSegmented } from '../ui/segmented'
@@ -81,25 +82,39 @@ interface Parts {
   live: HTMLElement
 }
 
-function createEnv(
-  parts: Parts,
-  kind: string,
-  messages: Messages,
-  signal: AbortSignal,
-  controls: { refresh(): void }[],
-): DemoEnv {
+interface Run {
+  signal: AbortSignal
+  /** Every control and kept part, refreshed on a language change. */
+  refreshable: { refresh(): void }[]
+  /** Wraps a callback of the demonstration: an exception in it stops the demonstration. */
+  guard<A extends unknown[]>(callback: (...args: A) => void): (...args: A) => void
+  fail(error: unknown): void
+}
+
+function createEnv(parts: Parts, kind: string, messages: Messages, run: Run): DemoEnv {
   const { host, live } = parts
+  const { guard } = run
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const store = learnerStore()
-  const kept = <C extends { refresh(): void }>(control: C): C => {
-    controls.push(control)
-    return control
+  const keep = <C extends { refresh(): void }>(part: C): C => {
+    run.refreshable.push(part)
+    return part
   }
   return {
-    slider: (options) => kept(createSlider(options)),
-    segmented: (options) => kept(createSegmented(options)),
-    readout: (label) => kept(createReadout(label)),
-    reset: (label, onReset) => kept(createReset(label, onReset)),
+    slider: (options) =>
+      keep(
+        createSlider({
+          ...options,
+          onInput: guard(options.onInput),
+          ...(options.onCommit && { onCommit: guard(options.onCommit) }),
+        }),
+      ),
+    segmented: (options) => keep(createSegmented({ ...options, onChange: guard(options.onChange) })),
+    readout: (label) => keep(createReadout(label)),
+    reset: (label, onReset) => keep(createReset(label, guard(onReset))),
+    keep,
+    fail: run.fail,
+    stepHref: (stepId) => href(`/step/${stepId}/`),
     get lang() {
       return getLang()
     },
@@ -114,7 +129,7 @@ function createEnv(
     },
     format(n, digits) {
       const decimals = digits === undefined ? { maximumFractionDigits: 3 } : { minimumFractionDigits: digits, maximumFractionDigits: digits }
-      return new Intl.NumberFormat(LOCALES[getLang()], { notation: 'standard', ...decimals }).format(n)
+      return new Intl.NumberFormat(LOCALES[getLang()], { notation: 'standard', signDisplay: 'negative', ...decimals }).format(n)
     },
     get reducedMotion() {
       return motion.matches
@@ -131,19 +146,22 @@ function createEnv(
     announce(text) {
       live.textContent = text
     },
-    signal,
+    signal: run.signal,
   }
 }
 
 async function start(host: HTMLElement, loaders: Record<string, Loader>, hostSignal: AbortSignal): Promise<void> {
   const kind = host.dataset.kind ?? ''
   // Stops this demonstration's listeners when the host leaves the page or the demonstration fails.
-  const run = new AbortController()
-  hostSignal.addEventListener('abort', () => run.abort(), { signal: run.signal })
+  const controller = new AbortController()
+  hostSignal.addEventListener('abort', () => controller.abort(), { signal: controller.signal })
   let parts: Parts | undefined
+  let failed = false
 
   const fail = (error: unknown): void => {
-    run.abort()
+    if (failed) return
+    failed = true
+    controller.abort()
     if (parts) {
       parts.stage.remove()
       parts.live.remove()
@@ -153,6 +171,17 @@ async function start(host: HTMLElement, loaders: Record<string, Loader>, hostSig
     console.error(`Demonstration "${kind}" failed:`, error)
     host.querySelector('[data-demo-failed]')?.removeAttribute('hidden')
   }
+  const guard =
+    <A extends unknown[]>(callback: (...args: A) => void) =>
+    (...args: A): void => {
+      if (failed) return
+      try {
+        callback(...args)
+      } catch (error) {
+        fail(error)
+      }
+    }
+  const run: Run = { signal: controller.signal, refreshable: [], guard, fail }
 
   try {
     // In the unit tests' DOM, `innerHTML` connects the host before appending
@@ -165,7 +194,7 @@ async function start(host: HTMLElement, loaders: Record<string, Loader>, hostSig
     const load = Object.hasOwn(loaders, kind) ? loaders[kind] : undefined
     if (!load) throw new Error('no demonstration of this kind exists')
     const demo = (await load()).default
-    if (run.signal.aborted) return
+    if (controller.signal.aborted) return
 
     const stage = document.createElement('div')
     stage.className = 'demo-stage'
@@ -175,24 +204,18 @@ async function start(host: HTMLElement, loaders: Record<string, Loader>, hostSig
     host.append(stage, live)
     parts = { host, stage, controls, live }
 
-    const made: { refresh(): void }[] = []
-    const { redraw } = demo.mount({ stage, controls }, params, createEnv(parts, kind, messages, run.signal, made))
+    const { redraw } = demo.mount({ stage, controls }, params, createEnv(parts, kind, messages, run))
+    // `env.fail()` during `mount` has already stopped it.
+    if (controller.signal.aborted) return
 
-    const guarded = (update: () => void) => () => {
-      try {
-        update()
-      } catch (error) {
-        fail(error)
-      }
-    }
     onLangChange(
-      guarded(() => {
-        for (const control of made) control.refresh()
+      guard(() => {
+        for (const part of run.refreshable) part.refresh()
         redraw()
       }),
-      run.signal,
+      controller.signal,
     )
-    onResize(host, guarded(redraw), run.signal)
+    onResize(host, guard(redraw), controller.signal)
   } catch (error) {
     fail(error)
   }

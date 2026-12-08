@@ -173,6 +173,24 @@ describe('<demo-host>', () => {
     expect(env.format(0.5, 1)).toBe('0.5')
     expect(env.format(1 / 3)).toBe('0.333')
     expect(env.format(1e-7)).toBe('0')
+    expect(env.format(-0.001, 0)).toBe('0')
+    expect(env.format(-0.0001)).toBe('0')
+    expect(env.format(-0.5, 1)).toMatch(/^[-\u2212]0\.5$/)
+  })
+
+  it('gives the base-prefixed address of another step', async () => {
+    const env = await mountedEnv()
+    expect(env.stepHref('room-light')).toBe('/from-screen-to-paper/step/room-light/')
+  })
+
+  it('refreshes a part handed over with keep() on a language change, before redraw', async () => {
+    const env = await mountedEnv()
+    const order: string[] = []
+    const part = { refresh: () => order.push('refresh') }
+    expect(env.keep(part)).toBe(part)
+    redraw.mockImplementation(() => order.push('redraw'))
+    setLang('en')
+    expect(order).toEqual(['refresh', 'redraw'])
   })
 
   it('marks the step as used on the first interaction only', async () => {
@@ -267,6 +285,105 @@ describe('<demo-host>', () => {
     expect(failure().hidden).toBe(false)
     expect(document.querySelector('demo-host .demo-stage')).toBeNull()
     expect(env.signal.aborted).toBe(true)
+  })
+
+  const slider = (env: DemoEnv, onInput: () => void) =>
+    env.slider({ min: 0, max: 1, step: 1, value: 0, label: () => 'L', decrease: () => '-', increase: () => '+', onInput })
+
+  const stopsAfterOneLog = async (error: ReturnType<typeof vi.spyOn>, env: DemoEnv, message: string) => {
+    expect(error).toHaveBeenCalledTimes(1)
+    expect(String(error.mock.calls[0])).toContain('fake')
+    expect(String(error.mock.calls[0])).toContain(message)
+    expect(failure().hidden).toBe(false)
+    expect(document.querySelector('demo-host .demo-stage')).toBeNull()
+    expect(controlsArea().childElementCount).toBe(0)
+    expect(env.signal.aborted).toBe(true)
+    setLang('en')
+    expect(redraw).not.toHaveBeenCalled()
+    expect(error).toHaveBeenCalledTimes(1)
+  }
+
+  it('stops the demonstration when a control callback throws', async () => {
+    const cases: [string, (env: DemoEnv) => void][] = [
+      [
+        'onInput',
+        (env) => {
+          const s = slider(env, () => {
+            throw new Error('onInput broke')
+          })
+          controlsArea().append(s.el)
+          s.el.querySelector<HTMLButtonElement>('[data-step="up"]')!.click()
+        },
+      ],
+      [
+        'onCommit',
+        (env) => {
+          const s = env.slider({
+            min: 0,
+            max: 1,
+            step: 1,
+            value: 0,
+            label: () => 'L',
+            decrease: () => '-',
+            increase: () => '+',
+            onInput() {},
+            onCommit() {
+              throw new Error('onCommit broke')
+            },
+          })
+          s.el.querySelector<HTMLButtonElement>('[data-step="up"]')!.click()
+        },
+      ],
+      [
+        'onChange',
+        (env) => {
+          const view = env.segmented({
+            options: [
+              { id: 'a', label: () => 'A' },
+              { id: 'b', label: () => 'B' },
+            ],
+            value: 'a',
+            label: () => 'V',
+            onChange() {
+              throw new Error('onChange broke')
+            },
+          })
+          view.el.querySelector<HTMLButtonElement>('[data-option="b"]')!.click()
+        },
+      ],
+      [
+        'onReset',
+        (env) => {
+          env
+            .reset(
+              () => 'R',
+              () => {
+                throw new Error('onReset broke')
+              },
+            )
+            .el.click()
+        },
+      ],
+    ]
+    for (const [name, use] of cases) {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+      redraw.mockReset()
+      document.documentElement.lang = 'sv'
+      const env = await mountedEnv()
+      expect(() => use(env)).not.toThrow()
+      await stopsAfterOneLog(error, env, `${name} broke`)
+      error.mockRestore()
+      mount.mockClear()
+    }
+  })
+
+  it('stops the demonstration when it calls env.fail()', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const env = await mountedEnv()
+    controlsArea().append(slider(env, () => {}).el)
+    env.fail(new Error('photo did not load'))
+    env.fail(new Error('second report'))
+    await stopsAfterOneLog(error, env, 'photo did not load')
   })
 
   describe('on a resize', () => {

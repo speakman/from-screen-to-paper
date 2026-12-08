@@ -327,6 +327,22 @@ const hasStage = stage !== ''
     grid-area: controls;
   }
 
+  /* A demonstration's controls, one under the other, spaced alike in every step. */
+  .controls :global([data-demo-controls]) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0.5rem 0;
+  }
+
+  .controls :global([data-demo-controls] > *) {
+    margin: 0;
+  }
+
+  .controls :global([data-demo-controls] > .reset) {
+    align-self: flex-start;
+  }
+
   .text {
     grid-area: text;
   }

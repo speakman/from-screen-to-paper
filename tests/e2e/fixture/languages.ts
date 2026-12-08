@@ -6,7 +6,7 @@ import type { Page } from '@playwright/test'
 type Bilingual = { sv: string; en: string }
 
 /**
- * Every `aria-label`, `aria-valuetext` and visible text inside the demonstration
+ * Every `aria-label`, `aria-valuetext`, `alt`, `title` and visible text inside the demonstration
  * host and the controls area that equals one of `messages` in the language not
  * shown. A placeholder such as `{n}` matches any text. Messages that read the
  * same in both languages are left out.
@@ -32,7 +32,7 @@ export function otherLanguageTexts(page: Page, messages: Record<string, Bilingua
     }
     for (const scope of document.querySelectorAll('demo-host, [data-demo-controls]')) {
       for (const element of [scope, ...scope.querySelectorAll('*')]) {
-        for (const attribute of ['aria-label', 'aria-valuetext']) {
+        for (const attribute of ['aria-label', 'aria-valuetext', 'alt', 'title']) {
           const value = element.getAttribute(attribute)
           if (value !== null) check(element, attribute, value)
         }
