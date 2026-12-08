@@ -23,7 +23,14 @@ export function createSegmented<T extends string>(o: {
   })
   el.append(...buttons)
 
-  let value = o.value
+  const known = (id: T): T => {
+    if (!o.options.some((option) => option.id === id)) {
+      throw new Error(`createSegmented: "${id}" is not one of the options`)
+    }
+    return id
+  }
+
+  let value = known(o.value)
 
   const show = (): void => {
     buttons.forEach((button, index) => {
@@ -71,7 +78,7 @@ export function createSegmented<T extends string>(o: {
     },
     /** Sets the choice without reporting it, for example on reset. */
     set value(id: T) {
-      value = id
+      value = known(id)
       show()
     },
     refresh,

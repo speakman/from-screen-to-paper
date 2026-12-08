@@ -81,6 +81,23 @@ describe('createSegmented', () => {
     expect(seen).toEqual([])
   })
 
+  it('refuses a value that is not one of the options, at creation and later', () => {
+    expect(() =>
+      createSegmented<View>({
+        options: [{ id: 'plain', label: () => 'Plain' }],
+        value: 'both',
+        label: () => 'View',
+        onChange() {},
+      }),
+    ).toThrow(/"both"/)
+    const s = make()
+    expect(() => {
+      s.value = 'other' as View
+    }).toThrow(/"other"/)
+    expect(s.value).toBe('plain')
+    expect(checked(s.el)).toHaveLength(1)
+  })
+
   it('re-reads its labels on refresh', () => {
     let name = 'Vy'
     const s = make(() => {}, () => name)
