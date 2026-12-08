@@ -806,6 +806,8 @@ for (const id of ['glossy', 'lustre', 'matte'] as const) {
 
 ### Task 12: Photographs
 
+**Status:** done — commits `397756b`, `5baa5f3`, `a067fd4`, `9377e6f`, `06da79e`; reviewed, approved after one fix round (the view was run in Chromium, Firefox and WebKit by the reviewer). As built, differing from the interface below: `createPhotoView` also takes `onDraw?(result: { overRange })`, called after every draw — the view sets no attribute itself, and a demonstration sets `data-over-range` on its stage from it. With `onPick` the caller must also give `pickLabel`; the picture is then one tab stop, where the arrow keys move a marker by 2 % of the picture and Enter or Space picks, and a tap picks and moves the marker. The file is fetched and decoded once per view. `tools/photos/test-blocks.ts` generates `tests/fixtures/public/photos/test-blocks.jpg` (white, mid-grey and black blocks), the photograph on which Tasks 16–18 assert pixels. The photograph is "Path and footbridge in Gullmarsskogen ravine" by W.carter (CC0); `sharp` 0.35.6 is a devDependency used only under `tools/`. Open before release: the reverse-image search of spec §9.5, which a person has to do.
+
 **Files:**
 - Create: `tools/photos/prepare.ts`, `tools/photos/prepare.test.ts`, `src/ui/photo.ts`, `src/ui/photo.test.ts`, `src/content/photos/forest-path.yaml`, `public/photos/forest-path.jpg`
 - Modify: `package.json` (`photos:prepare`; `sharp` as a devDependency), `CREDITS.md`
