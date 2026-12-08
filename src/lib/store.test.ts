@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { STORAGE_KEY, createStore } from './store'
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>
@@ -26,6 +26,14 @@ function throwingStorage(): StorageLike {
 }
 
 describe('createStore', () => {
+  let warn: MockInstance<typeof console.warn>
+  beforeEach(() => {
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+  afterEach(() => {
+    warn.mockRestore()
+  })
+
   it('persists between stores on the same storage', () => {
     const mem = fakeStorage()
     createStore(mem).update({ lastStep: 'paper-test' })
@@ -35,7 +43,22 @@ describe('createStore', () => {
   it('keeps working in memory when storage throws on every call', () => {
     const s = createStore(throwingStorage())
     s.update({ lastStep: 'x' })
+    s.markVisited('a')
     expect(s.get().lastStep).toBe('x')
+    // One warning for the failed read, one for the first failed write; none after.
+    expect(warn).toHaveBeenCalledTimes(2)
+    expect(warn.mock.calls[0]![0]).toContain('could not be read')
+    expect(warn.mock.calls[1]![0]).toContain('could not be saved')
+  })
+
+  it('warns once when writing fails, then keeps the state in memory', () => {
+    const readable = { getItem: () => null, setItem: throwingStorage().setItem }
+    const s = createStore(readable)
+    s.update({ lang: 'en' })
+    s.update({ lastStep: 'x' })
+    expect(s.get()).toEqual({ lang: 'en', lastStep: 'x', visited: [] })
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0]![0]).toContain(STORAGE_KEY)
   })
 
   it('works with no storage at all', () => {
@@ -45,6 +68,10 @@ describe('createStore', () => {
   it('discards malformed JSON, then overwrites it', () => {
     const bad = fakeStorage({ [STORAGE_KEY]: 'not json' })
     expect(createStore(bad).get()).toEqual({ visited: [] })
+    expect(warn).toHaveBeenCalledTimes(1)
+    const message = String(warn.mock.calls[0]![0])
+    expect(message).toContain(STORAGE_KEY)
+    expect(message).not.toContain('not json')
     createStore(bad).update({ lang: 'sv' })
     expect(JSON.parse(bad.data[STORAGE_KEY]!)).toEqual({ lang: 'sv', visited: [] })
   })
@@ -68,6 +95,7 @@ describe('createStore', () => {
     const at = (paperTest: unknown) =>
       createStore(fakeStorage({ [STORAGE_KEY]: JSON.stringify({ paperTest }) })).get().paperTest
     expect(at({ level: 0, brighterThanScreen: true, takenAt: 't' })).toBeUndefined()
+    expect(at({ level: -0.5, brighterThanScreen: true, takenAt: 't' })).toBeUndefined()
     expect(at({ level: 1, brighterThanScreen: 'yes', takenAt: 't' })).toBeUndefined()
     expect(at({ level: 1, brighterThanScreen: true })).toBeUndefined()
     expect(at({ level: 1, brighterThanScreen: true, takenAt: 't' })).toEqual({
@@ -75,6 +103,22 @@ describe('createStore', () => {
       brighterThanScreen: true,
       takenAt: 't',
     })
+  })
+
+  it('drops a paper test with a NaN level', () => {
+    // JSON cannot hold NaN, so it can only arrive through an update.
+    const s = createStore(null)
+    s.update({ paperTest: { level: NaN, brighterThanScreen: true, takenAt: 't' } })
+    expect(s.get().paperTest).toBeUndefined()
+  })
+
+  it('logs nothing on the ordinary paths', () => {
+    createStore(null).update({ lang: 'sv' })
+    const empty = fakeStorage()
+    createStore(empty).markVisited('a')
+    createStore(empty).update({ lastStep: 'a' })
+    expect(createStore(empty).get()).toEqual({ visited: ['a'], lastStep: 'a' })
+    expect(warn).not.toHaveBeenCalled()
   })
 
   it('treats a stored value that is not an object as empty', () => {
@@ -113,6 +157,8 @@ describe('createStore', () => {
       const s = createStore()
       s.update({ lang: 'sv' })
       expect(s.get().lang).toBe('sv')
+      // Blocked storage is expected in some browsers and is not reported.
+      expect(warn).not.toHaveBeenCalled()
     })
 
     it('falls back to memory when there is no browser storage', () => {

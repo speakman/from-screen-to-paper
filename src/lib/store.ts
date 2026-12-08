@@ -59,6 +59,11 @@ function copy(state: LearnerState): LearnerState {
   return result
 }
 
+/** Names an error without its message, which may quote stored data (as a JSON syntax error does). */
+function errorName(error: unknown): string {
+  return error instanceof Error ? error.name : typeof error
+}
+
 /** The browser's `localStorage`, or null where it is absent or reading it throws (blocked storage). */
 function browserStorage(): StorageLike | null {
   try {
@@ -76,22 +81,26 @@ export function createStore(storage: StorageLike | null = browserStorage()): Lea
   let backend = storage
 
   function read(): LearnerState {
-    if (!backend) return sanitize(undefined)
-    try {
-      const raw = backend.getItem(STORAGE_KEY)
-      return sanitize(raw === null ? undefined : JSON.parse(raw))
-    } catch {
-      // Unreadable storage or malformed JSON: start empty; the next write replaces it.
-      return sanitize(undefined)
+    let stored: unknown
+    if (backend) {
+      try {
+        const raw = backend.getItem(STORAGE_KEY)
+        stored = raw === null ? undefined : JSON.parse(raw)
+      } catch (error) {
+        // Unreadable storage or malformed JSON: start empty; the next write replaces it.
+        console.warn(`Learner state under "${STORAGE_KEY}" could not be read and will be overwritten (${errorName(error)}).`)
+      }
     }
+    return sanitize(stored)
   }
 
   function write(): void {
     if (!backend) return
     try {
       backend.setItem(STORAGE_KEY, JSON.stringify(state))
-    } catch {
+    } catch (error) {
       // Blocked or full storage: keep the state in memory for the rest of the page.
+      console.warn(`Learner state under "${STORAGE_KEY}" could not be saved; keeping it in memory only (${errorName(error)}).`)
       backend = null
     }
   }
