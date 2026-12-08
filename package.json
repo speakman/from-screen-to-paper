@@ -19,6 +19,7 @@
     "@playwright/test": "1.65.2",
     "@types/node": "24.19.4",
     "astro": "7.4.14",
+    "colorjs.io": "0.7.1",
     "happy-dom": "21.0.4",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
