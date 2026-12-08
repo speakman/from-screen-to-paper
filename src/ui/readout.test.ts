@@ -9,6 +9,9 @@ describe('createReadout', () => {
     const value = r.el.querySelector('output')!
     expect(value.textContent).toBe('42 %')
     expect(value.getAttribute('aria-live')).toBe('polite')
+    const labelledBy = value.getAttribute('aria-labelledby')!
+    expect(r.el.querySelector(`[id="${labelledBy}"]`)!.textContent).toBe('Nivå')
+    expect(createReadout(() => 'x').el.querySelector('output')!.getAttribute('aria-labelledby')).not.toBe(labelledBy)
     expect(r.el.textContent).toContain('Nivå')
     name = 'Level'
     r.refresh()
