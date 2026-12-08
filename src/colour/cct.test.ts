@@ -35,6 +35,22 @@ describe('daylight locus', () => {
     expect(y5).toBeCloseTo(0.3585, 3)
   })
 
+  it('gives D55 and D75, pinning both branches of the formula', () => {
+    const [x55, y55] = daylightXy(5503)
+    expect(x55).toBeCloseTo(0.3324, 3)
+    expect(y55).toBeCloseTo(0.3474, 3)
+    const [x75, y75] = daylightXy(7504)
+    expect(x75).toBeCloseTo(0.299, 3)
+    expect(y75).toBeCloseTo(0.3149, 3)
+  })
+
+  it('joins its two branches at 7000 K', () => {
+    const below = daylightXy(7000)
+    const above = daylightXy(7000 + 1e-9)
+    expect(Math.abs(below[0] - above[0])).toBeLessThan(5e-4)
+    expect(Math.abs(below[1] - above[1])).toBeLessThan(5e-4)
+  })
+
   it('rejects temperatures outside 4000..25000 K', () => {
     expect(() => daylightXy(3000)).toThrow()
     expect(() => daylightXy(25001)).toThrow(RangeError)

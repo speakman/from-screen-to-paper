@@ -66,6 +66,15 @@ describe('Planck radiator', () => {
     }
   })
 
+  it('agrees with the closed-form chromaticity across its whole range', () => {
+    for (const k of [2000, 3000, 4000, 8000, 10000, 14000, 16000, 20000, 25000]) {
+      const [sx, sy] = chromaticity(lightWhite(planck(k)))
+      const [px, py] = planckianXy(k)
+      expect(Math.abs(sx - px), `x at ${k} K`).toBeLessThan(0.004)
+      expect(Math.abs(sy - py), `y at ${k} K`).toBeLessThan(0.004)
+    }
+  })
+
   it('is the reference light at 5000 K', () => {
     expect(Array.from(referenceLight())).toEqual(Array.from(planck(5000)))
   })
