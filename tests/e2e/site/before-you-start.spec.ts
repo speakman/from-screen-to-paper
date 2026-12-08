@@ -13,6 +13,8 @@ function collectErrors(page: Page): string[] {
 }
 
 const groups = (page: Page) => page.locator('.checklist details')
+// The body is the text block directly in the step's text column, in the language shown.
+const body = (page: Page) => page.locator('article .text > [data-l]:visible')
 
 test.describe('the preliminary step in Swedish', () => {
   test.use({ locale: 'sv-SE' })
@@ -35,9 +37,9 @@ test.describe('the preliminary step in Swedish', () => {
     expect(errors).toEqual([])
   })
 
-  test('says that every print view is a simulation', async ({ page }) => {
+  test('says in the body that every print shown is a simulation', async ({ page }) => {
     await page.goto(stepPath)
-    await expect(page.locator('article .text')).toContainText(/varje tryckvy i kursen är en simulering/i, { useInnerText: true })
+    await expect(body(page)).toContainText(/varje utskrift som visas i kursen är en simulering/i)
   })
 
   test('has a task and no demonstration', async ({ page }) => {
@@ -65,7 +67,7 @@ test.describe('the preliminary step in English', () => {
     await page.goto(`${stepPath}?lang=en`)
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(groups(page).locator('summary')).toHaveText(groupTitles, { useInnerText: true })
-    await expect(page.locator('article .text')).toContainText(/every print view in this course is a simulation/i, { useInnerText: true })
+    await expect(body(page)).toContainText(/every print shown in this course is a simulation/i)
     await groups(page).first().locator('summary').click()
     expect(await groups(page).first().locator('li:visible').count()).toBeGreaterThanOrEqual(2)
     expect(errors).toEqual([])
