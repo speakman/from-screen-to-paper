@@ -1,6 +1,6 @@
 claim:
-  sv: På Googles Pixel-telefoner heter funktionen som begränsar skärmens blå ljus Nattljus och finns under Inställningar > Visning och pekskärm; var den ligger skiljer sig mellan modellerna (de flesta Pixel 10 har den under Komfortfilter).
-  en: On Google's Pixel phones, the feature that limits the screen's blue light is called Night Light and is under Settings > Display & touch; where it sits differs between models (most Pixel 10 phones have it under Comfort filters).
+  sv: På Googles Pixel-telefoner heter funktionen som begränsar skärmens blå ljus Nattljus och finns under Inställningar > Visning och pekskärm; var den ligger skiljer sig mellan modellerna (de flesta Pixel 10 har den under Komfortfilter), och schemat för nattljuset går att anpassa.
+  en: On Google's Pixel phones, the feature that limits the screen's blue light is called Night Light and is under Settings > Display & touch; where it sits differs between models (most Pixel 10 phones have it under Comfort filters), and the schedule of Night Light can be customised.
 source: https://support.google.com/pixelphone/answer/6111557
 checkedOn: 2026-12-08
 status: verified
