@@ -26,6 +26,38 @@ const doubled = (r: number, g: number, b: number, out: Vec3) => {
   out[2] = 2 * srgbDecode(b)
 }
 
+/**
+ * Lets a photograph of `width` × `height` load: `fetch` answers, `createImageBitmap`
+ * decodes, and every canvas gets a fake 2D context whose `getImageData` returns
+ * `pixel(x, y)` of the full picture, sampled at the canvas's size.
+ */
+function stubLoad(width: number, height: number, pixel: (x: number, y: number) => Vec3) {
+  const fetch = vi.fn(async () => new Response(new Blob(['jpeg'])))
+  vi.stubGlobal('fetch', fetch)
+  vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width, height, close: vi.fn() })))
+  const put: ImageData[] = []
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+    const canvas = this
+    return {
+      canvas,
+      drawImage: vi.fn(),
+      getImageData: (_x: number, _y: number, w: number, h: number) => {
+        const data = new Uint8ClampedArray(w * h * 4)
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const rgb = pixel(Math.floor((x * width) / w), Math.floor((y * height) / h))
+            data.set([...rgb, 255], (y * w + x) * 4)
+          }
+        }
+        return { width: w, height: h, data } as ImageData
+      },
+      createImageData: (w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }) as ImageData,
+      putImageData: (image: ImageData) => put.push(image),
+    } as unknown as CanvasRenderingContext2D
+  } as unknown as HTMLCanvasElement['getContext'])
+  return { fetch, put }
+}
+
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -101,6 +133,35 @@ describe('createPhotoView', () => {
     // A map set after the failure draws nothing and does not throw.
     view.setMap(doubled, true)
     expect(view.el.querySelector('canvas')).toBeNull()
+  })
+
+  it('reports every draw through onDraw, once after the load and once per setMap, and marks nothing itself', async () => {
+    const { put } = stubLoad(600, 300, () => [255, 255, 255])
+    const onDraw = vi.fn()
+    const view = createPhotoView({ url: '/photos/white.jpg', alt: () => 'a', failedText: () => 'x', onDraw })
+    document.body.append(view.el)
+    await vi.waitFor(() => expect(onDraw).toHaveBeenCalledTimes(1))
+    expect(onDraw).toHaveBeenLastCalledWith({ overRange: false })
+    view.setMap(doubled, false)
+    expect(onDraw).toHaveBeenCalledTimes(2)
+    expect(onDraw).toHaveBeenLastCalledWith({ overRange: true })
+    expect(put.at(-1)!.width).toBe(480)
+    view.setMap(undefined, true)
+    expect(onDraw).toHaveBeenCalledTimes(3)
+    expect(onDraw).toHaveBeenLastCalledWith({ overRange: false })
+    expect(put.at(-1)!.width).toBe(600)
+    expect(view.el.querySelector('[data-over-range]')).toBeNull()
+    expect(view.el.hasAttribute('data-over-range')).toBe(false)
+  })
+
+  it('calls onDraw not at all when the load fails', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 404 })))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const onDraw = vi.fn()
+    const view = createPhotoView({ url: '/photos/missing.jpg', alt: () => 'a', failedText: () => 'failed', onDraw })
+    await vi.waitFor(() => expect(view.el.textContent).toBe('failed'))
+    view.setMap(doubled, true)
+    expect(onDraw).not.toHaveBeenCalled()
   })
 
   it('follows the language in its alt text', () => {

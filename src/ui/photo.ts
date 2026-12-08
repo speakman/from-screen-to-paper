@@ -88,9 +88,8 @@ export function drawPhoto(ctx: CanvasRenderingContext2D, photo: Photo, map?: Pix
 /**
  * A photograph on a canvas that fills its container's width. `setMap(map, false)`
  * draws the 480 px copy, for every event of a drag; `setMap(map, true)` draws
- * the full file, once the value is settled. The element carries
- * `data-over-range="true"` while the drawn picture has pixels above the screen's
- * range. `onPick` receives the tapped pixel of the full file, its column and
+ * the full file, once the value is settled. `onDraw` receives the result of
+ * every draw: the first after the load and one per `setMap`. `onPick` receives the tapped pixel of the full file, its column and
  * row and its encoded values on 0..1. A failed load replaces the canvas with
  * `failedText()`, logs the error and ignores later maps.
  */
@@ -98,6 +97,7 @@ export function createPhotoView(o: {
   url: string
   alt: Text
   map?: PixelMap
+  onDraw?(result: { overRange: boolean }): void
   onPick?(x: number, y: number, rgb: Vec3): void
   failedText: Text
 }): { el: HTMLElement; setMap(map: PixelMap | undefined, settled: boolean): void; refresh(): void } {
@@ -121,7 +121,8 @@ export function createPhotoView(o: {
     }
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('createPhotoView: the browser gave no 2D context')
-    el.dataset.overRange = String(drawPhoto(ctx, photo, map).overRange)
+    const result = drawPhoto(ctx, photo, map)
+    o.onDraw?.(result)
   }
 
   const refresh = (): void => {
@@ -144,20 +145,21 @@ export function createPhotoView(o: {
 
   refresh()
 
-  Promise.all([loadPhoto(o.url, DRAG_EDGE), loadPhoto(o.url, Infinity)])
-    .then(([drag, full]) => {
+  // Only a failed load shows the failure text; an error in a draw (or in the
+  // caller's onDraw) is not a load failure and propagates as such.
+  void Promise.all([loadPhoto(o.url, DRAG_EDGE), loadPhoto(o.url, Infinity)]).then(
+    ([drag, full]) => {
       photos = { drag, full }
       draw()
-    })
-    .catch((error: unknown) => {
+    },
+    (error: unknown) => {
       console.error(error)
-      photos = undefined
       failed = document.createElement('p')
       failed.className = 'photo-failed'
       canvas.replaceWith(failed)
-      delete el.dataset.overRange
       refresh()
-    })
+    },
+  )
 
   return {
     el,
