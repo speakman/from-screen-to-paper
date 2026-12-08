@@ -132,3 +132,11 @@ export function createStore(storage: StorageLike | null = browserStorage()): Lea
     },
   }
 }
+
+let shared: LearnerStore | undefined
+
+/** The page's one store on the browser's storage, created on first use; every part of a page uses it. */
+export function learnerStore(): LearnerStore {
+  shared ??= createStore()
+  return shared
+}

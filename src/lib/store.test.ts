@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import { STORAGE_KEY, createStore } from './store'
+import { STORAGE_KEY, createStore, learnerStore } from './store'
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>
 
@@ -192,5 +192,14 @@ describe('createStore', () => {
     const s = createStore(null)
     s.get().visited.push('a')
     expect(s.get().visited).toEqual([])
+  })
+})
+
+describe('learnerStore', () => {
+  it('returns the same store on every call, so that every part of a page shares it', () => {
+    const store = learnerStore()
+    expect(learnerStore()).toBe(store)
+    store.markVisited('intro')
+    expect(learnerStore().get().visited).toEqual(['intro'])
   })
 })
