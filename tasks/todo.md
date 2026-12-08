@@ -147,6 +147,8 @@ expect(() => asset('photos/a.jpg')).toThrow()
 
 ### Task 2: Colour arithmetic
 
+**Status:** done — commit `c060ec9`; reviewed, approved (arithmetic checked against the published formulas, all 34 reference pairs against the published table).
+
 **Files:**
 - Create: `src/colour/transfer.ts`, `spaces.ts`, `adapt.ts`, `lab.ts`, `deltaE.ts`, each with a `.test.ts`; `src/colour/oracle.test.ts`
 
