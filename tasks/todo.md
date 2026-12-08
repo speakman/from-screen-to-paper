@@ -892,6 +892,8 @@ Every task in this phase also writes the term files for the terms its steps intr
 
 ### Task 15: The paper test (step 4.1)
 
+**Status:** done — commits `9294be0`, `8996c64`, `1325711`, `d745ce9`; reviewed, approved (the reviewer drove the built page in Chromium, Firefox and WebKit at three widths and three pixel ratios). As built, differing from the text below: the demonstration follows the contract of `src/demos/types.ts` — the patch in the stage, the controls made through the environment. Its message keys are `slider`, `slider.decrease`, `slider.increase`, `brighter`, `result`, `result.close`, `result.times`, `result.many-times`, `result.screen-dimmer` and `conditions`. The result is said to screen readers by the readout itself, which is a live region, so `env.announce` is not used; the readout appears with the first result. There is no reset: a new match replaces the stored one. The step introduces the term `luminance` and lists the fact `srgb-transfer-function`. Added to the shared code with this task: a plain action button, `createButton` in `src/ui/button.ts`, handed to demonstrations as `env.button(label, onClick)`; and the start page now offers an entrance only when its page exists, with a test that every internal link of the start page answers. For the task that builds step 4.2: add the `practice` line that links this step forward.
+
 **Files:**
 - Create: `src/demos/paper-test/meta.ts`, `demo.ts`, `demo.test.ts`, `src/content/steps/paper-test.yaml`, `tests/e2e/site/paper-test.spec.ts`
 
