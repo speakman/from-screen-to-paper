@@ -58,17 +58,19 @@ const sorted = [...modules].sort((a, b) => a.order - b.order)
 
 <script>
   // On a narrow window the map is a sheet over the page: opening it puts focus
-  // on its close button, and closing it gives focus back to the map button,
-  // unless focus has already moved to a control outside the map. A tap on the
-  // page outside the sheet focuses at most the page's main region, which is no
-  // control (it is reached only by the skip link), so focus goes back then too.
+  // on its close button. Closing it gives focus back to the map button only
+  // when focus is nowhere or still in the map: on nothing, on the body, on the
+  // page's main region (which a tap on empty page space focuses), or inside
+  // the map. Whatever else holds focus by then keeps it: a control tapped
+  // beside the sheet, or a term explanation that the tap has just opened.
   // On a wide window the map is a sidebar that never opens or closes.
   const map = document.getElementById('module-map')
   map?.addEventListener('toggle', (event) => {
-    const active = document.activeElement as HTMLElement | null
+    const active = document.activeElement
+    const nowhere = !active || active === document.body || active.id === 'main'
     if ((event as ToggleEvent).newState === 'open') {
       map.querySelector<HTMLElement>('.close')?.focus()
-    } else if (!active || active.tabIndex < 0 || map.contains(active)) {
+    } else if (nowhere || map.contains(active)) {
       document.querySelector<HTMLElement>('[popovertarget="module-map"]:not([popovertargetaction])')?.focus()
     }
   })

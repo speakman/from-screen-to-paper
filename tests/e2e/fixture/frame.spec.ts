@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { STORAGE_KEY } from '../../../src/lib/store'
 import { greyProblems } from './colours'
@@ -99,8 +99,18 @@ test.describe('moving between steps', () => {
   })
 })
 
+/** A tap where the project has touch, a click otherwise. */
+async function press(target: Locator, hasTouch: boolean): Promise<void> {
+  await (hasTouch ? target.tap() : target.click())
+}
+
+/** A tap or a click at a point of the window. */
+async function pressAt(page: Page, x: number, y: number, hasTouch: boolean): Promise<void> {
+  await (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))
+}
+
 test.describe('the module map', () => {
-  test('is a sheet behind the map button on a narrow window, closing on Escape', async ({ page }) => {
+  test('is a sheet behind the map button on a narrow window, closing on Escape', async ({ page, hasTouch }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(step('two'))
     const map = page.locator('#module-map')
@@ -108,7 +118,7 @@ test.describe('the module map', () => {
 
     const button = page.getByRole('button', { name: ui['nav.map']!.sv })
     const close = map.getByRole('button', { name: ui['nav.close']!.sv })
-    await button.click()
+    await press(button, hasTouch)
     await expect(map).toBeVisible()
     await expect(close).toBeFocused()
     await expect(map.locator('[data-step-ref]')).toHaveCount(order.length)
@@ -129,6 +139,7 @@ test.describe('the module map', () => {
 
   test('on a narrow window, gives focus back to the map button when it closes by its close button or a tap outside', async ({
     page,
+    hasTouch,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(step('two'))
@@ -136,26 +147,63 @@ test.describe('the module map', () => {
     const button = page.getByRole('button', { name: ui['nav.map']!.sv })
     const close = map.getByRole('button', { name: ui['nav.close']!.sv })
 
-    await button.click()
+    await press(button, hasTouch)
     await expect(close).toBeFocused()
-    await close.click()
+    await press(close, hasTouch)
     await expect(map).toBeHidden()
     await expect(button).toBeFocused()
 
-    await button.click()
+    await press(button, hasTouch)
     await expect(close).toBeFocused()
     // Right of the sheet, which is at most 100vw - 2rem wide.
-    await page.mouse.click(380, 600)
+    await pressAt(page, 380, 600, hasTouch)
     await expect(map).toBeHidden()
     await expect(button).toBeFocused()
   })
 
-  test('on a narrow window, a link in the map still goes to its step', async ({ page }) => {
+  test('leaves focus in a term explanation opened from beside the sheet, which closes the map', async ({
+    page,
+    hasTouch,
+  }) => {
+    // Narrow enough for the map to be a sheet, wide enough for part of the page
+    // to lie beside it. The fixture's only term begins its line, under the
+    // sheet, so it is moved to the right for this test; only its place changes.
+    await page.setViewportSize({ width: 900, height: 844 })
+    await page.goto(step('one'))
+    await page.addStyleTag({ content: 'button.term { position: relative; left: 420px; }' })
+    const map = page.locator('#module-map')
+    const term = page.locator('button.term:visible')
+    const explanation = page.locator('[data-term-explanation="sample-term"]')
+
+    await press(page.getByRole('button', { name: ui['nav.map']!.sv }), hasTouch)
+    await expect(map).toBeVisible()
+    const sheet = (await map.boundingBox())!
+    const word = (await term.boundingBox())!
+    expect(word.x, 'the term lies beside the sheet').toBeGreaterThan(sheet.x + sheet.width)
+
+    // The map's `toggle` event comes after the explanation has opened and some
+    // engines fire it later than others; the focus is checked once it is done.
+    type Waiting = { mapClosed?: Promise<void> }
+    await map.evaluate((element) => {
+      ;(window as Waiting).mapClosed = new Promise((resolve) =>
+        element.addEventListener('toggle', (event) => {
+          if ((event as ToggleEvent).newState === 'closed') resolve()
+        }),
+      )
+    })
+    await press(term, hasTouch)
+    await page.evaluate(() => (window as Waiting).mapClosed)
+    await expect(map).toBeHidden()
+    await expect(explanation).toBeVisible()
+    await expect(explanation).toBeFocused()
+  })
+
+  test('on a narrow window, a link in the map still goes to its step', async ({ page, hasTouch }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(step('two'))
     const map = page.locator('#module-map')
-    await page.getByRole('button', { name: ui['nav.map']!.sv }).click()
-    await map.locator('[data-step-ref="three"] a').click()
+    await press(page.getByRole('button', { name: ui['nav.map']!.sv }), hasTouch)
+    await press(map.locator('[data-step-ref="three"] a'), hasTouch)
     await expect(page).toHaveURL(new RegExp(`${base}step/three/$`))
   })
 
