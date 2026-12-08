@@ -61,6 +61,11 @@ describe.each(PAPER_IDS)('the reach of the %s paper', (id) => {
     }
   })
 
+  it('is computed against a mesh that callers cannot change', () => {
+    expect(Object.isFrozen(paperMesh(id))).toBe(true)
+    expect(Object.isFrozen(paperMesh(id).bins)).toBe(true)
+  })
+
   it('calls its white and its black inside, and a colour beyond its reach outside', () => {
     expect(inside(id, white)).toBe(true)
     expect(inside(id, black)).toBe(true)

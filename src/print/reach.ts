@@ -30,7 +30,7 @@ const BIN_COUNT = Math.round(100 / BIN_WIDTH) + 1
 
 /** Triangles of a paper's surface, nine numbers each (L, a, b of three corners), filed by lightness. */
 export interface Mesh {
-  bins: Float64Array[]
+  readonly bins: readonly Float64Array[]
 }
 
 /** Counts the triangles a query tests, so that the cost of a query can be checked. */

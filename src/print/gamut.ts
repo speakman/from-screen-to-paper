@@ -35,11 +35,16 @@ const RANGE: Record<PaperId, [number, number]> = Object.fromEntries(
 
 const meshes = new Map<PaperId, Mesh>()
 
-/** The surface of a paper's dye cube, built on first use and reused after. */
+/**
+ * The surface of a paper's dye cube, built on first use and reused after. The
+ * mesh and its list of bins are frozen; typed arrays cannot be, and the
+ * triangles in them are only ever read, by `meshReach`.
+ */
 export function paperMesh(id: PaperId): Mesh {
   let mesh = meshes.get(id)
   if (!mesh) {
-    mesh = buildMesh(paper(id))
+    const { bins } = buildMesh(paper(id))
+    mesh = Object.freeze({ bins: Object.freeze(bins) })
     meshes.set(id, mesh)
   }
   return mesh

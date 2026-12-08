@@ -10,6 +10,12 @@ describe.each(['glossy', 'lustre', 'matte'] as const)('the %s paper', (id) => {
   const light = referenceLight()
   const white = lightWhite(light)
 
+  it('is shared frozen, down to its dye lobes', () => {
+    expect(Object.isFrozen(p)).toBe(true)
+    expect(Object.isFrozen(p.dyes.c[0])).toBe(true)
+    expect(Object.isFrozen(p.targets.whiteLab)).toBe(true)
+  })
+
   it('reproduces its published white and black', () => {
     expect(deltaE2000(xyzToLab(paperWhite(p, light), white), p.targets.whiteLab)).toBeLessThan(1.5)
     expect(Math.abs(xyzToLab(paperBlack(p, light), white)[0] - p.targets.blackL)).toBeLessThan(1.5)

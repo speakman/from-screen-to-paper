@@ -104,12 +104,22 @@ function parsePaper(expected: PaperId, data: typeof glossy): PaperParams {
   }
 }
 
-const PAPERS: Record<PaperId, PaperParams> = {
+/** Freezes an object and everything it holds, so that a shared value cannot be changed by one caller for all. */
+function deepFreeze<T>(value: T): T {
+  if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) {
+    Object.freeze(value)
+    for (const inner of Object.values(value)) deepFreeze(inner)
+  }
+  return value
+}
+
+const PAPERS: Record<PaperId, PaperParams> = deepFreeze({
   glossy: parsePaper('glossy', glossy),
   lustre: parsePaper('lustre', lustre),
   matte: parsePaper('matte', matte),
-}
+})
 
+/** The parameters of a paper. The object is frozen: every caller shares it. */
 export function paper(id: PaperId): PaperParams {
   return PAPERS[id]
 }
