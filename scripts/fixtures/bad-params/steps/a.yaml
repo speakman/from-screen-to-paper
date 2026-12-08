@@ -8,6 +8,8 @@ demo:
   params: { start: high }
   messages:
     slider: { sv: Reglage, en: Slider }
+    slider.decrease: { sv: Minska, en: Decrease }
+    slider.increase: { sv: Öka, en: Increase }
     value: { sv: "{n} procent", en: "{n} percent" }
     view: { sv: Vy, en: View }
     view.plain: { sv: Skärm, en: Screen }

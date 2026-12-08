@@ -1,7 +1,11 @@
 ---
-// One page per step. Steps with a demonstration get an empty stage, where the
-// demonstration is mounted.
+// One page per step. A step with a demonstration gets a stage holding the
+// demonstration host, with the step's params (defaults filled in by the
+// demonstration's schema) and messages, and the text shown if it cannot start.
 import { getCollection } from 'astro:content'
+import type { DemoMeta } from '../../demos/types'
+import T from '../../i18n/T.astro'
+import { ui } from '../../i18n/ui'
 import Step from '../../layouts/Step.astro'
 import { orderedSteps } from '../../lib/course'
 
@@ -13,8 +17,48 @@ export async function getStaticPaths() {
 }
 
 const { step, modules, ordered } = Astro.props
+
+const metas = Object.values(import.meta.glob<{ default: DemoMeta<unknown> }>('../../demos/*/meta.ts', { eager: true }))
+const demo = step.status !== 'stub' ? step.demo : undefined
+let data = ''
+if (demo) {
+  const meta = metas.find((entry) => entry.default.kind === demo.kind)?.default
+  if (!meta) throw new Error(`Step "${step.id}" names an unknown demonstration "${demo.kind}"`)
+  // `<` escaped, so that no text in the data can close the script element.
+  data = JSON.stringify({ params: meta.params.parse(demo.params), messages: demo.messages }).replaceAll('<', '\\u003c')
+}
+const failed = await ui('demo.failed')
 ---
 
 <Step step={step} modules={modules} ordered={ordered}>
-  {step.demo && step.status !== 'stub' && <div slot="stage" class="stage" data-stage data-demo={step.demo.kind} />}
+  {
+    demo && (
+      <div slot="stage" class="stage" data-stage data-demo={demo.kind}>
+        <demo-host data-kind={demo.kind}>
+          <script type="application/json" set:html={data} />
+          <p class="demo-failed" data-demo-failed hidden>
+            <T text={failed} />
+          </p>
+        </demo-host>
+      </div>
+    )
+  }
 </Step>
+
+<script>
+  import { defineHost, demoLoaders } from '../../demos/host'
+
+  defineHost(demoLoaders)
+</script>
+
+<style>
+  demo-host {
+    display: block;
+  }
+
+  .demo-failed {
+    margin: 0;
+    padding: 0.5rem;
+    background: var(--bg);
+  }
+</style>

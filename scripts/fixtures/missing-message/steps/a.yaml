@@ -8,6 +8,8 @@ demo:
   params: {}
   messages:
     slider: { sv: Reglage, en: Slider }
+    slider.decrease: { sv: Minska, en: Decrease }
+    slider.increase: { sv: Öka, en: Increase }
     view: { sv: Vy, en: View }
     view.plain: { sv: Skärm, en: Screen }
     view.simulated: { sv: Simulerat tryck, en: Simulated print }

@@ -14,4 +14,24 @@ export default defineConfig({
   // after the other never mixes their entries.
   cacheDir: `./node_modules/.astro/${(process.env.CONTENT_ROOT ?? 'src/content').replaceAll('/', '-')}/`,
   publicDir: process.env.PUBLIC_DIR ?? 'public',
+  vite: {
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              // Every demonstration is a file named `demo.ts`; its chunk is
+              // named after its kind (`demo-probe.<hash>.js`), so that what a
+              // page loads can be told apart. Other chunks keep Astro's names.
+              chunkFileNames(chunk) {
+                const kind = /\/src\/demos\/([a-z0-9-]+)\/demo\.ts$/.exec(chunk.facadeModuleId ?? '')?.[1]
+                const name = kind ? `demo-${kind}` : chunk.name.replace(/[^\w.\-/]/g, '_')
+                return `_astro/${name}.[hash].js`
+              },
+            },
+          },
+        },
+      },
+    },
+  },
 })

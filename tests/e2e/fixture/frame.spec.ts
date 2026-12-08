@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { STORAGE_KEY } from '../../../src/lib/store'
+import { greyProblems } from './colours'
 
 type Bilingual = { sv: string; en: string }
 const ui = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Record<string, Bilingual>
@@ -22,46 +23,6 @@ function collectErrors(page: Page): string[] {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   return errors
-}
-
-/**
- * Every colour on the page that is not a grey, and every opaque pure white
- * background: in the computed styles of all elements and, if `backdropOf` names
- * an open popover or dialog, of its backdrop.
- */
-function greyProblems(page: Page, backdropOf?: string): Promise<string[]> {
-  return page.evaluate((backdropOf) => {
-    const properties = [
-      'background-color',
-      'color',
-      'border-top-color',
-      'border-right-color',
-      'border-bottom-color',
-      'border-left-color',
-      'outline-color',
-    ]
-    const found: string[] = []
-    const check = (label: string, style: CSSStyleDeclaration) => {
-      for (const property of properties) {
-        const value = style.getPropertyValue(property)
-        const match = /^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/.exec(value)
-        if (!match) {
-          found.push(`${label} ${property}: ${value}`)
-          continue
-        }
-        const [, r, g, b, alpha] = match
-        const opaqueWhite = r === '255' && g === '255' && b === '255' && (alpha === undefined || alpha === '1')
-        if (r !== g || g !== b || (property === 'background-color' && opaqueWhite)) {
-          found.push(`${label} ${property}: ${value}`)
-        }
-      }
-    }
-    for (const element of document.querySelectorAll('*')) {
-      check(element.outerHTML.slice(0, 60), getComputedStyle(element))
-    }
-    if (backdropOf) check(`${backdropOf}::backdrop`, getComputedStyle(document.querySelector(backdropOf)!, '::backdrop'))
-    return found
-  }, backdropOf)
 }
 
 test.use({ locale: 'sv-SE' })
@@ -270,10 +231,11 @@ test.describe('content', () => {
     await expect(notice).toBeVisible()
   })
 
-  test('a step with a demonstration has an empty stage on the surround; one without has none', async ({ page }) => {
+  test('a step with a demonstration has a stage with its host on the surround; one without has none', async ({ page }) => {
     await page.goto(step('one'))
     await expect(page.locator('.surround [data-stage][data-demo="probe"]')).toHaveCount(1)
-    await expect(page.locator('[data-stage]')).toBeEmpty()
+    await expect(page.locator('[data-stage] > *')).toHaveCount(1)
+    await expect(page.locator('[data-stage] > demo-host[data-kind="probe"]')).toHaveCount(1)
     for (const id of ['intro', 'three']) {
       await page.goto(step(id))
       await expect(page.locator('.surround, [data-stage]')).toHaveCount(0)
@@ -282,7 +244,9 @@ test.describe('content', () => {
   test('the stage shows the simulation label only while a demonstration asks for it', async ({ page }) => {
     await page.goto(step('one'))
     const surround = page.locator('.surround')
-    const label = surround.getByText(ui['simulation.label']!.sv)
+    // The probe's own "simulated" option has the same words, so the label is found by its class.
+    const label = surround.locator('.simulation-label')
+    await expect(label).toContainText(ui['simulation.label']!.sv)
     await expect(label).toBeHidden()
     await surround.evaluate((element) => element.setAttribute('data-simulated', ''))
     await expect(label).toBeVisible()
