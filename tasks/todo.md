@@ -402,6 +402,8 @@ const v = createStore(fakeStorage()); v.markVisited('a'); v.markVisited('a'); ex
 
 ### Task 6: Two languages in one page
 
+**Status:** done — commits `2fe3c52`, `b1d5bb6`, `6f4c338`; reviewed, approved after one fix round. As built: `applyLang(lang)` shows a language without storing it, so a shared `?lang=` link does not change the visitor's own stored choice; a unit test evaluates the inline head script against the same table as `resolveInitialLang`; the store now re-reads storage on every call, so several stores on one page keep each other's fields.
+
 **Files:**
 - Create: `src/i18n/lang.ts`, `src/i18n/lang.test.ts`, `src/i18n/T.astro`, `src/i18n/LangSwitch.astro`, `src/layouts/Base.astro`, `tests/e2e/fixture/language.spec.ts`
 - Modify: `src/pages/index.astro`
