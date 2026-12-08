@@ -28,7 +28,7 @@ function page(kind: string, data: unknown = { params: { start: 0.25 }, messages 
   document.body.innerHTML = `
     <article data-step="one">
       <div class="surround">
-        <p class="simulation-label"><span data-l="sv">Simulerat tryck</span><span data-l="en">Simulated print</span></p>
+        <p class="simulation-label"><span data-l="sv">Simulering — visar skillnaden, inte exakt resultat</span><span data-l="en">Simulation — shows the difference, not the exact result</span></p>
         <div class="stage" data-stage data-demo="${kind}">
           <demo-host data-kind="${kind}">
             <script type="application/json">${JSON.stringify(data)}</script>
