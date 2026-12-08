@@ -56,6 +56,24 @@ const sorted = [...modules].sort((a, b) => a.order - b.order)
   </ol>
 </nav>
 
+<script>
+  // On a narrow window the map is a sheet over the page: opening it puts focus
+  // on its close button, and closing it gives focus back to the map button,
+  // unless focus has already moved to a control outside the map. A tap on the
+  // page outside the sheet focuses at most the page's main region, which is no
+  // control (it is reached only by the skip link), so focus goes back then too.
+  // On a wide window the map is a sidebar that never opens or closes.
+  const map = document.getElementById('module-map')
+  map?.addEventListener('toggle', (event) => {
+    const active = document.activeElement as HTMLElement | null
+    if ((event as ToggleEvent).newState === 'open') {
+      map.querySelector<HTMLElement>('.close')?.focus()
+    } else if (!active || active.tabIndex < 0 || map.contains(active)) {
+      document.querySelector<HTMLElement>('[popovertarget="module-map"]:not([popovertargetaction])')?.focus()
+    }
+  })
+</script>
+
 <style>
   .module-map {
     position: fixed;

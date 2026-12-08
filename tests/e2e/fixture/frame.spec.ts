@@ -107,22 +107,56 @@ test.describe('the module map', () => {
     await expect(map).toBeHidden()
 
     const button = page.getByRole('button', { name: ui['nav.map']!.sv })
+    const close = map.getByRole('button', { name: ui['nav.close']!.sv })
     await button.click()
     await expect(map).toBeVisible()
+    await expect(close).toBeFocused()
     await expect(map.locator('[data-step-ref]')).toHaveCount(order.length)
     await expect(map.locator('a[aria-current="page"]')).toHaveAttribute('href', `${base}step/two/`)
 
     await page.keyboard.press('Escape')
     await expect(map).toBeHidden()
+    await expect(button).toBeFocused()
 
     await button.focus()
     await page.keyboard.press('Enter')
     await expect(map).toBeVisible()
-    await page.keyboard.press('Tab')
-    await expect(map.getByRole('button', { name: ui['nav.close']!.sv })).toBeFocused()
+    await expect(close).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(map).toBeHidden()
     await expect(button).toBeFocused()
+  })
+
+  test('on a narrow window, gives focus back to the map button when it closes by its close button or a tap outside', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(step('two'))
+    const map = page.locator('#module-map')
+    const button = page.getByRole('button', { name: ui['nav.map']!.sv })
+    const close = map.getByRole('button', { name: ui['nav.close']!.sv })
+
+    await button.click()
+    await expect(close).toBeFocused()
+    await close.click()
+    await expect(map).toBeHidden()
+    await expect(button).toBeFocused()
+
+    await button.click()
+    await expect(close).toBeFocused()
+    // Right of the sheet, which is at most 100vw - 2rem wide.
+    await page.mouse.click(380, 600)
+    await expect(map).toBeHidden()
+    await expect(button).toBeFocused()
+  })
+
+  test('on a narrow window, a link in the map still goes to its step', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(step('two'))
+    const map = page.locator('#module-map')
+    await page.getByRole('button', { name: ui['nav.map']!.sv }).click()
+    await map.locator('[data-step-ref="three"] a').click()
+    await expect(page).toHaveURL(new RegExp(`${base}step/three/$`))
   })
 
   test('is a sidebar on a wide window', async ({ page }) => {
