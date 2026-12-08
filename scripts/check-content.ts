@@ -133,13 +133,28 @@ function checkTexts(file: string, data: unknown, termIdSet: Set<string>, problem
   })
 }
 
-async function loadDemos(demosDir: string): Promise<Map<string, DemoMeta<unknown>>> {
+/**
+ * Every demonstration's description, by kind. A folder of `demosDir` must have
+ * a kebab-case name, and its `meta.ts` must name the folder as its kind: the
+ * site finds a demonstration's code by its folder.
+ */
+async function loadDemos(demosDir: string, problems: Problem[]): Promise<Map<string, DemoMeta<unknown>>> {
   const demos = new Map<string, DemoMeta<unknown>>()
   if (!existsSync(demosDir)) return demos
   for (const name of readdirSync(demosDir).sort()) {
+    if (!statSync(join(demosDir, name)).isDirectory()) continue
+    const folder = `demos/${name}`
+    if (!ID.test(name)) {
+      problems.push({ file: folder, field: '', message: `the demonstration folder "${name}" is not a kebab-case id` })
+      continue
+    }
     const metaFile = join(demosDir, name, 'meta.ts')
     if (!existsSync(metaFile)) continue
     const meta = (await import(pathToFileURL(metaFile).href)).default as DemoMeta<unknown>
+    if (meta.kind !== name) {
+      problems.push({ file: `${folder}/meta.ts`, field: 'kind', message: `the kind "${meta.kind}" differs from its folder "${name}"` })
+      continue
+    }
     demos.set(meta.kind, meta)
   }
   return demos
@@ -164,7 +179,7 @@ export async function checkContent(o: {
   const facts = loadFolder(contentDir, 'facts', factSchema, problems)
   const checklists = loadFolder(contentDir, 'checklists', checklistSchema, problems)
   const editors = loadFolder(contentDir, 'editors', editorsSchema, problems)
-  const demos = await loadDemos(o.demosDir)
+  const demos = await loadDemos(o.demosDir, problems)
 
   // Ids of every file present, valid or not, so that one broken file does not
   // also show up as a dangling reference everywhere it is named.

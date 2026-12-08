@@ -93,6 +93,21 @@ describe('checkContent finds exactly one problem per broken rule', () => {
     expect(await only('bad-file-name')).toMatchObject({ file: 'steps/Step_A.yaml', field: '' })
   })
 
+  it('a demonstration folder that is not a kebab-case id', async () => {
+    const dir = join(import.meta.dirname, 'fixtures', 'bad-demo-folder')
+    const problems = await checkContent({ contentDir: dir, demosDir: join(dir, 'demos'), publicDir: join(dir, 'public'), release: false })
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toMatchObject({ file: 'demos/Room_Light', field: '' })
+  })
+
+  it('a demonstration whose kind differs from its folder', async () => {
+    const dir = join(import.meta.dirname, 'fixtures', 'demo-kind-mismatch')
+    const problems = await checkContent({ contentDir: dir, demosDir: join(dir, 'demos'), publicDir: join(dir, 'public'), release: false })
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toMatchObject({ file: 'demos/room-light/meta.ts', field: 'kind' })
+    expect(problems[0]!.message).toContain('room-lamp')
+  })
+
   it('a stub step in a release', async () => {
     expect(await only('release-with-stub', true)).toMatchObject({ file: 'steps/a.yaml', field: 'status' })
     expect(await check('release-with-stub', false)).toEqual([])
