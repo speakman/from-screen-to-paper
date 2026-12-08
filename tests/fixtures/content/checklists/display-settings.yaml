@@ -1,0 +1,6 @@
+groups:
+  - id: system-a
+    title: { sv: System A, en: System A }
+    items:
+      - { sv: Stäng av automatisk ljusstyrka., en: Switch off automatic brightness. }
+      - { sv: Stäng av nattläge., en: Switch off night mode. }

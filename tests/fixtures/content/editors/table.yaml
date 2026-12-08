@@ -1,0 +1,13 @@
+checked: 2026-12
+editors:
+  - name: Editor One
+    rows:
+      - { function: soft-proof, en: View > Proof Colors, sv: Visa > Provfärger }
+    caveats:
+      - { sv: Ett förbehåll., en: A caveat. }
+  - name: Editor Two
+    rows:
+      - { function: soft-proof, en: Soft Proofing }
+    caveats: []
+without:
+  - name: Tool Three

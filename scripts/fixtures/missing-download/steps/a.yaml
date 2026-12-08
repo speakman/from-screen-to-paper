@@ -1,0 +1,6 @@
+status: ready
+module: m
+order: 1
+title: { sv: Steg, en: Step }
+body: { sv: Kort text., en: Short text. }
+download: { file: /downloads/missing.txt, label: { sv: Ladda ner, en: Download } }

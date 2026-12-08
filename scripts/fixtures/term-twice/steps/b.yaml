@@ -1,0 +1,6 @@
+status: ready
+module: m
+order: 2
+title: { sv: Steg, en: Step }
+body: { sv: Kort text., en: Short text. }
+introduces: [t]

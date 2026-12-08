@@ -1,0 +1,4 @@
+status: ready
+term: { sv: provord, en: sample word }
+definition: { sv: Ett ord som bara finns för test., en: A word that exists only for tests. }
+introducedIn: one

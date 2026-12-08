@@ -1,0 +1,8 @@
+status: ready
+module: alpha
+order: 3
+title: { sv: Tre, en: Three }
+body: { sv: Ladda ner filen., en: Download the file. }
+download:
+  file: /downloads/reference.txt
+  label: { sv: Ladda ner referensfilen, en: Download the reference file }

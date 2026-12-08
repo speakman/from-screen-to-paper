@@ -1,0 +1,4 @@
+part: A
+order: 1
+title: { sv: Alfa, en: Alpha }
+goal: { sv: Pröva sidans delar., en: Try the parts of a page. }

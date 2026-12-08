@@ -1,0 +1,14 @@
+status: ready
+module: alpha
+order: 2
+title: { sv: Två, en: Two }
+body: { sv: Samma demonstration med standardvärden., en: The same demonstration with default values. }
+demo:
+  kind: probe
+  params: {}
+  messages:
+    slider: { sv: Värde, en: Value }
+    value: { sv: "{n} procent", en: "{n} percent" }
+    view: { sv: Vy, en: View }
+    view.plain: { sv: Skärm, en: Screen }
+    view.simulated: { sv: Simulerat tryck, en: Simulated print }

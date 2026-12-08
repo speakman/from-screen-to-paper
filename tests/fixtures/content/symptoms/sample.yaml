@@ -1,0 +1,7 @@
+order: 1
+title: { sv: Trycket blev mörkt, en: The print came out dark }
+fix: { sv: Gå igenom stegen nedan., en: Go through the steps below. }
+causes:
+  - title: { sv: En orsak, en: A cause }
+    check: { sv: Kontrollera värdet., en: Check the value. }
+    steps: [one, two]

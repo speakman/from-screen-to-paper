@@ -1,0 +1,4 @@
+status: ready
+term: { sv: term, en: term }
+definition: { sv: En förklaring., en: An explanation. }
+introducedIn: a

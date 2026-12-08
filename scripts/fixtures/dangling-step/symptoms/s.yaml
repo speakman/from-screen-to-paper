@@ -1,0 +1,7 @@
+order: 1
+title: { sv: Symptom, en: Symptom }
+fix: { sv: Snabb åtgärd., en: Quick fix. }
+causes:
+  - title: { sv: Orsak, en: Cause }
+    check: { sv: Kontrollera., en: Check. }
+    steps: [a, nope]

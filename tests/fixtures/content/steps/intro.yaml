@@ -1,0 +1,7 @@
+status: ready
+module: start
+order: 0
+title: { sv: Inledning, en: Introduction }
+task: { sv: Gå igenom listan., en: Go through the list. }
+body: { sv: Stäng av automatisk ljusstyrka., en: Switch off automatic brightness. }
+block: { kind: checklist, ref: display-settings }

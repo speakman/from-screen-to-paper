@@ -1,0 +1,13 @@
+status: ready
+module: m
+order: 1
+title: { sv: Steg, en: Step }
+body: { sv: Kort text., en: Short text. }
+demo:
+  kind: probe
+  params: {}
+  messages:
+    slider: { sv: Reglage, en: Slider }
+    view: { sv: Vy, en: View }
+    view.plain: { sv: Skärm, en: Screen }
+    view.simulated: { sv: Simulerat tryck, en: Simulated print }

@@ -8,9 +8,11 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "npm run check:content && astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "check:content": "tsx scripts/check-content.ts",
+    "check:release": "tsx scripts/check-content.ts --release",
     "test": "vitest run",
     "test:e2e": "BASE_PATH=/from-screen-to-paper/ astro build && BASE_PATH=/from-screen-to-paper/ CONTENT_ROOT=tests/fixtures/content OUT_DIR=dist-fixture PUBLIC_DIR=tests/fixtures/public astro build && playwright test"
   },
@@ -21,7 +23,9 @@
     "astro": "7.4.14",
     "colorjs.io": "0.7.1",
     "happy-dom": "21.0.4",
+    "tsx": "4.23.15",
     "typescript": "6.0.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
   }
 }

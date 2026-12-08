@@ -1,0 +1,23 @@
+status: ready
+module: alpha
+order: 1
+title: { sv: Ett, en: One }
+task: { sv: Dra i reglaget., en: Drag the slider. }
+notice: { sv: Talet ändras., en: The number changes. }
+body:
+  sv: Ett [[sample-term|provord]] i en mening.
+  en: A [[sample-term|sample word]] in a sentence.
+practice:
+  text: { sv: Fortsätt med nästa steg., en: Go on with the next step. }
+  step: two
+more: { sv: Mer text., en: More text. }
+demo:
+  kind: probe
+  params: { start: 0.25 }
+  messages:
+    slider: { sv: Värde, en: Value }
+    value: { sv: "{n} procent", en: "{n} percent" }
+    view: { sv: Vy, en: View }
+    view.plain: { sv: Skärm, en: Screen }
+    view.simulated: { sv: Simulerat tryck, en: Simulated print }
+introduces: [sample-term]
