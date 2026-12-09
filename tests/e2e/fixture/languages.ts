@@ -7,7 +7,7 @@ type Bilingual = { sv: string; en: string }
 
 /**
  * Every `aria-label`, `aria-valuetext`, `alt`, `title` and visible text inside the demonstration
- * host and the controls area that equals one of `messages` in the language not
+ * host, the controls area and the caption under the stage that equals one of `messages` in the language not
  * shown. A placeholder such as `{n}` matches any text. Messages that read the
  * same in both languages are left out.
  */
@@ -30,7 +30,7 @@ export function otherLanguageTexts(page: Page, messages: Record<string, Bilingua
         if (pattern.test(text)) found.push(`${element.outerHTML.slice(0, 60)} ${where} "${text}" is "${key}" in ${other}`)
       }
     }
-    for (const scope of document.querySelectorAll('demo-host, [data-demo-controls]')) {
+    for (const scope of document.querySelectorAll('demo-host, [data-demo-controls], [data-stage-caption]')) {
       for (const element of [scope, ...scope.querySelectorAll('*')]) {
         for (const attribute of ['aria-label', 'aria-valuetext', 'alt', 'title']) {
           const value = element.getAttribute(attribute)

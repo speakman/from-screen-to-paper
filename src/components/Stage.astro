@@ -1,10 +1,12 @@
 ---
 // The stage of a demonstration, hung like a work on the wall: a fixed mid-grey
 // surround with rounded corners, a soft shadow and at least 12 px around what
-// it holds, the same for every learner, with no text or control on it. The
-// label that marks a simulated print view is a tab under the stage's lower
-// left edge, on the page; a demonstration shows it by setting `data-simulated`
-// on the surround and hides it by removing it.
+// it holds, the same for every learner, with no text or control on it. Under
+// it, on the page, a caption area where a demonstration puts the labels of
+// what the stage shows (empty, it takes no room). The label that marks a
+// simulated print view is a tab under the stage's lower left edge, on the
+// page; a demonstration shows it by setting `data-simulated` on the surround
+// and hides it by removing it.
 import T from '../i18n/T.astro'
 import { ui } from '../i18n/ui'
 
@@ -15,6 +17,7 @@ const simulationLabel = await ui('simulation.label')
   <div class="surround">
     <slot />
   </div>
+  <div class="stage-caption" data-stage-caption></div>
   <p class="simulation-label">
     <span class="mark" aria-hidden="true"></span>
     <T text={simulationLabel} />
@@ -23,7 +26,7 @@ const simulationLabel = await ui('simulation.label')
 
 <style>
   .surround {
-    padding: clamp(12px, 3vw, 24px);
+    padding: var(--surround-pad);
     background: var(--surround);
     border-radius: var(--r-m);
     box-shadow: var(--shadow-hang);
@@ -46,7 +49,7 @@ const simulationLabel = await ui('simulation.label')
     line-height: 1.3;
   }
 
-  .surround[data-simulated] + .simulation-label {
+  .surround[data-simulated] ~ .simulation-label {
     display: flex;
   }
 

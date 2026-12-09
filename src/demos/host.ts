@@ -11,6 +11,9 @@
 //   …
 //   <div data-demo-controls></div>
 //
+// and, inside the stage's `.work`, an empty caption area under the surround
+// (`[data-stage-caption]`) for the labels of what the stage shows.
+//
 // When the demonstration cannot start, its `mount`, `redraw` or a control
 // callback throws, or it calls `env.fail()`, the error is logged once,
 // everything it built is removed and the failure text is shown.
@@ -81,6 +84,7 @@ interface Parts {
   host: HTMLElement
   stage: HTMLElement
   controls: HTMLElement
+  caption: HTMLElement
   live: HTMLElement
 }
 
@@ -115,7 +119,7 @@ function createEnv(parts: Parts, kind: string, messages: Messages, run: Run): De
     readout: (label) => keep(createReadout(label)),
     reset: (label, onReset) => keep(createReset(label, guard(onReset))),
     button: (label, onClick) => keep(createButton(label, guard(onClick))),
-    note: (text) => keep(createNote(text)),
+    note: (text, link) => keep(createNote(text, link)),
     keep,
     fail: run.fail,
     stepHref: (stepId) => href(`/step/${stepId}/`),
@@ -170,6 +174,7 @@ async function start(host: HTMLElement, loaders: Record<string, Loader>, hostSig
       parts.stage.remove()
       parts.live.remove()
       parts.controls.replaceChildren()
+      parts.caption.replaceChildren()
       host.closest('.surround')?.removeAttribute('data-simulated')
     }
     console.error(`Demonstration "${kind}" failed:`, error)
@@ -195,6 +200,8 @@ async function start(host: HTMLElement, loaders: Record<string, Loader>, hostSig
     const { params, messages } = readData(host)
     const controls = host.closest('[data-step]')?.querySelector<HTMLElement>('[data-demo-controls]')
     if (!controls) throw new Error('the page has no controls area for the demonstration')
+    const caption = host.closest('.work')?.querySelector<HTMLElement>('[data-stage-caption]')
+    if (!caption) throw new Error('the page has no caption area under the stage')
     const load = Object.hasOwn(loaders, kind) ? loaders[kind] : undefined
     if (!load) throw new Error('no demonstration of this kind exists')
     const demo = (await load()).default
@@ -206,9 +213,9 @@ async function start(host: HTMLElement, loaders: Record<string, Loader>, hostSig
     live.className = 'visually-hidden'
     live.setAttribute('aria-live', 'polite')
     host.append(stage, live)
-    parts = { host, stage, controls, live }
+    parts = { host, stage, controls, caption, live }
 
-    const { redraw } = demo.mount({ stage, controls }, params, createEnv(parts, kind, messages, run))
+    const { redraw } = demo.mount({ stage, controls, caption }, params, createEnv(parts, kind, messages, run))
     // `env.fail()` during `mount` has already stopped it.
     if (controller.signal.aborted) return
 

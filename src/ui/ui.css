@@ -42,6 +42,8 @@
   --s-8: 64px;
   --s-9: 96px;
   --gutter: clamp(16px, 4vw, 48px);
+  /* The stage's surround around what it holds, and between two pictures on it: never less than 12 px. */
+  --surround-pad: clamp(12px, 3vw, 24px);
   /* The widest a page's content runs, gutters included; wider windows centre it. */
   --page-width: 77.5rem;
 
@@ -477,12 +479,32 @@ details[open] > summary .disc::before {
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
 }
 
+/*
+ * The stops in one row of equal columns; where the slider is too narrow for
+ * that, in rows of three or fewer (two rows for six stops), never a lone stop
+ * on a row of its own beside a full one.
+ */
+.slider {
+  container-type: inline-size;
+}
+
 .slider-stops {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: var(--s-2);
-  justify-content: space-between;
   margin-top: var(--s-3);
+}
+
+.slider-stops button {
+  padding: 0 var(--s-1);
+}
+
+@container (width < 19rem) {
+  .slider-stops {
+    grid-template-columns: repeat(auto-fit, minmax(max(var(--tap), 30%), 1fr));
+    grid-auto-flow: row;
+  }
 }
 
 /* Options in a sunk track, the chosen one filled. */
@@ -607,6 +629,57 @@ details[open] > summary .disc::before {
     linear-gradient(var(--ink-3), var(--ink-3)) 7px 7px / 2px 6px no-repeat;
   border: 2px solid var(--ink-3);
   border-radius: 50%;
+}
+
+/* A link that ends a note, under its text: a quiet pill of full target size. */
+.note-link {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex;
+  gap: var(--s-2);
+  align-items: center;
+  min-height: var(--tap);
+  padding: var(--s-2) var(--s-4);
+  color: var(--ink);
+  background-color: var(--hollow);
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+/*
+ * Pictures side by side on the stage, as many columns as pictures, with the
+ * surround between them; the caption under the stage has the same columns, so
+ * that each label stands under its picture.
+ */
+.frames,
+.stage-caption {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  column-gap: var(--surround-pad);
+}
+
+.frames {
+  align-items: start;
+}
+
+.stage-caption {
+  padding: var(--s-2) var(--surround-pad) 0;
+  color: var(--ink);
+  font-size: var(--t-s);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.stage-caption:empty {
+  display: none;
+}
+
+.stage-caption > * {
+  margin: 0;
 }
 
 /* A photograph fills its place's width; the canvas keeps the picture's proportions. */

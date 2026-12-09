@@ -75,8 +75,9 @@ function harness(store: LearnerStore = createStore(null)) {
   }
   const stage = document.createElement('div')
   const controls = document.createElement('div')
-  document.body.append(stage, controls)
-  const { redraw } = paperTest.mount({ stage, controls }, meta.params.parse(step.demo.params), env)
+  const caption = document.createElement('div')
+  document.body.append(stage, controls, caption)
+  const { redraw } = paperTest.mount({ stage, controls, caption }, meta.params.parse(step.demo.params), env)
   return {
     env,
     store,

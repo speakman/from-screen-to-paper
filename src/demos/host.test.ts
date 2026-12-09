@@ -23,18 +23,21 @@ const messages = {
   count: { sv: '{n} stycken', en: '{n} items' },
 }
 
-/** A step page as the site renders it: the step, the stage on its surround with the host, and the controls area. */
+/** A step page as the site renders it: the step, the stage on its surround with the host, the caption under it, and the controls area. */
 function page(kind: string, data: unknown = { params: { start: 0.25 }, messages }): HTMLElement {
   document.body.innerHTML = `
     <article data-step="one">
-      <div class="surround">
-        <p class="simulation-label"><span data-l="sv">Simulering — visar skillnaden, inte exakt resultat</span><span data-l="en">Simulation — shows the difference, not the exact result</span></p>
-        <div class="stage" data-stage data-demo="${kind}">
-          <demo-host data-kind="${kind}">
-            <script type="application/json">${JSON.stringify(data)}</script>
-            <p data-demo-failed hidden><span data-l="sv">${failedText.sv}</span><span data-l="en">${failedText.en}</span></p>
-          </demo-host>
+      <div class="work">
+        <div class="surround">
+          <div class="stage" data-stage data-demo="${kind}">
+            <demo-host data-kind="${kind}">
+              <script type="application/json">${JSON.stringify(data)}</script>
+              <p data-demo-failed hidden><span data-l="sv">${failedText.sv}</span><span data-l="en">${failedText.en}</span></p>
+            </demo-host>
+          </div>
         </div>
+        <div class="stage-caption" data-stage-caption></div>
+        <p class="simulation-label"><span data-l="sv">Simulering — visar skillnaden, inte exakt resultat</span><span data-l="en">Simulation — shows the difference, not the exact result</span></p>
       </div>
       <div class="controls"><div data-demo-controls></div></div>
     </article>`
@@ -42,6 +45,7 @@ function page(kind: string, data: unknown = { params: { start: 0.25 }, messages 
 }
 
 const controlsArea = () => document.querySelector<HTMLElement>('[data-demo-controls]')!
+const captionArea = () => document.querySelector<HTMLElement>('[data-stage-caption]')!
 const failure = () => document.querySelector<HTMLElement>('[data-demo-failed]')!
 
 async function mountedEnv(): Promise<DemoEnv> {
@@ -78,12 +82,13 @@ describe('kindOf', () => {
 })
 
 describe('<demo-host>', () => {
-  it('mounts once with the parsed params and messages, a stage in the host and the controls area', async () => {
+  it('mounts once with the parsed params and messages, a stage in the host, the controls area and the caption', async () => {
     const host = page('fake')
     await vi.waitFor(() => expect(mount).toHaveBeenCalledTimes(1))
     expect(mounted!.params).toEqual({ start: 0.25 })
     expect(host.contains(mounted!.parts.stage)).toBe(true)
     expect(mounted!.parts.controls).toBe(controlsArea())
+    expect(mounted!.parts.caption).toBe(captionArea())
     expect(mounted!.env.t('title')).toBe('Titel')
   })
 
@@ -263,6 +268,7 @@ describe('<demo-host>', () => {
       env = given
       parts.stage.append(document.createElement('canvas'))
       parts.controls.append(given.slider({ min: 0, max: 1, step: 1, value: 0, label: () => 'L', decrease: () => '-', increase: () => '+', onInput() {} }).el)
+      parts.caption.append(document.createElement('p'))
       given.setSimulation(true)
       document.addEventListener('langchange', onLangChangeListener, { signal: given.signal })
       throw new Error('mount broke')
@@ -271,6 +277,7 @@ describe('<demo-host>', () => {
     await vi.waitFor(() => expect(failure().hidden).toBe(false))
     expect(host.querySelector('canvas, .demo-stage, [aria-live]')).toBeNull()
     expect(controlsArea().childElementCount).toBe(0)
+    expect(captionArea().childElementCount).toBe(0)
     expect(document.querySelector('.surround')!.hasAttribute('data-simulated')).toBe(false)
     expect(env!.signal.aborted).toBe(true)
     setLang('en')
