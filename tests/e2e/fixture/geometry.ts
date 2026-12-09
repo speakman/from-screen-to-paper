@@ -47,9 +47,10 @@ export function positionKeepsToTitle(page: Page): Promise<boolean> {
 /**
  * Every word of the visible texts inside the elements matching `selector`
  * that lies on more than one line: a word, or a number such as `4.1`, broken
- * inside itself. A word wider than the line it is set in (the content box of
- * the nearest box that is not inline), which cannot fit on a line of its own,
- * is left out.
+ * inside itself. A word is measured against the content box of the matched
+ * element itself, never against an inner box that may have shrunk below the
+ * word; only a word wider than that whole content box, which cannot fit on a
+ * line of its own there, is left out.
  */
 export function splitWords(page: Page, selector: string): Promise<string[]> {
   return page.evaluate((selector) => {
@@ -66,10 +67,8 @@ export function splitWords(page: Page, selector: string): Promise<string[]> {
           const rects = [...range.getClientRects()].filter((rect) => rect.width > 0)
           const lines = new Set(rects.map((rect) => Math.round(rect.top))).size
           const width = rects.reduce((sum, rect) => sum + rect.width, 0)
-          let box = node.parentElement!
-          while (box !== element && getComputedStyle(box).display === 'inline') box = box.parentElement!
-          const style = getComputedStyle(box)
-          const line = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+          const style = getComputedStyle(element)
+          const line = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
           if (lines > 1 && width <= line) found.push(`"${match[0]}" in ${element.outerHTML.slice(0, 60)}: ${lines} lines`)
         }
       }
