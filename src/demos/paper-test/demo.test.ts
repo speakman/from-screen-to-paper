@@ -251,6 +251,16 @@ describe('the paper test', () => {
     expect(lastReadoutCall()).toEqual({ text: text('sv', 'result.screen-dimmer'), figure: undefined })
   })
 
+  it('puts the slider first in the panel, directly under the stage, then the button, the result and the conditions', () => {
+    const { controls, input, brighter, readout } = harness()
+    const parts = [...controls.children]
+    expect(parts).toHaveLength(4)
+    expect(parts[0]!.contains(input)).toBe(true)
+    expect(parts[1]!.contains(brighter())).toBe(true)
+    expect(parts[2]).toBe(readout())
+    expect(parts[3]!.matches('p.note')).toBe(true)
+  })
+
   it('states the conditions in a note, which follows the language', () => {
     const { controls, switchTo } = harness()
     const note = controls.querySelector('p.note')!

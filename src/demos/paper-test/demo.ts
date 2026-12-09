@@ -2,8 +2,9 @@
 // drags one slider until a grey patch is as bright as the paper. The match is
 // stored as the paper's luminance as a share of the screen's white, in linear
 // light, and reported as a rounded estimate. A button covers paper that is
-// brighter than the patch even at full white. Under the stage, always visible,
-// a note states the conditions the test needs. A match given as a number also
+// brighter than the patch even at full white. The slider stands first, directly
+// under the stage; last in the panel, always visible, a note states the
+// conditions the test needs. A match given as a number also
 // shows that number as the readout's figure.
 import { srgbDecode, srgbEncode } from '../../colour/transfer'
 import type { PaperTest } from '../../lib/store'
@@ -95,7 +96,7 @@ const paperTest: Demo<PaperTestParams> = {
       },
     )
 
-    controls.append(conditions.el, slider.el, brighter.el, readout.el)
+    controls.append(slider.el, brighter.el, readout.el, conditions.el)
 
     const redraw = (): void => {
       context = fitCanvas(canvas)
