@@ -24,6 +24,14 @@ function collectErrors(page: Page): string[] {
   return errors
 }
 
+/** The bottom of the part of the window that the sticky bars leave free: the bottom bar's top while it is sticky, else the window's height. */
+function freeBottom(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const bar = document.querySelector<HTMLElement>('.step-nav')
+    return bar && getComputedStyle(bar).position === 'sticky' ? bar.getBoundingClientRect().top : innerHeight
+  })
+}
+
 test.use({ locale: 'sv-SE' })
 
 test.describe('on a step with one term', () => {
@@ -91,6 +99,10 @@ test.describe('on a step with one term', () => {
       // Below the term, or above it where the window has no room below.
       const gap = below ? box.y - (anchor.y + anchor.height) : anchor.y - (box.y + box.height)
       expect(gap).toBeLessThanOrEqual(16)
+      if (!below) {
+        // Above only where it would not have fitted below, with the script's 8 px gap, in the part of the window the bottom bar leaves free.
+        expect(anchor.y + anchor.height + 8 + box.height).toBeGreaterThan(await freeBottom(page))
+      }
       expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
     }
   })
