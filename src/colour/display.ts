@@ -77,9 +77,17 @@ export function printToDisplay(xyz: Vec3, lampWhite: Vec3, paperWhite: Vec3, vie
   return [r * scale, g * scale, b * scale]
 }
 
+/**
+ * The largest channel value the screen shows: its white, 1, and a millionth
+ * over it, which is rounding in the colour maths (the print tables are single
+ * precision) and encodes as full white anyway. A channel counts as beyond the
+ * screen only above this.
+ */
+export const SCREEN_MAX = 1 + 1e-6
+
 /** Whether any channel is beyond what the screen can show. */
 export function overRange(rgb: Vec3): boolean {
-  return rgb.some((v) => v > 1)
+  return rgb.some((v) => v > SCREEN_MAX)
 }
 
 /**

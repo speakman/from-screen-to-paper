@@ -4,6 +4,7 @@
 // map pushes above the screen's range are drawn clipped and hatched, and
 // reported. The view has no text of its own: its alt text and its failure
 // message come from the caller and are read again on every `refresh()`.
+import { SCREEN_MAX } from '../colour/display'
 import type { Vec3 } from '../colour/spaces'
 import { srgbEncode } from '../colour/transfer'
 import type { Text } from './text'
@@ -19,13 +20,6 @@ const DRAG_EDGE = 480
 const HATCH_STRIPES = 60
 const HATCH_MIN_PERIOD = 3
 const HATCH_TONE = 26
-
-/**
- * A channel counts as beyond the screen only above this: a millionth over 1 is
- * rounding in the colour maths (the print tables are single precision), and
- * it encodes as full white anyway.
- */
-const SCREEN_MAX = 1 + 1e-6
 
 /** A decoded photograph: RGBA bytes, sRGB-encoded, row by row. */
 export interface Photo {

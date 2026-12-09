@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { WHITE_D65 } from './adapt'
-import { ASSUMED_LEVEL, levelFromPaperTest, overRange, printToDisplay, whiteFitLevel, type Adaptation } from './display'
+import { ASSUMED_LEVEL, levelFromPaperTest, overRange, printToDisplay, SCREEN_MAX, whiteFitLevel, type Adaptation } from './display'
 import { luminance, type Vec3 } from './spaces'
 import { lightWhite, planck } from './spectral'
 
@@ -42,6 +42,15 @@ describe('printToDisplay', () => {
 
   it('can go beyond what the screen shows', () => {
     expect(overRange(printToDisplay(paperW, lw, paperW, { adaptation: 'lamp', level: 1.3 }))).toBe(true)
+  })
+
+  it("counts a channel as beyond the screen only above the screen's white and a millionth for rounding", () => {
+    expect(SCREEN_MAX).toBe(1 + 1e-6)
+    expect(overRange([1, 1, 1])).toBe(false)
+    expect(overRange([1, 1, 1 + 1e-7])).toBe(false)
+    expect(overRange([1, 1, SCREEN_MAX])).toBe(false)
+    expect(overRange([1, 1, 1 + 2e-6])).toBe(true)
+    expect(overRange([1.001, 0, 0])).toBe(true)
   })
 
   it('rejects a level that is not above zero', () => {
