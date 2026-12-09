@@ -66,6 +66,7 @@ function mounted(level: number) {
     interacted: vi.fn(),
     setSimulation: vi.fn(),
     announce,
+    signal: new AbortController().signal,
   } as Partial<DemoEnv> as DemoEnv
   const stage = document.createElement('div')
   const controls = document.createElement('div')
@@ -148,6 +149,8 @@ describe('printMap', () => {
   })
 })
 
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+
 describe('the over-range announcement', () => {
   const tooBright = messages['too-bright']!.sv
 
@@ -168,14 +171,39 @@ describe('the over-range announcement', () => {
     expect(demo.announce).toHaveBeenCalledTimes(2)
   })
 
-  it('says nothing during a drag, and says it on release', () => {
+  it('says nothing during a drag, and says it on release', async () => {
     const demo = mounted(0.4)
     demo.print.load()
     demo.drag(2.5)
     demo.drag(3)
+    await nextFrame()
     expect(demo.announce).not.toHaveBeenCalled()
     demo.release()
     expect(demo.announce).toHaveBeenCalledTimes(1)
     expect(demo.announce).toHaveBeenCalledWith(tooBright)
+  })
+})
+
+describe('drawing the print', () => {
+  it('draws the full file once for a change committed at once: a stop, a step button, a key', () => {
+    const demo = mounted(0.4)
+    demo.print.load()
+    demo.stop(1)
+    expect(demo.print.draws).toEqual([true, true])
+  })
+
+  it('draws the small copy once a frame during a drag, and the full file on release', async () => {
+    const demo = mounted(0.4)
+    demo.print.load()
+    demo.drag(0.25)
+    demo.drag(0.5)
+    demo.drag(0.75)
+    expect(demo.print.draws).toEqual([true])
+    await nextFrame()
+    expect(demo.print.draws).toEqual([true, false])
+    demo.drag(1)
+    demo.release()
+    await nextFrame()
+    expect(demo.print.draws).toEqual([true, false, true])
   })
 })

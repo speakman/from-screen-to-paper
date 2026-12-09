@@ -119,6 +119,7 @@ const roomLight: Demo<RoomLightParams> = {
     const printLabel = document.createElement('p')
     caption.append(screenLabel, printLabel)
 
+    let dragFrame = 0
     const show = (stops: number, isSettled: boolean): void => {
       settled = isSettled
       print.setMap(printMap(params.paper, viewLevel(stored, stops, params.paper).level), isSettled)
@@ -133,11 +134,20 @@ const roomLight: Demo<RoomLightParams> = {
       increase: () => env.t('slider.increase'),
       format: (v) => env.t('slider.value', { factor: env.format(2 ** v, 2) }),
       stops: STOPS.map(({ value, key }) => ({ value, label: () => env.t(key) })),
+      // A drag draws the small copy at most once a frame; a change committed in
+      // the same task (a stop, a step button, a key, a release) cancels it and
+      // draws the full file once.
       onInput: (v) => {
         env.interacted()
-        show(v, false)
+        cancelAnimationFrame(dragFrame)
+        dragFrame = requestAnimationFrame(() => {
+          if (!env.signal.aborted) show(v, false)
+        })
       },
-      onCommit: (v) => show(v, true),
+      onCommit: (v) => {
+        cancelAnimationFrame(dragFrame)
+        show(v, true)
+      },
     })
 
     const { assumed, lowerBound } = viewLevel(stored, 0, params.paper)
