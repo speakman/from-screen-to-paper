@@ -7,6 +7,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { greyProblems } from './colours'
 import { untaggedTexts } from './languages'
+import { positionKeepsToTitle, sliderHidden } from './geometry'
 import { overflowProblems } from './overflow'
 import { pixelProblems } from './pixels'
 
@@ -79,35 +80,86 @@ test('on a phone, title, task, stage, controls, notice and body come in that ord
   }
 })
 
-test('on a desktop, the task runs above the stage, the text stands right of it and the panel under it', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 })
+test('at 1280 × 720 the task runs above the stage, panel and text stand right of it, and the slider is in view without scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
   await openProbe(page)
   const task = await box(page, 'article .task')
   const stage = await box(page, '.surround')
-  const text = await box(page, 'article .text')
   const panel = await box(page, '[data-demo-controls]')
+  const text = await box(page, 'article .text')
   expect(task.y + task.height).toBeLessThan(stage.y)
+  expect(panel.x).toBeGreaterThan(stage.x + stage.width)
   expect(text.x).toBeGreaterThan(stage.x + stage.width)
-  expect(panel.y).toBeGreaterThan(stage.y + stage.height)
+  expect(await sliderHidden(page)).toEqual([])
 })
 
-for (const width of [390, 1280]) {
-  test(`at the end of the page the top bar and the bottom bar stay at the window's edges, at ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 600 })
-    await openProbe(page)
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    await expect.poll(() => page.evaluate(() => Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight)).toBe(true)
-    expect((await topBar(page).boundingBox())!.y).toBeCloseTo(0, 0)
-    const bottom = (await bottomBar(page).boundingBox())!
-    expect(bottom.y + bottom.height).toBeCloseTo(600, 0)
-    for (const lang of ['sv', 'en'] as const) {
-      const button = (await langButton(page, lang).boundingBox())!
-      expect(button.y, lang).toBeGreaterThanOrEqual(0)
-      expect(button.y + button.height, lang).toBeLessThanOrEqual(600)
-      expect(button.x + button.width, lang).toBeLessThanOrEqual(width)
-    }
-  })
+test('at 1100 × 800 the map is a sidebar and the step is one column, the panel under the stage', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 800 })
+  await openProbe(page)
+  await expect(page.locator('#module-map')).toBeVisible()
+  const stage = await box(page, '.surround')
+  const panel = await box(page, '[data-demo-controls]')
+  const text = await box(page, 'article .text')
+  expect(panel.y).toBeGreaterThan(stage.y + stage.height)
+  expect(text.y).toBeGreaterThan(panel.y + panel.height)
+})
+
+/** Scrolls to the end of the page and waits until the window is there. */
+async function scrollToEnd(page: Page): Promise<void> {
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect.poll(() => page.evaluate(() => Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight)).toBe(true)
 }
+
+async function expectBarsAfterScrolling(page: Page, width: number, height: number): Promise<void> {
+  expect((await topBar(page).boundingBox())!.y, 'the top bar').toBeCloseTo(0, 0)
+  for (const lang of ['sv', 'en'] as const) {
+    const button = (await langButton(page, lang).boundingBox())!
+    expect(button.y, lang).toBeGreaterThanOrEqual(0)
+    expect(button.y + button.height, lang).toBeLessThanOrEqual(height)
+    expect(button.x + button.width, lang).toBeLessThanOrEqual(width)
+  }
+}
+
+test('on a phone the bottom bar stays at the foot of the window, before and after scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openProbe(page)
+  let bar = (await bottomBar(page).boundingBox())!
+  expect(bar.y + bar.height, 'before scrolling').toBeCloseTo(844, 0)
+  await scrollToEnd(page)
+  bar = (await bottomBar(page).boundingBox())!
+  expect(bar.y + bar.height, 'after scrolling').toBeCloseTo(844, 0)
+  await expectBarsAfterScrolling(page, 390, 844)
+})
+
+test('on a desktop the bottom bar ends the main column instead of staying in the window', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openProbe(page)
+  await page.locator('details').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)))
+  expect((await bottomBar(page).boundingBox())!.y, 'before scrolling').toBeGreaterThanOrEqual(720)
+  await scrollToEnd(page)
+  const bar = (await bottomBar(page).boundingBox())!
+  const main = (await page.locator('main').boundingBox())!
+  expect(bar.y + bar.height).toBeCloseTo(main.y + main.height, 0)
+  await expectBarsAfterScrolling(page, 1280, 720)
+})
+
+test('on a low window the bottom bar is not sticky; the top bar is', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await openProbe(page)
+  expect((await bottomBar(page).boundingBox())!.y, 'before scrolling').toBeGreaterThanOrEqual(390)
+  await scrollToEnd(page)
+  await expectBarsAfterScrolling(page, 844, 390)
+})
+
+test('at 320 px the position keeps to the last word of the module title, in both languages', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  for (const lang of ['sv', 'en'] as const) {
+    await page.goto(step('one', lang))
+    expect(await positionKeepsToTitle(page), lang).toBe(true)
+  }
+})
 
 test("the top bar holds one mark per step of the module, the current one marked, a visited one so marked", async ({ page }) => {
   await page.goto(step('three'))

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { greyProblems } from '../fixture/colours'
+import { positionKeepsToTitle, sliderHidden } from '../fixture/geometry'
 import { otherLanguageTexts } from '../fixture/languages'
 import { pixelProblems } from '../fixture/pixels'
 
@@ -267,4 +268,59 @@ test('the map carries the three parts under their headings, in Swedish and in En
   await expect(headings).toHaveText([heading('A', 'sv'), heading('B', 'sv'), heading('C', 'sv')])
   await switchLanguage(page, 'en')
   await expect(headings).toHaveText([heading('A', 'en'), heading('B', 'en'), heading('C', 'en')])
+})
+
+test('at 1280 × 720 the task runs above the stage, panel and text stand right of it, and the slider is in view without scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await open(page)
+  const task = (await page.locator('article .task').boundingBox())!
+  const stage = (await page.locator('.surround').boundingBox())!
+  const panel = (await controls(page).boundingBox())!
+  const text = (await page.locator('article .text').boundingBox())!
+  expect(task.y + task.height).toBeLessThan(stage.y)
+  expect(panel.x).toBeGreaterThan(stage.x + stage.width)
+  expect(text.x).toBeGreaterThan(stage.x + stage.width)
+  expect(await sliderHidden(page)).toEqual([])
+})
+
+test('on a desktop at least 40rem high the stage stays in view while the page scrolls; on a lower one it scrolls away', async ({ page }) => {
+  for (const height of [720, 560]) {
+    await page.setViewportSize({ width: 1280, height })
+    await open(page)
+    await page.locator('details.more').evaluate((details) => ((details as HTMLDetailsElement).open = true))
+    await page.evaluate(() => window.scrollTo(0, 300))
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(300)
+    const stage = (await page.locator('.surround').boundingBox())!
+    const bar = (await page.locator('.top-bar').boundingBox())!
+    if (height === 720) {
+      expect(stage.y, 'pinned under the top bar').toBeGreaterThanOrEqual(bar.y + bar.height)
+      expect(stage.y + stage.height, 'pinned inside the window').toBeLessThanOrEqual(height)
+    } else {
+      expect(stage.y, 'scrolled away with the page').toBeLessThan(bar.y + bar.height)
+    }
+  }
+})
+
+test('on a phone the slider stands directly under the stage, and the conditions note under the button', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page)
+  const stage = (await page.locator('.surround').boundingBox())!
+  const slider = (await range(page).boundingBox())!
+  const label = page.locator('.work .simulation-label')
+  const labelHeight = (await label.isVisible()) ? (await label.boundingBox())!.height : 0
+  expect(slider.y - (stage.y + stage.height)).toBeLessThan(48 + labelHeight)
+  const note = controls(page).locator('p.note')
+  await expect(note).toBeVisible()
+  const button = (await brighter(page).boundingBox())!
+  expect((await note.boundingBox())!.y).toBeGreaterThan(button.y + button.height)
+})
+
+test('at 320 px the position keeps to the last word of the module title, in both languages', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  for (const lang of ['sv', 'en'] as const) {
+    await page.goto(`${stepPath}?lang=${lang}`)
+    expect(await positionKeepsToTitle(page), lang).toBe(true)
+  }
 })

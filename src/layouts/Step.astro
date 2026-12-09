@@ -3,8 +3,9 @@
 // place in the course, language, and the marks of the module's steps), title,
 // task, stage, the panel of controls and result, notice, text, and the bar to
 // the previous and next step. "Do first, read second". From 64em the map is a
-// sidebar, title and task run across the top, and the text stands beside the
-// stage and its panel. A stub step shows only its title and a note.
+// sidebar; from 75em title and task run across the top, the stage stands alone
+// at the left and stays in view, and the panel and the text form the column
+// beside it. A stub step shows only its title and a note.
 import Checklist from '../components/Checklist.astro'
 import ModuleMap from '../components/ModuleMap.astro'
 import More from '../components/More.astro'
@@ -34,6 +35,7 @@ if (!module) throw new Error(`Step "${step.id}" names an unknown module "${step.
 
 const inModule = ordered.filter((ref) => ref.module === module.id)
 const position = inModule.findIndex((ref) => ref.id === step.id) + 1
+const langs = ['sv', 'en'] as const
 const { previous, next } = neighbours(ordered, step.id)
 const stub = step.status === 'stub'
 
@@ -87,12 +89,14 @@ const hasStage = stage !== ''
           <path d="M3 5h14M3 10h14M3 15h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
         </svg>
       </button>
+      {/* The position follows the title's last word without a space it could break at, so it never starts a line alone. */}
       <p class="place">
-        <span class="module">
-          {moduleNumber(module) && <span class="module-number">{moduleNumber(module)}</span>}
-          <T text={module.title} />
-        </span>
-        <span class="position">· {position}/{inModule.length}</span>
+        {moduleNumber(module) && <span class="module-number">{moduleNumber(module)}</span>}
+        {
+          langs.map((lang) => (
+            <span class="module" data-l={lang} lang={lang}>{module.title[lang]}<span class="position">{`\u00a0·\u00a0${position}/${inModule.length}`}</span></span>
+          ))
+        }
       </p>
       <LangSwitch />
     </div>
@@ -293,7 +297,8 @@ const hasStage = stage !== ''
     line-height: 1.25;
   }
 
-  .module {
+  .module,
+  .module-number {
     color: var(--ink);
     font-weight: 700;
   }
@@ -303,6 +308,8 @@ const hasStage = stage !== ''
   }
 
   .position {
+    color: var(--ink-3);
+    font-weight: 400;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -390,10 +397,16 @@ const hasStage = stage !== ''
     display: flex;
     flex-direction: column;
     gap: var(--s-5);
-    padding: var(--s-5);
+    padding: var(--s-4);
     background: var(--paper);
     border-radius: var(--r-l);
     box-shadow: var(--shadow-soft);
+  }
+
+  @media (min-width: 600px) {
+    .controls :global([data-demo-controls]) {
+      padding: var(--s-5);
+    }
   }
 
   .controls :global([data-demo-controls]:empty) {
@@ -517,19 +530,37 @@ const hasStage = stage !== ''
       padding: var(--s-6) var(--s-7) var(--s-8);
     }
 
+    /* Across the article's width, in lines of a length that still reads as one sentence. */
     .task {
+      max-width: 50ch;
       font-size: var(--t-xl);
     }
 
-    /* Title and task across the top; under them the stage with its panel, and the text beside them. */
+    /* From here the bar has a fixed height, which the sidebar map and the pinned stage sit under. */
+    .bar-row {
+      height: var(--bar-row);
+      min-height: 0;
+    }
+
+    .marks {
+      height: var(--bar-marks);
+    }
+  }
+
+  /*
+   * Title and task across the top; under them the stage alone at the left, and
+   * at the right the phone's column: the panel, then the text. The stage stays
+   * in view while that column scrolls, on a window high enough for both.
+   */
+  @media (min-width: 75em) {
     .step.has-stage {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-      grid-template-rows: auto auto 1fr auto;
+      grid-template-columns: minmax(0, 1fr) minmax(22rem, 26rem);
+      grid-template-rows: auto auto auto 1fr;
       grid-template-areas:
         'head head'
+        'work controls'
         'work text'
-        'controls text'
-        'foot foot';
+        'work foot';
       column-gap: var(--s-6);
     }
 
@@ -539,11 +570,11 @@ const hasStage = stage !== ''
 
     .step > :global(.work) {
       grid-area: work;
+      align-self: start;
     }
 
     .controls {
       grid-area: controls;
-      align-self: start;
     }
 
     .step.has-stage .text {
@@ -552,6 +583,14 @@ const hasStage = stage !== ''
 
     .step.has-stage .wip-note {
       grid-area: foot;
+      align-self: end;
+    }
+  }
+
+  @media (min-width: 75em) and (min-height: 40rem) {
+    .step > :global(.work) {
+      position: sticky;
+      top: calc(var(--bar-height) + var(--s-5));
     }
   }
 </style>

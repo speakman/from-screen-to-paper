@@ -43,9 +43,6 @@ const nextLabel = next && {
 
 <style>
   .step-nav {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
     display: flex;
     gap: var(--s-3);
     align-items: center;
@@ -53,6 +50,19 @@ const nextLabel = next && {
     padding: var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom));
     background: var(--wall);
     box-shadow: 0 -1px 0 var(--line);
+  }
+
+  /*
+   * Sticky at the foot of the window on a phone or tablet high enough to spare
+   * the room; on a low window and from 64em (where the map, the arrow keys and
+   * the bar at the end of the text serve) it ends the main column.
+   */
+  @media (max-width: 63.99em) and (min-height: 32rem) {
+    .step-nav {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+    }
   }
 
   /* Pills: Previous quiet, Next the primary one. A long title wraps inside its pill. */

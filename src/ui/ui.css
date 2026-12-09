@@ -51,6 +51,12 @@
   --tap: 44px;
   --tap-l: 56px;
 
+  /* The step page's top bar from 64em: its row and the marks under it. The
+     sidebar map and the pinned stage sit just under it. */
+  --bar-row: 60px;
+  --bar-marks: 26px;
+  --bar-height: calc(var(--bar-row) + var(--bar-marks));
+
   /* Keeps native controls in their light appearance in every browser. */
   color-scheme: light;
   /* The parts browsers draw in their own accent colour (range thumb and track, checked
@@ -223,6 +229,34 @@ html[data-js] .noscript-note {
 .wip-note {
   margin: 0;
   padding: var(--s-3) var(--gutter);
+}
+
+/* An expandable row, for "more" and each checklist group: on the raised grey, its chevron disc at the right. */
+.more,
+.checklist details {
+  background: var(--paper);
+  border-radius: var(--r-m);
+  box-shadow: var(--shadow-soft);
+}
+
+.more > summary,
+.checklist summary {
+  display: flex;
+  gap: var(--s-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap-l);
+  padding: var(--s-2) var(--s-3) var(--s-2) var(--s-5);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.3;
+  list-style: none;
+  cursor: pointer;
+}
+
+.more > summary::-webkit-details-marker,
+.checklist summary::-webkit-details-marker {
+  display: none;
 }
 
 /* The chevron disc at the right of an expandable row; it turns when the row is open. */

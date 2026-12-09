@@ -86,8 +86,11 @@ test.describe('on a step with one term', () => {
       expect(box.width).toBeGreaterThanOrEqual(viewport.width - 1)
     } else {
       const anchor = (await visibleTerm(page).boundingBox())!
-      expect(box.y + box.height < anchor.y || box.y > anchor.y + anchor.height - 1).toBe(true)
-      expect(Math.abs(box.y - (anchor.y + anchor.height))).toBeLessThanOrEqual(16)
+      const below = box.y > anchor.y + anchor.height - 1
+      expect(box.y + box.height < anchor.y || below).toBe(true)
+      // Below the term, or above it where the window has no room below.
+      const gap = below ? box.y - (anchor.y + anchor.height) : anchor.y - (box.y + box.height)
+      expect(gap).toBeLessThanOrEqual(16)
       expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
     }
   })

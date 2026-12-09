@@ -280,12 +280,12 @@ const parts = (['A', 'B', 'C'] as const)
     /* A sidebar under the top bar: always shown, sticky, scrolling on its own when taller than the window (author styles override the popover's own). */
     .module-map {
       position: sticky;
-      top: 87px;
+      top: var(--bar-height);
       display: block;
       align-self: start;
       width: auto;
       height: auto;
-      max-height: calc(100vh - 87px);
+      max-height: calc(100vh - var(--bar-height));
       padding: var(--s-6) var(--s-4) var(--s-6) var(--s-5);
       overflow: auto;
       color: var(--ink-2);
