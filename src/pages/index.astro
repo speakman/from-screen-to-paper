@@ -939,6 +939,14 @@ const parts = (
     }
   }
 
+  /* Where the page is narrow for its text, a module's number stands above its title, so its steps have the card's width. */
+  @container page (max-width: 16rem) {
+    .module {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-1);
+    }
+  }
+
   /* The four points two by two where they have the room, then in a row; never three and one. */
   @container page (min-width: 40rem) {
     .how ul {
