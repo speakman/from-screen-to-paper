@@ -122,6 +122,22 @@ test.describe('on a step with one term', () => {
     })
   }
 
+  test('never starts under the top bar, even where it would fit above the term by the window alone', async ({ page }, info) => {
+    test.skip(info.project.name.startsWith('phone'), 'a sheet at the bottom of a phone')
+    await page.setViewportSize({ width: 1280, height: 720 })
+    // A tall explanation, and the term 420 px down the window: above it there are 412 px to the window's
+    // top but fewer to the top bar's foot, and below it there is no room.
+    await page.addStyleTag({ content: '[data-term-explanation] { min-height: 400px } article .text { padding-top: 1200px }' })
+    await visibleTerm(page).evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().top + scrollY - 420))
+    const anchor = (await visibleTerm(page).boundingBox())!
+    expect(anchor.y).toBeCloseTo(420, 0)
+    await visibleTerm(page).click()
+    await expect(explanation(page)).toBeVisible()
+    const box = (await explanation(page).boundingBox())!
+    const bar = (await page.locator('.top-bar').boundingBox())!
+    expect(box.y).toBeGreaterThanOrEqual(bar.y + bar.height)
+  })
+
   test('a tap outside closes it', async ({ page, isMobile }) => {
     await visibleTerm(page).click()
     await expect(explanation(page)).toBeVisible()

@@ -184,6 +184,19 @@ const terms = await Promise.all(
     return inLang.find(isShown) ?? inLang[0]
   }
 
+  /** The part of the window the sticky bars leave free: from the foot of a bar at the top to the head of one at the bottom. */
+  function freeSpace(): { ceiling: number; floor: number } {
+    let ceiling = 0
+    let floor = innerHeight
+    for (const bar of document.querySelectorAll<HTMLElement>('.top-bar, .site-header, .step-nav')) {
+      if (getComputedStyle(bar).position !== 'sticky') continue
+      const edge = bar.getBoundingClientRect()
+      if (edge.top < innerHeight / 2) ceiling = Math.max(ceiling, edge.bottom)
+      else floor = Math.min(floor, edge.top)
+    }
+    return { ceiling, floor }
+  }
+
   function place(): void {
     if (!current) return
     const { panel } = current
@@ -197,9 +210,10 @@ const terms = await Promise.all(
     const term = anchor.getBoundingClientRect()
     const box = panel.getBoundingClientRect()
     const viewWidth = document.documentElement.clientWidth
-    // Below the term, or above it when it fits there and not below.
-    const fitsBelow = term.bottom + gap + box.height <= innerHeight
-    const fitsAbove = term.top - gap - box.height >= 0
+    const { ceiling, floor } = freeSpace()
+    // Below the term, or above it when it fits there and not below, between the sticky bars.
+    const fitsBelow = term.bottom + gap + box.height <= floor
+    const fitsAbove = term.top - gap - box.height >= ceiling
     const top = !fitsBelow && fitsAbove ? term.top - gap - box.height : term.bottom + gap
     const left = Math.max(gap, Math.min(term.left, viewWidth - box.width - gap))
     panel.style.setProperty('--term-top', `${top + scrollY}px`)
