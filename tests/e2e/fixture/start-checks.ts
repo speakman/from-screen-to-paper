@@ -66,6 +66,7 @@ export function startPageChecks(): void {
       { width: 1100, fontSize: '' },
       { width: 1280, fontSize: '' },
       { width: 1600, fontSize: '' },
+      { width: 320, fontSize: '200%' },
       { width: 390, fontSize: '200%' },
       { width: 900, fontSize: '200%' },
       { width: 1000, fontSize: '200%' },

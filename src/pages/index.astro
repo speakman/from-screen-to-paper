@@ -293,9 +293,9 @@ const parts = (
                             <li>
                               <a href={href(`/step/${step.id}/`)}>
                                 <span class="step-label">
-                                  <span class="number">{step.number}</span> <T text={step.title} />
+                                  <span class="number">{step.number}</span> <T text={step.title} />{' '}
+                                  <span class="chevron" aria-hidden="true" />
                                 </span>
-                                <span class="chevron" aria-hidden="true" />
                               </a>
                             </li>
                           ))}
@@ -411,8 +411,8 @@ const parts = (
     line-height: 1.45;
   }
 
+  /* Set apart from the caption by weight and a space; a margin would stick out of the line it ends. */
   .print figcaption .credit {
-    margin-right: 0.4em;
     color: var(--ink);
     font-weight: 700;
   }
@@ -489,6 +489,7 @@ const parts = (
   /* The two doors: the course dark and solid, troubleshooting outlined. */
   .doors {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-4);
     padding-bottom: var(--s-8);
   }
@@ -852,17 +853,24 @@ const parts = (
     text-decoration: none;
   }
 
-  .module-steps .chevron {
-    margin-left: var(--s-1);
-  }
-
-  /* The step's number and title wrap between words; the number never breaks. */
+  /*
+   * The step's number and title wrap between words; the number never breaks,
+   * and the chevron follows the last word, or takes a line of its own where
+   * the word fills one. The turned square reaches about a fifth of its side
+   * past its box on either side: the margins keep that inside the line.
+   */
   .step-label {
     min-width: 0;
   }
 
   .step-label .number {
     white-space: nowrap;
+  }
+
+  .step-label .chevron {
+    display: inline-block;
+    margin: 0 0.15em 0 var(--s-1);
+    vertical-align: 0.05em;
   }
 
   /* A heading or a pill breaks inside a word only when the word is wider than a whole line. */
