@@ -425,13 +425,17 @@ const parts = (
     justify-items: start;
   }
 
-  /* Never wider than the column, so that a title word too long for the page breaks inside it rather than widen the page. */
   .hero-text > * {
-    max-width: 100%;
     margin: 0;
   }
 
+  /*
+   * The title, like each capped text below it, is never wider than its column,
+   * so that a word too long for the page breaks inside it rather than widen
+   * the page.
+   */
   h1 {
+    max-width: 100%;
     font-size: var(--t-3xl);
     font-weight: 850;
     line-height: 0.98;
@@ -440,7 +444,7 @@ const parts = (
   }
 
   .promise {
-    max-width: 30ch;
+    max-width: min(30ch, 100%);
     color: var(--ink);
     font-size: var(--t-l);
     font-weight: 500;
@@ -448,7 +452,7 @@ const parts = (
   }
 
   .audience {
-    max-width: 42ch;
+    max-width: min(42ch, 100%);
     color: var(--ink-3);
   }
 
@@ -462,7 +466,7 @@ const parts = (
     gap: var(--s-4);
     align-items: center;
     width: 100%;
-    max-width: 26rem;
+    max-width: min(26rem, 100%);
     min-height: var(--tap-l);
     padding: var(--s-2) var(--s-2) var(--s-2) var(--s-5);
     color: var(--ink);

@@ -107,6 +107,35 @@ export function startPageChecks(): void {
       })
     }
 
+    // The measure of the hero's texts: each as wide as its own cap at most, in the units of its own font.
+    const caps = [
+      { selector: '.hero-text .promise', cap: '30ch' },
+      { selector: '.hero-text .audience', cap: '42ch' },
+      { selector: '.hero-text .continue', cap: '26rem' },
+    ]
+    for (const width of [1000, 1280]) {
+      test(`keeps the promise within 30ch, the audience within 42ch and the continue link within 26rem at ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 })
+        await page.goto('./')
+        await page.goto((await courseDoor(page).getAttribute('href'))!)
+        for (const lang of ['sv', 'en'] as const) {
+          await page.goto(`./?lang=${lang}`)
+          await expect(continueLink(page)).toBeVisible()
+          for (const { selector, cap } of caps) {
+            const { box, limit } = await page.locator(selector).evaluate((element, cap) => {
+              const ruler = document.createElement('div')
+              ruler.style.cssText = `position: absolute; visibility: hidden; width: ${cap}; height: 0`
+              element.append(ruler)
+              const limit = ruler.getBoundingClientRect().width
+              ruler.remove()
+              return { box: element.getBoundingClientRect().width, limit }
+            }, cap)
+            expect(box, `${selector} in ${lang}`).toBeLessThanOrEqual(limit + 0.5)
+          }
+        }
+      })
+    }
+
     for (const width of [320, 390]) {
       test(`lists the modules of a part one under the other at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 })
