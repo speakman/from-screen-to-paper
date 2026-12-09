@@ -28,6 +28,10 @@ test('the course door is one link to the first step', async ({ page }) => {
   await page.goto('./')
   await expect(courseDoor(page)).toHaveAttribute('href', `${base}step/before-you-start/`)
   await expect(courseDoor(page)).toContainText(ui['start.learn']!.sv)
+  // Named by its heading and its button text only, in the language shown.
+  await expect(courseDoor(page)).toHaveAccessibleName(`${ui['start.learn']!.sv} ${ui['start.learn.go']!.sv}`)
+  await langButton(page, 'en').click()
+  await expect(courseDoor(page)).toHaveAccessibleName(`${ui['start.learn']!.en} ${ui['start.learn.go']!.en}`)
   await courseDoor(page).click()
   await expect(page).toHaveURL(new RegExp(`${base}step/before-you-start/$`))
 })

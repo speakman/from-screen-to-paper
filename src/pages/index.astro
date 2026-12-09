@@ -154,14 +154,14 @@ const parts = (['A', 'B', 'C'] as const)
     <div class="doors">
       {
         first && (
-          <a class="door door-course" href={href(`/step/${first.id}/`)}>
+          <a class="door door-course" href={href(`/step/${first.id}/`)} aria-labelledby="course-door-title course-door-go">
             <span class="kicker"><T text={courseKicker} /></span>
             <div class="door-body">
-              <h2><T text={learn} /></h2>
+              <h2 id="course-door-title"><T text={learn} /></h2>
               <p><T text={learnText} /></p>
             </div>
             <span class="go">
-              <T text={learnGo} />
+              <span id="course-door-go"><T text={learnGo} /></span>
               <span class="round" aria-hidden="true"><span class="chevron"></span></span>
             </span>
           </a>
