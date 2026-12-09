@@ -107,6 +107,21 @@ export function startPageChecks(): void {
       })
     }
 
+    test('draws every chevron half as wide and high as its text, the size the disc offset is tuned for', async ({ page }) => {
+      await page.goto('./')
+      const sizes = await page.locator('.chevron').evaluateAll((chevrons) =>
+        chevrons.map((chevron) => {
+          const style = getComputedStyle(chevron)
+          return { width: parseFloat(style.width), height: parseFloat(style.height), em: parseFloat(style.fontSize) }
+        }),
+      )
+      expect(sizes.length).toBeGreaterThan(0)
+      for (const { width, height, em } of sizes) {
+        expect(width).toBeCloseTo(em / 2, 1)
+        expect(height).toBeCloseTo(em / 2, 1)
+      }
+    })
+
     test('keeps both language buttons in the window after scrolling to the footer', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 700 })
       await page.goto('./')
