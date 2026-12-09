@@ -24,6 +24,7 @@ interface FakeView {
 }
 const views: FakeView[] = []
 vi.mock('../../ui/photo', () => ({
+  loadViewPhotos: () => new Promise(() => {}),
   createPhotoView(options: FakeView['options']) {
     let map = options.map
     const draw = (settled: boolean) => {

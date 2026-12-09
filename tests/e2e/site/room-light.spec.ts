@@ -54,9 +54,14 @@ async function switchLanguage(page: Page, lang: Lang): Promise<void> {
 
 test.use({ locale: 'sv-SE' })
 
-test('shows the photograph twice, labelled screen and print under the stage, with the simulation label', async ({ page }) => {
+test('shows the photograph twice, fetched once, labelled screen and print under the stage, with the simulation label', async ({ page }) => {
   const errors = collectErrors(page)
+  const photoRequests: string[] = []
+  page.on('request', (request) => {
+    if (request.url().endsWith('/photos/forest-path.jpg')) photoRequests.push(request.url())
+  })
   await open(page)
+  expect(photoRequests).toHaveLength(1)
   await expect(page.locator('.surround [data-stage] canvas')).toHaveCount(2)
   await expect(canvases(page).nth(0)).toHaveAttribute('aria-label', messages['frame.screen.alt']!.sv)
   await expect(canvases(page).nth(1)).toHaveAttribute('aria-label', messages['frame.print.alt']!.sv)

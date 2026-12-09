@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Vec3 } from '../colour/spaces'
 import { srgbDecode } from '../colour/transfer'
-import { createPhotoView, drawPhoto, loadPhoto, type Photo } from './photo'
+import { createPhotoView, drawPhoto, loadPhoto, loadViewPhotos, type Photo } from './photo'
 
 /** A 2D context that only records what is put on it; happy-dom has no real canvas. */
 function fakeContext() {
@@ -337,6 +337,19 @@ describe('the photograph view, loading and hatching', () => {
     const onDraw = vi.fn()
     createPhotoView({ url: '/photos/once.jpg', alt: () => 'a', failedText: () => 'x', onDraw })
     await vi.waitFor(() => expect(onDraw).toHaveBeenCalled())
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(createImageBitmap).toHaveBeenCalledTimes(1)
+  })
+
+  it('two views given one loaded photograph fetch and decode it once, and both draw it', async () => {
+    const { fetch } = stubLoad(1000, 500, () => [10, 20, 30])
+    const photos = loadViewPhotos('/photos/shared.jpg')
+    const first = vi.fn()
+    const second = vi.fn()
+    createPhotoView({ url: '/photos/shared.jpg', photos, alt: () => 'a', failedText: () => 'x', onDraw: first })
+    createPhotoView({ url: '/photos/shared.jpg', photos, alt: () => 'b', failedText: () => 'x', onDraw: second })
+    await vi.waitFor(() => expect(second).toHaveBeenCalled())
+    expect(first).toHaveBeenCalled()
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(createImageBitmap).toHaveBeenCalledTimes(1)
   })

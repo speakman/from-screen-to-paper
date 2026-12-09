@@ -107,6 +107,22 @@ export function drawPhoto(ctx: CanvasRenderingContext2D, photo: Photo, map?: Pix
   return { overRange }
 }
 
+/** The two sizes a view draws: the copy for a drag and the full file. */
+export interface ViewPhotos {
+  drag: Photo
+  full: Photo
+}
+
+/**
+ * Fetches and decodes `url` once into the two sizes a view draws. Hand the
+ * result to several views of the same photograph as their `photos`, so that
+ * the file is fetched and decoded once for all of them.
+ */
+export async function loadViewPhotos(url: string): Promise<ViewPhotos> {
+  const [drag, full] = await loadPhotos(url, [DRAG_EDGE, Infinity])
+  return { drag: drag!, full: full! }
+}
+
 /** How far one press of an arrow key moves the picking marker: 2 % of the picture's width or height. */
 const PICK_STEP = 0.02
 
@@ -125,11 +141,16 @@ let count = 0
  * `onPick` receives the pixel of the full file under the point, its column and
  * row and its encoded values on 0..1.
  *
+ * With `photos` the view draws a photograph loaded once for several views
+ * (`loadViewPhotos(url)`) instead of fetching `url` itself.
+ *
  * A failed load replaces the picture with `failedText()`, logs the error and
  * ignores later maps.
  */
 export function createPhotoView(o: {
   url: string
+  /** The photograph at `url`, already being loaded by `loadViewPhotos` and shared with other views. */
+  photos?: Promise<ViewPhotos>
   alt: Text
   map?: PixelMap
   onDraw?(result: { overRange: boolean }): void
@@ -147,7 +168,7 @@ export function createPhotoView(o: {
 
   let map = o.map
   let settled = true
-  let photos: { drag: Photo; full: Photo } | undefined
+  let photos: ViewPhotos | undefined
   let failed: HTMLElement | undefined
 
   const draw = (): void => {
@@ -176,9 +197,9 @@ export function createPhotoView(o: {
 
   // Only a failed load shows the failure text; an error in a draw (or in the
   // caller's onDraw) is not a load failure and propagates as such.
-  void loadPhotos(o.url, [DRAG_EDGE, Infinity]).then(
-    ([drag, full]) => {
-      photos = { drag: drag!, full: full! }
+  void (o.photos ?? loadViewPhotos(o.url)).then(
+    (loaded) => {
+      photos = loaded
       draw()
     },
     (error: unknown) => {

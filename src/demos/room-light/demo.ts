@@ -14,7 +14,7 @@ import { lightWhite, referenceLight } from '../../colour/spectral'
 import type { PaperTest } from '../../lib/store'
 import { paper, paperWhite, type PaperId } from '../../print/model'
 import { printTable, sampleTable } from '../../print/table'
-import { createPhotoView, type PixelMap } from '../../ui/photo'
+import { createPhotoView, loadViewPhotos, type PixelMap } from '../../ui/photo'
 import type { Demo } from '../types'
 import type { RoomLightParams } from './meta'
 
@@ -94,10 +94,13 @@ const roomLight: Demo<RoomLightParams> = {
     tooBright.el.hidden = true
     let settled = true
     let overWhenSettled = false
-    const screen = env.keep(createPhotoView({ url, alt: () => env.t('frame.screen.alt'), failedText }))
+    // One fetch and decode of the photograph for both views.
+    const photos = loadViewPhotos(url)
+    const screen = env.keep(createPhotoView({ url, photos, alt: () => env.t('frame.screen.alt'), failedText }))
     const print = env.keep(
       createPhotoView({
         url,
+        photos,
         alt: () => env.t('frame.print.alt'),
         map: printMap(params.paper, viewLevel(stored, 0, params.paper).level),
         failedText,
