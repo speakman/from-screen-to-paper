@@ -150,6 +150,24 @@ test.describe('on a step with one term', () => {
     expect(box.y).toBeGreaterThanOrEqual(bar.y + bar.height)
   })
 
+  test('opens below the term where there is room both below and above it', async ({ page }, info) => {
+    test.skip(info.project.name.startsWith('phone'), 'a sheet at the bottom of a phone')
+    await page.setViewportSize({ width: 1280, height: 720 })
+    // A 150 px explanation, and the term 300 px down the window: more than 150 px between the top bar's
+    // foot and the term, and far more below it.
+    await page.addStyleTag({ content: '[data-term-explanation] { height: 150px } article .text { padding-top: 1200px }' })
+    await visibleTerm(page).evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().top + scrollY - 300))
+    const anchor = (await visibleTerm(page).boundingBox())!
+    expect(anchor.y).toBeCloseTo(300, 0)
+    const bar = (await page.locator('.top-bar').boundingBox())!
+    expect(anchor.y - 8 - 150).toBeGreaterThanOrEqual(bar.y + bar.height)
+    await visibleTerm(page).click()
+    await expect(explanation(page)).toBeVisible()
+    const box = (await explanation(page).boundingBox())!
+    expect(box.y).toBeGreaterThanOrEqual(anchor.y + anchor.height)
+    expect(box.y + box.height).toBeLessThanOrEqual(await freeBottom(page))
+  })
+
   test('a tap outside closes it', async ({ page, isMobile }) => {
     await visibleTerm(page).click()
     await expect(explanation(page)).toBeVisible()
