@@ -89,18 +89,7 @@ const nextLabel = next && fill(nextTo, { title: next.title })
     background: var(--ink);
   }
 
-  .chevron {
-    flex: none;
-    width: 0.45em;
-    height: 0.45em;
-    border-top: 2px solid currentColor;
-    border-right: 2px solid currentColor;
-  }
-
-  .next .chevron {
-    transform: rotate(45deg);
-  }
-
+  /* The shared chevron points right; Previous turns it to point left. */
   .previous .chevron {
     transform: rotate(-135deg);
   }

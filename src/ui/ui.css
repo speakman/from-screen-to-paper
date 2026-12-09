@@ -302,6 +302,48 @@ details[open] > summary .disc::before {
   transform: rotate(-135deg);
 }
 
+/* A chevron pointing right, drawn as two borders of a turned square, in the colour of its text. */
+.chevron {
+  flex: none;
+  width: 0.45em;
+  height: 0.45em;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+/* A dark disc of the size of a target, carrying a chevron: the arrow of a link that leads on. */
+.round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  color: var(--on-ink);
+  background-color: var(--ink);
+  border-radius: 50%;
+}
+
+/* The turned square's centre lies left of its box's; this centres the chevron in the disc. */
+.round .chevron {
+  margin-left: -0.15em;
+}
+
+/* A small mark of state in a dashed outline, such as "coming". */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 10px;
+  color: var(--ink-3);
+  border: 1.5px dashed var(--ink-3);
+  border-radius: var(--r-pill);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
 /*
  * A term in the text: a button that reads as a word with a dotted underline and
  * a small "+" disc after it. Inside running text it is the one exception to the

@@ -381,42 +381,6 @@ const parts = (
     font-variant-numeric: tabular-nums;
   }
 
-  /* A right-pointing chevron, as on the step page, and the dark disc that carries it. */
-  .chevron {
-    flex: none;
-    width: 0.5em;
-    height: 0.5em;
-    margin-left: -0.15em;
-    border-top: 2px solid currentColor;
-    border-right: 2px solid currentColor;
-    transform: rotate(45deg);
-  }
-
-  .round {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: var(--tap);
-    height: var(--tap);
-    color: var(--on-ink);
-    background: var(--ink);
-    border-radius: 50%;
-  }
-
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    padding: 1px 10px;
-    color: var(--ink-3);
-    border: 1.5px dashed var(--ink-3);
-    border-radius: var(--r-pill);
-    font-size: var(--t-xs);
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    line-height: 1.5;
-    white-space: nowrap;
-  }
-
   /* The hero: the photograph as it looks on this screen, then what the course is. */
   .hero {
     display: grid;
@@ -899,13 +863,12 @@ const parts = (
     white-space: nowrap;
   }
 
-  /* A heading, a pill or a chip breaks inside a word only when the word is wider than a whole line. */
+  /* A heading or a pill breaks inside a word only when the word is wider than a whole line. */
   h1,
   h2,
   h3,
   h4,
-  .step-label,
-  .chip {
+  .step-label {
     overflow-wrap: break-word;
   }
 
