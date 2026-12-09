@@ -3,7 +3,8 @@
 // stored as the paper's luminance as a share of the screen's white, in linear
 // light, and reported as a rounded estimate. A button covers paper that is
 // brighter than the patch even at full white. Under the stage, always visible,
-// one line states the conditions the test needs.
+// a note states the conditions the test needs. A match given as a number also
+// shows that number as the readout's figure.
 import { srgbDecode, srgbEncode } from '../../colour/transfer'
 import type { PaperTest } from '../../lib/store'
 import { fitCanvas } from '../../ui/canvas'
@@ -52,14 +53,15 @@ const paperTest: Demo<PaperTestParams> = {
       context.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight)
     }
 
-    const conditions = document.createElement('p')
+    const conditions = env.note(() => env.t('conditions'))
     const readout = env.readout(() => env.t('result'))
     const showResult = (): void => {
       // The readout appears with the first result, or at once with a stored one.
       readout.el.hidden = !result
       if (!result) return
       const { key, times } = describeMatch(result.level, result.brighterThanScreen)
-      readout.set(env.t(key, times === undefined ? undefined : { times }))
+      if (times === undefined) readout.set(env.t(key))
+      else readout.set(env.t(key, { times }), env.t('result.figure', { times }))
     }
     const store = (level: number, brighterThanScreen: boolean): void => {
       result = { level, brighterThanScreen, takenAt: new Date().toISOString() }
@@ -93,12 +95,11 @@ const paperTest: Demo<PaperTestParams> = {
       },
     )
 
-    controls.append(conditions, slider.el, brighter.el, readout.el)
+    controls.append(conditions.el, slider.el, brighter.el, readout.el)
 
     const redraw = (): void => {
       context = fitCanvas(canvas)
       paint(slider.value)
-      conditions.textContent = env.t('conditions')
       showResult()
     }
     redraw()

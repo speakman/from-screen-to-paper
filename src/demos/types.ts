@@ -2,6 +2,7 @@ import type { ZodType } from 'astro/zod'
 import type { Lang } from '../i18n/lang'
 import type { LearnerStore } from '../lib/store'
 import type { createButton } from '../ui/button'
+import type { createNote } from '../ui/note'
 import type { createReadout } from '../ui/readout'
 import type { createReset } from '../ui/reset'
 import type { createSegmented } from '../ui/segmented'
@@ -36,6 +37,8 @@ export interface DemoEnv {
   reset(label: Text, onReset: () => void): ReturnType<typeof createReset>
   /** A plain action button named by `label`. */
   button(label: Text, onClick: () => void): ReturnType<typeof createButton>
+  /** A quiet line under the stage, for conditions and assumptions; hidden with `el.hidden`. */
+  note(text: Text): ReturnType<typeof createNote>
   /**
    * Hands the host any other part with a `refresh()` (such as a photo view's
    * alt and failure texts), to be refreshed with the controls. Controls and

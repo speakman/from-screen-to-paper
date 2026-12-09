@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { greyProblems } from '../fixture/colours'
 import { otherLanguageTexts } from '../fixture/languages'
+import { pixelProblems } from '../fixture/pixels'
 
 type Bilingual = { sv: string; en: string }
 const messages = parse(readFileSync('src/content/steps/paper-test.yaml', 'utf8')).demo.messages as Record<string, Bilingual>
@@ -12,6 +13,7 @@ const controls = (page: Page) => page.locator('[data-demo-controls]')
 const range = (page: Page) => controls(page).locator('input[type="range"]')
 const patch = (page: Page) => page.locator('demo-host canvas')
 const result = (page: Page) => controls(page).locator('.readout output')
+const figure = (page: Page) => controls(page).locator('.readout-figure')
 const brighter = (page: Page, lang: 'sv' | 'en' = 'sv') => controls(page).getByRole('button', { name: messages['brighter']![lang] })
 const text = (key: string, lang: 'sv' | 'en', vars: Record<string, number> = {}) =>
   messages[key]![lang].replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name]))
@@ -76,9 +78,39 @@ for (const width of [390, 1280]) {
   })
 }
 
+for (const width of [390, 1280]) {
+  test(`the page paints only greys no lighter than the paper outside the stage, with a result shown, at ${width} px`, async ({ page }, testInfo) => {
+    // Chromium is launched with grey text antialiasing; other engines may fringe glyph edges with colour.
+    test.skip(testInfo.project.name !== 'chromium', 'runs in Chromium only')
+    await page.setViewportSize({ width, height: 900 })
+    await open(page)
+    await range(page).fill('0.66')
+    await expect(figure(page)).toBeVisible()
+    await page.mouse.move(0, 0)
+    expect(await pixelProblems(page, [page.locator('.surround')]), 'at the top').toEqual([])
+    await controls(page).locator('.readout').scrollIntoViewIfNeeded()
+    expect(await pixelProblems(page, [page.locator('.surround')]), 'at the result').toEqual([])
+  })
+}
+
+test('a match shows its number as a large figure, which assistive technology does not read twice', async ({ page }) => {
+  await open(page)
+  await range(page).fill('0.66')
+  await expect(figure(page)).toBeVisible()
+  await expect(figure(page)).toHaveText(text('result.figure', 'sv', { times: 3 }))
+  await expect(figure(page)).toHaveText('≈3×')
+  await expect(figure(page)).toHaveAttribute('aria-hidden', 'true')
+  expect(await controls(page).ariaSnapshot()).not.toContain('≈3×')
+
+  await range(page).fill('0.2')
+  await expect(result(page)).toHaveText(messages['result.many-times']!.sv)
+  await expect(figure(page)).toBeHidden()
+})
+
 test('the conditions are visible before any interaction, and the notice is not', async ({ page }) => {
   await open(page)
   await expect(controls(page).getByText(messages['conditions']!.sv)).toBeVisible()
+  await expect(controls(page).locator('p.note')).toHaveText(messages['conditions']!.sv)
   await expect(page.locator('article .notice')).toBeHidden()
   await expect(controls(page).locator('.readout')).toBeHidden()
 })

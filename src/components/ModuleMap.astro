@@ -86,7 +86,7 @@ const sorted = [...modules].sort((a, b) => a.order - b.order)
     margin: 0;
     padding: 0.5rem 1rem 1rem;
     overflow: auto;
-    border-width: 0 1px 0 0;
+    border-radius: 0 var(--r-m) var(--r-m) 0;
   }
 
   .close {
@@ -133,16 +133,16 @@ const sorted = [...modules].sort((a, b) => a.order - b.order)
     width: 0.7em;
     height: 0.7em;
     margin-right: 0.6em;
-    border: 2px solid var(--text);
+    border: 2px solid var(--ink);
     border-radius: 50%;
   }
 
   [data-visited] .mark {
-    background: var(--text);
+    background: var(--ink);
   }
 
   a[aria-current='page'] .mark {
-    background: var(--text);
+    background: var(--ink);
     border-radius: 0;
     transform: rotate(45deg);
   }
@@ -157,7 +157,9 @@ const sorted = [...modules].sort((a, b) => a.order - b.order)
       padding: 0 1rem 1rem;
       overflow: visible;
       background: transparent;
-      border-width: 0 1px 0 0;
+      border-right: 1px solid var(--line);
+      border-radius: 0;
+      box-shadow: none;
     }
 
     .close {

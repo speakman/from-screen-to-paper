@@ -27,6 +27,7 @@ demo:
     result: { sv: Resultat, en: Result }
     result.close: { sv: Skärmens vita och papperet är ungefär lika ljusa i det här ljuset., en: The screen's white and the paper are about equally bright in this light. }
     result.times: { sv: "Skärmens vita är ungefär {times} gånger ljusare än papperet i det här ljuset.", en: "The screen's white is roughly {times} times brighter than the paper in this light." }
+    result.figure: { sv: "≈{times}×", en: "≈{times}×" }
     result.many-times: { sv: Skärmens vita är många gånger ljusare än papperet i det här ljuset., en: The screen's white is many times brighter than the paper in this light. }
     result.screen-dimmer:
       sv: Papperet är minst lika ljust som skärmens vita; testet kan inte mäta om det är ljusare. En utskrift på lika vitt papper är alltså minst lika ljus som skärmens vita i det här ljuset.

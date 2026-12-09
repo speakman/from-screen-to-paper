@@ -28,8 +28,9 @@ const name = await ui('lang.name')
   /* Follows <html lang> so that the current language shows before any script runs. */
   :global(html[lang='sv']) button[data-set-lang='sv'],
   :global(html[lang='en']) button[data-set-lang='en'] {
+    color: var(--on-ink);
+    background: var(--ink);
     font-weight: bold;
-    border-color: var(--text);
   }
 </style>
 

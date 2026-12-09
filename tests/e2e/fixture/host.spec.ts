@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { greyProblems } from './colours'
 import { otherLanguageTexts } from './languages'
+import { pixelProblems, pngProblems } from './pixels'
 
 type Bilingual = { sv: string; en: string }
 const ui = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Record<string, Bilingual>
@@ -36,30 +37,6 @@ function collectScripts(page: Page): string[] {
 async function openProbe(page: Page): Promise<void> {
   await page.goto(step('one'))
   await expect(range(page)).toHaveCount(1)
-}
-
-/** The pixels of a screenshot of `target` whose red, green and blue differ by more than 2. */
-async function chromaticPixels(page: Page, target: Locator): Promise<string[]> {
-  const png = (await target.screenshot()).toString('base64')
-  return page.evaluate(async (png) => {
-    const blob = await (await fetch(`data:image/png;base64,${png}`)).blob()
-    const bitmap = await createImageBitmap(blob, { colorSpaceConversion: 'none' })
-    const canvas = document.createElement('canvas')
-    canvas.width = bitmap.width
-    canvas.height = bitmap.height
-    const context = canvas.getContext('2d')!
-    context.drawImage(bitmap, 0, 0)
-    const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height)
-    const found: string[] = []
-    for (let i = 0; i < data.length; i += 4) {
-      const [r, g, b] = [data[i]!, data[i + 1]!, data[i + 2]!]
-      if (Math.max(r, g, b) - Math.min(r, g, b) > 2) {
-        const pixel = i / 4
-        found.push(`(${pixel % bitmap.width}, ${Math.floor(pixel / bitmap.width)}): rgb(${r}, ${g}, ${b})`)
-      }
-    }
-    return found
-  }, png)
 }
 
 /** The grey level (red channel) of a screenshot of `target` at each point, in CSS pixels from its top left. */
@@ -180,13 +157,14 @@ for (const width of [390, 1280]) {
   })
 }
 
-test('the slider is drawn in greys only and its track stands out: at rest, with keyboard focus and with the thumb mid-track', async ({
+test('the slider is drawn in greys no lighter than the paper and its track stands out: at rest, with keyboard focus and with the thumb mid-track', async ({
   page,
 }) => {
   await openProbe(page)
   const slider = controls(page).locator('.slider')
+  const sliderProblems = async () => pngProblems(page, await slider.screenshot())
   await page.mouse.move(0, 0)
-  expect(await chromaticPixels(page, slider), 'at rest').toEqual([])
+  expect(await sliderProblems(), 'at rest').toEqual([])
 
   // The track, right of the thumb at a quarter, against the page just above it.
   const box = (await range(page).boundingBox())!
@@ -200,11 +178,35 @@ test('the slider is drawn in greys only and its track stands out: at rest, with 
   await controls(page).locator('[data-step="down"]').focus()
   await page.keyboard.press('Tab')
   await expect(range(page)).toBeFocused()
-  expect(await chromaticPixels(page, slider), 'with keyboard focus').toEqual([])
+  expect(await sliderProblems(), 'with keyboard focus').toEqual([])
+
+  // After a key press the track is filled up to the thumb and empty after it.
+  await page.keyboard.press('ArrowRight')
+  await expect(range(page)).toHaveValue('0.26')
+  const thumb = 36
+  const thumbLeft = 0.26 * (box.width - thumb)
+  const [filled, empty] = await levelsAt(page, range(page), [
+    { x: thumbLeft / 2, y: box.height / 2 },
+    { x: (thumbLeft + thumb + box.width) / 2, y: box.height / 2 },
+  ])
+  expect([filled, empty], 'left and right of the thumb').toEqual([0x1a, 0x77])
 
   await range(page).click({ position: { x: box.width / 2, y: box.height / 2 } })
   const value = Number(await range(page).inputValue())
   expect(value).toBeGreaterThan(0.4)
   expect(value).toBeLessThan(0.6)
-  expect(await chromaticPixels(page, slider), 'with the thumb mid-track').toEqual([])
+  expect(await sliderProblems(), 'with the thumb mid-track').toEqual([])
 })
+
+for (const width of [390, 1280]) {
+  test(`step one paints only greys no lighter than the paper outside the stage, at ${width} px`, async ({ page }, testInfo) => {
+    // Chromium is launched with grey text antialiasing; other engines may fringe glyph edges with colour.
+    test.skip(testInfo.project.name !== 'chromium-fixture', 'runs in Chromium only')
+    await page.setViewportSize({ width, height: 800 })
+    await openProbe(page)
+    await page.mouse.move(0, 0)
+    expect(await pixelProblems(page, [page.locator('.surround')]), 'at the top').toEqual([])
+    await controls(page).locator('.readout').scrollIntoViewIfNeeded()
+    expect(await pixelProblems(page, [page.locator('.surround')]), 'at the controls').toEqual([])
+  })
+}

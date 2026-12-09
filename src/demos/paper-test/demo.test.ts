@@ -4,6 +4,7 @@ import { parse } from 'yaml'
 import type { Lang } from '../../i18n/lang'
 import { createStore, type LearnerStore } from '../../lib/store'
 import { createButton } from '../../ui/button'
+import { createNote } from '../../ui/note'
 import { createReadout } from '../../ui/readout'
 import { createReset } from '../../ui/reset'
 import { createSegmented } from '../../ui/segmented'
@@ -35,6 +36,8 @@ function text(lang: Lang, key: string, vars: Record<string, string | number> = {
 function harness(store: LearnerStore = createStore(null)) {
   let lang: Lang = 'sv'
   const refreshable: { refresh(): void }[] = []
+  // Every call of the readout's `set`, with its text and its figure.
+  const readoutCalls: { text: string; figure: string | undefined }[] = []
   const keep = <C extends { refresh(): void }>(part: C): C => {
     refreshable.push(part)
     return part
@@ -42,9 +45,18 @@ function harness(store: LearnerStore = createStore(null)) {
   const env: DemoEnv = {
     slider: (options) => keep(createSlider(options)),
     segmented: (options) => keep(createSegmented(options)),
-    readout: (label) => keep(createReadout(label)),
+    readout: (label) => {
+      const readout = keep(createReadout(label))
+      const set = readout.set
+      readout.set = (text, figure) => {
+        readoutCalls.push({ text, figure })
+        set(text, figure)
+      }
+      return readout
+    },
     reset: (label, onReset) => keep(createReset(label, onReset)),
     button: (label, onClick) => keep(createButton(label, onClick)),
+    note: (label) => keep(createNote(label)),
     keep,
     fail: vi.fn(),
     stepHref: (id) => `/step/${id}/`,
@@ -74,6 +86,7 @@ function harness(store: LearnerStore = createStore(null)) {
     brighter: () => [...controls.querySelectorAll('button')].find((b) => b.textContent === text(lang, 'brighter'))!,
     result: () => controls.querySelector('output')!.textContent,
     readout: () => controls.querySelector<HTMLElement>('.readout')!,
+    lastReadoutCall: () => readoutCalls.at(-1),
     switchTo(next: Lang) {
       lang = next
       for (const part of refreshable) part.refresh()
@@ -219,5 +232,30 @@ describe('the paper test', () => {
     expect(controls.textContent).toContain(text('en', 'conditions'))
     expect(controls.textContent).not.toContain(text('sv', 'conditions'))
     expect(brighter()).toBeDefined()
+  })
+  it('shows a match as a rounded number with the same number as a large figure', () => {
+    const { input, lastReadoutCall, controls } = harness()
+    dragTo(input, 0.66)
+    expect(lastReadoutCall()).toEqual({ text: text('sv', 'result.times', { times: 3 }), figure: text('sv', 'result.figure', { times: 3 }) })
+    expect(controls.querySelector('.readout-figure')!.textContent).toBe('≈3×')
+  })
+
+  it('passes no figure for a result that is not a number', () => {
+    const { input, lastReadoutCall, brighter } = harness()
+    dragTo(input, 0.2)
+    expect(lastReadoutCall()).toEqual({ text: text('sv', 'result.many-times'), figure: undefined })
+    dragTo(input, 1)
+    expect(lastReadoutCall()).toEqual({ text: text('sv', 'result.close'), figure: undefined })
+    dragTo(input, 0.66)
+    brighter().click()
+    expect(lastReadoutCall()).toEqual({ text: text('sv', 'result.screen-dimmer'), figure: undefined })
+  })
+
+  it('states the conditions in a note, which follows the language', () => {
+    const { controls, switchTo } = harness()
+    const note = controls.querySelector('p.note')!
+    expect(note.textContent).toBe(text('sv', 'conditions'))
+    switchTo('en')
+    expect(note.textContent).toBe(text('en', 'conditions'))
   })
 })

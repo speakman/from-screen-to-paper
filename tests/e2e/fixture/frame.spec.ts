@@ -251,7 +251,7 @@ test.describe('the layout', () => {
       await page.setViewportSize({ width, height: 800 })
       for (const path of ['./', ...order.map(step)]) {
         await page.goto(path)
-        await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(238, 238, 238)')
+        await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(232, 232, 232)')
         await expect(page.locator('html')).toHaveCSS('accent-color', 'rgb(26, 26, 26)')
         const withMap = path !== './' && width < 1024
         if (withMap) await page.getByRole('button', { name: ui['nav.map']!.sv }).click()

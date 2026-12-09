@@ -1,27 +1,68 @@
 /*
- * Colour tokens and base styles of every page. The interface is achromatic and
- * never pure white, so that simulated paper white is never the darker white on
- * screen. One light theme: `prefers-color-scheme: dark` is deliberately ignored.
+ * Tokens and base styles of every page, in the look of a gallery: the stage is
+ * the work on the wall and everything else is the label beside it. Every colour
+ * is a grey (red, green and blue equal) and nothing is lighter than #f2f2f2, so
+ * that simulated paper white is never the darker white on screen. One light
+ * theme: `prefers-color-scheme: dark` is deliberately ignored. Nothing moves and
+ * nothing depends on hover.
  */
 :root {
-  --bg: #eeeeee;
-  --surround: #777777;
-  --text: #1a1a1a;
-  --line: #c4c4c4;
-  --control: #dcdcdc;
+  /* Greys */
+  --wall: #e8e8e8; /* the page */
+  --paper: #f0f0f0; /* raised surfaces: cards, panels, popovers; the lightest grey */
+  --hollow: #dedede; /* sunk surfaces and quiet controls */
+  --line: #cdcdcd; /* hairlines */
+  --surround: #777777; /* the stage's surround, the same on every step */
+  --ink: #1a1a1a; /* headings, controls, marks, filled controls */
+  --ink-2: #3d3d3d; /* running text */
+  --ink-3: #5c5c5c; /* secondary text */
+  --on-ink: #f0f0f0; /* text on --ink */
+  --on-ink-2: #b4b4b4; /* secondary text on --ink */
+  /* Shadows are black at a low opacity, so they stay grey. */
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.07);
+  --shadow-hang: 0 2px 4px rgb(0 0 0 / 0.08), 0 24px 48px -12px rgb(0 0 0 / 0.22);
+
+  /* Type */
+  --t-xs: 0.8125rem;
+  --t-s: 0.9375rem;
+  --t-m: 1.0625rem;
+  --t-l: 1.25rem;
+  --t-xl: clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem);
+  --t-2xl: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  --t-3xl: clamp(2.75rem, 1.6rem + 4.6vw, 5rem);
+
+  /* Space, on a 4 px scale */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --gutter: clamp(16px, 4vw, 48px);
+
+  /* Shape: corners, and the least size of a target and of a main control */
+  --r-s: 12px;
+  --r-m: 20px;
+  --r-l: 28px;
+  --r-pill: 999px;
   --tap: 44px;
+  --tap-l: 56px;
+
   /* Keeps native controls in their light appearance in every browser. */
   color-scheme: light;
   /* The parts browsers draw in their own accent colour (range thumb and track, checked
      boxes, progress), the scrollbars and the tap flash stay grey. */
-  accent-color: var(--text);
-  scrollbar-color: var(--surround) var(--bg);
-  -webkit-tap-highlight-color: rgb(26 26 26 / 0.15);
+  accent-color: var(--ink);
+  scrollbar-color: var(--surround) var(--wall);
+  -webkit-tap-highlight-color: rgb(26 26 26 / 0.12);
 }
 
 ::selection {
   background: var(--line);
-  color: var(--text);
+  color: var(--ink);
 }
 
 *,
@@ -31,16 +72,27 @@
 }
 
 html {
-  background: var(--bg);
+  background: var(--wall);
 }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--wall);
+  color: var(--ink-2);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  line-height: 1.5;
+  font-size: var(--t-m);
+  line-height: 1.55;
   overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--ink);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
 }
 
 /* `hidden` wins over any display a component sets. */
@@ -55,7 +107,7 @@ html[lang='en'] [data-l='sv'] {
 }
 
 a {
-  color: var(--text);
+  color: var(--ink);
 }
 
 /* Native controls and surfaces default to white in some browsers; they take the tokens instead. */
@@ -64,21 +116,34 @@ input,
 select,
 textarea {
   font: inherit;
-  color: var(--text);
-  background-color: var(--control);
+  color: var(--ink);
+  background-color: var(--hollow);
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--r-s);
 }
 
+/* A button is a pill on the sunk grey, without a border. */
 button {
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--r-pill);
   cursor: pointer;
 }
 
+/* The primary look, for the one main action of a place. */
+.primary {
+  color: var(--on-ink);
+  background-color: var(--ink);
+}
+
+/* Popovers and dialogs are raised cards. */
 dialog,
 [popover] {
-  color: var(--text);
-  background-color: var(--bg);
-  border: 1px solid var(--line);
+  color: var(--ink-2);
+  background-color: var(--paper);
+  border: 0;
+  border-radius: var(--r-m);
+  box-shadow: var(--shadow-soft);
 }
 
 ::backdrop {
@@ -86,7 +151,7 @@ dialog,
 }
 
 :focus-visible {
-  outline: 2px solid var(--text);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -99,10 +164,12 @@ dialog,
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
-  padding: 0 1rem;
-  background: var(--control);
-  border: 2px solid var(--text);
-  border-radius: 4px;
+  padding: 0 var(--s-4);
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-soft);
 }
 
 .skip-link:not(:focus) {
@@ -148,7 +215,7 @@ dialog,
   display: flex;
   justify-content: flex-end;
   padding: 0.5rem;
-  background: var(--bg);
+  background: var(--wall);
   border-bottom: 1px solid var(--line);
 }
 
@@ -165,23 +232,29 @@ html[data-js] .noscript-note {
 
 .wip-note {
   margin: 0;
-  padding: 0.5rem 1rem;
+  padding: var(--s-2) var(--s-4);
   border-bottom: 1px solid var(--line);
-  font-size: 0.9rem;
+  color: var(--ink-3);
+  font-size: var(--t-s);
 }
 
 /*
- * A term in the text: a button that reads as a word with a dotted underline.
- * Inside running text it is the one exception to the 44 px targets, since
- * padding it would break the line spacing; its hit area covers the whole line
- * box instead, without changing the layout.
+ * A term in the text: a button that reads as a word with a dotted underline and
+ * a small "+" disc after it. Inside running text it is the one exception to the
+ * 44 px targets, since padding it would break the line spacing; its hit area
+ * covers the whole line box instead, without changing the layout. The disc is
+ * drawn as backgrounds, so that no character joins the button's name.
  */
 .term {
   position: relative;
-  padding: 0;
+  padding: 0 calc(18px + var(--s-1)) 0 0;
   font: inherit;
-  color: inherit;
-  background-color: transparent;
+  font-weight: 600;
+  color: var(--ink);
+  background:
+    linear-gradient(var(--ink), var(--ink)) right 5px top 50% / 8px 2px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) right 8px top 50% / 2px 8px no-repeat,
+    radial-gradient(circle closest-side, var(--hollow) calc(100% - 1px), rgb(222 222 222 / 0)) right 0 top 50% / 18px 18px no-repeat;
   border: 0;
   border-radius: 0;
   text-decoration: underline dotted;
@@ -202,114 +275,213 @@ html[data-js] .noscript-note {
 /*
  * The shared controls of the demonstrations (src/ui/*.ts). Every part is drawn
  * from the tokens, including the range track and thumb in each engine, so that
- * no browser default colour reaches the page.
+ * no browser default colour reaches the page. Controls are pills and discs,
+ * the main ones 56 px; a chosen option is filled with ink and set in bold.
  */
 .slider,
 .segmented,
 .readout,
 .reset,
-.action {
-  margin: 0.5rem 0;
+.action,
+.note {
+  margin: var(--s-2) 0;
 }
 
 .slider-row {
-  display: flex;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: var(--tap-l) minmax(0, 1fr) var(--tap-l);
+  gap: var(--s-3);
   align-items: center;
 }
 
-.slider-step,
-.slider-stops button,
-.segmented button,
-.reset,
-.action {
-  min-width: var(--tap);
-  min-height: var(--tap);
-  padding: 0 0.75rem;
-}
-
 .slider-step {
-  flex: none;
-  font-size: 1.25rem;
+  display: grid;
+  place-items: center;
+  width: var(--tap-l);
+  height: var(--tap-l);
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.75rem;
+  font-weight: 500;
   line-height: 1;
 }
 
+.slider-stops button,
+.segmented button,
+.reset {
+  min-width: var(--tap);
+  min-height: var(--tap);
+}
+
+/*
+ * The track is 12 px high: filled with ink up to the thumb, the surround's grey
+ * after it, which stands out from the page. WebKit and Blink draw the fill from
+ * `--fill`, which the slider sets on every change of value; Firefox has its own
+ * progress part.
+ */
 .slider input[type='range'] {
-  flex: 1;
+  width: 100%;
   min-width: 0;
-  height: var(--tap);
+  height: var(--tap-l);
   margin: 0;
   background-color: transparent;
   border: 0;
+  /* Rounds the focus outline, which follows the corners. */
+  border-radius: var(--r-pill);
   appearance: none;
 }
 
 .slider input[type='range']::-webkit-slider-runnable-track {
-  height: 6px;
-  background-color: var(--surround);
-  border-radius: 3px;
+  height: 12px;
+  background: linear-gradient(to right, var(--ink) 0 var(--fill, 0%), var(--surround) var(--fill, 0%) 100%);
+  border-radius: var(--r-pill);
 }
 
 .slider input[type='range']::-webkit-slider-thumb {
-  width: 28px;
-  height: 28px;
-  margin-top: -11px;
-  background-color: var(--text);
-  border: 3px solid var(--bg);
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  margin-top: -12px;
+  background-color: var(--paper);
+  border: 3px solid var(--ink);
   border-radius: 50%;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
   appearance: none;
 }
 
 .slider input[type='range']::-moz-range-track {
-  height: 6px;
+  height: 12px;
   background-color: var(--surround);
-  border-radius: 3px;
+  border-radius: var(--r-pill);
 }
 
 .slider input[type='range']::-moz-range-progress {
-  height: 6px;
-  background-color: var(--text);
-  border-radius: 3px;
+  height: 12px;
+  background-color: var(--ink);
+  border-radius: var(--r-pill);
 }
 
 .slider input[type='range']::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
-  background-color: var(--text);
-  border: 3px solid var(--bg);
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  background-color: var(--paper);
+  border: 3px solid var(--ink);
   border-radius: 50%;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
 }
 
 .slider-stops {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: var(--s-2);
   justify-content: space-between;
+  margin-top: var(--s-3);
 }
 
-/* The chosen option or stop: bold with a dark border, never a colour. */
-.slider-stops button[aria-pressed='true'],
-.segmented button[aria-checked='true'] {
-  font-weight: bold;
-  border-color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--text);
-}
-
+/* Options in a sunk track, the chosen one filled. */
 .segmented {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: var(--s-1);
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--s-1);
+  background-color: var(--hollow);
+  border-radius: var(--r-l);
+}
+
+.segmented button {
+  background-color: transparent;
+  font-weight: 600;
+}
+
+.slider-stops button[aria-pressed='true'],
+.segmented button[aria-checked='true'] {
+  color: var(--on-ink);
+  background-color: var(--ink);
+  font-weight: 700;
+}
+
+/* The result: its label small above, a figure large beside the sentence when there is one. */
+.readout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-2) var(--s-5);
+  align-items: center;
+  padding: var(--s-5);
+  background-color: var(--hollow);
+  border-radius: var(--r-m);
+  font-variant-numeric: tabular-nums;
+}
+
+.readout-label {
+  grid-column: 1 / -1;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.readout-figure {
+  color: var(--ink);
+  font-size: clamp(3rem, 2.4rem + 2.4vw, 4rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
 }
 
 .readout output {
-  font-variant-numeric: tabular-nums;
-  font-weight: bold;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.readout-figure[hidden] + output {
+  grid-column: 1 / -1;
+}
+
+.action {
+  width: 100%;
+  min-height: var(--tap-l);
+  padding: var(--s-2) var(--s-5);
+  background-color: transparent;
+  border: 1.5px solid var(--line);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
 }
 
 .reset {
   display: inline-flex;
-  gap: 0.4em;
+  gap: var(--s-2);
   align-items: center;
+  padding: 0 var(--s-4) 0 var(--s-3);
+  font-weight: 600;
+}
+
+/* A quiet line with a small information mark: a ring with an "i" drawn in it. */
+.note {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: var(--s-3);
+  color: var(--ink-3);
+  font-size: var(--t-s);
+  line-height: 1.5;
+}
+
+.note::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  background:
+    linear-gradient(var(--ink-3), var(--ink-3)) 7px 3px / 2px 2px no-repeat,
+    linear-gradient(var(--ink-3), var(--ink-3)) 7px 7px / 2px 6px no-repeat;
+  border: 2px solid var(--ink-3);
+  border-radius: 50%;
 }
 
 /* A photograph fills its place's width; the canvas keeps the picture's proportions. */
@@ -339,11 +511,11 @@ html[data-js] .noscript-note {
   position: absolute;
   width: 24px;
   height: 24px;
-  border: 2px solid var(--text);
+  border: 2px solid var(--ink);
   border-radius: 50%;
   box-shadow:
-    0 0 0 2px var(--bg),
-    inset 0 0 0 2px var(--bg);
+    0 0 0 2px var(--paper),
+    inset 0 0 0 2px var(--paper);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -351,8 +523,8 @@ html[data-js] .noscript-note {
 /* Shown in place of a photograph that could not be loaded, legible on the grey surround. */
 .photo-failed {
   margin: 0;
-  padding: 1rem;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  padding: var(--s-4);
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: var(--r-s);
 }

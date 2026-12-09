@@ -1,6 +1,8 @@
 // A native range input between a "−" and a "+" button, with optional stops
 // (buttons under it that jump to a value). Dragging reports through `onInput`;
-// the release, a button step and a stop also report through `onCommit`.
+// the release, a button step and a stop also report through `onCommit`. The
+// input carries `--fill`, the share of the range up to the value, which the
+// styles use to fill the track up to the thumb.
 import type { Text } from './text'
 
 export interface SliderOptions {
@@ -70,6 +72,7 @@ export function createSlider(o: SliderOptions): { el: HTMLElement; value: number
 
   const show = (): void => {
     input.value = String(value)
+    input.style.setProperty('--fill', `${Number((((value - o.min) / (o.max - o.min)) * 100).toFixed(4))}%`)
     if (o.format) input.setAttribute('aria-valuetext', o.format(value))
     for (const { button, stop } of stops) button.setAttribute('aria-pressed', String(snap(stop.value) === value))
   }

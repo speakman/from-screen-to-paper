@@ -32,3 +32,37 @@ describe('createReadout', () => {
     expect(value.textContent).toBe('43 %')
   })
 })
+
+describe('the figure of a readout', () => {
+  const figure = (r: ReturnType<typeof createReadout>) => r.el.querySelector<HTMLElement>('.readout-figure')
+
+  it('shows a short reading large beside the sentence, hidden from assistive technology', () => {
+    const r = createReadout(() => 'Resultat')
+    r.set('a', '≈3×')
+    const shown = figure(r)!
+    expect(shown.textContent).toBe('≈3×')
+    expect(shown.getAttribute('aria-hidden')).toBe('true')
+    expect(shown.hidden).toBe(false)
+    expect(shown.contains(r.el.querySelector('output'))).toBe(false)
+    expect(r.el.querySelector('output')!.textContent).toBe('a')
+  })
+
+  it('shows no figure when set without one, also after a figure was shown', () => {
+    const r = createReadout(() => 'Resultat')
+    r.set('a')
+    expect(figure(r) === null || figure(r)!.hidden).toBe(true)
+    r.set('a', '≈3×')
+    r.set('a')
+    expect(figure(r) === null || figure(r)!.hidden).toBe(true)
+    expect(r.el.querySelector('output')!.textContent).toBe('a')
+  })
+
+  it('leaves the sentence alone when only the figure changes', () => {
+    const r = createReadout(() => 'Resultat')
+    r.set('a', '≈3×')
+    const shown = r.el.querySelector('output')!.firstChild
+    r.set('a', '≈4×')
+    expect(r.el.querySelector('output')!.firstChild).toBe(shown)
+    expect(figure(r)!.textContent).toBe('≈4×')
+  })
+})

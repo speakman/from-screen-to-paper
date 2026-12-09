@@ -111,15 +111,24 @@ describe('<demo-host>', () => {
     const readout = env.readout(() => env.t('title'))
     const reset = env.reset(() => env.t('title'), () => {})
     const button = env.button(() => env.t('title'), () => {})
+    const note = env.note(() => env.t('title'))
     const input = slider.el.querySelector('input')!
     const seen: string[] = []
     redraw.mockImplementation(() =>
       seen.push(
-        [input.getAttribute('aria-label'), view.el.getAttribute('aria-label'), readout.el.textContent, reset.el.textContent, button.el.textContent].join('|'),
+        [
+          input.getAttribute('aria-label'),
+          view.el.getAttribute('aria-label'),
+          readout.el.textContent,
+          reset.el.textContent,
+          button.el.textContent,
+          note.el.textContent,
+        ].join('|'),
       ),
     )
     setLang('en')
-    expect(seen).toEqual(['Title|Title|Title |Title|Title'])
+    expect(note.el.matches('p.note')).toBe(true)
+    expect(seen).toEqual(['Title|Title|Title |Title|Title|Title'])
   })
 
   it('aborts env.signal when the element is removed', async () => {

@@ -149,4 +149,23 @@ describe('createSlider', () => {
     expect(s.el.querySelector('input')!.value).toBe('1')
     expect(seen).toEqual([])
   })
+  it('sets --fill on its range input to the share of the range up to the value, and follows every change', () => {
+    const s = createSlider({ min: 0, max: 1, step: 0.25, value: 0.5, label: () => 'L', ...names, onInput() {} })
+    const input = s.el.querySelector('input')!
+    const fill = () => input.style.getPropertyValue('--fill')
+    expect(fill()).toBe('50%')
+    click(s.el.querySelector('[data-step="up"]')!)
+    expect(fill()).toBe('75%')
+    // An arrow key moves a range input and fires `input`, as here.
+    input.value = '1'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    expect(fill()).toBe('100%')
+    s.value = 0
+    expect(fill()).toBe('0%')
+  })
+
+  it('gives --fill as a plain percentage for a range that does not start at zero', () => {
+    const s = createSlider({ min: 0.2, max: 1, step: 0.01, value: 0.66, label: () => 'L', ...names, onInput() {} })
+    expect(s.el.querySelector('input')!.style.getPropertyValue('--fill')).toBe('57.5%')
+  })
 })

@@ -217,7 +217,7 @@ const hasStage = stage !== ''
     gap: 0.5rem;
     align-items: center;
     padding: 0.5rem;
-    background: var(--bg);
+    background: var(--wall);
     border-bottom: 1px solid var(--line);
   }
 
@@ -276,19 +276,19 @@ const hasStage = stage !== ''
   .dots li {
     width: 0.7rem;
     height: 0.7rem;
-    border: 2px solid var(--text);
+    border: 2px solid var(--ink);
     border-radius: 50%;
   }
 
   .dots li[data-visited] {
-    background: var(--text);
+    background: var(--ink);
   }
 
   .dots li.current {
-    background: var(--text);
+    background: var(--ink);
     box-shadow:
-      0 0 0 2px var(--bg),
-      0 0 0 4px var(--text);
+      0 0 0 2px var(--wall),
+      0 0 0 4px var(--ink);
   }
 
   h1 {
@@ -316,7 +316,7 @@ const hasStage = stage !== ''
     left: 0;
     border-top: 0.35em solid transparent;
     border-bottom: 0.35em solid transparent;
-    border-left: 0.6em solid var(--text);
+    border-left: 0.6em solid var(--ink);
   }
 
   .step > :global(.surround) {
@@ -339,8 +339,7 @@ const hasStage = stage !== ''
     margin: 0;
   }
 
-  .controls :global([data-demo-controls] > .reset),
-  .controls :global([data-demo-controls] > .action) {
+  .controls :global([data-demo-controls] > .reset) {
     align-self: flex-start;
   }
 

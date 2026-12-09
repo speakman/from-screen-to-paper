@@ -17,6 +17,7 @@ const meta: DemoMeta<PaperTestParams> = {
     'result',
     'result.close',
     'result.times',
+    'result.figure',
     'result.many-times',
     'result.screen-dimmer',
     'conditions',
