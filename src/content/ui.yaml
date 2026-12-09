@@ -110,3 +110,83 @@ part.b:
 part.c:
   sv: Till labbet
   en: To the lab
+# The start page. The kicker stands above the site's name; the photograph's
+# credit takes {creator} and {licence} from its record.
+start.kicker:
+  sv: En kurs om färg på skärm och i fotoutskrifter
+  en: A course about colour on screens and in photo prints
+start.promise:
+  sv: En utskrift kan aldrig se ut exakt som en lysande skärm. Men du kan lära dig att förutse hur den blir.
+  en: A print can never look exactly like a glowing screen. But you can learn to foresee how it will turn out.
+start.audience:
+  sv: För dig som fotograferar och skickar filer till ett fotolabb, och har fått tillbaka bilder som blev mörkare än på skärmen.
+  en: For people who photograph and send files to a photo lab, and whose prints have come back darker than they looked on screen.
+start.photo.caption:
+  sv: Så ser bilden ut på din skärm, i skärmens eget ljus.
+  en: This is how the picture looks on your screen, lit by the screen itself.
+start.photo.credit:
+  sv: "Foto: {creator}, {licence}"
+  en: "Photo: {creator}, {licence}"
+start.learn.text:
+  sv: Elva moduler i tre delar, från hur ögat ser ljus till hur du beställer en utskrift.
+  en: Eleven modules in three parts, from how the eye sees light to how you order a print.
+start.learn.go:
+  sv: Börja
+  en: Start
+start.problem.text:
+  sv: Utgå från det du ser i utskriften, till exempel att den blev för mörk, och hitta orsaken.
+  en: Start from what you see in the print, for example that it came out too dark, and find the cause.
+start.problem.coming:
+  sv: Felsökningen byggs nu.
+  en: Troubleshooting is being built.
+# A module or an entrance that is not there yet.
+state.coming:
+  sv: Kommer
+  en: Coming
+# A module with some of its steps written; {n} written of {m} steps.
+state.written:
+  sv: "{n} av {m} steg skrivna"
+  en: "{n} of {m} steps written"
+start.how.title:
+  sv: Så fungerar det
+  en: How it works
+start.how.steps.title:
+  sv: Korta steg
+  en: Short steps
+start.how.steps.text:
+  sv: En uppgift per steg, några meningar och ett ord eller två att trycka på.
+  en: One task per step, a few sentences, and a word or two to tap.
+start.how.screen.title:
+  sv: Prova på din skärm
+  en: Try it on your screen
+start.how.screen.text:
+  sv: De flesta steg har något att prova själv, direkt på din egen skärm.
+  en: Most steps have something to try yourself, on your own screen.
+start.how.paper.title:
+  sv: Ett vitt papper
+  en: A sheet of white paper
+start.how.paper.text:
+  sv: Ha ett vanligt vitt papper nära till hands. Det behövs när du jämför skärmen med papper.
+  en: Keep a plain sheet of white paper at hand. You need it when you compare the screen with paper.
+start.how.private.title:
+  sv: Inget lämnar webbläsaren
+  en: Nothing leaves the browser
+start.how.private.text:
+  sv: Inget samlas in. Det du gör sparas bara i din egen webbläsare.
+  en: Nothing is collected. What you do is stored only in your own browser.
+start.simulation.title:
+  sv: Varje utskrift du ser här är en simulering
+  en: Every print you see here is a simulation
+start.simulation.text:
+  sv: När kursen visar hur en bild blir på papper bär vyn den här etiketten. Den visar skillnaden mellan skärm och papper, inte exakt hur din utskrift blir.
+  en: When the course shows how a picture turns out on paper, the view carries this label. It shows the difference between screen and paper, not exactly how your print will look.
+start.course.title:
+  sv: Elva moduler i tre delar
+  en: Eleven modules in three parts
+# Under a part's heading: the numbers of its first and last module.
+part.modules:
+  sv: Moduler {from}–{to}
+  en: Modules {from}–{to}
+start.footer:
+  sv: Inget samlas in och inget lämnar din webbläsare.
+  en: Nothing is collected and nothing leaves your browser.

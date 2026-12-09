@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { parse } from 'yaml'
-import { STORAGE_KEY } from '../../../src/lib/store'
 import { greyProblems } from './colours'
 
 type Bilingual = { sv: string; en: string }
@@ -367,31 +366,6 @@ test.describe('the skip link', () => {
       await expect(page.locator('#main')).toBeFocused()
     })
   }
-})
-
-test.describe('the start page', () => {
-  test('offers no continue link before any step was visited', async ({ page }) => {
-    await page.goto('./')
-    await expect(page.getByRole('link', { name: ui['start.learn']!.sv })).toHaveAttribute('href', `${base}step/intro/`)
-    await expect(page.getByRole('link', { name: ui['start.continue']!.sv })).toBeHidden()
-  })
-
-  test('after visiting two, continues there', async ({ page }) => {
-    await page.goto(step('two'))
-    await page.goto('./')
-    const resume = page.getByRole('link', { name: ui['start.continue']!.sv })
-    await expect(resume).toBeVisible()
-    await expect(resume).toHaveAttribute('href', `${base}step/two/`)
-  })
-
-  test('ignores a stored step that does not exist', async ({ page }) => {
-    await page.addInitScript(
-      (key) => localStorage.setItem(key, JSON.stringify({ lastStep: 'gone', visited: [] })),
-      STORAGE_KEY,
-    )
-    await page.goto('./')
-    await expect(page.getByRole('link', { name: ui['start.continue']!.sv })).toBeHidden()
-  })
 })
 
 test.describe('a build without RELEASED', () => {

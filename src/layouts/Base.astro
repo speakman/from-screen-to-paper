@@ -8,6 +8,7 @@ import T from '../i18n/T.astro'
 import { ui } from '../i18n/ui'
 import { isReleased } from '../lib/release'
 import { STORAGE_KEY } from '../lib/store'
+import { href } from '../lib/url'
 import '../ui/ui.css'
 
 interface Props {
@@ -25,6 +26,7 @@ const { title, placesWipNote = false } = Astro.props
 const released = isReleased(process.env.RELEASED)
 const wipNote = await ui('work-in-progress.note')
 const skip = await ui('nav.skip')
+const siteName = await ui('site.name')
 // `<title>` comes before the head script, so that the title the script sets is not overwritten.
 ---
 
@@ -87,6 +89,7 @@ const skip = await ui('nav.skip')
     <a class="skip-link" href="#main"><T text={skip} /></a>
     <slot name="header">
       <header class="site-header">
+        <a class="site-name" href={href('/')}><T text={siteName} /></a>
         <LangSwitch />
       </header>
     </slot>

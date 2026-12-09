@@ -1,95 +1,956 @@
 ---
-// The start page: the ways into the course and, once the learner has been on a
-// step, a link back to it. An entrance is offered only when its page is part of
-// the site.
-import { getCollection } from 'astro:content'
+// The start page: what the course is and for whom, beside the photograph as it
+// looks on this screen; the link back to the last step visited; the two doors
+// into the course; how it works; the simulation statement; and the contents,
+// every module open or marked as coming. A door, the photograph and each
+// module's state appear only for what this build holds.
+import { getCollection, getEntry } from 'astro:content'
+import type { Bilingual } from '../content/schemas'
 import T from '../i18n/T.astro'
 import { ui } from '../i18n/ui'
 import Base from '../layouts/Base.astro'
-import { orderedSteps } from '../lib/course'
-import { href } from '../lib/url'
+import { moduleNumber, orderedSteps, type ModuleEntry } from '../lib/course'
+import { isReleased } from '../lib/release'
+import { asset, href } from '../lib/url'
 
 const modules = (await getCollection('modules')).map((entry) => ({ id: entry.id, ...entry.data }))
 const steps = (await getCollection('steps')).map((entry) => ({ id: entry.id, ...entry.data }))
-const first = orderedSteps(modules, steps)[0]
-// The troubleshooting entrance appears once the troubleshooting page exists in this folder.
+const ordered = orderedSteps(modules, steps)
+const first = ordered[0]
+const ready = new Set(steps.filter((step) => step.status === 'ready').map((step) => step.id))
+// The troubleshooting door is a link once the troubleshooting page exists in this folder.
 const hasTroubleshooting = Object.keys(import.meta.glob('./troubleshooting/index.astro')).length > 0
+const photo = (await getEntry('photos', 'forest-path'))?.data
+const released = isReleased(process.env.RELEASED)
 
-const siteName = await ui('site.name')
-const learn = await ui('start.learn')
-const problem = await ui('start.problem')
-const resume = await ui('start.continue')
+const t = async (...keys: string[]) => Promise.all(keys.map((key) => ui(key)))
+const [siteName, kicker, promise, audience, wipNote, resume] = await t(
+  'site.name',
+  'start.kicker',
+  'start.promise',
+  'start.audience',
+  'work-in-progress.note',
+  'start.continue',
+)
+const [courseKicker, learn, learnText, learnGo] = await t('nav.course', 'start.learn', 'start.learn.text', 'start.learn.go')
+const [problemKicker, problem, problemText, problemComing, coming] = await t(
+  'nav.troubleshooting',
+  'start.problem',
+  'start.problem.text',
+  'start.problem.coming',
+  'state.coming',
+)
+const [howTitle, simulationTitle, simulationText, simulationLabel, courseTitle, footer] = await t(
+  'start.how.title',
+  'start.simulation.title',
+  'start.simulation.text',
+  'simulation.label',
+  'start.course.title',
+  'start.footer',
+)
+const [photoCaption, photoCredit, partLabel, partModules, written] = await t(
+  'start.photo.caption',
+  'start.photo.credit',
+  'part.label',
+  'part.modules',
+  'state.written',
+)
+const how = await Promise.all(
+  (['steps', 'screen', 'paper', 'private'] as const).map(async (id) => ({
+    id,
+    title: await ui(`start.how.${id}.title`),
+    text: await ui(`start.how.${id}.text`),
+  })),
+)
+const partNames: Record<string, Bilingual> = {
+  A: await ui('part.a'),
+  B: await ui('part.b'),
+  C: await ui('part.c'),
+}
+
+/** `text` in both languages with each `{name}` replaced; a replacer function keeps `$&` in a value literal. */
+const fill = (text: Bilingual, values: Record<string, string | number>): Bilingual => {
+  const one = (template: string) => template.replace(/\{(\w+)\}/g, (match, name: string) => String(values[name] ?? match))
+  return { sv: one(text.sv), en: one(text.en) }
+}
+
+const sorted = [...modules].sort((a, b) => a.order - b.order)
+const stepsOf = (module: ModuleEntry) => ordered.filter((step) => step.module === module.id)
+const startSteps = sorted.filter((module) => module.part === 'start').flatMap((module) => stepsOf(module).map((step) => ({ step, module })))
+const parts = (['A', 'B', 'C'] as const)
+  .map((letter) => {
+    const inPart = sorted.filter((module) => module.part === letter)
+    return {
+      letter,
+      label: fill(partLabel, { letter }),
+      name: partNames[letter]!,
+      range: fill(partModules, { from: inPart[0]?.order ?? '', to: inPart.at(-1)?.order ?? '' }),
+      modules: inPart.map((module) => {
+        const all = stepsOf(module)
+        const open = all.filter((step) => ready.has(step.id))
+        return {
+          module,
+          open,
+          written: open.length > 0 && open.length < all.length ? fill(written, { n: open.length, m: all.length }) : undefined,
+        }
+      }),
+    }
+  })
+  .filter((part) => part.modules.length > 0)
 ---
 
-<Base title={siteName}>
+<Base title={siteName} placesWipNote>
   <main id="main" class="start" tabindex="-1">
-    <h1><T text={siteName} /></h1>
-    <a class="continue" data-continue data-steps={steps.map((step) => step.id).join(' ')} href={href('/')} hidden>
-      <T text={resume} />
-    </a>
-    <ul class="entrances">
+    <section class:list={['hero', { 'has-photo': photo }]}>
+      {
+        photo && (
+          <figure class="print">
+            <img
+              src={asset(`/photos/${photo.file}`)}
+              width={photo.width}
+              height={photo.height}
+              alt={photo.alt.sv}
+              data-alt-sv={photo.alt.sv}
+              data-alt-en={photo.alt.en}
+            />
+            <figcaption>
+              <span class="credit"><T text={fill(photoCredit, { creator: photo.creator, licence: photo.licence })} /></span>
+              <T text={photoCaption} />
+            </figcaption>
+          </figure>
+        )
+      }
+      <div class="hero-text">
+        <p class="kicker"><T text={kicker} /></p>
+        <h1><T text={siteName} /></h1>
+        <p class="promise"><T text={promise} /></p>
+        <p class="audience"><T text={audience} /></p>
+        {
+          !released && (
+            <p class="wip-note">
+              <T text={wipNote} />
+            </p>
+          )
+        }
+        <a class="continue" data-continue href={href('/')} hidden>
+          <span class="continue-text">
+            <span class="continue-label"><T text={resume} /></span>
+            <span class="continue-step">
+              {
+                ordered.map((step) => (
+                  <span data-continue-step={step.id} hidden>
+                    {step.number && <span class="number">{`${step.number} `}</span>}
+                    <T text={step.title} />
+                  </span>
+                ))
+              }
+            </span>
+          </span>
+          <span class="round" aria-hidden="true"><span class="chevron"></span></span>
+        </a>
+      </div>
+    </section>
+
+    <div class="doors">
       {
         first && (
-          <li>
-            <a href={href(`/step/${first.id}/`)}>
-              <T text={learn} />
-            </a>
-          </li>
+          <a class="door door-course" href={href(`/step/${first.id}/`)}>
+            <span class="kicker"><T text={courseKicker} /></span>
+            <div class="door-body">
+              <h2><T text={learn} /></h2>
+              <p><T text={learnText} /></p>
+            </div>
+            <span class="go">
+              <T text={learnGo} />
+              <span class="round" aria-hidden="true"><span class="chevron"></span></span>
+            </span>
+          </a>
         )
       }
       {
-        hasTroubleshooting && (
-          <li>
-            <a href={href('/troubleshooting/')}>
-              <T text={problem} />
-            </a>
-          </li>
+        hasTroubleshooting ? (
+          <a class="door door-problem" href={href('/troubleshooting/')}>
+            <span class="kicker"><T text={problemKicker} /></span>
+            <div class="door-body">
+              <h2><T text={problem} /></h2>
+              <p><T text={problemText} /></p>
+            </div>
+            <span class="round" aria-hidden="true"><span class="chevron"></span></span>
+          </a>
+        ) : (
+          <div class="door door-problem door-coming">
+            <span class="kicker"><T text={problemKicker} /></span>
+            <div class="door-body">
+              <h2><T text={problem} /></h2>
+              <p><T text={problemText} /></p>
+            </div>
+            <p class="coming-line">
+              <span class="chip"><T text={coming} /></span>
+              <T text={problemComing} />
+            </p>
+          </div>
         )
       }
-    </ul>
+    </div>
+
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title" class="section-title"><T text={howTitle} /></h2>
+      <ul>
+        {
+          how.map((item) => (
+            <li>
+              <span class="mark" aria-hidden="true">
+                {item.id === 'steps' && (
+                  <svg viewBox="0 0 24 24" width="24" height="24">
+                    <path d="M4 7h16M4 12h10M4 17h6" />
+                  </svg>
+                )}
+                {item.id === 'screen' && (
+                  <svg viewBox="0 0 24 24" width="24" height="24">
+                    <rect x="3" y="4" width="18" height="12" rx="2" />
+                    <path d="M9 20h6M12 16v4" />
+                  </svg>
+                )}
+                {item.id === 'paper' && (
+                  <svg viewBox="0 0 24 24" width="24" height="24">
+                    <path d="M6 3h8l4 4v14H6z" />
+                    <path d="M14 3v4h4" />
+                  </svg>
+                )}
+                {item.id === 'private' && (
+                  <svg viewBox="0 0 24 24" width="24" height="24">
+                    <rect x="5" y="10" width="14" height="10" rx="2" />
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                  </svg>
+                )}
+              </span>
+              <div>
+                <h3><T text={item.title} /></h3>
+                <p><T text={item.text} /></p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="simulation" aria-labelledby="simulation-title">
+      <h2 id="simulation-title"><T text={simulationTitle} /></h2>
+      <p><T text={simulationText} /></p>
+      <p class="simulation-label">
+        <span class="mark" aria-hidden="true"></span>
+        <T text={simulationLabel} />
+      </p>
+    </section>
+
+    <section class="contents" aria-labelledby="course-title">
+      <h2 id="course-title" class="section-title"><T text={courseTitle} /></h2>
+      {
+        startSteps.length > 0 && (
+          <ul class="start-steps">
+            {startSteps.map(({ step, module }) => (
+              <li>
+                <a href={href(`/step/${step.id}/`)}>
+                  <span class="start-step-text">
+                    <strong>
+                      <T text={step.title} />
+                    </strong>
+                    <T text={module.goal} />
+                  </span>
+                  <span class="round" aria-hidden="true"><span class="chevron"></span></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      {
+        parts.map((part) => (
+          <section class="part">
+            <header class="part-head">
+              <span class="letter" aria-hidden="true">
+                {part.letter}
+              </span>
+              <h3>
+                <span class="visually-hidden">
+                  <T text={part.label} />
+                </span>
+                <T text={part.name} />
+              </h3>
+              <p><T text={part.range} /></p>
+            </header>
+            <ol class="modules">
+              {part.modules.map(({ module, open, written: count }) => (
+                <li class:list={['module', open.length > 0 ? 'is-open' : 'is-coming']}>
+                  <span class="number">{moduleNumber(module)}</span>
+                  <div class="module-text">
+                    <h4>
+                      <T text={module.title} />
+                    </h4>
+                    <p class="goal"><T text={module.goal} /></p>
+                    {open.length > 0 ? (
+                      <div class="state">
+                        <ul class="module-steps">
+                          {open.map((step) => (
+                            <li>
+                              <a href={href(`/step/${step.id}/`)}>
+                                <span class="number">{`${step.number} `}</span>
+                                <T text={step.title} />
+                                <span class="chevron" aria-hidden="true" />
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                        {count && <p><T text={count} /></p>}
+                      </div>
+                    ) : (
+                      <p class="state">
+                        <span class="chip">
+                          <T text={coming} />
+                        </span>
+                      </p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+    </section>
   </main>
+
+  <footer class="site-foot">
+    <p><T text={footer} /></p>
+  </footer>
 </Base>
 
 <script>
+  import { getLang, onLangChange, type Lang } from '../i18n/lang'
   import { learnerStore } from '../lib/store'
   import { href } from '../lib/url'
 
-  // Shown only for a step this build still has.
+  // The photograph's alt text follows the language shown.
+  const photo = document.querySelector<HTMLImageElement>('.hero img')
+  const showAlt = (lang: Lang) => {
+    if (photo) photo.alt = photo.dataset[lang === 'en' ? 'altEn' : 'altSv'] ?? ''
+  }
+  showAlt(getLang())
+  onLangChange(showAlt)
+
+  // "Continue" is shown only for a step this build still has, named by its number and title.
   const link = document.querySelector<HTMLAnchorElement>('a[data-continue]')
   const lastStep = learnerStore().get().lastStep
-  if (link && lastStep && (link.dataset.steps ?? '').split(' ').includes(lastStep)) {
+  const name = lastStep ? link?.querySelector<HTMLElement>(`[data-continue-step="${CSS.escape(lastStep)}"]`) : null
+  if (link && lastStep && name) {
     link.href = href(`/step/${lastStep}/`)
+    name.hidden = false
     link.hidden = false
   }
 </script>
 
 <style>
   .start {
-    max-width: 40rem;
-    padding: 1rem;
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
   }
 
-  .entrances {
+  .kicker {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: var(--t-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.35;
+    text-transform: uppercase;
+  }
+
+  .number {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A right-pointing chevron, as on the step page, and the dark disc that carries it. */
+  .chevron {
+    flex: none;
+    width: 0.5em;
+    height: 0.5em;
+    margin-left: -0.15em;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  .round {
     display: grid;
-    gap: 0.75rem;
-    margin: 1rem 0;
+    flex: none;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    color: var(--on-ink);
+    background: var(--ink);
+    border-radius: 50%;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 10px;
+    color: var(--ink-3);
+    border: 1.5px dashed var(--ink-3);
+    border-radius: var(--r-pill);
+    font-size: var(--t-xs);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  /* The hero: the photograph as it looks on this screen, then what the course is. */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+    padding: var(--s-4) 0 var(--s-8);
+  }
+
+  .print {
+    margin: 0;
+  }
+
+  .print img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--hollow);
+    border-radius: var(--r-s);
+    box-shadow: var(--shadow-hang);
+  }
+
+  .print figcaption {
+    margin-top: var(--s-4);
+    color: var(--ink-3);
+    font-size: var(--t-xs);
+    line-height: 1.45;
+  }
+
+  .print figcaption .credit {
+    margin-right: 0.4em;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .hero-text {
+    display: grid;
+    gap: var(--s-5);
+    align-content: center;
+    justify-items: start;
+  }
+
+  .hero-text > * {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: var(--t-3xl);
+    font-weight: 850;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    overflow-wrap: break-word;
+  }
+
+  .promise {
+    max-width: 30ch;
+    color: var(--ink);
+    font-size: var(--t-l);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .audience {
+    max-width: 42ch;
+    color: var(--ink-3);
+  }
+
+  .wip-note {
+    padding: 0;
+  }
+
+  /* "Continue": a raised pill, what it continues above the step it names, and the dark disc. */
+  .continue {
+    display: flex;
+    gap: var(--s-4);
+    align-items: center;
+    width: 100%;
+    max-width: 26rem;
+    min-height: var(--tap-l);
+    padding: var(--s-2) var(--s-2) var(--s-2) var(--s-5);
+    color: var(--ink);
+    background: var(--paper);
+    border-radius: var(--r-pill);
+    box-shadow: var(--shadow-soft);
+    text-decoration: none;
+  }
+
+  .continue-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .continue-label {
+    color: var(--ink-3);
+    font-size: var(--t-xs);
+    font-weight: 600;
+  }
+
+  .continue-step {
+    font-weight: 700;
+  }
+
+  /* The two doors: the course dark and solid, troubleshooting outlined. */
+  .doors {
+    display: grid;
+    gap: var(--s-4);
+    padding-bottom: var(--s-8);
+  }
+
+  .door {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--s-4);
+    justify-items: start;
+    padding: var(--s-6) var(--s-5);
+    border-radius: var(--r-l);
+    text-decoration: none;
+  }
+
+  .door-body {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+  }
+
+  .door h2 {
+    margin: 0;
+    font-size: var(--t-xl);
+    line-height: 1.1;
+  }
+
+  .door p {
+    max-width: 36ch;
+    margin: 0;
+  }
+
+  .door-course {
+    color: var(--on-ink-2);
+    background: var(--ink);
+    box-shadow: var(--shadow-hang);
+  }
+
+  .door-course h2 {
+    color: var(--on-ink);
+  }
+
+  .door-course .kicker {
+    color: var(--on-ink-2);
+  }
+
+  .go {
+    display: inline-flex;
+    gap: var(--s-3);
+    align-items: center;
+    min-height: var(--tap-l);
+    padding: 0 var(--s-2) 0 var(--s-5);
+    color: var(--ink);
+    background: var(--paper);
+    border-radius: var(--r-pill);
+    font-weight: 700;
+  }
+
+  .go .round {
+    width: 40px;
+    height: 40px;
+  }
+
+  .door-problem {
+    color: var(--ink-3);
+    border: 2px dashed var(--line);
+  }
+
+  a.door-problem {
+    color: var(--ink-2);
+    background: var(--paper);
+    border: 0;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .door-coming h2 {
+    color: var(--ink-3);
+  }
+
+  .coming-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-3);
+    align-items: center;
+    margin: 0;
+  }
+
+  .section-title {
+    margin: 0 0 var(--s-6);
+    font-size: var(--t-2xl);
+    line-height: 1.04;
+  }
+
+  /* How it works: four short points, each a raised card with a small grey mark. */
+  .how ul {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  a {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-    padding: 0.5rem 1rem;
-    text-decoration: none;
-    background: var(--hollow);
-    border: 1px solid var(--line);
-    border-radius: 4px;
+  .how li {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: var(--s-4);
+    align-content: start;
+    align-items: start;
+    padding: var(--s-5);
+    background: var(--paper);
+    border-radius: var(--r-m);
+    box-shadow: var(--shadow-soft);
   }
 
-  .continue {
-    font-weight: bold;
-    border: 2px solid var(--ink);
+  .how .mark {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    color: var(--ink-2);
+    background: var(--hollow);
+    border-radius: var(--r-s);
+  }
+
+  .how svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .how h3 {
+    margin: 0 0 var(--s-1);
+    font-size: var(--t-m);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .how p {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: var(--t-s);
+    line-height: 1.5;
+  }
+
+  /* The simulation statement, with the label drawn as it hangs under a stage. */
+  .simulation {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+    padding: var(--s-8) 0 var(--s-9);
+  }
+
+  .simulation h2 {
+    max-width: 22ch;
+    margin: 0;
+    font-size: var(--t-xl);
+    line-height: 1.1;
+  }
+
+  .simulation > p {
+    max-width: 52ch;
+    margin: 0;
+    color: var(--ink-3);
+  }
+
+  .simulation-label {
+    display: flex;
+    gap: var(--s-2);
+    align-items: flex-start;
+    max-width: 100%;
+    margin: var(--s-3) 0 0;
+    padding: var(--s-2) var(--s-4);
+    color: var(--ink);
+    background: var(--paper);
+    border-top: 3px solid var(--surround);
+    border-radius: 0 0 var(--r-s) var(--r-s);
+    box-shadow: var(--shadow-soft);
+    font-size: var(--t-s);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .simulation-label .mark {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 0.2em;
+    border: 1.5px dashed var(--ink);
+    border-radius: 2px;
+  }
+
+  /* The contents: the preliminary step, then each part and its modules. */
+  .start-steps {
+    margin: 0 0 var(--s-7);
+    padding: 0;
+    list-style: none;
+  }
+
+  .start-steps a {
+    display: flex;
+    gap: var(--s-4);
+    align-items: center;
+    max-width: 40rem;
+    min-height: var(--tap-l);
+    padding: var(--s-4) var(--s-3) var(--s-4) var(--s-5);
+    color: var(--ink-3);
+    background: var(--paper);
+    border-radius: var(--r-m);
+    box-shadow: var(--shadow-soft);
+    font-size: var(--t-s);
+    line-height: 1.45;
+    text-decoration: none;
+  }
+
+  .start-step-text {
+    display: grid;
+    flex: 1;
+    gap: var(--s-1);
+    min-width: 0;
+  }
+
+  .start-step-text strong {
+    color: var(--ink);
+    font-size: var(--t-m);
+    font-weight: 750;
+    line-height: 1.25;
+  }
+
+  .part {
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-6) 0 var(--s-7);
+    border-top: 1.5px solid var(--line);
+  }
+
+  .part-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 var(--s-4);
+    align-items: baseline;
+  }
+
+  .letter {
+    color: var(--ink);
+    font-size: var(--t-2xl);
+    font-weight: 850;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .part-head h3 {
+    margin: 0;
+    font-size: var(--t-xl);
+    line-height: 1.1;
+  }
+
+  .part-head p {
+    grid-column: 2;
+    margin: var(--s-1) 0 0;
+    color: var(--ink-3);
+    font-size: var(--t-s);
+  }
+
+  .modules {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A module: its number beside its title, goal and state; open on the raised grey, coming outlined. */
+  .module {
+    display: grid;
+    grid-template-columns: 2.4em minmax(0, 1fr);
+    gap: var(--s-3);
+    align-content: start;
+    padding: var(--s-5) var(--s-5) var(--s-5) var(--s-4);
+    color: var(--ink-3);
+    border-radius: var(--r-m);
+  }
+
+  .module > .number {
+    color: var(--ink);
+    font-size: var(--t-l);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .module h4 {
+    margin: 0 0 var(--s-1);
+    color: var(--ink);
+    font-size: var(--t-m);
+    font-weight: 750;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .goal {
+    margin: 0;
+    font-size: var(--t-s);
+    line-height: 1.45;
+  }
+
+  .is-open {
+    background: var(--paper);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .is-coming {
+    border: 1.5px dashed var(--line);
+  }
+
+  .is-coming > .number,
+  .is-coming h4 {
+    color: var(--ink-3);
+  }
+
+  .state {
+    display: grid;
+    gap: var(--s-2);
+    justify-items: start;
+    margin: var(--s-3) 0 0;
+    font-size: var(--t-xs);
+  }
+
+  .state p {
+    margin: 0;
+  }
+
+  .module-steps {
+    display: grid;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .module-steps a {
+    display: inline-flex;
+    gap: var(--s-2);
+    align-items: center;
+    min-height: var(--tap);
+    padding: var(--s-2) var(--s-4);
+    color: var(--ink);
+    background: var(--hollow);
+    border-radius: var(--r-pill);
+    font-size: var(--t-s);
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .module-steps .chevron {
+    margin-left: var(--s-1);
+  }
+
+  .site-foot {
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 0 var(--gutter) var(--s-8);
+    color: var(--ink-3);
+    font-size: var(--t-s);
+  }
+
+  .site-foot p {
+    margin: 0;
+    padding-top: var(--s-6);
+    border-top: 1.5px solid var(--line);
+  }
+
+  @media (min-width: 900px) {
+    .hero.has-photo {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--s-8);
+      align-items: center;
+    }
+
+    .hero {
+      padding: var(--s-6) 0 var(--s-9);
+    }
+
+    .doors {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--s-5);
+    }
+
+    .door {
+      min-height: 280px;
+      padding: var(--s-7);
+    }
+
+    .how ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .how li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The title at the left, the text and the label sample beside it. */
+    .simulation {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      column-gap: var(--s-8);
+    }
+
+    .simulation h2 {
+      grid-row: span 2;
+    }
+
+    /* Each part's letter and name at the left, in view while its modules pass; the modules as cards in two columns. */
+    .part {
+      grid-template-columns: 17.5rem minmax(0, 1fr);
+      gap: var(--s-7);
+      align-items: start;
+      padding: var(--s-7) 0;
+    }
+
+    .part-head {
+      position: sticky;
+      top: calc(var(--tap) + 2 * var(--s-3) + var(--s-5));
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .part-head p {
+      grid-column: 1;
+    }
+
+    .letter {
+      font-size: var(--t-3xl);
+    }
+
+    .modules {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
   }
 </style>

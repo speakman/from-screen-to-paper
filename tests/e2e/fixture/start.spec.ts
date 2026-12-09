@@ -1,0 +1,48 @@
+// The start page of the fixture site: no photograph, a module with a stub
+// among its steps, and a stored step that this build does not have.
+import { expect, test } from '@playwright/test'
+import { STORAGE_KEY } from '../../../src/lib/store'
+import { continueLink, courseDoor, startPageChecks } from './start-checks'
+
+const base = '/from-screen-to-paper/'
+
+test.use({ locale: 'sv-SE' })
+
+startPageChecks()
+
+test('renders without a photograph in the hero', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.locator('.hero h1')).toBeVisible()
+  await expect(page.locator('.hero figure, .hero img')).toHaveCount(0)
+})
+
+test('module alpha counts its written steps and links to its two ready ones', async ({ page }) => {
+  await page.goto('./')
+  const row = page.locator('.contents .modules > li')
+  await expect(row).toHaveCount(1)
+  await expect(row).toContainText('2 av 3 steg skrivna')
+  const links = row.getByRole('link')
+  await expect(links).toHaveCount(2)
+  expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')))).toEqual([`${base}step/one/`, `${base}step/three/`])
+})
+
+test('the course door leads to the first step, and there is no continue link before a visit', async ({ page }) => {
+  await page.goto('./')
+  await expect(courseDoor(page)).toHaveAttribute('href', `${base}step/intro/`)
+  await expect(continueLink(page)).toBeHidden()
+})
+
+test('after a visit to two, a stub, continues there', async ({ page }) => {
+  await page.goto('./step/two/')
+  await page.goto('./')
+  await expect(continueLink(page)).toBeVisible()
+  await expect(continueLink(page)).toHaveAttribute('href', `${base}step/two/`)
+  // Step two is step 2 of module alpha, whose order is 1.
+  await expect(continueLink(page)).toContainText('1.2 Två', { useInnerText: true })
+})
+
+test('gives no continue link for a stored step that this build does not have', async ({ page }) => {
+  await page.addInitScript((key) => localStorage.setItem(key, JSON.stringify({ lastStep: 'gone', visited: [] })), STORAGE_KEY)
+  await page.goto('./')
+  await expect(continueLink(page)).toBeHidden()
+})

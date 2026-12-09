@@ -42,6 +42,8 @@
   --s-8: 64px;
   --s-9: 96px;
   --gutter: clamp(16px, 4vw, 48px);
+  /* The widest a page's content runs, gutters included; wider windows centre it. */
+  --page-width: 77.5rem;
 
   /* Shape: corners, and the least size of a target and of a main control */
   --r-s: 12px;
@@ -210,15 +212,30 @@ dialog,
   }
 }
 
+/* The bar of a page without a step: the site's name, leading to the start page, and the language switch, in view while the page scrolls. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 1;
   display: flex;
-  justify-content: flex-end;
-  padding: 0.5rem;
+  gap: var(--s-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--s-3) max(var(--gutter), calc((100% - var(--page-width)) / 2 + var(--gutter)));
   background: var(--wall);
-  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.site-name {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--tap);
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-decoration: none;
 }
 
 /* Shown only where scripts do not run; the head of every page marks `<html data-js>` otherwise. */
