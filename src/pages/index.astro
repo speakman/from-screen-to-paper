@@ -7,7 +7,7 @@
 import { getCollection, getEntry } from 'astro:content'
 import type { Bilingual } from '../content/schemas'
 import T from '../i18n/T.astro'
-import { fill, ui } from '../i18n/ui'
+import { fill, partHeading, ui } from '../i18n/ui'
 import Base from '../layouts/Base.astro'
 import { moduleNumber, orderedSteps, type ModuleEntry } from '../lib/course'
 import { isReleased } from '../lib/release'
@@ -48,10 +48,9 @@ const [howTitle, simulationTitle, simulationText, simulationLabel, courseTitle, 
   'start.course.title',
   'start.footer',
 )
-const [photoCaption, photoCredit, partLabel, partModules, written] = await t(
+const [photoCaption, photoCredit, partModules, written] = await t(
   'start.photo.caption',
   'start.photo.credit',
-  'part.label',
   'part.modules',
   'state.written',
 )
@@ -71,26 +70,28 @@ const partNames: Record<string, Bilingual> = {
 const sorted = [...modules].sort((a, b) => a.order - b.order)
 const stepsOf = (module: ModuleEntry) => ordered.filter((step) => step.module === module.id)
 const startSteps = sorted.filter((module) => module.part === 'start').flatMap((module) => stepsOf(module).map((step) => ({ step, module })))
-const parts = (['A', 'B', 'C'] as const)
-  .map((letter) => {
-    const inPart = sorted.filter((module) => module.part === letter)
-    return {
-      letter,
-      label: fill(partLabel, { letter }),
-      name: partNames[letter]!,
-      range: fill(partModules, { from: inPart[0]?.order ?? '', to: inPart.at(-1)?.order ?? '' }),
-      modules: inPart.map((module) => {
-        const all = stepsOf(module)
-        const open = all.filter((step) => ready.has(step.id))
-        return {
-          module,
-          open,
-          written: open.length > 0 && open.length < all.length ? fill(written, { n: open.length, m: all.length }) : undefined,
-        }
-      }),
-    }
-  })
-  .filter((part) => part.modules.length > 0)
+const parts = (
+  await Promise.all(
+    (['A', 'B', 'C'] as const).map(async (letter) => {
+      const inPart = sorted.filter((module) => module.part === letter)
+      return {
+        letter,
+        heading: await partHeading(letter),
+        name: partNames[letter]!,
+        range: fill(partModules, { from: inPart[0]?.order ?? '', to: inPart.at(-1)?.order ?? '' }),
+        modules: inPart.map((module) => {
+          const all = stepsOf(module)
+          const open = all.filter((step) => ready.has(step.id))
+          return {
+            module,
+            open,
+            written: open.length > 0 && open.length < all.length ? fill(written, { n: open.length, m: all.length }) : undefined,
+          }
+        }),
+      }
+    }),
+  )
+).filter((part) => part.modules.length > 0)
 ---
 
 <Base title={siteName} placesWipNote>
@@ -265,11 +266,14 @@ const parts = (['A', 'B', 'C'] as const)
               <span class="letter" aria-hidden="true">
                 {part.letter}
               </span>
+              {/* The heading reads as the course map's ("Del A · Grunderna"); the letter above stands for its first half. */}
               <h3>
                 <span class="visually-hidden">
-                  <T text={part.label} />
+                  <T text={part.heading} />
                 </span>
-                <T text={part.name} />
+                <span aria-hidden="true">
+                  <T text={part.name} />
+                </span>
               </h3>
               <p><T text={part.range} /></p>
             </header>

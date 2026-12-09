@@ -6,11 +6,10 @@
 // (closes on Escape and on a tap outside); on a wide window it is a sidebar.
 // The step page's script marks the visited steps, by shape, from the learner's
 // store.
-import type { Bilingual } from '../content/schemas'
 import type { ModuleEntry, StepRef } from '../lib/course'
 import { moduleNumber } from '../lib/course'
 import T from '../i18n/T.astro'
-import { fill, ui } from '../i18n/ui'
+import { partHeading, ui } from '../i18n/ui'
 import { href } from '../lib/url'
 
 interface Props {
@@ -24,25 +23,18 @@ const label = await ui('nav.map')
 const close = await ui('nav.close')
 const visited = await ui('nav.visited')
 const siteName = await ui('site.name')
-const partLabel = await ui('part.label')
-const partNames: Record<string, Bilingual> = {
-  A: await ui('part.a'),
-  B: await ui('part.b'),
-  C: await ui('part.c'),
-}
 const sorted = [...modules].sort((a, b) => a.order - b.order)
 const stepsOf = (module: ModuleEntry) => ordered.filter((step) => step.module === module.id)
 const startSteps = sorted.filter((module) => module.part === 'start').flatMap(stepsOf)
-const parts = (['A', 'B', 'C'] as const)
-  .map((letter) => ({
-    letter,
-    heading: {
-      sv: `${fill(partLabel, { letter }).sv} · ${partNames[letter]!.sv}`,
-      en: `${fill(partLabel, { letter }).en} · ${partNames[letter]!.en}`,
-    },
-    modules: sorted.filter((module) => module.part === letter),
-  }))
-  .filter((part) => part.modules.length > 0)
+const parts = (
+  await Promise.all(
+    (['A', 'B', 'C'] as const).map(async (letter) => ({
+      letter,
+      heading: await partHeading(letter),
+      modules: sorted.filter((module) => module.part === letter),
+    })),
+  )
+).filter((part) => part.modules.length > 0)
 ---
 
 <nav id="module-map" class="module-map" popover aria-label={label.sv} data-label-sv={label.sv} data-label-en={label.en}>

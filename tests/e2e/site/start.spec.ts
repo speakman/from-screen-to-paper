@@ -57,7 +57,12 @@ test('the contents has the preliminary step, three parts and eleven modules in o
 
   const headings = contents.locator('.part h3')
   await expect(headings).toHaveCount(3)
-  for (const [i, letter] of ['a', 'b', 'c'].entries()) await expect(headings.nth(i)).toContainText(ui[`part.${letter}`]!.sv)
+  for (const [i, letter] of ['A', 'B', 'C'].entries()) {
+    await expect(headings.nth(i)).toContainText(ui[`part.${letter.toLowerCase()}`]!.sv)
+    // Named as the course map heads the part.
+    const heading = `${ui['part.label']!.sv.replace('{letter}', letter)} · ${ui[`part.${letter.toLowerCase()}`]!.sv}`
+    await expect(headings.nth(i)).toHaveAccessibleName(heading)
+  }
 
   const shownNumbers = await contents.locator('.modules > li > .number').allTextContents()
   expect(shownNumbers.map((text) => text.trim())).toEqual(numbers)
