@@ -284,10 +284,15 @@ colour.
   no text or control on it. The simulation label is a tab under the stage's
   lower left edge, on the page background.
 - **A step.** On a phone, in the order of §6.2, with the controls and the
-  result gathered in one raised panel under the stage, and a result that is a
-  number shown as a large figure beside its sentence. On a desktop the course
-  map is a sidebar, the title and the task run across the top **[owner]**,
-  and under them the stage with its panel stands to the left of the text.
+  result gathered in one raised panel under the stage — the control that
+  changes the picture first, directly under it — and a result that is a
+  number shown as a large figure with its sentence. On a desktop the course
+  map is a sidebar and the title and the task run across the top
+  **[owner]**. Under them the stage stands to the left and stays in view
+  while the page scrolls, and the column beside it is the phone's column: the
+  panel, then the text. The stage and its control are thus seen together when
+  the page opens, on a laptop as on a phone. The bar of Previous and Next
+  stays in place on a phone and ends the page on a desktop.
 - **The start page.** A photograph with its credit, the promise and the
   audience; "Fortsätt där du var"; the two entrances as doors — the course
   dark and solid, troubleshooting outlined and marked as coming until it

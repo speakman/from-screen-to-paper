@@ -967,6 +967,8 @@ DemoEnv.note(text: Text): ReturnType<typeof createNote>
 
 ### Task 15b: The step page
 
+**Status:** done — commits `c268c76`, `e889f90`, `344f868`, `6857609`; reviewed, approved, and re-reviewed after one round of the controller's own (the reviewers drove the pages in Chromium, Firefox and WebKit from 320 to 2560 px, also with the root font size doubled). **As built, differing from the text below in the desktop layout.** Measured on the built paper test, the slider was out of sight on every common laptop size when the page opened (the stage at 277–603 px from the top, the slider at 720–799, the sticky bottom bar from 570–760). So from 75em the stage stands alone in the left column and stays in view while the page scrolls (on a window at least 40rem high), and the right column, a fixed 22rem, is the phone's column: the controls panel, then the text. Between 64em and 75em the step is one column beside the sidebar. The bottom bar is sticky only below 64em on a window at least 32rem high. The paper test's panel is ordered slider, button, result, conditions note, so that the slider stands directly under the stage. One custom property, `--bar-height`, gives the top bar's height to the map and the pinned stage. `Base.astro` takes a prop `placesWipNote` for a page that places the work-in-progress note itself. New test helpers: `overflowProblems` (`tests/e2e/fixture/overflow.ts`), `untaggedTexts` (`languages.ts`) and `geometry.ts`.
+
 Second of the three tasks of the look (spec §6.4). The reference is `.superpowers/design/c-galleri/step.html` with `style.css` and the screenshots `step-390.png` and `step-1280.png` — except for the desktop layout, which the spec and this task decide differently: the title and the task run across the top.
 
 **Files:**
