@@ -340,14 +340,23 @@ const parts = (['A', 'B', 'C'] as const)
   onLangChange(showAlt)
 
   // "Continue" is shown only for a step this build still has, named by its number and title.
+  // A page restored from the back/forward cache checks again: a step may have been opened since.
   const link = document.querySelector<HTMLAnchorElement>('a[data-continue]')
-  const lastStep = learnerStore().get().lastStep
-  const name = lastStep ? link?.querySelector<HTMLElement>(`[data-continue-step="${CSS.escape(lastStep)}"]`) : null
-  if (link && lastStep && name) {
-    link.href = href(`/step/${lastStep}/`)
-    name.hidden = false
-    link.hidden = false
+  function showContinue(): void {
+    if (!link) return
+    const lastStep = learnerStore().get().lastStep
+    let known = false
+    for (const name of link.querySelectorAll<HTMLElement>('[data-continue-step]')) {
+      name.hidden = name.dataset.continueStep !== lastStep
+      if (!name.hidden) known = true
+    }
+    if (known) link.href = href(`/step/${lastStep}/`)
+    link.hidden = !known
   }
+  showContinue()
+  addEventListener('pageshow', (event) => {
+    if (event.persisted) showContinue()
+  })
 </script>
 
 <style>

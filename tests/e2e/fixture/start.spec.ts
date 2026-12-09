@@ -46,3 +46,17 @@ test('gives no continue link for a stored step that this build does not have', a
   await page.goto('./')
   await expect(continueLink(page)).toBeHidden()
 })
+
+test('checks the stored step again when the page is shown from the back/forward cache', async ({ page }) => {
+  await page.goto('./')
+  await expect(continueLink(page)).toBeHidden()
+  // What a visit to step three in another page leaves behind, then the event a restored page receives.
+  await page.evaluate((key) => {
+    localStorage.setItem(key, JSON.stringify({ lastStep: 'three', visited: ['three'] }))
+    dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+  }, STORAGE_KEY)
+  await expect(continueLink(page)).toBeVisible()
+  await expect(continueLink(page)).toHaveAttribute('href', `${base}step/three/`)
+  await expect(continueLink(page)).toContainText('1.3 Tre', { useInnerText: true })
+  await expect(continueLink(page)).not.toContainText('Två', { useInnerText: true })
+})
