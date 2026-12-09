@@ -419,12 +419,15 @@ const parts = (
 
   .hero-text {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-5);
     align-content: center;
     justify-items: start;
   }
 
+  /* Never wider than the column, so that a title word too long for the page breaks inside it rather than widen the page. */
   .hero-text > * {
+    max-width: 100%;
     margin: 0;
   }
 
@@ -497,6 +500,7 @@ const parts = (
   .door {
     display: grid;
     grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-4);
     justify-items: start;
     padding: var(--s-6) var(--s-5);
@@ -504,10 +508,13 @@ const parts = (
     text-decoration: none;
   }
 
+  /* Never wider than the door, so that a long word in its title breaks inside it rather than widen the page. */
   .door-body {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-3);
     align-content: start;
+    max-width: 100%;
   }
 
   .door h2 {
@@ -585,6 +592,7 @@ const parts = (
   /* How it works: four short points, each a raised card with a small grey mark. */
   .how ul {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-3);
     margin: 0;
     padding: 0;
@@ -638,13 +646,14 @@ const parts = (
   /* The simulation statement, with the label drawn as it hangs under a stage. */
   .simulation {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-3);
     justify-items: start;
     padding: var(--s-8) 0 var(--s-9);
   }
 
   .simulation h2 {
-    max-width: 22ch;
+    max-width: min(22ch, 100%);
     margin: 0;
     font-size: var(--t-xl);
     line-height: 1.1;
@@ -721,6 +730,7 @@ const parts = (
 
   .part {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-5);
     padding: var(--s-6) 0 var(--s-7);
     border-top: 1.5px solid var(--line);

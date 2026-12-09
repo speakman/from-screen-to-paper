@@ -8,7 +8,7 @@ import { parse } from 'yaml'
 import { greyProblems } from './colours'
 import { splitWords } from './geometry'
 import { untaggedTexts } from './languages'
-import { overflowProblems } from './overflow'
+import { overflowProblems, widerGlyphs } from './overflow'
 import { pixelProblems } from './pixels'
 
 type Bilingual = { sv: string; en: string }
@@ -86,6 +86,23 @@ export function startPageChecks(): void {
           expect(await overflowProblems(page), lang).toEqual([])
           expect(await splitWords(page, '.module-steps a, .chip, .module h4, .part-head h3'), lang).toEqual([])
           expect(await smallTargets(page), lang).toEqual([])
+        }
+      })
+    }
+
+    for (const { width, fontSize } of sizes.filter((size) => size.fontSize)) {
+      test(`fits the window at ${width} px with the root font size doubled and every glyph widened: no element wider than its box`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 800 })
+        await page.goto('./')
+        await page.goto((await courseDoor(page).getAttribute('href'))!)
+        for (const lang of ['sv', 'en'] as const) {
+          await page.goto(`./?lang=${lang}`)
+          await page.addStyleTag({ content: `html { font-size: ${fontSize} } ${widerGlyphs}` })
+          await expect(continueLink(page)).toBeVisible()
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), lang).toBe(true)
+          expect(await overflowProblems(page), lang).toEqual([])
         }
       })
     }

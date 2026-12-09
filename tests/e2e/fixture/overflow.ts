@@ -26,3 +26,11 @@ export function overflowProblems(page: Page): Promise<string[]> {
     return found
   })
 }
+
+/**
+ * A style that widens every glyph, as a system font a little wider than this
+ * machine's would. A layout that fits only because the font is narrow enough
+ * overflows with it, so the overflow tests do not depend on the font
+ * installed where they run.
+ */
+export const widerGlyphs = '* { letter-spacing: 0.08em !important }'
