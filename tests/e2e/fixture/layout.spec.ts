@@ -362,3 +362,12 @@ for (const { width, height } of [
     expect(await focusUnderBars(page, key, browserName === 'firefox')).toEqual([])
   })
 }
+
+test('at 1280 × 720 with the root font size doubled, the stage keeps at least a third of the article', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openProbe(page)
+  await page.addStyleTag({ content: 'html { font-size: 200% }' })
+  const stage = (await surround(page).boundingBox())!
+  const article = (await page.locator('article').boundingBox())!
+  expect(stage.width).toBeGreaterThanOrEqual(article.width / 3)
+})
