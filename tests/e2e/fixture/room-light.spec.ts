@@ -82,6 +82,21 @@ function blockLuminance(canvas: Locator, block: number): Promise<number> {
   }, block)
 }
 
+/** The largest channel, 0..255, of the most frequent colour in the middle of block `block`. */
+function blockMaxChannel(canvas: Locator, block: number): Promise<number> {
+  return canvas.evaluate((c: HTMLCanvasElement, block) => {
+    const third = c.width / 3
+    const { data } = c.getContext('2d')!.getImageData(Math.round(third * block + third * 0.25), Math.round(c.height * 0.25), Math.round(third * 0.5), Math.round(c.height * 0.5))
+    const counts = new Map<number, number>()
+    for (let i = 0; i < data.length; i += 4) {
+      const key = (data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]!
+      counts.set(key, (counts.get(key) ?? 0) + 1)
+    }
+    const [mode] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]!
+    return Math.max((mode >> 16) & 255, (mode >> 8) & 255, mode & 255)
+  }, block)
+}
+
 /** The share of the white block's pixels drawn in the hatching's dark tone. */
 function hatchedShare(canvas: Locator): Promise<number> {
   return canvas.evaluate((c: HTMLCanvasElement) => {
@@ -145,14 +160,25 @@ test('without a stored paper test the assumed level is noted, with a link to the
   await expect(note(page, 'lower-bound')).toBeHidden()
 })
 
-test('with paper brighter than the screen, the lower bound is noted and the white shows at screen white', async ({ page }) => {
+test('with paper brighter than the screen, the lower bound is noted and the white shows at screen white, unhatched', async ({ page }) => {
   await storePaperTest(page, 1, true)
   await open(page)
   await expect(note(page, 'lower-bound')).toBeVisible()
   await expect(note(page, 'assumed')).toBeHidden()
+  // At "Now" the paper's white is as bright as the screen can show it: its largest channel full, none beyond.
+  const stage = page.locator('demo-host .demo-stage')
+  await expect(stage).toHaveAttribute('data-over-range', 'false')
+  await expect(note(page, 'too-bright')).toBeHidden()
+  expect(await hatchedShare(printCanvas(page))).toBe(0)
   const white = await blockLuminance(printCanvas(page), 0)
-  expect(white).toBeGreaterThanOrEqual(0.98)
-  expect(white).toBeLessThanOrEqual(1.02)
+  expect(white).toBeGreaterThanOrEqual(0.9)
+  expect(white).toBeLessThanOrEqual(1)
+  expect(await blockMaxChannel(printCanvas(page), 0)).toBe(255)
+  // A quarter stop up it is beyond the screen.
+  await page.locator('[data-demo-controls] input[type="range"]').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(stage).toHaveAttribute('data-over-range', 'true')
+  await expect(note(page, 'too-bright')).toBeVisible()
 })
 
 test('the two pictures stand side by side on the surround, each labelled under the stage', async ({ page }) => {

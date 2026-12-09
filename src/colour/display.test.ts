@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { WHITE_D65 } from './adapt'
-import { ASSUMED_LEVEL, levelFromPaperTest, overRange, printToDisplay, type Adaptation } from './display'
+import { ASSUMED_LEVEL, levelFromPaperTest, overRange, printToDisplay, whiteFitLevel, type Adaptation } from './display'
 import { luminance, type Vec3 } from './spaces'
 import { lightWhite, planck } from './spectral'
 
@@ -75,22 +75,40 @@ describe('printToDisplay', () => {
   })
 })
 
+describe('whiteFitLevel', () => {
+  it("is the level at which the paper's largest channel is exactly the screen's white", () => {
+    for (const adaptation of ['lamp', 'screen', 'paper'] as const) {
+      const level = whiteFitLevel(lw, paperW, adaptation)
+      const white = printToDisplay(paperW, lw, paperW, { adaptation, level })
+      expect(Math.max(...white), adaptation).toBeCloseTo(1, 12)
+      expect(level, adaptation).toBeLessThanOrEqual(1)
+    }
+  })
+
+  it("is 1 when the paper's white is neutral on the screen, and below 1 for a tinted paper", () => {
+    expect(whiteFitLevel(lw, paperW, 'paper')).toBeCloseTo(1, 12)
+    expect(whiteFitLevel(lw, paperW, 'lamp')).toBeLessThan(0.99)
+  })
+})
+
 describe('levelFromPaperTest', () => {
+  const white = { lampWhite: lw, paperWhite: paperW, adaptation: 'lamp' as const }
+
   it('uses the assumed level when no test is stored', () => {
-    expect(levelFromPaperTest(undefined)).toEqual({ level: ASSUMED_LEVEL, assumed: true, lowerBound: false })
+    expect(levelFromPaperTest(undefined, white)).toEqual({ level: ASSUMED_LEVEL, assumed: true, lowerBound: false })
   })
 
   it('uses the stored level as measured', () => {
-    expect(levelFromPaperTest({ level: 0.3, brighterThanScreen: false, takenAt: '' })).toEqual({
+    expect(levelFromPaperTest({ level: 0.3, brighterThanScreen: false, takenAt: '' }, white)).toEqual({
       level: 0.3,
       assumed: false,
       lowerBound: false,
     })
   })
 
-  it('shows paper brighter than the screen at screen white, as a lower bound', () => {
-    expect(levelFromPaperTest({ level: 1, brighterThanScreen: true, takenAt: '' })).toEqual({
-      level: 1,
+  it("shows paper brighter than the screen at the brightest level its white fits the screen, as a lower bound", () => {
+    expect(levelFromPaperTest({ level: 1, brighterThanScreen: true, takenAt: '' }, white)).toEqual({
+      level: whiteFitLevel(lw, paperW, 'lamp'),
       assumed: false,
       lowerBound: true,
     })

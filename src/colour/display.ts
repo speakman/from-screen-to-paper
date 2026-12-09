@@ -83,16 +83,33 @@ export function overRange(rgb: Vec3): boolean {
 }
 
 /**
- * The level to show prints at. With no paper test the assumed level is used.
- * Paper reported brighter than the screen is shown at screen white, which is
- * then only a lower bound.
+ * The largest level at which the bare paper still fits the screen: the level at
+ * which its largest channel is exactly the screen's white. A tinted paper, or
+ * one seen under another adaptation, reaches that channel before its luminance
+ * reaches 1, so the level is at most 1.
  */
-export function levelFromPaperTest(stored: PaperTest | undefined): {
+export function whiteFitLevel(lampWhite: Vec3, paperWhite: Vec3, adaptation: Adaptation): number {
+  const white = printToDisplay(paperWhite, lampWhite, paperWhite, { adaptation, level: 1 })
+  return 1 / Math.max(...white)
+}
+
+/**
+ * The level to show prints at. With no paper test the assumed level is used.
+ * Paper reported brighter than the screen is shown at screen white — the
+ * brightest the screen can show the paper's white, `whiteFitLevel` under the
+ * view's lamp, paper and adaptation — which is then only a lower bound.
+ */
+export function levelFromPaperTest(
+  stored: PaperTest | undefined,
+  white: { lampWhite: Vec3; paperWhite: Vec3; adaptation: Adaptation },
+): {
   level: number
   assumed: boolean
   lowerBound: boolean
 } {
   if (!stored) return { level: ASSUMED_LEVEL, assumed: true, lowerBound: false }
-  if (stored.brighterThanScreen) return { level: 1, assumed: false, lowerBound: true }
+  if (stored.brighterThanScreen) {
+    return { level: whiteFitLevel(white.lampWhite, white.paperWhite, white.adaptation), assumed: false, lowerBound: true }
+  }
   return { level: stored.level, assumed: false, lowerBound: false }
 }

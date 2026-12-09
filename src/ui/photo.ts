@@ -20,6 +20,13 @@ const HATCH_STRIPES = 60
 const HATCH_MIN_PERIOD = 3
 const HATCH_TONE = 26
 
+/**
+ * A channel counts as beyond the screen only above this: a millionth over 1 is
+ * rounding in the colour maths (the print tables are single precision), and
+ * it encodes as full white anyway.
+ */
+const SCREEN_MAX = 1 + 1e-6
+
 /** A decoded photograph: RGBA bytes, sRGB-encoded, row by row. */
 export interface Photo {
   width: number
@@ -85,7 +92,7 @@ export function drawPhoto(ctx: CanvasRenderingContext2D, photo: Photo, map?: Pix
       for (let x = 0; x < width; x++) {
         const i = (y * width + x) * 4
         map(encoded[i]! / 255, encoded[i + 1]! / 255, encoded[i + 2]! / 255, linear)
-        const over = linear[0] > 1 || linear[1] > 1 || linear[2] > 1
+        const over = linear[0] > SCREEN_MAX || linear[1] > SCREEN_MAX || linear[2] > SCREEN_MAX
         if (over) overRange = true
         if (over && (x + y) % period < period / 3) {
           out[i] = out[i + 1] = out[i + 2] = HATCH_TONE

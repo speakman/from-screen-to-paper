@@ -18,9 +18,22 @@ import { createPhotoView, type PixelMap } from '../../ui/photo'
 import type { Demo } from '../types'
 import type { RoomLightParams } from './meta'
 
-/** The level to show the print at: the paper test's, or the assumed one, times two to the power of `stops`. */
-export function viewLevel(stored: PaperTest | undefined, stops: number): { level: number; assumed: boolean; lowerBound: boolean } {
-  const view = levelFromPaperTest(stored)
+/**
+ * The level to show the print on `paperId` at: the paper test's, the assumed
+ * one, or for paper brighter than the screen the brightest at which the
+ * paper's white fits the screen; times two to the power of `stops`.
+ */
+export function viewLevel(
+  stored: PaperTest | undefined,
+  stops: number,
+  paperId: PaperId,
+): { level: number; assumed: boolean; lowerBound: boolean } {
+  const light = referenceLight()
+  const view = levelFromPaperTest(stored, {
+    lampWhite: lightWhite(light),
+    paperWhite: paperWhite(paper(paperId), light),
+    adaptation: 'lamp',
+  })
   return { ...view, level: view.level * 2 ** stops }
 }
 
@@ -83,7 +96,7 @@ const roomLight: Demo<RoomLightParams> = {
       createPhotoView({
         url,
         alt: () => env.t('frame.print.alt'),
-        map: printMap(params.paper, viewLevel(stored, 0).level),
+        map: printMap(params.paper, viewLevel(stored, 0, params.paper).level),
         failedText,
         onDraw({ overRange }) {
           stage.dataset.overRange = String(overRange)
@@ -101,7 +114,7 @@ const roomLight: Demo<RoomLightParams> = {
     caption.append(screenLabel, printLabel)
 
     const show = (stops: number, settled: boolean): void => {
-      print.setMap(printMap(params.paper, viewLevel(stored, stops).level), settled)
+      print.setMap(printMap(params.paper, viewLevel(stored, stops, params.paper).level), settled)
     }
     const slider = env.slider({
       min: -2,
@@ -120,7 +133,7 @@ const roomLight: Demo<RoomLightParams> = {
       onCommit: (v) => show(v, true),
     })
 
-    const { assumed, lowerBound } = viewLevel(stored, 0)
+    const { assumed, lowerBound } = viewLevel(stored, 0, params.paper)
     const assumedNote = env.note(() => env.t('assumed'), { href: env.stepHref('paper-test'), label: () => env.t('assumed.link') })
     assumedNote.el.hidden = !assumed
     const lowerBoundNote = env.note(() => env.t('lower-bound'))

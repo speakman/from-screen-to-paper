@@ -86,6 +86,22 @@ describe('drawPhoto', () => {
     expect([...put[0]!.data]).toEqual([...photo.encoded])
   })
 
+  it("takes a channel within a millionth above the screen's white as rounding, not as beyond the screen", () => {
+    const white = { width: 8, height: 8, encoded: new Uint8ClampedArray(8 * 8 * 4).fill(255) }
+    const justOver = (_r: number, _g: number, _b: number, out: [number, number, number]) => {
+      out[0] = out[1] = 1
+      out[2] = 1 + 1e-7
+    }
+    const { ctx, put } = fakeContext()
+    expect(drawPhoto(ctx, white, justOver)).toEqual({ overRange: false })
+    expect(new Set(put[0]!.data)).toEqual(new Set([255]))
+    const clearlyOver = (_r: number, _g: number, _b: number, out: [number, number, number]) => {
+      out[0] = out[1] = 1
+      out[2] = 1.001
+    }
+    expect(drawPhoto(fakeContext().ctx, white, clearlyOver)).toEqual({ overRange: true })
+  })
+
   it('reports a pixel pushed above the screen range, and hatches it', () => {
     const { ctx: whiteCtx, put: whitePut } = fakeContext()
     const white = { width: 8, height: 8, encoded: new Uint8ClampedArray(8 * 8 * 4).fill(255) }

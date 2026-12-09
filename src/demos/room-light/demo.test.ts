@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ASSUMED_LEVEL, printToDisplay } from '../../colour/display'
+import { ASSUMED_LEVEL, printToDisplay, whiteFitLevel } from '../../colour/display'
 import { luminance, type Vec3 } from '../../colour/spaces'
 import { lightWhite, referenceLight } from '../../colour/spectral'
 import { paper, paperWhite } from '../../print/model'
@@ -8,15 +8,30 @@ import { printMap, viewLevel } from './demo'
 
 describe('viewLevel', () => {
   it('takes the assumed level without a paper test and scales a stored one by two to the power of the stops', () => {
-    expect(viewLevel(undefined, 0)).toEqual({ level: ASSUMED_LEVEL, assumed: true, lowerBound: false })
-    expect(viewLevel({ level: 0.25, brighterThanScreen: false, takenAt: '' }, 1)).toEqual({ level: 0.5, assumed: false, lowerBound: false })
-    expect(viewLevel({ level: 0.25, brighterThanScreen: false, takenAt: '' }, -2).level).toBeCloseTo(0.0625, 10)
-    expect(viewLevel({ level: 1, brighterThanScreen: true, takenAt: '' }, 0)).toEqual({ level: 1, assumed: false, lowerBound: true })
+    expect(viewLevel(undefined, 0, 'glossy')).toEqual({ level: ASSUMED_LEVEL, assumed: true, lowerBound: false })
+    expect(viewLevel({ level: 0.25, brighterThanScreen: false, takenAt: '' }, 1, 'glossy')).toEqual({ level: 0.5, assumed: false, lowerBound: false })
+    expect(viewLevel({ level: 0.25, brighterThanScreen: false, takenAt: '' }, -2, 'glossy').level).toBeCloseTo(0.0625, 10)
+  })
+
+  it("shows paper brighter than the screen at the brightest level the paper's white fits the screen, as a lower bound", () => {
+    const light = referenceLight()
+    for (const id of ['glossy', 'lustre', 'matte'] as const) {
+      const fit = whiteFitLevel(lightWhite(light), paperWhite(paper(id), light), 'lamp')
+      expect(viewLevel({ level: 1, brighterThanScreen: true, takenAt: '' }, 0, id), id).toEqual({ level: fit, assumed: false, lowerBound: true })
+      expect(fit, id).toBeLessThan(1)
+      // The paper's white at "Now" reaches the screen's white in its largest channel, and goes beyond it one stop up.
+      const white: Vec3 = [0, 0, 0]
+      printMap(id, fit)(1, 1, 1, white)
+      expect(Math.max(...white), id).toBeCloseTo(1, 4)
+      // Within the rounding the photo view does not count as beyond the screen.
+      expect(Math.max(...white), id).toBeLessThanOrEqual(1 + 1e-6)
+      printMap(id, viewLevel({ level: 1, brighterThanScreen: true, takenAt: '' }, 0.25, id).level)(1, 1, 1, white)
+      expect(Math.max(...white), id).toBeGreaterThan(1)
+    }
   })
 
   it('scales the assumed level too, and keeps its marks', () => {
-    expect(viewLevel(undefined, 3)).toEqual({ level: ASSUMED_LEVEL * 8, assumed: true, lowerBound: false })
-    expect(viewLevel({ level: 1, brighterThanScreen: true, takenAt: '' }, -1)).toEqual({ level: 0.5, assumed: false, lowerBound: true })
+    expect(viewLevel(undefined, 3, 'glossy')).toEqual({ level: ASSUMED_LEVEL * 8, assumed: true, lowerBound: false })
   })
 })
 

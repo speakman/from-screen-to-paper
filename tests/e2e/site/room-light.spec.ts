@@ -104,11 +104,13 @@ test('with a stored match, no assumption is noted; at eight times the light the 
   await expect(note(page, 'too-bright')).toBeVisible()
 })
 
-test('with paper brighter than the screen, the lower bound is noted', async ({ page }) => {
+test('with paper brighter than the screen, the lower bound is noted and at "Now" the print is not too bright', async ({ page }) => {
   await storePaperTest(page, 1, true)
   await open(page)
   await expect(note(page, 'lower-bound')).toBeVisible()
   await expect(note(page, 'assumed')).toBeHidden()
+  await expect(page.locator('demo-host .demo-stage')).toHaveAttribute('data-over-range', 'false')
+  await expect(note(page, 'too-bright')).toBeHidden()
 })
 
 test('the paper test links forward to this step', async ({ page }) => {
