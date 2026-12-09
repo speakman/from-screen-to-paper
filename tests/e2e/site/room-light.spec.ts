@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { STORAGE_KEY } from '../../../src/lib/store'
 import { greyProblems } from '../fixture/colours'
-import { focusUnderBars, sliderHidden } from '../fixture/geometry'
+import { focusUnderBars, sliderHidden, splitWords } from '../fixture/geometry'
 import { otherLanguageTexts } from '../fixture/languages'
 import { pixelProblems } from '../fixture/pixels'
 
@@ -163,10 +163,11 @@ test('every control is at least 44 px each way and sits under the stage, the sli
 })
 
 test('the six stops share one row where they fit, and otherwise two rows of three', async ({ page }) => {
+  // The desktop panel is narrower than a phone's at 390 px.
   for (const [width, rows] of [
     [320, 2],
     [390, 1],
-    [1280, 1],
+    [1280, 2],
   ] as const) {
     await page.setViewportSize({ width, height: 900 })
     await open(page)
@@ -175,6 +176,16 @@ test('the six stops share one row where they fit, and otherwise two rows of thre
       .evaluateAll((all) => all.map((b) => Math.round(b.getBoundingClientRect().top)))
     expect(new Set(tops).size, `${width}`).toBe(rows)
     if (rows === 2) expect(tops.filter((top) => top === tops[0]).length, `${width}`).toBe(3)
+  }
+})
+
+test('no stop breaks inside its label, at 320, 390 and 1280 px in both languages', async ({ page }) => {
+  for (const width of [320, 390, 1280]) {
+    for (const lang of ['sv', 'en'] as const) {
+      await page.setViewportSize({ width, height: 900 })
+      await open(page, `?lang=${lang}`)
+      expect(await splitWords(page, '[data-demo-controls] .slider-stops'), `${width} ${lang}`).toEqual([])
+    }
   }
 })
 
