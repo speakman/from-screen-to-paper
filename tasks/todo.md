@@ -22,7 +22,7 @@
 - No visible text is written in a component or a demonstration. All of it comes from content files, in `sv` and `en`.
 - Word limits per language: task ≤ 25, body ≤ 60, notice ≤ 30, more ≤ 150.
 - Identifiers (steps, terms, facts, demonstrations, symptoms, photos) are English kebab-case. URLs are language-neutral.
-- Interface is achromatic: `--bg: #eeeeee`, `--surround: #777777`, `--text: #1a1a1a`, `--line: #c4c4c4`, `--control: #dcdcdc`. No pure white, no accent colour, no dark theme, no web fonts (system font stack, tabular figures in readouts).
+- Interface is achromatic, in the look of the spec §6.4: `--wall: #e8e8e8` (page), `--paper: #f0f0f0` (raised surfaces), `--hollow: #dedede` (sunk surfaces, quiet controls), `--line: #cdcdcd`, `--surround: #777777`, `--ink: #1a1a1a`, `--ink-2: #3d3d3d` (body text), `--ink-3: #5c5c5c` (secondary text), `--on-ink: #f0f0f0`, `--on-ink-2: #b4b4b4`. Nothing in the interface is lighter than `#f2f2f2`. No accent colour, no dark theme, no web fonts (system font stack, tabular figures in readouts), no animation or transition.
 - Nothing opens on hover. Touch targets ≥ 44 px, with one exception: a term inside running text stays inline, and its hit area is the full height of its line. Every drag has a tap and a key equivalent.
 - Rendering is sRGB for everyone (default canvas colour space). Only the "more" text of step 7.1 uses CSS `color(display-p3 …)`.
 - Photographs: CC0 or public domain only, each with a complete record; JPEG with the sRGB ICC profile embedded, served from `public/photos/`, never through `astro:assets`.
@@ -53,7 +53,7 @@ Conditions the spec implies but that are easy to leave untested. Each has its te
 |---|---|---|
 | 0 | Repository | — |
 | 1 | Foundation (Tasks 1–13) | All automated checks green |
-| 2 | First slice: "the print is too dark" (Tasks 14–21) | **Owner gate 1:** the owner reviews on his phone and computer; interfaces corrected once if needed, then frozen |
+| 2 | First slice: "the print is too dark" (Tasks 14–21, with the look of the site in Tasks 15a–15c) | **Owner gate 1:** the owner reviews on his phone and computer; interfaces corrected once if needed, then frozen |
 | 3 | Preparation, then the modules in parallel | Each module merged with green checks and a fact and language review |
 | 4 | Remaining pages | — |
 | 5 | Review and release | **Owner gate 2**, then the merge review, then release |
@@ -72,7 +72,7 @@ src/lib/        url.ts  store.ts  course.ts  rich.ts
 src/i18n/       lang.ts  T.astro  LangSwitch.astro
 src/colour/     transfer.ts  spaces.ts  adapt.ts  lab.ts  deltaE.ts  spectral.ts  cct.ts  display.ts
 src/print/      model.ts  tone.ts  reach.ts  gamut.ts  mapping.ts  table.ts  seeded.ts  papers/{glossy,lustre,matte}.json
-src/ui/         slider.ts  segmented.ts  readout.ts  reset.ts  canvas.ts  photo.ts  ui.css
+src/ui/         slider.ts  segmented.ts  readout.ts  reset.ts  button.ts  note.ts  canvas.ts  photo.ts  ui.css
 src/components/ Stage.astro  Term.astro  More.astro  ModuleMap.astro  StepNav.astro  ViaBanner.astro  Checklist.astro  EditorTable.astro
 src/layouts/    Base.astro  Step.astro
 src/demos/      types.ts  host.ts  <kind>/{meta.ts,demo.ts,demo.test.ts}
@@ -929,6 +929,146 @@ e2e: the centre pixel of the patch equals `round(v × 255)` in all three channel
 - [ ] **Step 4:** Run `npx vitest run src/demos/paper-test && npm run check:content && npm run test:e2e -- tests/e2e/site/paper-test.spec.ts`. Expected: PASS.
 - [ ] **Step 5:** Commit: `feat: add the paper test`.
 
+### Task 15a: The interface's tokens, base styles and shared controls
+
+First of three tasks that give the site the look of the spec §6.4. The visual reference is the mock-up in `.superpowers/design/c-galleri/` (`style.css`, `step.html`, `start.html`, `notes.md`, four screenshots); it is git-ignored and nothing of it is committed. Its stylesheet is a reference for values and shapes, not a file to paste: where it and this task or the spec disagree, the task and the spec win. This task changes tokens, base styles and the controls of `src/ui/`; the layout of the pages is the next task's.
+
+**Files:**
+- Create: `src/ui/note.ts`, `src/ui/note.test.ts`, `src/ui/style-rules.test.ts`, `tests/e2e/fixture/pixels.ts`
+- Modify: `src/ui/ui.css`, `src/ui/slider.ts`, `src/ui/readout.ts` and their tests; `src/demos/types.ts`, `src/demos/host.ts`, `src/demos/host.test.ts`; `src/demos/paper-test/meta.ts`, `demo.ts`, `demo.test.ts`; `src/content/steps/paper-test.yaml`; `tests/e2e/fixture/colours.ts`, `frame.spec.ts`, `host.spec.ts`; `tests/e2e/site/paper-test.spec.ts`; every `.astro` file that names an old token
+
+**Interfaces:**
+- Produces:
+
+```ts
+// readout.ts — `figure` is a short reading shown large beside the sentence. It is aria-hidden,
+// because the sentence in <output> already says it; without it no figure element is shown.
+export function createReadout(label: Text): { el: HTMLElement; set(text: string, figure?: string): void; refresh(): void }
+// note.ts — a quiet line under the stage: conditions, "assumed", "at least this bright".
+export function createNote(text: Text): { el: HTMLParagraphElement; refresh(): void }   // <p class="note">; hide it with el.hidden
+// types.ts — handed out and refreshed by the host like the other controls
+DemoEnv.note(text: Text): ReturnType<typeof createNote>
+```
+
+- The tokens, in `:root` of `src/ui/ui.css`, replacing `--bg`, `--text`, `--line`, `--control`: the ten greys of Global Constraints; `--shadow-soft: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.07)`; `--shadow-hang: 0 2px 4px rgb(0 0 0 / 0.08), 0 24px 48px -12px rgb(0 0 0 / 0.22)`; type `--t-xs 0.8125rem`, `--t-s 0.9375rem`, `--t-m 1.0625rem`, `--t-l 1.25rem`, `--t-xl clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem)`, `--t-2xl clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem)`, `--t-3xl clamp(2.75rem, 1.6rem + 4.6vw, 5rem)`; space `--s-1` … `--s-9` = 4, 8, 12, 16, 24, 32, 48, 64, 96 px; `--gutter: clamp(16px, 4vw, 48px)`; `--r-s 12px`, `--r-m 20px`, `--r-l 28px`, `--r-pill 999px`; `--tap 44px`, `--tap-l 56px`. No old token name remains anywhere in `src/`.
+- Base: body text `--ink-2` at `--t-m`, line height 1.55; headings `--ink`, weight 800, tight; long words break rather than overflow. Buttons are pills on `--hollow` without a border; one class gives the primary look (`--ink` with `--on-ink` text). Focus: a 2 px `--ink` outline, offset 2 px. Popovers and dialogs are raised cards (`--paper`, `--r-m`, `--shadow-soft`). The skip link, the term, the photo view's marker and failure text take the tokens. A term keeps its dotted underline and gains a small "+" disc after the word, drawn with CSS shapes and not with a character in `content` (generated text would join the button's accessible name); its hit area stays `inset: -0.3em -0.1em`, within the line.
+- Controls: the slider has a 12 px track whose unfilled part is `--surround` (the lighter greys of the mock-up do not stand out from the page, which the slider's pixel test requires and which a control needs) and whose part up to the thumb is `--ink`, a 36 px ring thumb, and round 56 px step buttons; `slider.ts` sets the custom property `--fill` (a percentage, `0%`–`100%`) on its range input at creation and on every change of value, which WebKit and Blink use for the fill, while Firefox uses `::-moz-range-progress`; the fill must follow a change of value in every engine, which the pixel test below checks after a key press. Stops and segmented options are pills; the chosen one is `--ink` with `--on-ink` text and bold. The readout is a block on `--hollow` with `--r-m` corners: its label (still `.readout-label`) small and upper case in `--ink-3`, the figure large and heavy in `--ink`, the sentence beside or under it. The action button is a full-width pill with a hairline. A note is `--t-s` in `--ink-3` with a small ⓘ mark drawn in CSS or inline SVG.
+- Paper test: the conditions line is made with `env.note`. A `result.times` match passes `env.t('result.figure', { times })` as the readout's figure; the three other results pass none. `result.figure` is a new message key (`sv` and `en` both `≈{times}×`), added to `meta.ts` and to the step file.
+- The colour guard `greyProblems` (`tests/e2e/fixture/colours.ts`) also reads every colour inside `box-shadow` and `background-image`, and the `fill` and `stroke` of SVG elements (`none` is no problem), and reports any colour it reads — text, background, border, outline, shadow, gradient, fill or stroke — that is not fully transparent and has a channel above 242. The rule is about the interface's own paint: a demonstration's picture and a photograph are not read by it.
+- `tests/e2e/fixture/pixels.ts` exports `pixelProblems(page, mask: Locator[]): Promise<string[]>`: from a screenshot of the viewport with the masked elements covered in `#777777` (Playwright's `maskColor`; its default is a bright pink), every pixel that is chromatic (channels differ by more than 2) or lighter than 242 in a channel, as at most twenty lines of position and colour.
+
+- [ ] **Step 1: Write the failing tests.** Unit: `set('a', '≈3×')` shows a figure element with that text and `aria-hidden="true"`; `set('a')` after it leaves no visible figure; setting the text it already shows still changes nothing in `<output>`. `--fill` is `50%` for a slider at the middle of its range and follows a click on a step button, an arrow key, and the value setter. `createNote(() => name)` shows the text, follows `refresh()`, and is a `<p class="note">`. The host hands out `env.note` and refreshes it on a language change. The paper test, committed at 0.66, calls the readout with `t('result.times', { times: 3 })` and the figure `t('result.figure', { times: 3 })`; at 0.2, at 1.0 and after the "brighter" button it passes no figure; its conditions line is a note. `src/ui/style-rules.test.ts` reads every `.css` and `.astro` file under `src/` and fails on `:hover`, on `@keyframes`, and on a `transition` or `animation` declaration whose value is not `none`. End to end: `body` has `background-color: rgb(232, 232, 232)` and `html` `accent-color: rgb(26, 26, 26)`; `greyProblems` is empty on the fixture steps at 390 and 1280 px with the map and every `details` open, with a term explanation open, and with the probe mounted; on the paper test after a match at 0.66 the figure reads `≈3×` and is not exposed to assistive technology, and after a match at 0.2 there is none; the slider's own pixel test passes in every engine at rest, focused and mid-track, also fails on any pixel lighter than 242, and checks after an arrow key that a pixel of the track left of the thumb is `--ink` and one right of it `--surround`; in the Chromium projects only, `pixelProblems` is empty on fixture step `one` and on the paper test, with `.surround` masked, at 390 and 1280 px.
+- [ ] **Step 2:** Run `npx vitest run src/ui src/demos` and `npm run test:e2e -- tests/e2e/fixture tests/e2e/site/paper-test.spec.ts`. Expected: the new tests FAIL.
+- [ ] **Step 3:** Implement. No visible text is written in a `.ts`, `.astro` or `.css` file; no transition or animation; nothing styled only on `:hover`.
+- [ ] **Step 4:** Run `npx tsc --noEmit && npm run check:content && npm run check && npx vitest run && CI=true npm run test:e2e`. Expected: all PASS. Look at the paper test and fixture step `one` at 390 and 1280 px in a browser and compare the controls with the mock-up's screenshots before reporting.
+- [ ] **Step 5:** Commit: `feat: give the interface its tokens and controls`.
+
+### Task 15b: The step page
+
+Second of the three tasks of the look (spec §6.4). The reference is `.superpowers/design/c-galleri/step.html` with `style.css` and the screenshots `step-390.png` and `step-1280.png` — except for the desktop layout, which the spec and this task decide differently: the title and the task run across the top.
+
+**Files:**
+- Modify: `src/layouts/Base.astro`, `src/layouts/Step.astro`, `src/components/Stage.astro`, `ModuleMap.astro`, `StepNav.astro`, `More.astro`, `Checklist.astro`, `Term.astro`, `src/i18n/LangSwitch.astro`, `src/pages/step/[id].astro`, `src/ui/ui.css`, `src/content/ui.yaml`, `tests/e2e/fixture/frame.spec.ts`, `host.spec.ts`, `terms.spec.ts`, `language.spec.ts`, `tests/e2e/site/paper-test.spec.ts`, `before-you-start.spec.ts`
+- Create: `tests/e2e/fixture/layout.spec.ts`
+
+**Interfaces:**
+- Consumes: the tokens and controls of Task 15a; `greyProblems`, `pixelProblems`.
+- Produces: `Stage.astro` renders `<div class="work"><div class="surround">…slot…</div><p class="simulation-label">…</p></div>`; the host keeps setting `data-simulated` on `.surround`, and the label is shown by `.surround[data-simulated] + .simulation-label`. New `ui.yaml` keys: `lang.short` (`SV` / `EN`), `part.label` (`Del {letter}` / `Part {letter}`), `part.a` (`Grunderna` / `The basics`), `part.b` (`Skärm mot papper` / `Screen versus paper`), `part.c` (`Till labbet` / `To the lab`); `more.label` becomes `Mer om detta` / `More about this`.
+- These names and relations stay, because tests, the host and `Term.astro` use them: `.surround`, `[data-stage]`, `[data-demo-controls]`, `.simulation-label`, `.task`, `.text`, `.notice`, `.step-nav a[rel]`, `#module-map`, `[data-step-ref]`, `.checklist details`, `article[data-step]`, `data-interacted`, `data-visited`; `.lang-switch` with `role="group"` and `button[data-set-lang]`, once per page; the body's two language elements as direct children of `.text`; the children of `[data-demo-controls]` in one column with one gap. `Step.astro` places the stage by `.step > .surround`; with the new wrapper that rule names `.work`.
+- An `aria-label` is text too: it comes from `ui.yaml` through `data-label-sv` and `data-label-en`, as the map's does. No `aria-disabled` on an element that is not a control.
+
+- **Top bar**, sticky: a round map button (hidden from 64em); the place (`B4 Ljusstyrka och kontrast · 1/5`); the language switch as a pair of pills, showing each language's full name from 600 px and `lang.short` below it. The full name is always the button's accessible name: an `aria-label` with it, and the visible texts hidden from assistive technology — not an `abbr` with a `title`, whose text would become the name. Each button is at least 44 px wide. Under the place, inside the bar, one short mark per step of the module: the current one long and `--ink` with `aria-current="step"`, a visited one `--ink`, one not visited hollow; each keeps `data-step-ref`. The list stays hidden from assistive technology, as now.
+- **Head of the step:** the title, then the task in `--t-l` on a phone and `--t-xl` from 64em, weight 600, `--ink`. The triangle before the task goes.
+- **Stage:** the surround with `--r-m` corners and `--shadow-hang`, still exactly `#777777` with at least 12 px of padding. The simulation label is outside the surround: a tab on `--paper` under the stage's lower left edge, `--t-s`, weight 600, `--ink`, with a small dashed-square mark.
+- **Panel:** the controls area is one raised card (`--paper`, `--r-l`, `--shadow-soft`) under the stage; its children keep one gap between them.
+- **Text:** the notice is a block with a 3 px `--ink` bar at its left and an eye mark, its label bold; the body is at most 62ch wide; "more" and each checklist group are rows on `--paper` with a chevron disc at the right, which turns when open; the stub note, the note for readers without JavaScript and the failure texts are quiet lines in `--ink-3` with the ⓘ mark.
+- **Work-in-progress note:** `Base.astro` keeps rendering it by default, so that any page without a place of its own has it, and gains a way for a page to place the note itself (a prop or a named slot). `Step.astro` uses that: on a step the note is a quiet line at the foot of the article. The start page keeps the default until Task 15c. One note on every page that is not a released build, none on a released one.
+- **Bottom bar**, sticky: Previous a quiet pill, Next a primary pill naming the next step; a long title wraps inside its pill and never pushes the page wider.
+- **Map:** a sheet below 64em and a sidebar from it, as now. Its first entry is the site's name, linking to the start page. The step of module `start` follows without a heading; then each part under the heading `Del A · Grunderna` (from `part.label` and `part.a` … `part.c`); every module with its steps, as now; a module without a step is plain text in `--ink-3`. The current step is a primary pill and keeps `aria-current="page"`; a visited step and one not visited differ by shape, as now. On the sheet, the close button is a round 44 px button at the top right.
+- **Term explanation:** a raised card; fixed to the bottom of the window below 640 px, as now.
+- **Layout from 64em:** the map at the left, 300 px wide and sticky; in the article, marks, title and task across its whole width; under them two columns, 3fr and 2fr with a 32 px gap: stage and panel at the left, text at the right. A step without a stage is one column of at most 62ch.
+
+- [ ] **Step 1: Write the failing tests** in `tests/e2e/fixture/layout.spec.ts`, on fixture step `one` (and, where a test says so, on the real paper test in `tests/e2e/site/paper-test.spec.ts`):
+  - at 390 px the top edges of title, task, `.surround`, `[data-demo-controls]`, `.notice` (after the slider was used) and the body come in that order;
+  - at 1280 px the task's bottom edge is above the surround's top edge, the left edge of `.text` is to the right of the surround's right edge, and the panel's top edge is below the surround's bottom edge;
+  - after scrolling to the end of the page the top bar's top edge is at 0 and the bottom bar's bottom edge is at the window's height;
+  - the bar holds one mark per step of the module and exactly one has `aria-current="step"`; after visiting step `three` its mark has `data-visited`;
+  - the first link of the map leads to the start page and answers 200; the map shows `part.label` filled in with `part.a` in Swedish and in English (the fixture site has part A only);
+  - `.surround` has `background-color: rgb(119, 119, 119)`, holds no control and, while the demonstration runs, no visible text (the failure texts, which stand in for the picture on their own light background, stay where they are), and has at least 12 px of padding on every side; with the simulated view on, the label is visible and its box lies wholly below the surround's bottom edge;
+  - with the label showing, at 320 px, `document.documentElement.scrollWidth <= window.innerWidth`; the same holds for steps `intro`, `one`, `two` and `three` at 320, 390, 1280 and 1600 px and at 390 px with the root font size doubled, in Swedish and in English, and for the real preliminary step with every group open; in each case no element is wider inside than outside either (`scrollWidth <= clientWidth + 1` for every element);
+  - every visible `a`, `button`, `summary` and `input` on steps `intro` and `one` is at least 44 px high and at least 44 px wide, except `button.term`; with the map open, every link in it too; with a term explanation open, its controls too; at 320 px the two language buttons too;
+  - the language buttons are found by the names `Svenska` and `English` at 320 px and at 1280 px, and at 320 px they show `SV` and `EN`;
+  - the work-in-progress note is on the page exactly once and visible, on a ready step, on a stub and on the start page (the start page keeps it where `Base.astro` puts it until Task 15c);
+  - after scrolling to the end of a step, both language buttons are inside the window;
+  - `untaggedTexts(page)` is empty on steps `intro`, `one` and `two`, in Swedish and after a switch to English: a new helper in `tests/e2e/fixture/languages.ts` that returns every visible text node holding two or more letters in a row that has no ancestor with `data-l` and is not inside `[data-set-lang]`, `demo-host` or `[data-demo-controls]` — text written into a template instead of coming from content;
+  - on the real paper test the map carries the three part headings with their names, in Swedish and in English;
+  - `greyProblems` is empty with the map sheet open and with a term explanation open, at 390 and 1280 px, and `pixelProblems` (Chromium projects) is empty in both states with `.surround` masked.
+  Adjust existing tests only where the markup changes: the simulation label is found as `.work .simulation-label`.
+- [ ] **Step 2:** Run `npm run test:e2e -- tests/e2e/fixture/layout.spec.ts`. Expected: FAIL.
+- [ ] **Step 3:** Implement. All new text comes from `ui.yaml` in both languages; no transition or animation; nothing styled only on `:hover`.
+- [ ] **Step 4:** Run `npx tsc --noEmit && npm run check:content && npm run check && npx vitest run && CI=true npm run test:e2e`. Expected: all PASS. Then look at the built pages in a browser at 320, 390 and 1280 px, in Swedish and in English — the paper test before and after a match, the preliminary step with a group open, fixture step `two` (a stub), the map sheet open, a term explanation open — and compare with `step-390.png` and `step-1280.png`. Put right what looks wrong before reporting, and name in the report what you compared.
+- [ ] **Step 5:** Commit: `feat: restyle the step page`.
+
+### Task 15c: The start page
+
+Third of the three tasks of the look (spec §6.4 and §6.1). The reference is `.superpowers/design/c-galleri/start.html` with `style.css` and the screenshots `start-390.png` and `start-1280.png`, with four differences decided here: the contents is a plain list on a phone; no picture stands in for a simulated print; there is no link inside running text; and no step is counted that the content does not hold. The mock-up's wording and its names for the parts are not used; the copy is the table below.
+
+**Files:**
+- Modify: `src/pages/index.astro`, `src/layouts/Base.astro`, `src/content/ui.yaml`, `tests/e2e/site/start-links.spec.ts`, `tests/e2e/fixture/start-links.spec.ts`, `tests/e2e/fixture/frame.spec.ts`
+- Create: `tests/e2e/site/start.spec.ts`, `tests/e2e/fixture/start.spec.ts`
+
+**Interfaces:**
+- Consumes: the tokens, controls and keys of Tasks 15a and 15b (`part.label`, `part.a` … `part.c`); `orderedSteps`, `moduleNumber` (`src/lib/course.ts`); `href`, `asset`; the photo record `forest-path`.
+- Produces: the start page of the spec §6.1, and these keys in `ui.yaml`:
+
+| Key | sv | en |
+|---|---|---|
+| `start.kicker` | En kurs om färg på skärm och i fotoutskrifter | A course about colour on screens and in photo prints |
+| `start.promise` | En utskrift kan aldrig se ut exakt som en lysande skärm. Men du kan lära dig att förutse hur den blir. | A print can never look exactly like a glowing screen. But you can learn to foresee how it will turn out. |
+| `start.audience` | För dig som fotograferar och skickar filer till ett fotolabb, och har fått tillbaka bilder som blev mörkare än på skärmen. | For people who photograph and send files to a photo lab, and whose prints have come back darker than they looked on screen. |
+| `start.photo.caption` | Så ser bilden ut på din skärm, i skärmens eget ljus. | This is how the picture looks on your screen, lit by the screen itself. |
+| `start.photo.credit` | Foto: {creator}, {licence} | Photo: {creator}, {licence} |
+| `start.learn.text` | Elva moduler i tre delar, från hur ögat ser ljus till hur du beställer en utskrift. | Eleven modules in three parts, from how the eye sees light to how you order a print. |
+| `start.learn.go` | Börja | Start |
+| `start.problem.text` | Utgå från det du ser i utskriften, till exempel att den blev för mörk, och hitta orsaken. | Start from what you see in the print, for example that it came out too dark, and find the cause. |
+| `start.problem.coming` | Felsökningen byggs nu. | Troubleshooting is being built. |
+| `state.coming` | Kommer | Coming |
+| `state.written` | {n} av {m} steg skrivna | {n} of {m} steps written |
+| `start.how.title` | Så fungerar det | How it works |
+| `start.how.steps.title` | Korta steg | Short steps |
+| `start.how.steps.text` | En uppgift per steg, några meningar och ett ord eller två att trycka på. | One task per step, a few sentences, and a word or two to tap. |
+| `start.how.screen.title` | Prova på din skärm | Try it on your screen |
+| `start.how.screen.text` | De flesta steg har något att prova själv, direkt på din egen skärm. | Most steps have something to try yourself, on your own screen. |
+| `start.how.paper.title` | Ett vitt papper | A sheet of white paper |
+| `start.how.paper.text` | Ha ett vanligt vitt papper nära till hands. Det behövs när du jämför skärmen med papper. | Keep a plain sheet of white paper at hand. You need it when you compare the screen with paper. |
+| `start.how.private.title` | Inget lämnar webbläsaren | Nothing leaves the browser |
+| `start.how.private.text` | Inget samlas in. Det du gör sparas bara i din egen webbläsare. | Nothing is collected. What you do is stored only in your own browser. |
+| `start.simulation.title` | Varje utskrift du ser här är en simulering | Every print you see here is a simulation |
+| `start.simulation.text` | När kursen visar hur en bild blir på papper bär vyn den här etiketten. Den visar skillnaden mellan skärm och papper, inte exakt hur din utskrift blir. | When the course shows how a picture turns out on paper, the view carries this label. It shows the difference between screen and paper, not exactly how your print will look. |
+| `start.course.title` | Elva moduler i tre delar | Eleven modules in three parts |
+| `part.modules` | Moduler {from}–{to} | Modules {from}–{to} |
+| `start.footer` | Inget samlas in och inget lämnar din webbläsare. | Nothing is collected and nothing leaves your browser. |
+
+  The door kickers are the existing `nav.course` and `nav.troubleshooting`; the door titles the existing `start.learn` and `start.problem`; "continue" the existing `start.continue`; the label sample the existing `simulation.label`.
+
+- **Order on a phone:**
+  1. Site bar: the site's name and the language switch. It is sticky at the top, as the step's bar is: the language switch is always in view.
+  2. Hero: the photograph `forest-path` as a `figure` — a plain `<img>` whose address comes from `asset()`, with `width` and `height` from its record and its alt text in both languages — with `start.photo.credit` (the record's `creator` and `licence`) and `start.photo.caption` under it. The figure is rendered only when the record exists; the fixture site has none. Then `start.kicker`, the title (`site.name`, in `--t-3xl`), `start.promise`, `start.audience`, the work-in-progress note as a quiet line with the ⓘ mark, and "continue".
+  3. "Continue": a pill with `start.continue` above the number and title of the stored step and a round arrow; hidden until the page's script finds a stored step that this build still has; its text follows the language switch.
+  4. Two doors. The course: a card in `--ink` with `nav.course`, `start.learn`, `start.learn.text` and a pill reading `start.learn.go`; the whole card is one link to the first step. Troubleshooting: a card with a dashed `--line` outline, `nav.troubleshooting`, `start.problem`, `start.problem.text`, and a chip `state.coming` with `start.problem.coming`; it is not a link and not focusable until `src/pages/troubleshooting/index.astro` exists, and then it is a link like the first, without the chip.
+  5. `start.how.title` with its four items, each a small grey inline mark, a title and a text.
+  6. The simulation statement: `start.simulation.title`, `start.simulation.text`, and the label of `simulation.label` drawn as it is under a stage. No photograph and no stage here.
+  7. The contents under `start.course.title`: first the step of module `start` as a row linking to it; then the three parts, each headed by its letter, its name (`part.a` … `part.c`) and `part.modules`; under a part its modules as rows: the number, the title, the goal, and its state — every ready step as a link (`4.1 Papperstestet`, at least 44 px high), then `state.written` if the module also has stub steps; or the chip `state.coming` when it has no ready step.
+  8. `start.footer`.
+- **From 900 px:** the hero in two columns (the photograph about 60 % wide, with `--shadow-hang`); the doors side by side; the four items in a row; in the contents, each part's letter and name at the left, sticky, and its modules as cards in two columns.
+- No sideways scrolling at any width, and no `overflow-x` or scroll snapping. One language switch on the page, in the bar. The troubleshooting door, while it is not a link, is a plain element: no `aria-disabled`, no `tabindex`. An `aria-label` comes from `ui.yaml`, as visible text does.
+
+- [ ] **Step 1: Write the failing tests.** `tests/e2e/site/start.spec.ts`: the kicker, the promise and the audience are visible; the course door is a link that leads to the first step; the troubleshooting door holds `state.coming` and contains no link and no focusable element; the contents has the row of the preliminary step, three part headings with the three names, and eleven numbered modules in order; module 4 links to the paper test and every module without a ready step shows `state.coming`; the hero image has loaded (`naturalWidth > 0`) from under the base path, has `width` and `height`, and its alt text changes with the language; there is no "continue" before a visit, and after a visit to the paper test it reads `4.1 Papperstestet`, leads there, and reads `4.1 The paper test` after a switch to English; no request leaves the site's origin. `tests/e2e/fixture/start.spec.ts`: the page renders without a hero photograph; module `alpha` shows `2 av 3 steg skrivna` and links to its two ready steps; a stored step that this build does not have gives no "continue". In both: `greyProblems` is empty at 320, 390 and 1280 px, and `pixelProblems` (Chromium projects) with the photograph masked; `scrollWidth <= innerWidth` at 320, 390, 1280 and 1600 px and at 390 px with the root font size doubled; no element on the page is wider inside than outside (`scrollWidth <= clientWidth` for every element) and, at 320 and 390 px, each module row of a part starts below the one before it; every visible link and button is at least 44 px high and at least 44 px wide; after scrolling to the footer both language buttons are inside the window; after a switch to English no element with `data-l="sv"` is visible, the kicker, the promise and `start.how.title` read as in `ui.yaml`'s `en`, and after a switch back they read as its `sv`; `untaggedTexts(page)` (Task 15b) is empty in both languages; with JavaScript off the Swedish text is readable, the course door leads to the first step and there is no "continue"; the work-in-progress note is on the page exactly once and visible. The existing test that every internal link of the start page answers 200 stays.
+- [ ] **Step 2:** Run `npm run test:e2e -- tests/e2e/site/start.spec.ts tests/e2e/fixture/start.spec.ts`. Expected: FAIL.
+- [ ] **Step 3:** Implement. Every text comes from `ui.yaml` or from the content collections; no transition or animation; nothing styled only on `:hover`.
+- [ ] **Step 4:** Run `npx tsc --noEmit && npm run check:content && npm run check && npx vitest run && CI=true npm run test:e2e`. Expected: all PASS. Then look at the built start page at 320, 390, 900 and 1280 px, in Swedish and in English, with and without a stored step, and compare with `start-390.png` and `start-1280.png`. Put right what looks wrong before reporting, and name in the report what you compared.
+- [ ] **Step 5:** Commit: `feat: build the start page`.
+
 ### Task 16: Room light (step 4.2)
 
 **Files:**
@@ -940,7 +1080,7 @@ e2e: the centre pixel of the patch equals `round(v × 255)` in all three channel
   - meta: `kind: 'room-light'`, params `{ photo: string; paper: PaperId }`, `truthBasis: 'relative'`, messageKeys `['slider', 'stop.quarter', 'stop.half', 'stop.now', 'stop.double', 'stop.four', 'stop.eight', 'frame.screen', 'frame.print', 'assumed', 'lower-bound', 'too-bright']`.
   - Pure helper: `viewLevel(stored: PaperTest | undefined, stops: number): { level: number; assumed: boolean; lowerBound: boolean }` = `levelFromPaperTest(stored)` with its level multiplied by `2^stops`.
 
-- Behaviour: two frames side by side (stacked on a phone), "Skärm" showing the photograph unchanged and "Utskrift" showing it through `printTable(paper, 'relative')`, adaptation `lamp`, at `viewLevel`. One slider in stops from −2 to +3, step 0.25, with the six labelled stops. The simulation label is on. Where the print would exceed the screen, those pixels are hatched and `too-bright` is shown. Without a stored paper test, `assumed` is shown with a link to step 4.1; with a `brighterThanScreen` result, `lower-bound` is shown.
+- Behaviour: two frames side by side (stacked on a phone), "Skärm" showing the photograph unchanged and "Utskrift" showing it through `printTable(paper, 'relative')`, adaptation `lamp`, at `viewLevel`. One slider in stops from −2 to +3, step 0.25, with the six labelled stops. The simulation label is on. Where the print would exceed the screen, those pixels are hatched and `too-bright` is shown. Without a stored paper test, `assumed` is shown with a link to step 4.1; with a `brighterThanScreen` result, `lower-bound` is shown. These three lines are notes made with `env.note` (Task 15a).
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -1028,6 +1168,7 @@ e2e: in the screen view the canvas equals the photograph's pixels; in the print 
 - Produces: each step page embeds, for every symptom whose path contains it, `{ id, title, path: { id, title }[] }` as JSON. With `?via=<id>` matching one of them, the banner replaces the place indicator ("Felsökning: <title> · n av m · Tillbaka till listan"), Previous and Next follow the path and keep `?via` (appended to `href()`'s result), and a link offers to continue the course from here.
 
 - In this phase the `too-dark` symptom's causes list only steps that exist (4.1, 4.2, 4.3, 10.1). Phase 4 completes the path.
+- Adding `src/pages/troubleshooting/index.astro` turns the start page's second door into a link (Task 15c); `tests/e2e/site/start.spec.ts` is updated to expect a link that answers 200 and no "coming" chip.
 
 - [ ] **Step 1:** Write the tests. Fixture site, symptom `sample`: the symptom page shows the fix above the causes; "Visa stegen" opens step `one` with `?via=sample` and the banner reading 1 of 2; Next goes to `two` keeping `?via`; on `two` Next returns to the symptom page; `?via=nope` on a step shows the ordinary place indicator and ordinary neighbours; `?via=sample&lang=en` keeps both parameters after a language switch. Real site: the `too-dark` page's path is 4.1 → 4.2 → 4.3 → 10.1.
 - [ ] **Step 2:** Run them. Expected: FAIL.
@@ -1039,12 +1180,13 @@ e2e: in the screen view the canvas equals the photograph's pixels; in the print 
 
 **Files:**
 - Create: `src/pages/glossary.astro`, `src/pages/about.astro`, `tests/e2e/site/pages.spec.ts`
-- Modify: `src/pages/index.astro`, `src/content/ui.yaml`
+- Modify: `src/content/ui.yaml`
 
+- The start page was built in Task 15c; this task adds links from it to the glossary and the about page, in its footer.
 - Glossary: all ready terms, sorted by the current language's collation (re-sorted on language change), each with `id` as anchor, the English menu label where present, and a link to the introducing step.
 - About: what the tool is; the simulation statement, including that the papers are a model of typical papers and not named products; that nothing is collected and nothing leaves the browser; image credits generated from the photo records; how to ask for an image to be removed (a link to the repository's issues).
 
-- [ ] **Step 1:** Write the e2e test: the start page has both entrances; the glossary lists every ready term file, and its order differs correctly between `sv` and `en` for a pair chosen in the test; `glossary/#paper-white` scrolls to that term; the about page lists the photograph with creator and licence; no request leaves the site's origin while visiting all pages (`page.on('request')`).
+- [ ] **Step 1:** Write the e2e test: the start page's footer links to the glossary and the about page; the glossary lists every ready term file, and its order differs correctly between `sv` and `en` for a pair chosen in the test; `glossary/#paper-white` scrolls to that term; the about page lists the photograph with creator and licence; no request leaves the site's origin while visiting all pages (`page.on('request')`).
 - [ ] **Step 2:** Run it. Expected: FAIL.
 - [ ] **Step 3:** Implement.
 - [ ] **Step 4:** Run `npm run check:content && npm run test:e2e -- tests/e2e/site/pages.spec.ts`. Expected: PASS.

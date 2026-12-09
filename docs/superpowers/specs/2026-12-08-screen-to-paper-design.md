@@ -181,7 +181,7 @@ difference, not the exact result".
 
 | URL (under the site base) | Page |
 |---|---|
-| `/` | Start: two entrances ("Förstå från grunden", "Jag har ett problem med en utskrift") and "Fortsätt där du var" when there is stored progress. |
+| `/` | Start: what the course is and whom it is for; two entrances ("Förstå från grunden", "Jag har ett problem med en utskrift"); "Fortsätt där du var" when there is stored progress; how the course works; the simulation statement; the course's eleven modules in three parts, each module open or marked as coming. |
 | `/step/<id>/` | One step. 51 in total. |
 | `/troubleshooting/` | List of symptoms in the learner's words. |
 | `/troubleshooting/<id>/` | One symptom: the fix first, then ranked causes, each leading into steps. |
@@ -254,6 +254,51 @@ the left of the text, and term explanations opening next to the term.
 - Clipping and gamut overlays inside a stage use the conventions of common
   photo editors, labelled, so learners recognise them later.
 - System font stack; tabular figures for readouts. No web fonts.
+
+### 6.4 The look: "Galleriet" **[owner, 2026-12-09]**
+
+The rules of §6.3 say what the interface must not do; they do not make it look
+designed. The owner chose this look from three mock-ups, with two changes of
+his own (marked below).
+
+The idea: a photograph — and on a step, the stage — is the work on a gallery
+wall, and everything else is the label beside it. Warmth comes from
+proportion, air, heavy headings and round, thumb-sized shapes, never from
+colour.
+
+- **Greys.** Every colour of the interface has red, green and blue equal:
+  page `#e8e8e8`; raised surfaces (cards, panels) `#f0f0f0`; sunk surfaces
+  and quiet controls `#dedede`; hairlines `#cdcdcd`; the stage's surround
+  `#777777`; text and filled controls `#1a1a1a`; body text `#3d3d3d`;
+  secondary text `#5c5c5c`; text on a dark surface `#f0f0f0` and `#b4b4b4`.
+  Nothing in the interface is lighter than `#f2f2f2`. Shadows are black at a
+  low opacity.
+- **Type.** One system sans. Headings heavy and tight; body text 17 px; the
+  task of a step 20 px on a phone and 24–30 px on a desktop, in the darkest
+  grey: after the stage it is the most prominent thing on the page.
+- **Shapes.** Corners of 12, 20 and 28 px; controls are pills and discs, at
+  least 44 px, the main ones 56 px. State is shown by fill, weight, shape and
+  words. Nothing moves, and nothing depends on hover.
+- **The stage.** The surround has rounded corners and a soft shadow, as a
+  work hung on the wall, with at least 12 px of surround around the view and
+  no text or control on it. The simulation label is a tab under the stage's
+  lower left edge, on the page background.
+- **A step.** On a phone, in the order of §6.2, with the controls and the
+  result gathered in one raised panel under the stage, and a result that is a
+  number shown as a large figure beside its sentence. On a desktop the course
+  map is a sidebar, the title and the task run across the top **[owner]**,
+  and under them the stage with its panel stands to the left of the text.
+- **The start page.** A photograph with its credit, the promise and the
+  audience; "Fortsätt där du var"; the two entrances as doors — the course
+  dark and solid, troubleshooting outlined and marked as coming until it
+  exists; how the course works in four short points; the simulation statement
+  with the label itself as a sample; the contents. On a phone the contents is
+  a plain list, never a row to swipe sideways **[owner]**; on a desktop the
+  modules are cards beside their part.
+- **The three parts** are named: A "Grunderna" / "The basics", B "Skärm mot
+  papper" / "Screen versus paper", C "Till labbet" / "To the lab" **[owner]**.
+- A print view shown anywhere, the start page included, comes from the print
+  model and carries the simulation label; no picture is dressed up as one.
 
 ## 7. Curriculum
 
@@ -809,7 +854,8 @@ None blocks planning; each is a single value or file.
    owner's answer "public, under my user" is read as yes: published from the
    start, marked "under arbete" on every page and hidden from search engines
    until release, so that he has a real address to test on his phone at the
-   first gate. To be confirmed with him when the repository is created.
+   first gate. Confirmed by the owner on 2026-12-08, when the repository was
+   created.
 5. **The photographs.** The final selection is shown to the owner before
    release; the one used in the first slice is shown with that slice.
 6. **The owner's time during the build.** The design needs him twice (§11.2):

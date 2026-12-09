@@ -25,8 +25,8 @@ built with Astro and published with GitHub Pages from `speakman/from-screen-to-p
 | `npm run build` | Content check, then the production build into `dist/` |
 | `npm run photos:prepare` | Prepares a photograph for `public/photos/` (offline tool) |
 
-Commands appear as the plan's tasks add them; a command missing from
-`package.json` has not been built yet.
+Before a push, run the end-to-end suite as the workflow does, with
+`CI=true npm run test:e2e`: the workflow runs on Linux with one worker.
 
 ## Where things surface
 
