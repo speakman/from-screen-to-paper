@@ -88,9 +88,12 @@ const roomLight: Demo<RoomLightParams> = {
     const url = env.asset(`/photos/${params.photo}.jpg`)
     const failedText = () => env.t('photo.failed')
 
-    // Shown by the print's view whenever a draw goes beyond the screen.
+    // Shown by the print's view whenever a draw goes beyond the screen, and
+    // said to screen readers when a settled draw first goes beyond it.
     const tooBright = env.note(() => env.t('too-bright'))
     tooBright.el.hidden = true
+    let settled = true
+    let overWhenSettled = false
     const screen = env.keep(createPhotoView({ url, alt: () => env.t('frame.screen.alt'), failedText }))
     const print = env.keep(
       createPhotoView({
@@ -101,6 +104,9 @@ const roomLight: Demo<RoomLightParams> = {
         onDraw({ overRange }) {
           stage.dataset.overRange = String(overRange)
           tooBright.el.hidden = !overRange
+          if (!settled) return
+          if (overRange && !overWhenSettled) env.announce(env.t('too-bright'))
+          overWhenSettled = overRange
         },
       }),
     )
@@ -113,8 +119,9 @@ const roomLight: Demo<RoomLightParams> = {
     const printLabel = document.createElement('p')
     caption.append(screenLabel, printLabel)
 
-    const show = (stops: number, settled: boolean): void => {
-      print.setMap(printMap(params.paper, viewLevel(stored, stops, params.paper).level), settled)
+    const show = (stops: number, isSettled: boolean): void => {
+      settled = isSettled
+      print.setMap(printMap(params.paper, viewLevel(stored, stops, params.paper).level), isSettled)
     }
     const slider = env.slider({
       min: -2,
