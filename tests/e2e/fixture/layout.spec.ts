@@ -8,7 +8,7 @@ import { parse } from 'yaml'
 import { greyProblems } from './colours'
 import { untaggedTexts } from './languages'
 import { focusUnderBars, positionKeepsToTitle, sliderHidden } from './geometry'
-import { overflowProblems } from './overflow'
+import { overflowProblems, widerGlyphs } from './overflow'
 import { pixelProblems } from './pixels'
 
 type Bilingual = { sv: string; en: string }
@@ -242,6 +242,23 @@ for (const { width, fontSize } of sizes) {
       for (const id of steps) {
         await page.goto(step(id, lang))
         if (fontSize) await page.addStyleTag({ content: `html { font-size: ${fontSize} }` })
+        if (id === 'one' || id === 'room-light') await expect(range(page)).toHaveCount(1)
+        if (id === 'room-light') await expect(label(page)).toBeVisible()
+        expect(await overflowProblems(page), `${id} in ${lang}`).toEqual([])
+      }
+    }
+  })
+}
+
+for (const { width, fontSize } of sizes.filter((size) => size.fontSize)) {
+  test(`no step is wider than the window, nor any element than its box, at ${width} px with the root font size doubled and every glyph widened`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    for (const lang of ['sv', 'en'] as const) {
+      for (const id of steps) {
+        await page.goto(step(id, lang))
+        await page.addStyleTag({ content: `html { font-size: ${fontSize} } ${widerGlyphs}` })
         if (id === 'one' || id === 'room-light') await expect(range(page)).toHaveCount(1)
         if (id === 'room-light') await expect(label(page)).toBeVisible()
         expect(await overflowProblems(page), `${id} in ${lang}`).toEqual([])
