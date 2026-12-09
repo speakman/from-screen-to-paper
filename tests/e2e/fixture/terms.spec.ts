@@ -168,6 +168,29 @@ test.describe('on a step with one term', () => {
     expect(box.y + box.height).toBeLessThanOrEqual(await freeBottom(page))
   })
 
+  test('fitting neither below nor above between the bars, stands on the side with more room, inside the bars', async ({ page }, info) => {
+    test.skip(info.project.name.startsWith('phone'), 'a sheet at the bottom of a phone')
+    await page.setViewportSize({ width: 1000, height: 600 })
+    // A 300 px explanation, and the term 300 px down the window: fewer than 300 px between the term and
+    // either bar.
+    await page.addStyleTag({ content: '[data-term-explanation] { height: 300px } article .text { padding-top: 1200px }' })
+    await visibleTerm(page).evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().top + scrollY - 300))
+    const anchor = (await visibleTerm(page).boundingBox())!
+    const bar = (await page.locator('.top-bar').boundingBox())!
+    const ceiling = bar.y + bar.height
+    const floor = await freeBottom(page)
+    const roomAbove = anchor.y - 8 - ceiling
+    const roomBelow = floor - (anchor.y + anchor.height) - 8
+    expect(Math.max(roomAbove, roomBelow)).toBeLessThan(300)
+    await visibleTerm(page).click()
+    await expect(explanation(page)).toBeVisible()
+    const box = (await explanation(page).boundingBox())!
+    expect(box.y).toBeGreaterThanOrEqual(ceiling)
+    expect(box.y + box.height).toBeLessThanOrEqual(floor)
+    if (roomAbove > roomBelow) expect(box.y + box.height).toBeLessThanOrEqual(anchor.y)
+    else expect(box.y).toBeGreaterThanOrEqual(anchor.y + anchor.height)
+  })
+
   test('a tap outside closes it', async ({ page, isMobile }) => {
     await visibleTerm(page).click()
     await expect(explanation(page)).toBeVisible()

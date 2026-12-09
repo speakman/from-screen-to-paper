@@ -138,6 +138,7 @@ const terms = await Promise.all(
       left: var(--term-left, 0);
       width: max-content;
       max-width: min(24rem, calc(100vw - 2rem));
+      max-height: var(--term-max-height, none);
     }
   }
 </style>
@@ -203,18 +204,24 @@ const terms = await Promise.all(
     if (!wide.matches) {
       panel.style.removeProperty('--term-top')
       panel.style.removeProperty('--term-left')
+      panel.style.removeProperty('--term-max-height')
       return
     }
     const anchor = visibleTerm(current.id, current.opener)
     if (!anchor) return
     const term = anchor.getBoundingClientRect()
+    panel.style.removeProperty('--term-max-height')
     const box = panel.getBoundingClientRect()
     const viewWidth = document.documentElement.clientWidth
     const { ceiling, floor } = freeSpace()
-    // Below the term, or above it when it fits there and not below, between the sticky bars.
-    const fitsBelow = term.bottom + gap + box.height <= floor
-    const fitsAbove = term.top - gap - box.height >= ceiling
-    const top = !fitsBelow && fitsAbove ? term.top - gap - box.height : term.bottom + gap
+    // Below the term, or above it when it fits there and not below, between the sticky bars. Where it
+    // fits on neither side, on the side with more room, as high as that room, scrolling inside.
+    const roomBelow = floor - term.bottom - gap
+    const roomAbove = term.top - gap - ceiling
+    const below = box.height <= roomBelow || (box.height > roomAbove && roomBelow >= roomAbove)
+    const height = Math.min(box.height, below ? roomBelow : roomAbove)
+    if (height < box.height) panel.style.setProperty('--term-max-height', `${height}px`)
+    const top = below ? term.bottom + gap : term.top - gap - height
     const left = Math.max(gap, Math.min(term.left, viewWidth - box.width - gap))
     panel.style.setProperty('--term-top', `${top + scrollY}px`)
     panel.style.setProperty('--term-left', `${left + scrollX}px`)
