@@ -50,7 +50,7 @@ test.describe('the preliminary step in Swedish', () => {
   })
 
   for (const width of [390, 1280]) {
-    test(`uses only greys and never pure white at ${width} px with every group open`, async ({ page }) => {
+    test(`uses only greys, none lighter than #f2f2f2, at ${width} px with every group open`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
       await page.goto(stepPath)
       await groups(page).evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)))

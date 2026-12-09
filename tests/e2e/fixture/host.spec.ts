@@ -149,7 +149,7 @@ test('using a control reveals the notice', async ({ page }) => {
 })
 
 for (const width of [390, 1280]) {
-  test(`with the probe mounted, step one uses only greys and never pure white at ${width} px`, async ({ page }) => {
+  test(`with the probe mounted, step one uses only greys, none lighter than #f2f2f2, at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await openProbe(page)
     await controls(page).getByRole('radio', { name: messages['view.simulated']!.sv }).click()

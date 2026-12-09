@@ -247,7 +247,7 @@ test.describe('the layout', () => {
   }
 
   for (const width of [390, 1280]) {
-    test(`uses only greys and never pure white at ${width} px, with the map and every details open`, async ({ page }) => {
+    test(`uses only greys, none lighter than #f2f2f2, at ${width} px, with the map and every details open`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
       for (const path of ['./', ...order.map(step)]) {
         await page.goto(path)
@@ -263,7 +263,7 @@ test.describe('the layout', () => {
   }
 
   for (const width of [390, 1280]) {
-    test(`uses only greys and never pure white at ${width} px with a term explanation open`, async ({ page }) => {
+    test(`uses only greys, none lighter than #f2f2f2, at ${width} px with a term explanation open`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
       await page.goto(step('one'))
       await page.locator('button.term:visible').click()

@@ -5,7 +5,8 @@ import type { Page } from '@playwright/test'
 /**
  * Every colour the interface paints that is not a grey, or that is not fully
  * transparent and has a channel above 242: in the computed styles of all
- * elements (text, background, borders, outline, shadows, gradients, and the
+ * elements and of their `::before` and `::after` where these exist (text,
+ * text decoration, background, borders, outline, shadows, gradients, and the
  * fill and stroke of SVG elements) and, if `backdropOf` names an open popover
  * or dialog, of its backdrop. A demonstration's picture and a photograph are
  * pixels, not styles, and are not read here.
@@ -13,9 +14,18 @@ import type { Page } from '@playwright/test'
 export function greyProblems(page: Page, backdropOf?: string): Promise<string[]> {
   return page.evaluate((backdropOf) => {
     // Properties that hold exactly one colour.
-    const single = ['background-color', 'color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'outline-color']
+    const single = [
+      'background-color',
+      'color',
+      'text-decoration-color',
+      'border-top-color',
+      'border-right-color',
+      'border-bottom-color',
+      'border-left-color',
+      'outline-color',
+    ]
     // Properties that hold any number of colours among other values, or none.
-    const several = ['box-shadow', 'background-image']
+    const several = ['box-shadow', 'text-shadow', 'background-image']
     const svgPaint = ['fill', 'stroke']
     const RGB = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/g
     // A colour the browser gives in another notation cannot be checked here, and is reported.
@@ -42,7 +52,13 @@ export function greyProblems(page: Page, backdropOf?: string): Promise<string[]>
       }
     }
     for (const element of document.querySelectorAll('*')) {
-      check(element.outerHTML.slice(0, 60), getComputedStyle(element), element instanceof SVGElement)
+      const label = element.outerHTML.slice(0, 60)
+      const isSvg = element instanceof SVGElement
+      check(label, getComputedStyle(element), isSvg)
+      for (const pseudo of ['::before', '::after']) {
+        const style = getComputedStyle(element, pseudo)
+        if (style.getPropertyValue('content') !== 'none') check(`${label}${pseudo}`, style, isSvg)
+      }
     }
     if (backdropOf) check(`${backdropOf}::backdrop`, getComputedStyle(document.querySelector(backdropOf)!, '::backdrop'), false)
     return found
