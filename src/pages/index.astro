@@ -389,7 +389,9 @@ const parts = (
     padding: var(--s-4) 0 var(--s-8);
   }
 
+  /* Above the text, the photograph stays a picture to look at, not a wall that pushes the promise out of view. */
   .print {
+    max-width: 40rem;
     margin: 0;
   }
 
@@ -938,7 +940,7 @@ const parts = (
   }
 
   /* The four points two by two where they have the room, then in a row; never three and one. */
-  @container page (min-width: 34rem) {
+  @container page (min-width: 40rem) {
     .how ul {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -950,6 +952,10 @@ const parts = (
       grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
       gap: var(--s-8);
       align-items: center;
+    }
+
+    .print {
+      max-width: none;
     }
 
     .hero {
