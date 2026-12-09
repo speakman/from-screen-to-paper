@@ -44,3 +44,25 @@ export function otherLanguageTexts(page: Page, messages: Record<string, Bilingua
     return found
   }, messages)
 }
+
+/**
+ * Every visible text node holding two or more letters in a row that has no
+ * ancestor with `data-l` and is not inside the language switch, a
+ * demonstration host or a controls area (whose texts the demonstrations set
+ * per language): text written into a template instead of coming from content.
+ */
+export function untaggedTexts(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const found: string[] = []
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent ?? ''
+      if (!/\p{L}{2}/u.test(text)) continue
+      const parent = node.parentElement
+      if (!parent || !parent.checkVisibility()) continue
+      if (parent.closest('[data-l], [data-set-lang], demo-host, [data-demo-controls]')) continue
+      found.push(`${parent.outerHTML.slice(0, 60)}: "${text.trim()}"`)
+    }
+    return found
+  })
+}

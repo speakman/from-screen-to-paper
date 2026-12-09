@@ -12,9 +12,14 @@ import '../ui/ui.css'
 
 interface Props {
   title: Bilingual
+  /**
+   * The page shows the work-in-progress note in a place of its own. Without
+   * it, the note stands under the header.
+   */
+  placesWipNote?: boolean
 }
 
-const { title } = Astro.props
+const { title, placesWipNote = false } = Astro.props
 // Only a build with RELEASED=true is the finished course; any other build is marked
 // as work in progress and kept out of search engines.
 const released = isReleased(process.env.RELEASED)
@@ -86,7 +91,7 @@ const skip = await ui('nav.skip')
       </header>
     </slot>
     {
-      !released && (
+      !released && !placesWipNote && (
         <p class="wip-note">
           <T text={wipNote} />
         </p>

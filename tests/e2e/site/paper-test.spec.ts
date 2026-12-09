@@ -255,3 +255,16 @@ test('in English the step opens with the English texts', async ({ page }) => {
   expect(await otherLanguageTexts(page, messages)).toEqual([])
   expect(errors).toEqual([])
 })
+
+test('the map carries the three parts under their headings, in Swedish and in English', async ({ page }) => {
+  const ui = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Record<string, Bilingual>
+  const heading = (letter: 'A' | 'B' | 'C', lang: 'sv' | 'en') =>
+    `${ui['part.label']![lang].replace('{letter}', letter)} · ${ui[`part.${letter.toLowerCase()}`]![lang]}`
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await open(page)
+  // The texts in the language shown, as written (the headings are set in capitals).
+  const headings = page.locator('#module-map h2 [data-l]:visible')
+  await expect(headings).toHaveText([heading('A', 'sv'), heading('B', 'sv'), heading('C', 'sv')])
+  await switchLanguage(page, 'en')
+  await expect(headings).toHaveText([heading('A', 'en'), heading('B', 'en'), heading('C', 'en')])
+})

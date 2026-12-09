@@ -327,7 +327,7 @@ test.describe('content', () => {
     await page.goto(step('one'))
     const surround = page.locator('.surround')
     // The probe's own "simulated" option has the same words, so the label is found by its class.
-    const label = surround.locator('.simulation-label')
+    const label = page.locator('.work .simulation-label')
     await expect(label).toContainText(ui['simulation.label']!.sv)
     await expect(label).toBeHidden()
     await surround.evaluate((element) => element.setAttribute('data-simulated', ''))

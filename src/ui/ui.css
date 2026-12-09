@@ -172,13 +172,9 @@ dialog,
   box-shadow: var(--shadow-soft);
 }
 
+/* Out of sight above the window until focused, at its full size. */
 .skip-link:not(:focus) {
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  white-space: nowrap;
+  transform: translateY(calc(-100% - 4rem));
 }
 
 #main:focus {
@@ -220,22 +216,39 @@ dialog,
 }
 
 /* Shown only where scripts do not run; the head of every page marks `<html data-js>` otherwise. */
-.noscript-note {
-  margin: 0;
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--line);
-}
-
 html[data-js] .noscript-note {
   display: none;
 }
 
 .wip-note {
   margin: 0;
-  padding: var(--s-2) var(--s-4);
-  border-bottom: 1px solid var(--line);
-  color: var(--ink-3);
-  font-size: var(--t-s);
+  padding: var(--s-3) var(--gutter);
+}
+
+/* The chevron disc at the right of an expandable row; it turns when the row is open. */
+.disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--hollow);
+  border-radius: 50%;
+}
+
+.disc::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: rotate(45deg);
+}
+
+details[open] > summary .disc::before {
+  margin-top: 4px;
+  transform: rotate(-135deg);
 }
 
 /*
@@ -254,7 +267,7 @@ html[data-js] .noscript-note {
   background:
     linear-gradient(var(--ink), var(--ink)) right 5px top 50% / 8px 2px no-repeat,
     linear-gradient(var(--ink), var(--ink)) right 8px top 50% / 2px 8px no-repeat,
-    radial-gradient(circle closest-side, var(--hollow) calc(100% - 1px), rgb(222 222 222 / 0)) right 0 top 50% / 18px 18px no-repeat;
+    radial-gradient(circle closest-side, var(--line) calc(100% - 1px), rgb(205 205 205 / 0)) right 0 top 50% / 18px 18px no-repeat;
   border: 0;
   border-radius: 0;
   text-decoration: underline dotted;
@@ -265,7 +278,7 @@ html[data-js] .noscript-note {
 .term::after {
   content: '';
   position: absolute;
-  inset: -0.3em -0.1em;
+  inset: -0.3em 0;
 }
 
 .term[aria-expanded='true'] {
@@ -466,8 +479,18 @@ html[data-js] .noscript-note {
   font-weight: 600;
 }
 
-/* A quiet line with a small information mark: a ring with an "i" drawn in it. */
-.note {
+/*
+ * A quiet line with a small information mark, a ring with an "i" drawn in it:
+ * what a demonstration assumes, and the notes of the page (a step not written
+ * yet, the course still being written, scripts not running, a demonstration or
+ * a picture that could not start).
+ */
+.note,
+.stub-note,
+.wip-note,
+.noscript-note,
+.demo-failed,
+.photo-failed {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr);
   gap: var(--s-3);
@@ -476,7 +499,12 @@ html[data-js] .noscript-note {
   line-height: 1.5;
 }
 
-.note::before {
+.note::before,
+.stub-note::before,
+.wip-note::before,
+.noscript-note::before,
+.demo-failed::before,
+.photo-failed::before {
   content: '';
   width: 20px;
   height: 20px;
@@ -524,11 +552,11 @@ html[data-js] .noscript-note {
   pointer-events: none;
 }
 
-/* Shown in place of a photograph that could not be loaded, legible on the grey surround. */
+/* Shown in place of a demonstration or a photograph that could not start, legible on the grey surround. */
+.demo-failed,
 .photo-failed {
   margin: 0;
   padding: var(--s-4);
-  color: var(--ink);
   background: var(--paper);
   border-radius: var(--r-s);
 }

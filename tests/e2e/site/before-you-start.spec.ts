@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { greyProblems } from '../fixture/colours'
+import { overflowProblems } from '../fixture/overflow'
 
 const stepPath = './step/before-you-start/'
 const systems = ['macos', 'windows', 'ios', 'android']
@@ -72,4 +73,29 @@ test.describe('the preliminary step in English', () => {
     expect(await groups(page).first().locator('li:visible').count()).toBeGreaterThanOrEqual(2)
     expect(errors).toEqual([])
   })
+})
+
+test.describe('the preliminary step with every group open', () => {
+  test.use({ locale: 'sv-SE' })
+
+  const sizes = [
+    { width: 320, fontSize: '' },
+    { width: 390, fontSize: '' },
+    { width: 1280, fontSize: '' },
+    { width: 1600, fontSize: '' },
+    { width: 390, fontSize: '200%' },
+  ]
+  for (const { width, fontSize } of sizes) {
+    test(`is no wider than the window, nor any element than its box, at ${width} px${fontSize ? ' with the root font size doubled' : ''}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 })
+      for (const lang of ['sv', 'en'] as const) {
+        await page.goto(`${stepPath}?lang=${lang}`)
+        if (fontSize) await page.addStyleTag({ content: `html { font-size: ${fontSize} }` })
+        await groups(page).evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)))
+        expect(await overflowProblems(page), lang).toEqual([])
+      }
+    })
+  }
 })

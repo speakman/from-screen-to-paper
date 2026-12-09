@@ -1,6 +1,7 @@
 ---
 // A checklist from `checklists/<id>.yaml`: one expandable group per entry in
-// `groups`, each with its items.
+// `groups`, each with its items. A group is a row on the raised grey with a
+// chevron disc at the right, which turns when it is open.
 import { getEntry } from 'astro:content'
 import T from '../i18n/T.astro'
 import { ui } from '../i18n/ui'
@@ -21,6 +22,7 @@ const fallbackTitle = await ui('checklist.label')
       <details data-group={group.id}>
         <summary>
           <T text={group.title ?? fallbackTitle} />
+          <span class="disc" aria-hidden="true"></span>
         </summary>
         <ul>
           {group.items.map((item) => (
@@ -36,25 +38,41 @@ const fallbackTitle = await ui('checklist.label')
 
 <style>
   .checklist {
-    margin: 1rem 0;
+    display: grid;
+    gap: var(--s-2);
   }
 
   details {
-    border-top: 1px solid var(--line);
-  }
-
-  details:last-child {
-    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    border-radius: var(--r-m);
+    box-shadow: var(--shadow-soft);
   }
 
   summary {
-    min-height: var(--tap);
-    padding: 0.625rem 0;
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--tap-l);
+    padding: var(--s-2) var(--s-3) var(--s-2) var(--s-5);
+    color: var(--ink);
+    font-weight: 700;
+    line-height: 1.3;
+    list-style: none;
     cursor: pointer;
-    font-weight: bold;
   }
 
-  li {
-    margin: 0.25rem 0;
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0 var(--s-5) var(--s-5) calc(var(--s-5) + 1.1em);
+    font-size: var(--t-s);
+  }
+
+  li + li {
+    margin-top: var(--s-2);
   }
 </style>

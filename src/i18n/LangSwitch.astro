@@ -1,28 +1,75 @@
 ---
-// Two buttons, one per language, each labelled with the language's own name.
-// `aria-pressed` tells assistive technology which language is shown; the group's
-// name follows the page language through `data-label-sv` and `data-label-en`.
+// Two pills in a sunk track, one per language. Each shows the language's own
+// name from 600 px and its short name below; its accessible name is always the
+// full name, from `aria-label`, and the shown words are hidden from assistive
+// technology. A language's name reads the same whatever language the page is
+// in, so both `data-label-*` of a button carry it. `aria-pressed` tells which
+// language is shown; the group's name follows the page language.
+import type { Lang } from './lang'
 import { ui } from './ui'
 
 const label = await ui('lang.label')
 const name = await ui('lang.name')
+const short = await ui('lang.short')
+const langs: Lang[] = ['sv', 'en']
 ---
 
 <div class="lang-switch" role="group" aria-label={label.sv} data-label-sv={label.sv} data-label-en={label.en}>
-  <button type="button" data-set-lang="sv" lang="sv" aria-pressed="true">{name.sv}</button>
-  <button type="button" data-set-lang="en" lang="en" aria-pressed="false">{name.en}</button>
+  {
+    langs.map((lang) => (
+      <button
+        type="button"
+        data-set-lang={lang}
+        lang={lang}
+        aria-pressed={lang === 'sv' ? 'true' : 'false'}
+        aria-label={name[lang]}
+        data-label-sv={name[lang]}
+        data-label-en={name[lang]}
+      >
+        <span class="full" aria-hidden="true">
+          {name[lang]}
+        </span>
+        <span class="short" aria-hidden="true">
+          {short[lang]}
+        </span>
+      </button>
+    ))
+  }
 </div>
 
 <style>
   .lang-switch {
     display: flex;
-    gap: 0.25rem;
+    flex: none;
+    gap: 2px;
+    padding: 3px;
+    background: var(--hollow);
+    border-radius: var(--r-pill);
   }
 
   button {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 0.75rem;
+    min-width: var(--tap);
+    min-height: var(--tap);
+    padding: 0 var(--s-3);
+    background: transparent;
+    color: var(--ink-3);
+    font-size: var(--t-s);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .short {
+    display: none;
+  }
+
+  @media (max-width: 599.98px) {
+    .full {
+      display: none;
+    }
+
+    .short {
+      display: inline;
+    }
   }
 
   /* Follows <html lang> so that the current language shows before any script runs. */

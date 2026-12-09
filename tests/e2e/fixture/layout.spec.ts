@@ -1,0 +1,298 @@
+// The layout of a step: the order of its parts on a phone, the columns on a
+// desktop, the sticky bars, the marks of the module's steps, the map, the
+// stage and its label, the sizes of targets, and that nothing is wider than
+// the window or than its own box.
+import { readFileSync } from 'node:fs'
+import { expect, test, type Page } from '@playwright/test'
+import { parse } from 'yaml'
+import { greyProblems } from './colours'
+import { untaggedTexts } from './languages'
+import { overflowProblems } from './overflow'
+import { pixelProblems } from './pixels'
+
+type Bilingual = { sv: string; en: string }
+type Lang = 'sv' | 'en'
+const ui = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Record<string, Bilingual>
+const messages = parse(readFileSync('tests/fixtures/content/steps/one.yaml', 'utf8')).demo.messages as Record<string, Bilingual>
+
+const base = '/from-screen-to-paper/'
+const steps = ['intro', 'one', 'two', 'three'] as const
+// The steps of module `alpha`, the module of step `one`.
+const alpha = ['one', 'two', 'three']
+const step = (id: string, lang?: Lang) => `./step/${id}/${lang ? `?lang=${lang}` : ''}`
+
+const controls = (page: Page) => page.locator('[data-demo-controls]')
+const range = (page: Page) => controls(page).locator('input[type="range"]')
+const surround = (page: Page) => page.locator('.surround')
+const label = (page: Page) => page.locator('.work .simulation-label')
+const topBar = (page: Page) => page.locator('.top-bar')
+const bottomBar = (page: Page) => page.locator('.step-nav')
+const langButton = (page: Page, lang: Lang) => page.getByRole('button', { name: ui['lang.name']![lang], exact: true })
+const mapButton = (page: Page) => page.getByRole('button', { name: ui['nav.map']!.sv })
+const term = (page: Page) => page.locator('button.term:visible')
+const openExplanation = (page: Page) => page.locator('[data-term-explanation]:popover-open')
+const partHeading = (letter: 'A' | 'B' | 'C', lang: Lang) =>
+  `${ui['part.label']![lang].replace('{letter}', letter)} · ${ui[`part.${letter.toLowerCase()}`]![lang]}`
+
+/** Opens step `one` and waits until the probe has mounted. */
+async function openProbe(page: Page, lang?: Lang): Promise<void> {
+  await page.goto(step('one', lang))
+  await expect(range(page)).toHaveCount(1)
+}
+
+async function showSimulation(page: Page): Promise<void> {
+  await controls(page).getByRole('radio', { name: messages['view.simulated']!.sv }).click()
+  await expect(label(page)).toBeVisible()
+}
+
+async function box(page: Page, selector: string) {
+  const found = await page.locator(selector).first().boundingBox()
+  if (!found) throw new Error(`${selector} has no box`)
+  return found
+}
+
+/** Every visible link, button, summary and input in `scope` smaller than 44 × 44 px, terms in the text excepted. */
+async function smallTargets(page: Page, scope: string): Promise<string[]> {
+  const targets = page.locator(`${scope} :is(a, button, summary, input):not(button.term):visible`)
+  const found: string[] = []
+  for (const target of await targets.all()) {
+    const size = await target.boundingBox()
+    if (size && (size.width < 44 || size.height < 44)) {
+      found.push(`${(await target.evaluate((element) => element.outerHTML)).slice(0, 80)}: ${size.width} × ${size.height}`)
+    }
+  }
+  return found
+}
+
+test.use({ locale: 'sv-SE' })
+
+test('on a phone, title, task, stage, controls, notice and body come in that order', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openProbe(page)
+  await controls(page).locator('[data-step="up"]').click()
+  await expect(page.locator('.notice')).toBeVisible()
+  const order = ['article h1', 'article .task', '.surround', '[data-demo-controls]', '.notice', 'article .text > [data-l]:visible']
+  const tops: number[] = []
+  for (const selector of order) tops.push((await box(page, selector)).y)
+  for (let i = 1; i < tops.length; i++) {
+    expect(tops[i]!, `${order[i]} below ${order[i - 1]}`).toBeGreaterThan(tops[i - 1]!)
+  }
+})
+
+test('on a desktop, the task runs above the stage, the text stands right of it and the panel under it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openProbe(page)
+  const task = await box(page, 'article .task')
+  const stage = await box(page, '.surround')
+  const text = await box(page, 'article .text')
+  const panel = await box(page, '[data-demo-controls]')
+  expect(task.y + task.height).toBeLessThan(stage.y)
+  expect(text.x).toBeGreaterThan(stage.x + stage.width)
+  expect(panel.y).toBeGreaterThan(stage.y + stage.height)
+})
+
+for (const width of [390, 1280]) {
+  test(`at the end of the page the top bar and the bottom bar stay at the window's edges, at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 600 })
+    await openProbe(page)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await expect.poll(() => page.evaluate(() => Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight)).toBe(true)
+    expect((await topBar(page).boundingBox())!.y).toBeCloseTo(0, 0)
+    const bottom = (await bottomBar(page).boundingBox())!
+    expect(bottom.y + bottom.height).toBeCloseTo(600, 0)
+    for (const lang of ['sv', 'en'] as const) {
+      const button = (await langButton(page, lang).boundingBox())!
+      expect(button.y, lang).toBeGreaterThanOrEqual(0)
+      expect(button.y + button.height, lang).toBeLessThanOrEqual(600)
+      expect(button.x + button.width, lang).toBeLessThanOrEqual(width)
+    }
+  })
+}
+
+test("the top bar holds one mark per step of the module, the current one marked, a visited one so marked", async ({ page }) => {
+  await page.goto(step('three'))
+  await page.goto(step('one'))
+  const marks = topBar(page).locator('[data-step-ref]')
+  await expect(marks).toHaveCount(alpha.length)
+  expect(await marks.evaluateAll((all) => all.map((mark) => (mark as HTMLElement).dataset.stepRef))).toEqual(alpha)
+  await expect(topBar(page).locator('[aria-current="step"]')).toHaveCount(1)
+  await expect(topBar(page).locator('[data-step-ref="one"]')).toHaveAttribute('aria-current', 'step')
+  await expect(topBar(page).locator('[data-step-ref="three"]')).toHaveAttribute('data-visited', '')
+  await expect(topBar(page).locator('[data-step-ref="two"]')).not.toHaveAttribute('data-visited')
+})
+
+test('the first link of the map leads to the start page, and the map names part A in both languages', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto(step('one'))
+  const first = page.locator('#module-map a').first()
+  await expect(first).toHaveAttribute('href', base)
+  expect((await page.request.get(base)).status()).toBe(200)
+  await expect(page.locator('#module-map h2')).toHaveCount(1)
+  // The text in the language shown, as written (the heading is set in capitals).
+  const heading = page.locator('#module-map h2 [data-l]:visible')
+  await expect(heading).toHaveText(partHeading('A', 'sv'))
+  await langButton(page, 'en').click()
+  await expect(heading).toHaveText(partHeading('A', 'en'))
+})
+
+test('the surround is the mid-grey with 12 px of padding, without controls or text, and the label lies under it', async ({ page }) => {
+  await openProbe(page)
+  await expect(surround(page)).toHaveCSS('background-color', 'rgb(119, 119, 119)')
+  await expect(surround(page).locator('a, button, input, select, textarea, summary, [role="slider"], [role="radio"]')).toHaveCount(0)
+  const padding = await surround(page).evaluate((element) => {
+    const style = getComputedStyle(element)
+    return ['top', 'right', 'bottom', 'left'].map((side) => parseFloat(style.getPropertyValue(`padding-${side}`)))
+  })
+  for (const side of padding) expect(side).toBeGreaterThanOrEqual(12)
+
+  await showSimulation(page)
+  // The failure texts stand in for the picture on their own light background; they are hidden while the demonstration runs.
+  const texts = await surround(page).evaluate((element) => {
+    const found: string[] = []
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement
+      if (!parent || !parent.checkVisibility() || (node.textContent ?? '').trim() === '') continue
+      if (parent.closest('[data-demo-failed], .photo-failed, script')) continue
+      found.push(node.textContent!.trim())
+    }
+    return found
+  })
+  expect(texts).toEqual([])
+  const stage = (await surround(page).boundingBox())!
+  const tab = (await label(page).boundingBox())!
+  expect(tab.y).toBeGreaterThanOrEqual(stage.y + stage.height)
+  await expect(label(page)).toContainText(ui['simulation.label']!.sv)
+})
+
+test('with the simulation label showing, nothing is wider than the window at 320 px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await openProbe(page)
+  await showSimulation(page)
+  expect(await overflowProblems(page)).toEqual([])
+})
+
+const sizes = [
+  { width: 320, fontSize: '' },
+  { width: 390, fontSize: '' },
+  { width: 1280, fontSize: '' },
+  { width: 1600, fontSize: '' },
+  { width: 390, fontSize: '200%' },
+]
+for (const { width, fontSize } of sizes) {
+  test(`no step is wider than the window, nor any element than its box, at ${width} px${fontSize ? ' with the root font size doubled' : ''}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    for (const lang of ['sv', 'en'] as const) {
+      for (const id of steps) {
+        await page.goto(step(id, lang))
+        if (fontSize) await page.addStyleTag({ content: `html { font-size: ${fontSize} }` })
+        if (id === 'one') await expect(range(page)).toHaveCount(1)
+        expect(await overflowProblems(page), `${id} in ${lang}`).toEqual([])
+      }
+    }
+  })
+}
+
+for (const width of [390, 1280]) {
+  test(`every target on intro and one is at least 44 px each way, at ${width} px, with the map and a term explanation open`, async ({
+    page,
+    hasTouch,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto(step('intro'))
+    await page.locator('.checklist details').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)))
+    expect(await smallTargets(page, 'body'), 'intro').toEqual([])
+
+    await openProbe(page)
+    await page.locator('details').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)))
+    expect(await smallTargets(page, 'body'), 'one').toEqual([])
+
+    if (width < 1024) {
+      await (hasTouch ? mapButton(page).tap() : mapButton(page).click())
+      await expect(page.locator('#module-map')).toBeVisible()
+    }
+    expect(await smallTargets(page, '#module-map'), 'the map').toEqual([])
+    expect(await page.locator('#module-map a:visible').count()).toBeGreaterThan(0)
+    if (width < 1024) await page.keyboard.press('Escape')
+
+    await term(page).click()
+    await expect(openExplanation(page)).toHaveCount(1)
+    expect(await smallTargets(page, '[data-term-explanation]:popover-open'), 'the term explanation').toEqual([])
+  })
+}
+
+test('the language buttons are at least 44 px at 320 px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.goto(step('one'))
+  for (const lang of ['sv', 'en'] as const) {
+    const size = (await langButton(page, lang).boundingBox())!
+    expect(size.width, lang).toBeGreaterThanOrEqual(44)
+    expect(size.height, lang).toBeGreaterThanOrEqual(44)
+  }
+})
+
+test('the language buttons are named by the full language name, and show the short one on a phone', async ({ page }) => {
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto(step('one'))
+    await expect(langButton(page, 'sv')).toBeVisible()
+    await expect(langButton(page, 'en')).toBeVisible()
+    if (width === 320) {
+      await expect(langButton(page, 'sv')).toHaveText(ui['lang.short']!.sv, { useInnerText: true })
+      await expect(langButton(page, 'en')).toHaveText(ui['lang.short']!.en, { useInnerText: true })
+    } else {
+      await expect(langButton(page, 'sv')).toHaveText(ui['lang.name']!.sv, { useInnerText: true })
+      await expect(langButton(page, 'en')).toHaveText(ui['lang.name']!.en, { useInnerText: true })
+    }
+  }
+})
+
+test('the work-in-progress note is shown exactly once on a ready step, on a stub and on the start page', async ({ page }) => {
+  for (const path of [step('one'), step('two'), './']) {
+    await page.goto(path)
+    const note = page.getByText(ui['work-in-progress.note']!.sv)
+    await expect(note, path).toHaveCount(1)
+    await expect(note, path).toBeVisible()
+  }
+})
+
+test('every text on intro, one and two comes from content, in Swedish and in English', async ({ page }) => {
+  for (const id of ['intro', 'one', 'two']) {
+    await page.goto(step(id))
+    if (id === 'one') await expect(range(page)).toHaveCount(1)
+    expect(await untaggedTexts(page), `${id} in Swedish`).toEqual([])
+    await langButton(page, 'en').click()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    expect(await untaggedTexts(page), `${id} in English`).toEqual([])
+    await langButton(page, 'sv').click()
+  }
+})
+
+for (const width of [390, 1280]) {
+  test(`uses only greys, none lighter than #f2f2f2, with the map shown and with a term explanation open, at ${width} px`, async ({
+    page,
+    hasTouch,
+  }, testInfo) => {
+    await page.setViewportSize({ width, height: 800 })
+    await openProbe(page)
+    const pixels = testInfo.project.name.startsWith('chromium')
+    const sheet = width < 1024
+    if (sheet) await (hasTouch ? mapButton(page).tap() : mapButton(page).click())
+    await expect(page.locator('#module-map')).toBeVisible()
+    await page.mouse.move(0, 0)
+    expect(await greyProblems(page, sheet ? '#module-map' : undefined), 'with the map').toEqual([])
+    if (pixels) expect(await pixelProblems(page, [surround(page)]), 'with the map').toEqual([])
+    if (sheet) {
+      await page.keyboard.press('Escape')
+      await expect(page.locator('#module-map')).toBeHidden()
+    }
+
+    await term(page).click()
+    await expect(openExplanation(page)).toHaveCount(1)
+    await page.mouse.move(0, 0)
+    expect(await greyProblems(page), 'with a term explanation').toEqual([])
+    if (pixels) expect(await pixelProblems(page, [surround(page)]), 'with a term explanation').toEqual([])
+  })
+}

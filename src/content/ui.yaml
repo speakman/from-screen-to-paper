@@ -27,12 +27,16 @@ lang.label:
 lang.name:
   sv: Svenska
   en: English
+# Each language's short name, on the switch where the full name has no room.
+lang.short:
+  sv: SV
+  en: EN
 simulation.label:
   sv: Simulering — visar skillnaden, inte exakt resultat
   en: Simulation — shows the difference, not the exact result
 more.label:
-  sv: Mer
-  en: More
+  sv: Mer om detta
+  en: More about this
 notice.label:
   sv: Lägg märke till
   en: Notice
@@ -93,3 +97,16 @@ term.introduced-in:
 term.menu-label:
   sv: I engelska menyer
   en: In menus
+# The heading of a part of the course in the map; {letter} is the part's letter.
+part.label:
+  sv: Del {letter}
+  en: Part {letter}
+part.a:
+  sv: Grunderna
+  en: The basics
+part.b:
+  sv: Skärm mot papper
+  en: Screen versus paper
+part.c:
+  sv: Till labbet
+  en: To the lab

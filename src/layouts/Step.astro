@@ -1,8 +1,10 @@
 ---
 // The frame of every step, in the order a learner meets it: top bar (map,
-// place in the course, language), progress through the module, title, task,
-// stage and controls, notice, text, and the bar to the previous and next step.
-// "Do first, read second". A stub step shows only its title and a note.
+// place in the course, language, and the marks of the module's steps), title,
+// task, stage, the panel of controls and result, notice, text, and the bar to
+// the previous and next step. "Do first, read second". From 64em the map is a
+// sidebar, title and task run across the top, and the text stands beside the
+// stage and its panel. A stub step shows only its title and a note.
 import Checklist from '../components/Checklist.astro'
 import ModuleMap from '../components/ModuleMap.astro'
 import More from '../components/More.astro'
@@ -14,6 +16,7 @@ import LangSwitch from '../i18n/LangSwitch.astro'
 import T from '../i18n/T.astro'
 import { ui } from '../i18n/ui'
 import { moduleNumber, neighbours, type ModuleEntry, type StepEntry, type StepRef } from '../lib/course'
+import { isReleased } from '../lib/release'
 import { renderRich, termIds } from '../lib/rich'
 import { asset, href } from '../lib/url'
 import Base from './Base.astro'
@@ -46,6 +49,10 @@ const stubNote = await ui('stub.note')
 const noscriptNote = await ui('noscript.note')
 const noticeLabel = await ui('notice.label')
 const practiceLabel = await ui('practice.label')
+const wipNote = await ui('work-in-progress.note')
+// Only a build with RELEASED=true is the finished course; on any other the step
+// says at its foot that the course is still being written.
+const released = isReleased(process.env.RELEASED)
 
 const practiceTarget = step.practice && ordered.find((ref) => ref.id === step.practice?.step)
 if (step.practice && !practiceTarget) {
@@ -65,20 +72,33 @@ const controls = Astro.slots.has('controls') ? (await Astro.slots.render('contro
 const hasStage = stage !== ''
 ---
 
-<Base title={pageTitle}>
+<Base title={pageTitle} placesWipNote>
   <header slot="header" class="top-bar">
-    <button type="button" class="map-button" popovertarget="module-map">
-      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-        <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" />
-      </svg>
-      <span class="visually-hidden"><T text={mapLabel} /></span>
-    </button>
-    <p class="place">
-      {moduleNumber(module) && <span class="module-number">{moduleNumber(module)}</span>}
-      <T text={module.title} />
-      <span class="position">· {position}/{inModule.length}</span>
-    </p>
-    <LangSwitch />
+    <div class="bar-row">
+      <button
+        type="button"
+        class="map-button"
+        popovertarget="module-map"
+        aria-label={mapLabel.sv}
+        data-label-sv={mapLabel.sv}
+        data-label-en={mapLabel.en}
+      >
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+          <path d="M3 5h14M3 10h14M3 15h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+        </svg>
+      </button>
+      <p class="place">
+        <span class="module">
+          {moduleNumber(module) && <span class="module-number">{moduleNumber(module)}</span>}
+          <T text={module.title} />
+        </span>
+        <span class="position">· {position}/{inModule.length}</span>
+      </p>
+      <LangSwitch />
+    </div>
+    <ol class="marks" aria-hidden="true">
+      {inModule.map((ref) => <li data-step-ref={ref.id} aria-current={ref.id === step.id ? 'step' : undefined} />)}
+    </ol>
   </header>
 
   <div class="frame">
@@ -90,11 +110,16 @@ const hasStage = stage !== ''
       </p>
 
       <article data-step={step.id} class:list={['step', { 'has-stage': hasStage }]}>
-        <ol class="dots" aria-hidden="true">
-          {inModule.map((ref) => <li data-step-ref={ref.id} class:list={{ current: ref.id === step.id }} />)}
-        </ol>
-
-        <h1><T text={step.title} /></h1>
+        <div class="head">
+          <h1><T text={step.title} /></h1>
+          {
+            !stub && step.task && (
+              <div class="task">
+                <T as="div" text={rich(step.task)} rich />
+              </div>
+            )
+          }
+        </div>
 
         {
           stub ? (
@@ -103,11 +128,6 @@ const hasStage = stage !== ''
             </p>
           ) : (
             <>
-              {step.task && (
-                <div class="task">
-                  <T as="div" text={rich(step.task)} rich />
-                </div>
-              )}
               {hasStage && (
                 <Stage>
                   <Fragment set:html={stage} />
@@ -121,10 +141,22 @@ const hasStage = stage !== ''
               <div class="text">
                 {step.notice && (
                   <div class="notice">
-                    <strong>
-                      <T text={noticeLabel} />
-                    </strong>
-                    <T as="div" text={rich(step.notice)} rich />
+                    <svg class="eye" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+                      <path
+                        d="M3 14s4-7 11-7 11 7 11 7-4 7-11 7S3 14 3 14z"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linejoin="round"
+                      />
+                      <circle cx="14" cy="14" r="3.2" fill="currentColor" />
+                    </svg>
+                    <div>
+                      <strong>
+                        <T text={noticeLabel} />
+                      </strong>
+                      <T as="div" text={rich(step.notice)} rich />
+                    </div>
                   </div>
                 )}
                 {step.body && <T as="div" text={rich(step.body)} rich />}
@@ -137,6 +169,7 @@ const hasStage = stage !== ''
                     <a href={href(`/step/${practiceTarget.id}/`)}>
                       {practiceTarget.number && <span class="number">{practiceTarget.number}</span>}
                       <T text={practiceTarget.title} />
+                      <span class="chevron" aria-hidden="true" />
                     </a>
                   </div>
                 )}
@@ -151,6 +184,14 @@ const hasStage = stage !== ''
                 )}
               </div>
             </>
+          )
+        }
+
+        {
+          !released && (
+            <p class="wip-note">
+              <T text={wipNote} />
+            </p>
           )
         }
       </article>
@@ -171,7 +212,7 @@ const hasStage = stage !== ''
     store.markVisited(id)
     store.update({ lastStep: id })
 
-    // Visited steps in the map and the progress dots.
+    // Visited steps in the map and in the marks of the top bar.
     const visited = new Set(store.get().visited)
     for (const element of document.querySelectorAll<HTMLElement>('[data-step-ref]')) {
       if (!visited.has(element.dataset.stepRef ?? '')) continue
@@ -208,44 +249,95 @@ const hasStage = stage !== ''
 </script>
 
 <style>
+  /* The page fills the window, so that the bottom bar sits at its foot on a short step. */
+  :global(body) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
   .top-bar {
     position: sticky;
     top: 0;
-    z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: center;
-    padding: 0.5rem;
+    z-index: 2;
     background: var(--wall);
-    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 0 var(--line);
+  }
+
+  .bar-row {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+    min-height: 60px;
+    padding: var(--s-2) var(--gutter) 0;
   }
 
   .map-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: var(--tap);
-    min-height: var(--tap);
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    padding: 0;
+    background: var(--paper);
+    border-radius: 50%;
+    box-shadow: var(--shadow-soft);
   }
 
   .place {
-    flex: 1 1 12rem;
+    flex: 1 1 0;
     min-width: 0;
     margin: 0;
+    color: var(--ink-3);
+    font-size: var(--t-s);
+    line-height: 1.25;
+  }
+
+  .module {
+    color: var(--ink);
+    font-weight: 700;
   }
 
   .module-number {
     margin-right: 0.3em;
-    font-weight: bold;
   }
 
   .position {
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* The steps of this module: a hollow bar not visited, a filled one visited, a long filled one for this step. */
+  .marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: var(--s-2) var(--gutter) var(--s-3);
+    list-style: none;
+  }
+
+  .marks li {
+    width: 22px;
+    height: 6px;
+    border: 1.5px solid var(--ink-3);
+    border-radius: var(--r-pill);
+  }
+
+  .marks li[data-visited] {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .marks li[aria-current='step'] {
+    width: 44px;
+    background: var(--ink);
+    border-color: var(--ink);
   }
 
   .frame {
     display: grid;
+    flex: 1;
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -253,86 +345,59 @@ const hasStage = stage !== ''
     display: flex;
     flex-direction: column;
     min-width: 0;
-    min-height: 100vh;
+  }
+
+  .noscript-note {
+    margin: var(--s-4) var(--gutter) 0;
   }
 
   .step {
+    display: grid;
     flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+    align-content: start;
     width: 100%;
     max-width: 75rem;
-    padding: 0.5rem 1rem 2rem;
+    padding: var(--s-5) var(--gutter) var(--s-7);
   }
 
-  /* Steps in this module: empty circle, filled circle once visited, larger ring for the current one. */
-  .dots {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin: 0.25rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .dots li {
-    width: 0.7rem;
-    height: 0.7rem;
-    border: 2px solid var(--ink);
-    border-radius: 50%;
-  }
-
-  .dots li[data-visited] {
-    background: var(--ink);
-  }
-
-  .dots li.current {
-    background: var(--ink);
-    box-shadow:
-      0 0 0 2px var(--wall),
-      0 0 0 4px var(--ink);
+  .head {
+    display: grid;
+    gap: var(--s-3);
   }
 
   h1 {
-    margin: 0.75rem 0 0.5rem;
-    font-size: 1.6rem;
-    line-height: 1.25;
+    margin: 0;
+    font-size: clamp(2rem, 1.6rem + 1.6vw, 2.5rem);
+    line-height: 1.04;
   }
 
   .task {
-    position: relative;
-    margin: 0.5rem 0;
-    padding-left: 1.25rem;
-    font-weight: bold;
+    max-width: 40ch;
+    color: var(--ink);
+    font-size: var(--t-l);
+    font-weight: 600;
+    line-height: 1.35;
   }
 
   .task :global(p) {
     margin: 0;
   }
 
-  /* A play-like triangle before the task: do this first. */
-  .task::before {
-    content: '';
-    position: absolute;
-    top: 0.45em;
-    left: 0;
-    border-top: 0.35em solid transparent;
-    border-bottom: 0.35em solid transparent;
-    border-left: 0.6em solid var(--ink);
-  }
-
-  .step > :global(.surround) {
-    grid-area: stage;
-  }
-
-  .controls {
-    grid-area: controls;
-  }
-
-  /* A demonstration's controls, one under the other, spaced alike in every step. */
+  /* The panel: the demonstration's controls and result in one raised card, one under the other, spaced alike in every step. */
   .controls :global([data-demo-controls]) {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    margin: 0.5rem 0;
+    gap: var(--s-5);
+    padding: var(--s-5);
+    background: var(--paper);
+    border-radius: var(--r-l);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .controls :global([data-demo-controls]:empty) {
+    display: none;
   }
 
   .controls :global([data-demo-controls] > *) {
@@ -344,28 +409,90 @@ const hasStage = stage !== ''
   }
 
   .text {
-    grid-area: text;
+    display: grid;
+    gap: var(--s-5);
+    align-content: start;
+    max-width: 62ch;
+    line-height: 1.65;
+  }
+
+  .text :global(p) {
+    margin: 0;
+  }
+
+  .text :global(p + p) {
+    margin-top: 0.75em;
   }
 
   .step:not([data-interacted]) .notice {
     display: none;
   }
 
-  .notice,
+  /* What should have been seen: a bar of ink at the left and an eye. */
+  .notice {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: var(--s-3);
+    padding: var(--s-4) var(--s-5) var(--s-4) var(--s-4);
+    color: var(--ink);
+    background: var(--paper);
+    border-left: 3px solid var(--ink);
+    border-radius: 0 var(--r-s) var(--r-s) 0;
+    line-height: 1.5;
+  }
+
+  .eye {
+    margin-top: -2px;
+  }
+
+  .notice strong,
+  .practice strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
   .practice {
-    margin: 1rem 0;
+    display: grid;
+    gap: var(--s-2);
+    justify-items: start;
   }
 
   .practice a,
   .download {
     display: inline-flex;
+    gap: var(--s-2);
     align-items: center;
-    gap: 0.4em;
     min-height: var(--tap);
+    padding: var(--s-2) var(--s-4) var(--s-2) var(--s-5);
+    background: var(--hollow);
+    border-radius: var(--r-pill);
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .download {
+    padding-right: var(--s-5);
   }
 
   .number {
     font-variant-numeric: tabular-nums;
+  }
+
+  .chevron {
+    flex: none;
+    width: 0.45em;
+    height: 0.45em;
+    margin: 0 var(--s-1) 0 var(--s-1);
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  .stub-note,
+  .wip-note {
+    margin: 0;
+    padding: 0;
   }
 
   @media (min-width: 64em) {
@@ -373,35 +500,58 @@ const hasStage = stage !== ''
       display: none;
     }
 
+    /* The place lines up with the entries of the map, the marks with the article. */
+    .bar-row {
+      padding-left: calc(var(--s-5) + var(--s-3));
+    }
+
+    .marks {
+      padding-left: calc(300px + var(--s-7));
+    }
+
     .frame {
-      grid-template-columns: 18rem minmax(0, 1fr);
+      grid-template-columns: 300px minmax(0, 1fr);
     }
 
-    /* The stage beside the text. */
+    .step {
+      padding: var(--s-6) var(--s-7) var(--s-8);
+    }
+
+    .task {
+      font-size: var(--t-xl);
+    }
+
+    /* Title and task across the top; under them the stage with its panel, and the text beside them. */
     .step.has-stage {
-      display: grid;
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-rows: auto auto 1fr auto;
       grid-template-areas:
-        'dots dots'
-        'title title'
-        'task task'
-        'stage text'
-        'controls text';
-      grid-template-rows: auto auto auto auto 1fr;
-      column-gap: 2rem;
-      align-content: start;
+        'head head'
+        'work text'
+        'controls text'
+        'foot foot';
+      column-gap: var(--s-6);
     }
 
-    .step.has-stage .dots {
-      grid-area: dots;
+    .step.has-stage .head {
+      grid-area: head;
     }
 
-    .step.has-stage h1 {
-      grid-area: title;
+    .step > :global(.work) {
+      grid-area: work;
     }
 
-    .step.has-stage .task {
-      grid-area: task;
+    .controls {
+      grid-area: controls;
+      align-self: start;
+    }
+
+    .step.has-stage .text {
+      grid-area: text;
+    }
+
+    .step.has-stage .wip-note {
+      grid-area: foot;
     }
   }
 </style>

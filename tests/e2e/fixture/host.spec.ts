@@ -132,7 +132,7 @@ test('a language switch keeps the slider value and focus and relabels the readou
 
 test('the simulated view shows the simulation label and the plain view hides it', async ({ page }) => {
   await openProbe(page)
-  const label = page.locator('.surround .simulation-label')
+  const label = page.locator('.work .simulation-label')
   await expect(label).toBeHidden()
   await controls(page).getByRole('radio', { name: messages['view.simulated']!.sv }).click()
   await expect(label).toBeVisible()
