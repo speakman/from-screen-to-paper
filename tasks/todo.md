@@ -49,6 +49,8 @@ Conditions the spec implies but that are easy to leave untested. Each has its te
 
 ## Phases and gates
 
+Order changed by the owner on 2026-12-09: troubleshooting (Task 19, and the symptom pages of phase 4) is set aside until the modules of phase 3 are built. The first slice is Tasks 14–18, 20 and 21, and owner gate 1 is held without troubleshooting.
+
 | Phase | Content | Gate at the end |
 |---|---|---|
 | 0 | Repository | — |
@@ -1164,6 +1166,8 @@ e2e: in the screen view the canvas equals the photograph's pixels; in the print 
 - [ ] **Step 5:** Commit: `feat: add the soft-proof step`.
 
 ### Task 19: Troubleshooting — "the print is too dark"
+
+**Status:** set aside by the owner on 2026-12-09: the course comes first. This task and phase 4's symptom pages follow the modules of phase 3. Until then the start page's second door says "Kommer"; it becomes a link by itself when the troubleshooting page exists. Tasks 20 and 21 are done without their troubleshooting parts.
 
 **Files:**
 - Create: `src/content/symptoms/too-dark.yaml`, `src/pages/troubleshooting/index.astro`, `src/pages/troubleshooting/[id].astro`, `src/components/ViaBanner.astro`, `tests/e2e/fixture/troubleshooting.spec.ts`, `tests/e2e/site/too-dark.spec.ts`
