@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { greyProblems } from '../fixture/colours'
-import { positionKeepsToTitle, sliderHidden } from '../fixture/geometry'
+import { focusUnderBars, positionKeepsToTitle, sliderHidden } from '../fixture/geometry'
 import { otherLanguageTexts } from '../fixture/languages'
 import { pixelProblems } from '../fixture/pixels'
 
@@ -324,3 +324,17 @@ test('at 320 px the position keeps to the last word of the module title, in both
     expect(await positionKeepsToTitle(page), lang).toBe(true)
   }
 })
+
+for (const { width, height } of [
+  { width: 390, height: 844 },
+  { width: 1000, height: 800 },
+]) {
+  test(`at ${width} × ${height} no control focused by Tab lies under a sticky bar`, async ({ page, browserName }) => {
+    await page.setViewportSize({ width, height })
+    await open(page)
+    await page.locator('details').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)))
+    // Firefox leaves a control that is already partly in view where it is; there only none may be wholly hidden.
+    const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+    expect(await focusUnderBars(page, key, browserName === 'firefox')).toEqual([])
+  })
+}

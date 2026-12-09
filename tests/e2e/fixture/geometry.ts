@@ -77,3 +77,44 @@ export function splitWords(page: Page, selector: string): Promise<string[]> {
     return found
   }, selector)
 }
+
+/**
+ * Tabs through every control of a step from the top of the page and returns
+ * each focused control that the sticky top bar or the sticky bottom bar
+ * covers: in part, or with `wholly` only when it lies wholly under a bar.
+ * Controls inside the bars, and the skip link, which is drawn over the top
+ * bar on purpose, are left out.
+ */
+export async function focusUnderBars(page: Page, key: 'Tab' | 'Alt+Tab', wholly = false): Promise<string[]> {
+  await page.evaluate(() => {
+    window.scrollTo(0, 0)
+    ;(document.activeElement as HTMLElement | null)?.blur()
+  })
+  const found: string[] = []
+  let first: string | undefined
+  for (let i = 0; i < 80; i++) {
+    await page.keyboard.press(key)
+    const focused = await page.evaluate((wholly) => {
+      const element = document.activeElement
+      if (!element || element === document.body) return null
+      const name = element.outerHTML.slice(0, 70)
+      const bars = [...document.querySelectorAll<HTMLElement>('.top-bar, .step-nav')].filter(
+        (bar) => getComputedStyle(bar).position === 'sticky' && !bar.contains(element),
+      )
+      if (element.matches('.skip-link')) return { name, problem: '' }
+      const box = element.getBoundingClientRect()
+      for (const bar of bars) {
+        const edge = bar.getBoundingClientRect()
+        const covered = wholly
+          ? box.top >= edge.top && box.bottom <= edge.bottom
+          : box.top < edge.bottom && box.bottom > edge.top
+        if (covered) return { name, problem: `${name}: ${Math.round(box.top)}–${Math.round(box.bottom)} under ${bar.className.split(' ')[0]} ${Math.round(edge.top)}–${Math.round(edge.bottom)}` }
+      }
+      return { name, problem: '' }
+    }, wholly)
+    if (!focused || focused.name === first) break
+    first ??= focused.name
+    if (focused.problem) found.push(focused.problem)
+  }
+  return found
+}

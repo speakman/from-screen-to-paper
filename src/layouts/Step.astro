@@ -253,6 +253,24 @@ const hasStage = stage !== ''
 </script>
 
 <style>
+  /*
+   * A control reached by Tab is scrolled into view clear of the sticky bars.
+   * The top bar is a 60 px row and 26 px of marks (--bar-height) at every
+   * width: below 64em its row grows only when the place wraps beyond its 44 px
+   * targets, which takes more than two lines of 15 px text. The bottom bar,
+   * sticky below 64em on a window high enough, is a 56 px pill with 12 px
+   * above and below, and the safe area. Each keeps 12 px more as air.
+   */
+  :global(html) {
+    scroll-padding-top: calc(var(--bar-height) + var(--s-3));
+  }
+
+  @media (max-width: 63.99em) and (min-height: 32rem) {
+    :global(html) {
+      scroll-padding-bottom: calc(var(--tap-l) + 3 * var(--s-3) + env(safe-area-inset-bottom));
+    }
+  }
+
   /* The page fills the window, so that the bottom bar sits at its foot on a short step. */
   :global(body) {
     display: flex;
