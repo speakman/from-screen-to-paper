@@ -931,6 +931,8 @@ e2e: the centre pixel of the patch equals `round(v × 255)` in all three channel
 
 ### Task 15a: The interface's tokens, base styles and shared controls
 
+**Status:** done — commits `4d6b098`, `b7e8b71`, `415f23e`; reviewed, approved after one fix round (the reviewers drove the controls in Chromium, Firefox and WebKit at 320, 390 and 1280 px, also with the root font size doubled). As built, differing from the text below: the pixel guard takes its screenshot without Playwright's mask and skips the boxes of the masked elements instead, because Playwright draws a mask in a popover whose backdrop the site darkens, which dimmed the whole screenshot; `tests/e2e/fixture/guards.spec.ts` tests both guards against planted faults; `greyProblems` also reads `::before`, `::after`, `text-shadow` and `text-decoration-color`; the readout is a wrapping row, so its sentence drops under the figure where less than about 10em is left beside it; the action button has `--r-l` corners, a pill at one and two lines. The language switch already fills the chosen language in ink, and the map sheet and the term sheet already have rounded corners.
+
 First of three tasks that give the site the look of the spec §6.4. The visual reference is the mock-up in `.superpowers/design/c-galleri/` (`style.css`, `step.html`, `start.html`, `notes.md`, four screenshots); it is git-ignored and nothing of it is committed. Its stylesheet is a reference for values and shapes, not a file to paste: where it and this task or the spec disagree, the task and the spec win. This task changes tokens, base styles and the controls of `src/ui/`; the layout of the pages is the next task's.
 
 **Files:**
