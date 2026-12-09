@@ -4,6 +4,7 @@ import { parse } from 'yaml'
 import { greyProblems } from '../fixture/colours'
 import { focusUnderBars, positionKeepsToTitle, sliderHidden } from '../fixture/geometry'
 import { otherLanguageTexts } from '../fixture/languages'
+import { overflowProblems, widerGlyphs } from '../fixture/overflow'
 import { pixelProblems } from '../fixture/pixels'
 
 type Bilingual = { sv: string; en: string }
@@ -336,5 +337,16 @@ for (const { width, height } of [
     // Firefox leaves a control that is already partly in view where it is; there only none may be wholly hidden.
     const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
     expect(await focusUnderBars(page, key, browserName === 'firefox')).toEqual([])
+  })
+}
+
+for (const width of [320, 390]) {
+  test(`no element is wider than its box at ${width} px with the root font size doubled and every glyph widened`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    for (const lang of ['sv', 'en'] as const) {
+      await open(page, `?lang=${lang}`)
+      await page.addStyleTag({ content: `html { font-size: 200% } ${widerGlyphs}` })
+      expect(await overflowProblems(page), lang).toEqual([])
+    }
   })
 }

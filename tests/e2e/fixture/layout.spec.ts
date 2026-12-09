@@ -250,7 +250,7 @@ for (const { width, fontSize } of sizes) {
   })
 }
 
-for (const { width, fontSize } of sizes.filter((size) => size.fontSize)) {
+for (const width of [320, 390]) {
   test(`no step is wider than the window, nor any element than its box, at ${width} px with the root font size doubled and every glyph widened`, async ({
     page,
   }) => {
@@ -258,7 +258,7 @@ for (const { width, fontSize } of sizes.filter((size) => size.fontSize)) {
     for (const lang of ['sv', 'en'] as const) {
       for (const id of steps) {
         await page.goto(step(id, lang))
-        await page.addStyleTag({ content: `html { font-size: ${fontSize} } ${widerGlyphs}` })
+        await page.addStyleTag({ content: `html { font-size: 200% } ${widerGlyphs}` })
         if (id === 'one' || id === 'room-light') await expect(range(page)).toHaveCount(1)
         if (id === 'room-light') await expect(label(page)).toBeVisible()
         expect(await overflowProblems(page), `${id} in ${lang}`).toEqual([])

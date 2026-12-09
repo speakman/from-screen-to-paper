@@ -483,7 +483,9 @@ details[open] > summary .disc::before {
  * The stops: one row of equal columns where the slider is wide enough for
  * six labels, rows of up to three where it is not (two rows for six stops,
  * never a lone stop beside a full row). A label never breaks inside itself:
- * a column is never narrower than its label.
+ * a column is never narrower than its label, and never narrower than 4em, the
+ * room of the longest label in a font wider than this one; with large text
+ * that leaves rows of two.
  */
 .slider {
   container-type: inline-size;
@@ -491,7 +493,7 @@ details[open] > summary .disc::before {
 
 .slider-stops {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(max(var(--tap), 30%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(max(var(--tap), 30%, 4em), 1fr));
   gap: var(--s-2);
   margin-top: var(--s-3);
 }

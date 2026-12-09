@@ -325,11 +325,11 @@ const hasStage = stage !== ''
     margin-right: 0.3em;
   }
 
+  /* No nowrap: the no-break spaces keep it to the title's last word, and on a place too narrow for the two it may still break rather than stick out. */
   .position {
     color: var(--ink-3);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
   }
 
   /* The steps of this module: a hollow bar not visited, a filled one visited, a long filled one for this step. */

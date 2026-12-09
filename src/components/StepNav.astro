@@ -75,8 +75,10 @@ const nextLabel = next && fill(nextTo, { title: next.title })
     text-decoration: none;
   }
 
+  /* At most half the bar, so that Next always keeps room for its disc and some of its title. */
   .previous {
     flex: none;
+    max-width: 50%;
     padding-left: var(--s-4);
     color: var(--ink);
     background: var(--hollow);
