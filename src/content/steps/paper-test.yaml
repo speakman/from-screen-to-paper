@@ -13,6 +13,11 @@ notice:
 body:
   sv: Skärmen lyser med eget ljus, men papperet kastar bara tillbaka en del av ljuset i rummet. Det du jämför är [[luminance|luminans]], hur mycket ljus som når ögat från ytan. Är skärmen mycket ljusare än papperet ser bilder ljusare ut på skärmen än de blir i en utskrift. Resultatet sparas bara i din webbläsare.
   en: The screen shines with its own light, but the paper only reflects part of the light in the room. What you compare is [[luminance|luminance]], how much light reaches the eye from the surface. If the screen is much brighter than the paper, pictures look brighter on screen than in a print. The result is kept only in your browser.
+practice:
+  text:
+    sv: Nästa steg använder ditt resultat för att visa hur ljus en utskrift blir i ditt rum när ljuset ändras.
+    en: The next step uses your result to show how bright a print is in your room as the light changes.
+  step: room-light
 more:
   sv: Resultatet är en uppskattning. Verktyget räknar om reglagets läge till ljus med tonkurvan i färgrymden sRGB och utgår från att din skärm följer den. Halva vägen på reglaget är därför inte halva ljuset. Hur du håller papperet spelar också roll; lutar det bort från ljuset blir det mörkare. Resultatet gäller ljuset i rummet just nu, så gör om testet när ljuset ändras. Är papperet ljusare än ytan även vid full ljusstyrka vet verktyget bara att papperet är minst lika ljust som skärmens vita, inte hur mycket ljusare det är.
   en: The result is an estimate. The tool converts the slider's position to light with the tone curve of the sRGB colour space and assumes that your screen follows it. Half way along the slider is therefore not half the light. How you hold the paper matters too; tilted away from the light, it looks darker. The result applies to the light in the room right now, so take the test again when the light changes. If the paper is brighter than the patch even at full brightness, the tool knows only that the paper is at least as bright as the screen's white, not how much brighter it is.

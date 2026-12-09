@@ -8,8 +8,8 @@ const ui = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Record<string, 
 const fixture = (path: string) => parse(readFileSync(`tests/fixtures/content/${path}`, 'utf8'))
 
 const base = '/from-screen-to-paper/'
-// The fixture's steps in course order: the start step, then module `alpha` in step order.
-const order = ['intro', 'one', 'two', 'three'] as const
+// The fixture's steps in course order: the start step, module `alpha` in step order, then module `demos`.
+const order = ['intro', 'one', 'two', 'three', 'room-light'] as const
 const titles = Object.fromEntries(order.map((id) => [id, (fixture(`steps/${id}.yaml`).title as Bilingual).sv]))
 const checklist = fixture('checklists/display-settings.yaml') as { groups: { items: Bilingual[] }[] }
 
@@ -35,15 +35,16 @@ test.describe('moving between steps', () => {
     await nextLink(page).click()
     await expect(page).toHaveURL(new RegExp(`${base}step/one/$`))
 
-    await nextLink(page).click()
-    await expect(page).toHaveURL(new RegExp(`${base}step/two/$`))
-    await nextLink(page).click()
-    await expect(page).toHaveURL(new RegExp(`${base}step/three/$`))
+    for (const id of order.slice(2)) {
+      await nextLink(page).click()
+      await expect(page).toHaveURL(new RegExp(`${base}step/${id}/$`))
+    }
+    // The last step of the course has no Next.
     await expect(nextLink(page)).toHaveCount(0)
 
     await expect(previousLink(page)).toContainText(ui['nav.previous']!.sv)
     await previousLink(page).click()
-    await expect(page).toHaveURL(new RegExp(`${base}step/two/$`))
+    await expect(page).toHaveURL(new RegExp(`${base}step/${order[order.length - 2]}/$`))
     expect(errors).toEqual([])
   })
 

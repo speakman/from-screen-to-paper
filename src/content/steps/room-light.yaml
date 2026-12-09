@@ -1,0 +1,52 @@
+status: ready
+module: brightness
+order: 2
+title:
+  sv: Rummets ljus
+  en: The room's light
+task:
+  sv: Dra reglaget och ändra ljuset i rummet. Se vilken av de två bilderna som ändras.
+  en: Drag the slider to change the light in the room. Watch which of the two pictures changes.
+notice:
+  sv: Utskriften följde ljuset, men skärmen gjorde det inte. En utskrift är bara så ljus som ljuset som faller på den.
+  en: The print followed the light, but the screen did not. A print is only as bright as the light that falls on it.
+body:
+  sv: Skärmen lyser med eget ljus och är lika ljus i ett mörkt rum som i ett ljust. Papperet kastar bara tillbaka ljus, så en utskrift följer [[illuminance|belysningsstyrkan]], hur mycket ljus som faller på den. Läget Nu är ljuset när du gjorde papperstestet; varje läge åt höger är dubbelt så mycket ljus.
+  en: The screen shines with its own light and is as bright in a dark room as in a bright one. Paper only reflects light, so a print follows the [[illuminance|illuminance]], how much light falls on it. The mark Now is the light you took the paper test in; each mark to the right is twice as much light.
+more:
+  sv: Utskriften visas med papperets vita i förhållande till skärmens vita, så som ditt papperstest mätte dem. Utan ett sparat test antar verktyget ett förhållande och säger det. Reglaget går i steg där varje helt steg dubblar eller halverar ljuset på papperet, och utskriften blir lika många gånger ljusare eller mörkare. Bilden på skärmen ändras aldrig. När utskriften skulle bli ljusare än skärmens vita kan skärmen inte visa den; de delarna streckas i stället. Simuleringen visar skillnaden i ljushet mellan bilderna, inte exakt hur en verklig utskrift ser ut.
+  en: The print is shown with the paper's white relative to the screen's white, as your paper test measured them. Without a stored test the tool assumes a ratio and says so. The slider moves in steps where each whole step doubles or halves the light on the paper, and the print becomes as many times lighter or darker. The picture on the screen never changes. Where the print would be lighter than the screen's white, the screen cannot show it; those parts are hatched instead. The simulation shows the difference in lightness between the pictures, not exactly how a real print looks.
+demo:
+  kind: room-light
+  params: { photo: forest-path, paper: glossy }
+  messages:
+    slider: { sv: Ljuset i rummet, en: The light in the room }
+    slider.decrease: { sv: Mindre ljus, en: Less light }
+    slider.increase: { sv: Mer ljus, en: More light }
+    slider.value: { sv: "{factor} gånger ljuset nu", en: "{factor} times the light now" }
+    stop.quarter: { sv: ¼×, en: ¼× }
+    stop.half: { sv: ½×, en: ½× }
+    stop.now: { sv: Nu, en: Now }
+    stop.double: { sv: 2×, en: 2× }
+    stop.four: { sv: 4×, en: 4× }
+    stop.eight: { sv: 8×, en: 8× }
+    frame.screen: { sv: Skärm, en: Screen }
+    frame.print: { sv: Utskrift, en: Print }
+    frame.screen.alt:
+      sv: Fotografiet som det visas på skärmen, oförändrat. En stig genom skuggig skog i en ravin, med granar, ormbunkar och en liten träbro.
+      en: The photograph as the screen shows it, unchanged. A path through shaded woodland in a ravine, with spruces, ferns and a small wooden footbridge.
+    frame.print.alt:
+      sv: Samma fotografi som simulerad utskrift, så ljus som ljuset i rummet gör den.
+      en: The same photograph as a simulated print, as bright as the light in the room makes it.
+    photo.failed: { sv: Bilden kunde inte laddas., en: The picture could not be loaded. }
+    assumed:
+      sv: Inget papperstest är sparat, så utskriften visas med ett antaget förhållande till skärmen.
+      en: No paper test is stored, so the print is shown at an assumed brightness relative to the screen.
+    assumed.link: { sv: Gör papperstestet, en: Take the paper test }
+    lower-bound:
+      sv: Enligt ditt papperstest är papperet minst lika ljust som skärmens vita. Utskriften visas därför så ljus som skärmen kan, och kan i verkligheten vara ljusare.
+      en: Your paper test found the paper at least as bright as the screen's white. The print is therefore shown as bright as the screen can, and may really be brighter.
+    too-bright:
+      sv: Här är utskriften ljusare än skärmen kan visa. De streckade delarna är i verkligheten ljusare än de ser ut.
+      en: Here the print is brighter than the screen can show. The hatched parts are really brighter than they look.
+introduces: [illuminance]

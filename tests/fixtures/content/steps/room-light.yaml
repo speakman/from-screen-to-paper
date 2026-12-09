@@ -1,0 +1,43 @@
+status: ready
+module: demos
+order: 1
+# The real room-light demonstration on the test blocks, whose pixels are known.
+title: { sv: Rummets ljus, en: The room's light }
+task: { sv: Dra reglaget för ljuset i rummet., en: Drag the slider for the light in the room. }
+notice: { sv: Utskriften följde ljuset men skärmen gjorde det inte., en: The print followed the light but the screen did not. }
+body:
+  sv: Tre fält i vitt, grått och svart på skärmen och som utskrift.
+  en: Three blocks of white, grey and black on the screen and as a print.
+demo:
+  kind: room-light
+  params: { photo: test-blocks, paper: glossy }
+  messages:
+    slider: { sv: Ljuset i rummet, en: The light in the room }
+    slider.decrease: { sv: Mindre ljus, en: Less light }
+    slider.increase: { sv: Mer ljus, en: More light }
+    slider.value: { sv: "{factor} gånger ljuset nu", en: "{factor} times the light now" }
+    stop.quarter: { sv: ¼×, en: ¼× }
+    stop.half: { sv: ½×, en: ½× }
+    stop.now: { sv: Nu, en: Now }
+    stop.double: { sv: 2×, en: 2× }
+    stop.four: { sv: 4×, en: 4× }
+    stop.eight: { sv: 8×, en: 8× }
+    frame.screen: { sv: Skärm, en: Screen }
+    frame.print: { sv: Utskrift, en: Print }
+    frame.screen.alt:
+      sv: Testbilden som den visas på skärmen, oförändrad. Tre lika breda fält, vitt, mellangrått och svart.
+      en: The test picture as the screen shows it, unchanged. Three equal blocks, white, mid-grey and black.
+    frame.print.alt:
+      sv: Samma fotografi som simulerad utskrift, så ljus som ljuset i rummet gör den.
+      en: The same photograph as a simulated print, as bright as the light in the room makes it.
+    photo.failed: { sv: Bilden kunde inte laddas., en: The picture could not be loaded. }
+    assumed:
+      sv: Inget papperstest är sparat, så utskriften visas med ett antaget förhållande till skärmen.
+      en: No paper test is stored, so the print is shown at an assumed brightness relative to the screen.
+    assumed.link: { sv: Gör papperstestet, en: Take the paper test }
+    lower-bound:
+      sv: Enligt ditt papperstest är papperet minst lika ljust som skärmens vita. Utskriften visas därför så ljus som skärmen kan, och kan i verkligheten vara ljusare.
+      en: Your paper test found the paper at least as bright as the screen's white. The print is therefore shown as bright as the screen can, and may really be brighter.
+    too-bright:
+      sv: Här är utskriften ljusare än skärmen kan visa. De streckade delarna är i verkligheten ljusare än de ser ut.
+      en: Here the print is brighter than the screen can show. The hatched parts are really brighter than they look.

@@ -18,8 +18,10 @@ test('renders without a photograph in the hero', async ({ page }) => {
 
 test('module alpha counts its written steps and links to its two ready ones', async ({ page }) => {
   await page.goto('./')
-  const row = page.locator('.contents .modules > li')
-  await expect(row).toHaveCount(1)
+  const rows = page.locator('.contents .modules > li')
+  // Module alpha, then module demos.
+  await expect(rows).toHaveCount(2)
+  const row = rows.first()
   await expect(row).toContainText('2 av 3 steg skrivna')
   const links = row.getByRole('link')
   await expect(links).toHaveCount(2)

@@ -17,7 +17,8 @@ const ui = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Record<string, 
 const messages = parse(readFileSync('tests/fixtures/content/steps/one.yaml', 'utf8')).demo.messages as Record<string, Bilingual>
 
 const base = '/from-screen-to-paper/'
-const steps = ['intro', 'one', 'two', 'three'] as const
+// `room-light` shows the simulation label from the start.
+const steps = ['intro', 'one', 'two', 'three', 'room-light'] as const
 // The steps of module `alpha`, the module of step `one`.
 const alpha = ['one', 'two', 'three']
 const step = (id: string, lang?: Lang) => `./step/${id}/${lang ? `?lang=${lang}` : ''}`
@@ -173,18 +174,19 @@ test("the top bar holds one mark per step of the module, the current one marked,
   await expect(topBar(page).locator('[data-step-ref="two"]')).not.toHaveAttribute('data-visited')
 })
 
-test('the first link of the map leads to the start page, and the map names part A in both languages', async ({ page }) => {
+test('the first link of the map leads to the start page, and the map names parts A and B in both languages', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto(step('one'))
   const first = page.locator('#module-map a').first()
   await expect(first).toHaveAttribute('href', base)
   expect((await page.request.get(base)).status()).toBe(200)
-  await expect(page.locator('#module-map h2')).toHaveCount(1)
+  // Module alpha is in part A, module demos in part B.
+  await expect(page.locator('#module-map h2')).toHaveCount(2)
   // The text in the language shown, as written (the heading is set in capitals).
   const heading = page.locator('#module-map h2 [data-l]:visible')
-  await expect(heading).toHaveText(partHeading('A', 'sv'))
+  await expect(heading).toHaveText([partHeading('A', 'sv'), partHeading('B', 'sv')])
   await langButton(page, 'en').click()
-  await expect(heading).toHaveText(partHeading('A', 'en'))
+  await expect(heading).toHaveText([partHeading('A', 'en'), partHeading('B', 'en')])
 })
 
 test('the surround is the mid-grey with 12 px of padding, without controls or text, and the label lies under it', async ({ page }) => {
@@ -240,7 +242,8 @@ for (const { width, fontSize } of sizes) {
       for (const id of steps) {
         await page.goto(step(id, lang))
         if (fontSize) await page.addStyleTag({ content: `html { font-size: ${fontSize} }` })
-        if (id === 'one') await expect(range(page)).toHaveCount(1)
+        if (id === 'one' || id === 'room-light') await expect(range(page)).toHaveCount(1)
+        if (id === 'room-light') await expect(label(page)).toBeVisible()
         expect(await overflowProblems(page), `${id} in ${lang}`).toEqual([])
       }
     }

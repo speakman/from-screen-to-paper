@@ -10,6 +10,7 @@ type Bilingual = { sv: string; en: string }
 const content = (path: string) => parse(readFileSync(`src/content/${path}`, 'utf8'))
 const photo = content('photos/forest-path.yaml') as { width: number; height: number; alt: Bilingual }
 const paperTest = (content('steps/paper-test.yaml') as { title: Bilingual }).title
+const roomLight = (content('steps/room-light.yaml') as { title: Bilingual }).title
 
 const base = '/from-screen-to-paper/'
 // Every module of parts A to C by its number, in course order.
@@ -68,18 +69,22 @@ test('the contents has the preliminary step, three parts and eleven modules in o
   expect(shownNumbers.map((text) => text.trim())).toEqual(numbers)
 })
 
-test('module B4 links to the paper test; every module without a ready step is coming', async ({ page }) => {
+test('module B4 links to the paper test and the room light; every module without a ready step is coming', async ({ page }) => {
   await page.goto('./')
   const rows = page.locator('.contents .modules > li')
   await expect(rows).toHaveCount(11)
   for (const row of await rows.all()) {
     const number = (await row.locator('> .number').textContent())!.trim()
     if (number === 'B4') {
-      const link = row.getByRole('link')
-      await expect(link).toHaveCount(1)
-      await expect(link).toHaveAttribute('href', `${base}step/paper-test/`)
-      await expect(link).toContainText(`4.1 ${paperTest.sv}`, { useInnerText: true })
-      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+      const links = row.getByRole('link')
+      await expect(links).toHaveCount(2)
+      expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')))).toEqual([
+        `${base}step/paper-test/`,
+        `${base}step/room-light/`,
+      ])
+      await expect(links.first()).toContainText(`4.1 ${paperTest.sv}`, { useInnerText: true })
+      await expect(links.last()).toContainText(`4.2 ${roomLight.sv}`, { useInnerText: true })
+      for (const link of await links.all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
     } else {
       await expect(row.getByRole('link'), number).toHaveCount(0)
       await expect(row, number).toContainText(ui['state.coming']!.sv)

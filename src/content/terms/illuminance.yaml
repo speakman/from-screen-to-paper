@@ -1,0 +1,6 @@
+status: ready
+term: { sv: belysningsstyrka, en: illuminance }
+definition:
+  sv: Hur mycket ljus som faller på en yta. Ett papper kastar tillbaka en del av det, så det ser ljusare ut ju mer ljus som faller på det.
+  en: How much light falls on a surface. Paper reflects part of it, so it looks brighter the more light falls on it.
+introducedIn: room-light
