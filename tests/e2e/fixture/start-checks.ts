@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { greyProblems } from './colours'
+import { splitWords } from './geometry'
 import { untaggedTexts } from './languages'
 import { overflowProblems } from './overflow'
 import { pixelProblems } from './pixels'
@@ -54,23 +55,36 @@ export function startPageChecks(): void {
       })
     }
 
+    // Phones, the band between phone and desktop, desktops, and doubled text where columns are tightest.
     const sizes = [
       { width: 320, fontSize: '' },
       { width: 390, fontSize: '' },
+      { width: 600, fontSize: '' },
+      { width: 768, fontSize: '' },
+      { width: 900, fontSize: '' },
+      { width: 1000, fontSize: '' },
+      { width: 1100, fontSize: '' },
       { width: 1280, fontSize: '' },
       { width: 1600, fontSize: '' },
       { width: 390, fontSize: '200%' },
+      { width: 900, fontSize: '200%' },
+      { width: 1000, fontSize: '200%' },
     ]
     for (const { width, fontSize } of sizes) {
-      test(`is not wider than the window, nor any element than its box, at ${width} px${fontSize ? ' with the root font size doubled' : ''}`, async ({
+      test(`fits the window at ${width} px${fontSize ? ' with the root font size doubled' : ''}: no element wider than its box, no word broken, every target 44 px, with a continue link shown`, async ({
         page,
       }) => {
         await page.setViewportSize({ width, height: 800 })
+        await page.goto('./')
+        await page.goto((await courseDoor(page).getAttribute('href'))!)
         for (const lang of ['sv', 'en'] as const) {
           await page.goto(`./?lang=${lang}`)
           if (fontSize) await page.addStyleTag({ content: `html { font-size: ${fontSize} }` })
+          await expect(continueLink(page)).toBeVisible()
           expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), lang).toBe(true)
           expect(await overflowProblems(page), lang).toEqual([])
+          expect(await splitWords(page, '.module-steps a, .chip, .module h4, .part-head h3'), lang).toEqual([])
+          expect(await smallTargets(page), lang).toEqual([])
         }
       })
     }
@@ -89,17 +103,6 @@ export function startPageChecks(): void {
             expect(row.y, `row ${i + 1}`).toBeGreaterThanOrEqual(above.y + above.height)
           }
         }
-      })
-    }
-
-    for (const width of [320, 390, 1280]) {
-      test(`has every link and button at least 44 px each way at ${width} px, with a continue link shown`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 800 })
-        await page.goto('./')
-        await page.goto((await courseDoor(page).getAttribute('href'))!)
-        await page.goto('./')
-        await expect(continueLink(page)).toBeVisible()
-        expect(await smallTargets(page)).toEqual([])
       })
     }
 

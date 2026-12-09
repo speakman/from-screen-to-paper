@@ -294,8 +294,9 @@ const parts = (['A', 'B', 'C'] as const)
                           {open.map((step) => (
                             <li>
                               <a href={href(`/step/${step.id}/`)}>
-                                <span class="number">{`${step.number} `}</span>
-                                <T text={step.title} />
+                                <span class="step-label">
+                                  <span class="number">{step.number}</span> <T text={step.title} />
+                                </span>
                                 <span class="chevron" aria-hidden="true" />
                               </a>
                             </li>
@@ -350,7 +351,9 @@ const parts = (['A', 'B', 'C'] as const)
 </script>
 
 <style>
+  /* The container the wider layouts below measure. */
   .start {
+    container: page / inline-size;
     width: 100%;
     max-width: var(--page-width);
     margin: 0 auto;
@@ -777,9 +780,11 @@ const parts = (['A', 'B', 'C'] as const)
     font-size: var(--t-s);
   }
 
+  /* As many columns of cards as fit at 19rem or more: one on a phone, two beside a part's name on a desktop. */
   .modules {
     display: grid;
-    gap: var(--s-3);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--s-4);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -853,23 +858,48 @@ const parts = (['A', 'B', 'C'] as const)
     list-style: none;
   }
 
+  .module-steps li {
+    display: flex;
+    min-width: 0;
+  }
+
   .module-steps a {
-    display: inline-flex;
+    display: flex;
     gap: var(--s-2);
     align-items: center;
+    max-width: 100%;
     min-height: var(--tap);
-    padding: var(--s-2) var(--s-4);
+    padding: var(--s-3) var(--s-4);
     color: var(--ink);
     background: var(--hollow);
     border-radius: var(--r-pill);
     font-size: var(--t-s);
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.35;
     text-decoration: none;
   }
 
   .module-steps .chevron {
     margin-left: var(--s-1);
+  }
+
+  /* The step's number and title wrap between words; the number never breaks. */
+  .step-label {
+    min-width: 0;
+  }
+
+  .step-label .number {
+    white-space: nowrap;
+  }
+
+  /* A heading, a pill or a chip breaks inside a word only when the word is wider than a whole line. */
+  h1,
+  h2,
+  h3,
+  h4,
+  .step-label,
+  .chip {
+    overflow-wrap: break-word;
   }
 
   .site-foot {
@@ -887,17 +917,13 @@ const parts = (['A', 'B', 'C'] as const)
     border-top: 1.5px solid var(--line);
   }
 
-  @media (min-width: 900px) {
-    .hero.has-photo {
-      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-      gap: var(--s-8);
-      align-items: center;
-    }
-
-    .hero {
-      padding: var(--s-6) 0 var(--s-9);
-    }
-
+  /*
+   * The wider layouts follow the room the page's content has, measured in rem,
+   * so that text set larger keeps the narrower layout. From 50rem: the doors
+   * side by side, the simulation title beside its text, and each part's letter
+   * and name at the left of its modules.
+   */
+  @container page (min-width: 50rem) {
     .doors {
       grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
       gap: var(--s-5);
@@ -906,14 +932,6 @@ const parts = (['A', 'B', 'C'] as const)
     .door {
       min-height: 280px;
       padding: var(--s-7);
-    }
-
-    .how ul {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .how li {
-      grid-template-columns: minmax(0, 1fr);
     }
 
     /* The title at the left, the text and the label sample beside it. */
@@ -926,9 +944,9 @@ const parts = (['A', 'B', 'C'] as const)
       grid-row: span 2;
     }
 
-    /* Each part's letter and name at the left, in view while its modules pass; the modules as cards in two columns. */
+    /* Each part's letter and name at the left, in view while its modules pass. */
     .part {
-      grid-template-columns: 17.5rem minmax(0, 1fr);
+      grid-template-columns: minmax(10rem, 17.5rem) minmax(0, 1fr);
       gap: var(--s-7);
       align-items: start;
       padding: var(--s-7) 0;
@@ -947,10 +965,35 @@ const parts = (['A', 'B', 'C'] as const)
     .letter {
       font-size: var(--t-3xl);
     }
+  }
 
-    .modules {
+  /* The four points two by two where they have the room, then in a row; never three and one. */
+  @container page (min-width: 34rem) {
+    .how ul {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--s-4);
+    }
+  }
+
+  /* The photograph beside the title only where the title keeps to two or three short lines. */
+  @container page (min-width: 60rem) {
+    .hero.has-photo {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--s-8);
+      align-items: center;
+    }
+
+    .hero {
+      padding: var(--s-6) 0 var(--s-9);
+    }
+  }
+
+  @container page (min-width: 64rem) {
+    .how ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .how li {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>
