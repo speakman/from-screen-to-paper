@@ -8,3 +8,5 @@ export async function ui(key: string): Promise<Bilingual> {
   if (!entry) throw new Error(`ui.yaml has no key "${key}"`)
   return entry.data
 }
+
+export { fill, type FillValue } from './fill'

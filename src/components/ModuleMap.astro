@@ -10,7 +10,7 @@ import type { Bilingual } from '../content/schemas'
 import type { ModuleEntry, StepRef } from '../lib/course'
 import { moduleNumber } from '../lib/course'
 import T from '../i18n/T.astro'
-import { ui } from '../i18n/ui'
+import { fill, ui } from '../i18n/ui'
 import { href } from '../lib/url'
 
 interface Props {
@@ -36,10 +36,9 @@ const startSteps = sorted.filter((module) => module.part === 'start').flatMap(st
 const parts = (['A', 'B', 'C'] as const)
   .map((letter) => ({
     letter,
-    // A replacer function, so that `$&` or `$1` in a name stay literal.
     heading: {
-      sv: `${partLabel.sv.replace('{letter}', () => letter)} · ${partNames[letter]!.sv}`,
-      en: `${partLabel.en.replace('{letter}', () => letter)} · ${partNames[letter]!.en}`,
+      sv: `${fill(partLabel, { letter }).sv} · ${partNames[letter]!.sv}`,
+      en: `${fill(partLabel, { letter }).en} · ${partNames[letter]!.en}`,
     },
     modules: sorted.filter((module) => module.part === letter),
   }))

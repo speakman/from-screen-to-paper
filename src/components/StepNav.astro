@@ -2,7 +2,7 @@
 // The bottom bar of a step: Previous, and Next named after the step it leads to.
 // The links carry `rel`, which the arrow keys on the step page follow.
 import T from '../i18n/T.astro'
-import { ui } from '../i18n/ui'
+import { fill, ui } from '../i18n/ui'
 import type { StepRef } from '../lib/course'
 import { href } from '../lib/url'
 
@@ -15,11 +15,7 @@ const { previous, next } = Astro.props
 const label = await ui('nav.steps')
 const previousLabel = await ui('nav.previous')
 const nextTo = await ui('nav.next-to')
-const nextLabel = next && {
-  // A replacer function, so that `$&` or `$1` in a title stay literal.
-  sv: nextTo.sv.replace('{title}', () => next.title.sv),
-  en: nextTo.en.replace('{title}', () => next.title.en),
-}
+const nextLabel = next && fill(nextTo, { title: next.title })
 ---
 
 <nav class="step-nav" aria-label={label.sv} data-label-sv={label.sv} data-label-en={label.en}>

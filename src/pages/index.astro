@@ -7,7 +7,7 @@
 import { getCollection, getEntry } from 'astro:content'
 import type { Bilingual } from '../content/schemas'
 import T from '../i18n/T.astro'
-import { ui } from '../i18n/ui'
+import { fill, ui } from '../i18n/ui'
 import Base from '../layouts/Base.astro'
 import { moduleNumber, orderedSteps, type ModuleEntry } from '../lib/course'
 import { isReleased } from '../lib/release'
@@ -66,12 +66,6 @@ const partNames: Record<string, Bilingual> = {
   A: await ui('part.a'),
   B: await ui('part.b'),
   C: await ui('part.c'),
-}
-
-/** `text` in both languages with each `{name}` replaced; a replacer function keeps `$&` in a value literal. */
-const fill = (text: Bilingual, values: Record<string, string | number>): Bilingual => {
-  const one = (template: string) => template.replace(/\{(\w+)\}/g, (match, name: string) => String(values[name] ?? match))
-  return { sv: one(text.sv), en: one(text.en) }
 }
 
 const sorted = [...modules].sort((a, b) => a.order - b.order)
