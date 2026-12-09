@@ -107,6 +107,46 @@ test('a match shows its number as a large figure, which assistive technology doe
   await expect(figure(page)).toBeHidden()
 })
 
+/** Each word of the result's sentence with the number of lines it lies on and its widest part, in CSS pixels. */
+function sentenceWords(page: Page): Promise<{ word: string; lines: number; width: number }[]> {
+  return result(page).evaluate((output) => {
+    const node = output.firstChild!
+    return [...(node.textContent ?? '').matchAll(/\S+/g)].map((match) => {
+      const range = document.createRange()
+      range.setStart(node, match.index)
+      range.setEnd(node, match.index + match[0].length)
+      const rects = [...range.getClientRects()].filter((rect) => rect.width > 0)
+      return {
+        word: match[0],
+        lines: new Set(rects.map((rect) => Math.round(rect.top))).size,
+        width: Math.max(0, ...rects.map((rect) => rect.width)),
+      }
+    })
+  })
+}
+
+for (const { width, fontSize } of [
+  { width: 320, fontSize: '' },
+  { width: 390, fontSize: '200%' },
+]) {
+  test(`with a figure, the result's sentence breaks only between words at ${width} px${fontSize ? ' with the root font size doubled' : ''}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await open(page)
+    if (fontSize) await page.addStyleTag({ content: `html { font-size: ${fontSize} }` })
+    await range(page).fill('0.66')
+    await expect(figure(page)).toBeVisible()
+    await expect(result(page)).toHaveText(text('result.times', 'sv', { times: 3 }))
+    const words = await sentenceWords(page)
+    expect(words.filter(({ lines }) => lines > 1).map(({ word }) => word), 'words broken across lines').toEqual([])
+    // The sentence's box is at least as wide as its longest word.
+    const box = (await result(page).boundingBox())!
+    const longest = Math.max(...words.map(({ width }) => width))
+    expect(box.width, `longest word ${longest} px`).toBeGreaterThanOrEqual(longest)
+  })
+}
+
 test('the conditions are visible before any interaction, and the notice is not', async ({ page }) => {
   await open(page)
   await expect(controls(page).getByText(messages['conditions']!.sv)).toBeVisible()
