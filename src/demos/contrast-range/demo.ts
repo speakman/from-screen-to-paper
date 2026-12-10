@@ -2,8 +2,9 @@
 // under it, shown as the screen shows them or as a print on glossy or matte
 // paper. One choice switches both at once, since both are drawn through the
 // same pixel map. A readout counts the steps of the wedge whose neighbours
-// differ by at least one unit of lightness: ten on the screen, fewer on paper,
-// fewest on matte, whose black is lightest.
+// differ by at least one unit of lightness: ten on the screen and on glossy,
+// whose darkest steps are only closer together, and far fewer on matte, whose
+// black is lightest.
 //
 // A print is shown at the level of the stored paper test, as in every print
 // view, so it is also darker than the screen as a whole. The notes of a print
