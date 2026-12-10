@@ -247,31 +247,59 @@ for (const width of [390, 1280]) {
   })
 }
 
+/** The stage, which from 75em wide and 40rem high stays in view below the bars while the page scrolls. */
+const work = (page: Page) => page.locator('.step > .work')
+
 for (const { width, height } of [
   { width: 1200, height: 700 },
   { width: 1280, height: 720 },
   { width: 1440, height: 900 },
   { width: 1600, height: 800 },
 ]) {
-  test(`at ${width} × ${height} with a paper chosen the stage stands left of the panel and, with its simulation label and the choice, is wholly in view without scrolling, in both languages`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height })
-    for (const lang of ['sv', 'en'] as const) {
-      await open(page, `?lang=${lang}`)
-      await choose(page, 'matte')
-      await expect(label(page)).toBeVisible()
-      const stage = (await page.locator('.surround').boundingBox())!
-      const panel = (await controls(page).boundingBox())!
-      expect(panel.x, lang).toBeGreaterThan(stage.x + stage.width)
-      const tab = (await label(page).boundingBox())!
-      // Firefox lays out in sixtieths of a pixel.
-      expect(tab.y, lang).toBeGreaterThanOrEqual(stage.y + stage.height - 0.5)
-      expect(tab.y + tab.height, `${lang}: the simulation label`).toBeLessThanOrEqual(height)
-      const choice = (await controls(page).locator('.segmented').boundingBox())!
-      expect(choice.y + choice.height, `${lang}: the choice`).toBeLessThanOrEqual(height)
-    }
-  })
+  for (const widened of [false, true]) {
+    test(`at ${width} × ${height}${widened ? ' with every glyph widened' : ''} and a paper chosen, the stage's top and the choice are in view at first, and the stuck stage with its simulation label is wholly in view, in both languages`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      for (const lang of ['sv', 'en'] as const) {
+        await open(page, `?lang=${lang}`)
+        if (widened) await page.addStyleTag({ content: widerGlyphs })
+        await choose(page, 'matte')
+        await expect(label(page)).toBeVisible()
+
+        // At the top of the page: the stage beside the panel, its top and the whole choice in view.
+        const stage = (await page.locator('.surround').boundingBox())!
+        const panel = (await controls(page).boundingBox())!
+        expect(panel.x, lang).toBeGreaterThan(stage.x + stage.width)
+        expect(stage.y, `${lang}: the stage's top`).toBeGreaterThanOrEqual(0)
+        expect(stage.y, `${lang}: the stage's top`).toBeLessThan(height)
+        const choice = (await controls(page).locator('.segmented').boundingBox())!
+        expect(choice.y + choice.height, `${lang}: the choice`).toBeLessThanOrEqual(height)
+
+        // Scrolled until the stage is stuck below the bars; the page is long enough for that.
+        const { position, top, stuckAt } = await work(page).evaluate((el) => {
+          const style = getComputedStyle(el)
+          return { position: style.position, top: parseFloat(style.top), stuckAt: el.getBoundingClientRect().top + scrollY - parseFloat(style.top) }
+        })
+        expect(position, lang).toBe('sticky')
+        const target = Math.ceil(stuckAt) + 40
+        await page.evaluate((y) => window.scrollTo(0, y), target)
+        await expect.poll(() => page.evaluate(() => scrollY), `${lang}: the page scrolls far enough`).toBeGreaterThanOrEqual(target - 1)
+        const stuck = (await work(page).boundingBox())!
+        expect(Math.abs(stuck.y - top), `${lang}: the stage is stuck at its sticky top`).toBeLessThan(1)
+        const tab = (await label(page).boundingBox())!
+        // Firefox lays out in sixtieths of a pixel.
+        expect(tab.y, lang).toBeGreaterThanOrEqual(stuck.y + (await page.locator('.surround').boundingBox())!.height - 0.5)
+        expect(tab.y + tab.height, `${lang}: the simulation label of the stuck stage`).toBeLessThanOrEqual(height)
+
+        // The picture is as large as that allows: as wide as the surround holds, or the stuck stage reaches near the window's foot.
+        const picture = (await photo(page).boundingBox())!
+        const inner = await page.locator('.surround').evaluate((el) => el.clientWidth - 2 * parseFloat(getComputedStyle(el).paddingLeft))
+        const roomLeft = height - (tab.y + tab.height)
+        expect(picture.width >= inner - 1 || roomLeft <= 48, `${lang}: picture ${picture.width} of ${inner}, ${roomLeft} px left under the stuck stage`).toBe(true)
+      }
+    })
+  }
 }
 
 for (const { width, height } of [
