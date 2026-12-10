@@ -2,7 +2,7 @@
 // default colour space (sRGB). While a control is dragged the view draws a copy
 // at most 480 px on its long edge; on release it draws the full file. Pixels a
 // map pushes above the screen's range are drawn clipped and hatched, and
-// reported. The view has no text of its own: its alt text and its failure
+// reported when they are a share of the picture that can be seen. The view has no text of its own: its alt text and its failure
 // message come from the caller and are read again on every `refresh()`.
 import { SCREEN_MAX } from '../colour/display'
 import type { Vec3 } from '../colour/spaces'
@@ -20,6 +20,14 @@ const DRAG_EDGE = 480
 const HATCH_STRIPES = 60
 const HATCH_MIN_PERIOD = 3
 const HATCH_TONE = 26
+
+/**
+ * A draw reports that it goes beyond the screen only when at least one pixel in
+ * this many of those drawn is beyond it. A note must point at something a
+ * learner can find: a few hundred scattered pixels of a large photograph are
+ * capped and hatched like any other, but nobody can see them as hatching.
+ */
+export const NOTICEABLE_BEYOND_ONE_IN = 1000
 
 /** A decoded photograph: RGBA bytes, sRGB-encoded, row by row. */
 export interface Photo {
@@ -70,13 +78,15 @@ function scaled(bitmap: ImageBitmap, longEdge: number): Photo {
 /**
  * Puts `photo`, through `map` if given, at the top left of the context's canvas,
  * one image pixel per canvas pixel; the caller sizes the canvas to the photo.
- * Without a map the encoded values are drawn unchanged.
+ * Without a map the encoded values are drawn unchanged. Every pixel beyond the
+ * screen is capped and hatched; `overRange` is true only when at least one in
+ * `NOTICEABLE_BEYOND_ONE_IN` of the pixels drawn is beyond it.
  */
 export function drawPhoto(ctx: CanvasRenderingContext2D, photo: Photo, map?: PixelMap): { overRange: boolean } {
   const { width, height, encoded } = photo
   const image = ctx.createImageData(width, height)
   const out = image.data
-  let overRange = false
+  let beyond = 0
   if (!map) {
     out.set(encoded)
   } else {
@@ -87,7 +97,7 @@ export function drawPhoto(ctx: CanvasRenderingContext2D, photo: Photo, map?: Pix
         const i = (y * width + x) * 4
         map(encoded[i]! / 255, encoded[i + 1]! / 255, encoded[i + 2]! / 255, linear)
         const over = linear[0] > SCREEN_MAX || linear[1] > SCREEN_MAX || linear[2] > SCREEN_MAX
-        if (over) overRange = true
+        if (over) beyond++
         if (over && (x + y) % period < period / 3) {
           out[i] = out[i + 1] = out[i + 2] = HATCH_TONE
         } else {
@@ -98,7 +108,7 @@ export function drawPhoto(ctx: CanvasRenderingContext2D, photo: Photo, map?: Pix
     }
   }
   ctx.putImageData(image, 0, 0)
-  return { overRange }
+  return { overRange: beyond > 0 && beyond * NOTICEABLE_BEYOND_ONE_IN >= width * height }
 }
 
 /** The two sizes a view draws: the copy for a drag and the full file. */

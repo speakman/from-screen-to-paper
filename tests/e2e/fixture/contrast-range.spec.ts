@@ -10,6 +10,7 @@ import { parse } from 'yaml'
 import { luminance, type Vec3 } from '../../../src/colour/spaces'
 import { srgbEncode } from '../../../src/colour/transfer'
 import { STORAGE_KEY } from '../../../src/lib/store'
+import { otherLanguageTexts } from './languages'
 import { overflowProblems } from './overflow'
 
 type Bilingual = { sv: string; en: string }
@@ -160,6 +161,12 @@ test('with a match near the screen white, a paper goes beyond the screen, hatche
   await choose(page, 'glossy')
   await expect(stage).toHaveAttribute('data-over-range', 'true')
   await expect(note(page, 'too-bright')).toBeVisible()
+  // What was announced is not left behind in Swedish after a switch to English, and back.
+  for (const lang of ['en', 'sv'] as const) {
+    await page.locator(`button[data-set-lang="${lang}"]`).evaluate((button) => (button as HTMLButtonElement).click())
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    expect(await otherLanguageTexts(page, messages), lang).toEqual([])
+  }
   await choose(page, 'screen')
   await expect(stage).toHaveAttribute('data-over-range', 'false')
   await expect(note(page, 'too-bright')).toBeHidden()

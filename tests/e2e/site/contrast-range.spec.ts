@@ -155,19 +155,15 @@ test('with paper brighter than the screen a paper notes the lower bound and is n
   await expect(note(page, 'too-bright')).toBeHidden()
 })
 
-test('with a match near the screen white a paper is too bright and so noted, and the screen clears it', async ({ page }) => {
+test('with a match near the screen white only a few hundred scattered pixels of this photograph are beyond the screen, too few to note', async ({ page }) => {
+  // At a stored 0.99 about 760 of its 1 812 800 pixels are beyond on either paper, below one in a thousand; the test blocks of the fixture drive the state that is noted.
   await storePaperTest(page, 0.99, false)
   await open(page)
-  await choose(page, 'glossy')
-  await expect(page.locator('demo-host .demo-stage')).toHaveAttribute('data-over-range', 'true')
-  await expect(note(page, 'too-bright')).toBeVisible()
-  // What was announced is not left behind in Swedish after a switch to English, and back.
-  await switchLanguage(page, 'en')
-  expect(await otherLanguageTexts(page, messages)).toEqual([])
-  await switchLanguage(page, 'sv')
-  await choose(page, 'screen')
-  await expect(page.locator('demo-host .demo-stage')).toHaveAttribute('data-over-range', 'false')
-  await expect(note(page, 'too-bright')).toBeHidden()
+  for (const id of ['glossy', 'matte'] as const) {
+    await choose(page, id)
+    await expect(page.locator('demo-host .demo-stage'), id).toHaveAttribute('data-over-range', 'false')
+    await expect(note(page, 'too-bright'), id).toBeHidden()
+  }
 })
 
 test('the room-light step leads on to this step', async ({ page }) => {

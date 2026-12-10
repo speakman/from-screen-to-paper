@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Vec3 } from '../colour/spaces'
 import { srgbDecode } from '../colour/transfer'
-import { createPhotoView, drawPhoto, loadPhoto, loadViewPhotos, type Photo } from './photo'
+import { createPhotoView, drawPhoto, loadPhoto, loadViewPhotos, NOTICEABLE_BEYOND_ONE_IN, type Photo } from './photo'
 
 /** A 2D context that only records what is put on it; happy-dom has no real canvas. */
 function fakeContext() {
@@ -115,6 +115,37 @@ describe('drawPhoto', () => {
     expect(drawPhoto(blackCtx, photoOf([0, 0, 0]), doubled)).toEqual({ overRange: false })
     expect([...blackPut[0]!.data]).toEqual([0, 0, 0, 255])
   })
+
+  /** A black photograph of `width` × `height` whose first `white` pixels, row by row, are white. */
+  const withWhite = (width: number, height: number, white: number): Photo => {
+    const encoded = new Uint8ClampedArray(width * height * 4)
+    for (let i = 0; i < width * height; i++) encoded.fill(i < white ? 255 : 0, i * 4, i * 4 + 3).fill(255, i * 4 + 3, i * 4 + 4)
+    return { width, height, encoded }
+  }
+
+  it('reports a draw as beyond the screen only from one pixel in a thousand, at any size, and hatches every pixel beyond it', () => {
+    expect(NOTICEABLE_BEYOND_ONE_IN).toBe(1000)
+    // The full file and a copy of another size: 10 000 and 12 000 pixels.
+    for (const [width, height] of [
+      [1000, 10],
+      [480, 25],
+    ] as const) {
+      const at = (width * height) / NOTICEABLE_BEYOND_ONE_IN
+      for (const [white, reported] of [
+        [at - 1, false],
+        [at, true],
+        [at + 1, true],
+      ] as const) {
+        const { ctx, put } = fakeContext()
+        expect(drawPhoto(ctx, withWhite(width, height, white), doubled), `${width} × ${height}, ${white} beyond`).toEqual({ overRange: reported })
+        // Below the share too, each pixel beyond is capped or hatched: none is drawn as anything but white or the hatching's grey.
+        const drawn = new Set<number>()
+        for (let i = 0; i < white; i++) drawn.add(put[0]!.data[i * 4]!)
+        expect([...drawn].every((v) => v === 255 || v < 128), `${width} × ${height}`).toBe(true)
+        expect(drawn.has(255)).toBe(true)
+      }
+    }
+  })
 })
 
 describe('loadPhoto', () => {
@@ -168,6 +199,28 @@ describe('createPhotoView', () => {
     expect(put.at(-1)!.width).toBe(600)
     expect(view.el.querySelector('[data-over-range]')).toBeNull()
     expect(view.el.hasAttribute('data-over-range')).toBe(false)
+  })
+
+  it('reports by the same share for the copy drawn during a drag as for the full file', async () => {
+    // A tenth of the picture beyond the screen, or a single pixel of it.
+    for (const [pixel, reported] of [
+      [(x: number) => (x < 160 ? 255 : 0), true],
+      [(x: number, y: number) => (x === 0 && y === 0 ? 255 : 0), false],
+    ] as const) {
+      stubLoad(1600, 1000, (x, y) => {
+        const v = pixel(x, y)
+        return [v, v, v]
+      })
+      const onDraw = vi.fn()
+      const view = createPhotoView({ url: '/photos/p.jpg', alt: () => 'a', failedText: () => 'x', map: doubled, onDraw })
+      await vi.waitFor(() => expect(onDraw).toHaveBeenCalledTimes(1))
+      expect(onDraw, 'full file').toHaveBeenLastCalledWith({ overRange: reported })
+      view.setMap(doubled, false)
+      expect(onDraw, 'the copy for a drag').toHaveBeenLastCalledWith({ overRange: reported })
+      view.setMap(doubled, true)
+      expect(onDraw, 'full file again').toHaveBeenLastCalledWith({ overRange: reported })
+      vi.restoreAllMocks()
+    }
   })
 
   it('calls onDraw not at all when the load fails', async () => {
