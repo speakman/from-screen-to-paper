@@ -2,6 +2,13 @@
 import type { Page } from '@playwright/test'
 
 /**
+ * The least size a target of 44 px may be measured at. Firefox lays out in
+ * sixtieths of a pixel, so a box placed between pixels can measure just under
+ * 44 (on Linux it gave a 44 px link as 43.99994 px).
+ */
+export const minTarget = 44 - 1 / 60
+
+/**
  * What keeps the demonstration's range input from being seen and used without
  * scrolling: any part of it outside the window, or another element on top of
  * its centre. Empty when it lies wholly in view and uncovered.

@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { STORAGE_KEY } from '../../../src/lib/store'
+import { minTarget } from './geometry'
 import { overflowProblems } from './overflow'
 
 type Bilingual = { sv: string; en: string }
@@ -156,7 +157,7 @@ test('without a stored paper test the assumed level is noted, with a link to the
   const link = note(page, 'assumed').getByRole('link', { name: messages['assumed.link']!.sv })
   await expect(link).toHaveAttribute('href', '/from-screen-to-paper/step/paper-test/')
   // Firefox lays out in sixtieths of a pixel.
-  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44 - 1 / 60)
+  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(minTarget)
   await expect(note(page, 'lower-bound')).toBeHidden()
 })
 

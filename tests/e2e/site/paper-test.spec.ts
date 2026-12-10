@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { greyProblems } from '../fixture/colours'
-import { focusUnderBars, positionKeepsToTitle, sliderHidden } from '../fixture/geometry'
+import { focusUnderBars, minTarget, positionKeepsToTitle, sliderHidden } from '../fixture/geometry'
 import { otherLanguageTexts } from '../fixture/languages'
 import { overflowProblems, widerGlyphs } from '../fixture/overflow'
 import { pixelProblems } from '../fixture/pixels'
@@ -162,7 +162,7 @@ test('every control of the test is at least 44 px high and sits under the stage'
   await expect(page.locator('.surround input, .surround button')).toHaveCount(0)
   for (const control of await controls(page).locator('input, button').all()) {
     const box = await control.boundingBox()
-    expect(box?.height).toBeGreaterThanOrEqual(44 - 1 / 60)
+    expect(box?.height).toBeGreaterThanOrEqual(minTarget)
   }
 })
 

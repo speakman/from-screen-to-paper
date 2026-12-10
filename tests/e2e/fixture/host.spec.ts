@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { greyProblems } from './colours'
+import { minTarget } from './geometry'
 import { otherLanguageTexts } from './languages'
 import { pixelProblems, pngProblems } from './pixels'
 
@@ -75,8 +76,7 @@ test('on step one the probe mounts its controls under the stage, every control a
   expect(await all.count()).toBeGreaterThan(1)
   for (const control of await all.all()) {
     const box = await control.boundingBox()
-    // Firefox lays out in sixtieths of a pixel, so a box placed between pixels can measure just under 44.
-    expect(box?.height, await control.evaluate((element) => element.outerHTML.slice(0, 80))).toBeGreaterThanOrEqual(44 - 1 / 60)
+    expect(box?.height, await control.evaluate((element) => element.outerHTML.slice(0, 80))).toBeGreaterThanOrEqual(minTarget)
   }
   await expect(host(page).locator('[data-demo-failed]')).toBeHidden()
 

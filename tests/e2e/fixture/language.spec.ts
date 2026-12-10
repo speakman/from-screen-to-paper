@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { STORAGE_KEY } from '../../../src/lib/store'
+import { minTarget } from './geometry'
 
 const ui = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Record<string, { sv: string; en: string }>
 const title = ui['site.name']!
@@ -147,8 +148,8 @@ test.describe('the switch', () => {
     await page.goto('./')
     for (const lang of ['sv', 'en'] as const) {
       const box = await button(page, lang).boundingBox()
-      expect(box?.width).toBeGreaterThanOrEqual(44)
-      expect(box?.height).toBeGreaterThanOrEqual(44)
+      expect(box?.width).toBeGreaterThanOrEqual(minTarget)
+      expect(box?.height).toBeGreaterThanOrEqual(minTarget)
     }
   })
 

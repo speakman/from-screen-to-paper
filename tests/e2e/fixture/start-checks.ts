@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { greyProblems } from './colours'
-import { splitWords } from './geometry'
+import { minTarget, splitWords } from './geometry'
 import { untaggedTexts } from './languages'
 import { overflowProblems, widerGlyphs } from './overflow'
 import { pixelProblems } from './pixels'
@@ -28,8 +28,7 @@ export async function smallTargets(page: Page): Promise<string[]> {
   const found: string[] = []
   for (const target of await page.locator('a:visible, button:visible').all()) {
     const size = await target.boundingBox()
-    // A box 44 px high can be reported a few hundred-thousandths short (Firefox on Linux gave 43.99994).
-    if (size && (size.width < 43.99 || size.height < 43.99)) {
+    if (size && (size.width < minTarget || size.height < minTarget)) {
       found.push(`${(await target.evaluate((element) => element.outerHTML)).slice(0, 80)}: ${size.width} × ${size.height}`)
     }
   }

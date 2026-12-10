@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { STORAGE_KEY } from '../../../src/lib/store'
 import { greyProblems } from '../fixture/colours'
-import { focusUnderBars, sliderHidden, splitWords } from '../fixture/geometry'
+import { focusUnderBars, minTarget, sliderHidden, splitWords } from '../fixture/geometry'
 import { otherLanguageTexts } from '../fixture/languages'
 import { overflowProblems, widerGlyphs } from '../fixture/overflow'
 import { pixelProblems } from '../fixture/pixels'
@@ -166,8 +166,8 @@ test('every control is at least 44 px each way and sits under the stage, the sli
     await expect(page.locator('.surround input, .surround button, .surround a')).toHaveCount(0)
     for (const control of await controls(page).locator('input, button, a').all()) {
       const box = (await control.boundingBox())!
-      expect(box.height, `${width}`).toBeGreaterThanOrEqual(44 - 1 / 60)
-      if (!(await control.evaluate((el) => el instanceof HTMLInputElement))) expect(box.width, `${width}`).toBeGreaterThanOrEqual(44 - 1 / 60)
+      expect(box.height, `${width}`).toBeGreaterThanOrEqual(minTarget)
+      if (!(await control.evaluate((el) => el instanceof HTMLInputElement))) expect(box.width, `${width}`).toBeGreaterThanOrEqual(minTarget)
     }
     expect(await controls(page).evaluate((panel) => panel.firstElementChild?.classList.contains('slider'))).toBe(true)
   }

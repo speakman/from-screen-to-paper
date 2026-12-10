@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { greyProblems } from './colours'
 import { untaggedTexts } from './languages'
-import { focusUnderBars, positionKeepsToTitle, sliderHidden } from './geometry'
+import { focusUnderBars, minTarget, positionKeepsToTitle, sliderHidden } from './geometry'
 import { overflowProblems, widerGlyphs } from './overflow'
 import { pixelProblems } from './pixels'
 
@@ -71,7 +71,7 @@ async function smallTargets(page: Page, scope: string): Promise<string[]> {
   const found: string[] = []
   for (const target of await targets.all()) {
     const size = await target.boundingBox()
-    if (size && (size.width < 44 || size.height < 44)) {
+    if (size && (size.width < minTarget || size.height < minTarget)) {
       found.push(`${(await target.evaluate((element) => element.outerHTML)).slice(0, 80)}: ${size.width} × ${size.height}`)
     }
   }
@@ -316,8 +316,8 @@ test('the language buttons are at least 44 px at 320 px', async ({ page }) => {
   await page.goto(step('one'))
   for (const lang of ['sv', 'en'] as const) {
     const size = (await langButton(page, lang).boundingBox())!
-    expect(size.width, lang).toBeGreaterThanOrEqual(44)
-    expect(size.height, lang).toBeGreaterThanOrEqual(44)
+    expect(size.width, lang).toBeGreaterThanOrEqual(minTarget)
+    expect(size.height, lang).toBeGreaterThanOrEqual(minTarget)
   }
 })
 

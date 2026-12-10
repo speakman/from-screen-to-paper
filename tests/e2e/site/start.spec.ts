@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { parse } from 'yaml'
+import { minTarget } from '../fixture/geometry'
 import { continueLink, courseDoor, heroPhoto, langButton, shown, startPageChecks, ui } from '../fixture/start-checks'
 
 type Bilingual = { sv: string; en: string }
@@ -88,13 +89,13 @@ test('module B4 links to the paper test, the room light and the contrast range, 
       await expect(links.first()).toContainText(`4.1 ${paperTest.sv}`, { useInnerText: true })
       await expect(links.nth(1)).toContainText(`4.2 ${roomLight.sv}`, { useInnerText: true })
       await expect(links.last()).toContainText(`4.3 ${contrastRange.sv}`, { useInnerText: true })
-      for (const link of await links.all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+      for (const link of await links.all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(minTarget)
     } else if (number === 'C10') {
       const links = row.getByRole('link')
       await expect(links).toHaveCount(1)
       await expect(links).toHaveAttribute('href', `${base}step/soft-proof/`)
       await expect(links).toContainText(`10.1 ${softProof.sv}`, { useInnerText: true })
-      expect((await links.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+      expect((await links.boundingBox())!.height).toBeGreaterThanOrEqual(minTarget)
     } else {
       await expect(row.getByRole('link'), number).toHaveCount(0)
       await expect(row, number).toContainText(ui['state.coming']!.sv)
