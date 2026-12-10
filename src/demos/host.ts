@@ -2,8 +2,7 @@
 // demand, mounts it once and keeps it in step with the page: a language change
 // clears what its live region said, refreshes the controls it made through its
 // environment and then calls its `redraw()`; a resize calls `redraw()`. The
-// page renders the host inside the
-// stage and an empty controls area under it:
+// page renders the host inside the stage and an empty controls area under it:
 //
 //   <demo-host data-kind="probe">
 //     <script type="application/json">{ "params": …, "messages": … }</script>

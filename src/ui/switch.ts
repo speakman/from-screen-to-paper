@@ -1,8 +1,8 @@
 // A switch for something that is on or off, as a native button with the role
-// `switch`: its label, then a track with a knob that stands right and filled
-// when on, left and hollow when off. The whole row is the target, and the
-// keyboard works it as a button. Disabled, it keeps its state for when it is
-// enabled again.
+// `switch`: its label, then a track with a knob. On, the track is filled with
+// ink and a light knob stands at its right; off, the track is sunk and a dark
+// knob stands at its left. The whole row is the target, and the keyboard works
+// it as a button. Disabled, it keeps its state for when it is enabled again.
 import type { Text } from './text'
 
 export function createSwitch(o: { label: Text; value: boolean; onChange(on: boolean): void }): {
