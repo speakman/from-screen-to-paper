@@ -28,7 +28,8 @@ export async function smallTargets(page: Page): Promise<string[]> {
   const found: string[] = []
   for (const target of await page.locator('a:visible, button:visible').all()) {
     const size = await target.boundingBox()
-    if (size && (size.width < 44 || size.height < 44)) {
+    // A box 44 px high can be reported a few hundred-thousandths short (Firefox on Linux gave 43.99994).
+    if (size && (size.width < 43.99 || size.height < 43.99)) {
       found.push(`${(await target.evaluate((element) => element.outerHTML)).slice(0, 80)}: ${size.width} × ${size.height}`)
     }
   }
