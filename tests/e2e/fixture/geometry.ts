@@ -82,7 +82,7 @@ export function splitWords(page: Page, selector: string): Promise<string[]> {
  * each focused control that the sticky top bar or the sticky bottom bar
  * covers: in part, or with `wholly` only when it lies wholly under a bar.
  * Controls inside the bars, and the skip link, which is drawn over the top
- * bar on purpose, are left out.
+ * bar on purpose, are left out. The position read is the settled one.
  */
 export async function focusUnderBars(page: Page, key: 'Tab' | 'Alt+Tab', wholly = false): Promise<string[]> {
   await page.evaluate(() => {
@@ -93,7 +93,7 @@ export async function focusUnderBars(page: Page, key: 'Tab' | 'Alt+Tab', wholly 
   let first: string | undefined
   for (let i = 0; i < 80; i++) {
     await page.keyboard.press(key)
-    const focused = await page.evaluate((wholly) => {
+    const read = () => page.evaluate((wholly) => {
       const element = document.activeElement
       if (!element || element === document.body) return null
       const name = element.outerHTML.slice(0, 70)
@@ -111,6 +111,14 @@ export async function focusUnderBars(page: Page, key: 'Tab' | 'Alt+Tab', wholly 
       }
       return { name, problem: '' }
     }, wholly)
+    // A browser may scroll the focused control into view a moment after the
+    // key press returns (WebKit on Linux does), so a covered control is read
+    // again until it is clear; one that stays covered is still reported.
+    let focused = await read()
+    for (const end = Date.now() + 2000; focused?.problem && Date.now() < end; ) {
+      await page.waitForTimeout(50)
+      focused = await read()
+    }
     if (!focused || focused.name === first) break
     first ??= focused.name
     if (focused.problem) found.push(focused.problem)
