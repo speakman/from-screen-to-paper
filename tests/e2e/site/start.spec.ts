@@ -12,6 +12,7 @@ const photo = content('photos/forest-path.yaml') as { width: number; height: num
 const paperTest = (content('steps/paper-test.yaml') as { title: Bilingual }).title
 const roomLight = (content('steps/room-light.yaml') as { title: Bilingual }).title
 const contrastRange = (content('steps/contrast-range.yaml') as { title: Bilingual }).title
+const softProof = (content('steps/soft-proof.yaml') as { title: Bilingual }).title
 
 const base = '/from-screen-to-paper/'
 // Every module of parts A to C by its number, in course order.
@@ -70,7 +71,7 @@ test('the contents has the preliminary step, three parts and eleven modules in o
   expect(shownNumbers.map((text) => text.trim())).toEqual(numbers)
 })
 
-test('module B4 links to the paper test, the room light and the contrast range; every module without a ready step is coming', async ({ page }) => {
+test('module B4 links to the paper test, the room light and the contrast range, C10 to soft proofing; every module without a ready step is coming', async ({ page }) => {
   await page.goto('./')
   const rows = page.locator('.contents .modules > li')
   await expect(rows).toHaveCount(11)
@@ -88,6 +89,12 @@ test('module B4 links to the paper test, the room light and the contrast range; 
       await expect(links.nth(1)).toContainText(`4.2 ${roomLight.sv}`, { useInnerText: true })
       await expect(links.last()).toContainText(`4.3 ${contrastRange.sv}`, { useInnerText: true })
       for (const link of await links.all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    } else if (number === 'C10') {
+      const links = row.getByRole('link')
+      await expect(links).toHaveCount(1)
+      await expect(links).toHaveAttribute('href', `${base}step/soft-proof/`)
+      await expect(links).toContainText(`10.1 ${softProof.sv}`, { useInnerText: true })
+      expect((await links.boundingBox())!.height).toBeGreaterThanOrEqual(44)
     } else {
       await expect(row.getByRole('link'), number).toHaveCount(0)
       await expect(row, number).toContainText(ui['state.coming']!.sv)

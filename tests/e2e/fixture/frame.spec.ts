@@ -9,7 +9,7 @@ const fixture = (path: string) => parse(readFileSync(`tests/fixtures/content/${p
 
 const base = '/from-screen-to-paper/'
 // The fixture's steps in course order: the start step, module `alpha` in step order, then module `demos`.
-const order = ['intro', 'one', 'two', 'three', 'room-light', 'contrast-range'] as const
+const order = ['intro', 'one', 'two', 'three', 'room-light', 'contrast-range', 'soft-proof'] as const
 const titles = Object.fromEntries(order.map((id) => [id, (fixture(`steps/${id}.yaml`).title as Bilingual).sv]))
 const checklist = fixture('checklists/display-settings.yaml') as { groups: { items: Bilingual[] }[] }
 

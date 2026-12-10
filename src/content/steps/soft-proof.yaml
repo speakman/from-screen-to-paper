@@ -1,0 +1,47 @@
+status: ready
+module: preview
+order: 1
+title:
+  sv: Skärmkorrektur
+  en: Soft proofing
+task:
+  sv: Välj Utskrift och jämför med Skärm. Slå sedan av och på Simulera papperets vithet, och se på bildens ljusaste delar.
+  en: Choose Print and compare it with Screen. Then turn Simulate paper white off and on, and watch the lightest parts of the picture.
+notice:
+  sv: Utskriften hade mindre kontrast än skärmen. Med papperets vithet simulerad visades papperets vita dessutom i sin egen ton och ljushet, inte som skärmens vita.
+  en: The print had less contrast than the screen. With paper white simulated, the paper's white was also shown in its own tone and brightness, not as the screen's white.
+body:
+  sv: '[[soft-proof|Skärmkorrektur]] räknar ut hur en bild blir på ett visst papper och visar det på skärmen. Svart blir papperets svarta och färger som papperet inte når dämpas, så bilden ser mattare ut. Med papperets vithet simulerad ser den också mörkare ut när papperet är mörkare än skärmen. Det är just det som är poängen.'
+  en: '[[soft-proof|Soft proofing]] works out how a picture will print on a given paper and shows it on the screen. Black becomes the paper''s black and colours the paper cannot reach are toned down, so the picture looks duller. With paper white simulated it also looks darker when the paper is darker than the screen. That is exactly the point.'
+more:
+  sv: Med papperets vithet avslagen visas papperets vita som skärmens vita. Då ändras bara den mörka änden och färgerna, och bilden liknar skärmens; i några ljusa gula toner når modellens papper lite längre än skärmen, och de streckas. Påslagen visas papperets vita i sin egen ton och på nivån från ditt papperstest, eller på en antagen nivå om inget test är sparat. Här används ett schematiskt halvmatt papper, och simuleringen visar skillnaden mellan vyerna, inte exakt hur en verklig utskrift ser ut. Skärmkorrektur i ett bildbehandlingsprogram räknar i stället med en profil som beskriver en viss skrivare och ett visst papper.
+  en: With paper white off, the paper's white is shown as the screen's white. Then only the dark end and the colours change, and the picture resembles the screen's; in some light yellows the model's paper reaches a little beyond the screen, and they are hatched. With it on, the paper's white is shown in its own tone and at the level from your paper test, or at an assumed level if no test is stored. A schematic lustre paper is used here, and the simulation shows the difference between the views, not exactly how a real print looks. Soft proofing in a photo editor computes instead with a profile that describes a particular printer and paper.
+demo:
+  kind: soft-proof
+  params: { photo: forest-path, paper: lustre, intent: relative }
+  messages:
+    view: { sv: Visa som, en: Show as }
+    view.screen: { sv: Skärm, en: Screen }
+    view.print: { sv: Utskrift, en: Print }
+    paper-white: { sv: Simulera papperets vithet, en: Simulate paper white }
+    photo.screen.alt:
+      sv: Fotografiet som det visas på skärmen, oförändrat. En stig genom skuggig skog i en ravin, med granar, ormbunkar och en liten träbro.
+      en: The photograph as the screen shows it, unchanged. A path through shaded woodland in a ravine, with spruces, ferns and a small wooden footbridge.
+    photo.print.alt:
+      sv: Samma fotografi som simulerad utskrift på halvmatt papper, med papperets vita i sin egen ton och ljushet.
+      en: The same photograph as a simulated print on lustre paper, with the paper's white in its own tone and brightness.
+    photo.print-screen-white.alt:
+      sv: Samma fotografi som simulerad utskrift på halvmatt papper, med papperets vita visat som skärmens vita.
+      en: The same photograph as a simulated print on lustre paper, with the paper's white shown as the screen's white.
+    photo.failed: { sv: Bilden kunde inte laddas., en: The picture could not be loaded. }
+    assumed:
+      sv: Inget papperstest är sparat, så papperets vita visas med ett antaget förhållande till skärmen.
+      en: No paper test is stored, so the paper's white is shown at an assumed brightness relative to the screen.
+    assumed.link: { sv: Gör papperstestet, en: Take the paper test }
+    lower-bound:
+      sv: Enligt ditt papperstest är papperet minst lika ljust som skärmens vita. Papperets vita visas därför minst så här ljust; i verkligheten kan det vara ljusare.
+      en: Your paper test found the paper at least as bright as the screen's white. The paper's white is therefore shown at least this bright; it may really be brighter.
+    too-bright:
+      sv: Delar av utskriften ligger utanför det som skärmen kan visa. De streckade delarna ser i verkligheten annorlunda ut än här.
+      en: Parts of the print lie beyond what the screen can show. The hatched parts really look different from how they are shown here.
+introduces: [soft-proof]
