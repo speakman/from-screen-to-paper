@@ -228,14 +228,14 @@ for (const { name, path, title } of pages) {
     })
 
     test('every link into the site answers 200', async ({ page }) => {
-      await page.goto(path)
+      expect((await page.goto(path))!.ok()).toBe(true)
       expect(await brokenInternalLinks(page, base)).toEqual([])
     })
 
     for (const width of [320, 390, 1280]) {
       test(`uses only greys, none lighter than #f2f2f2, at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 })
-        await page.goto(path)
+        expect((await page.goto(path))!.ok()).toBe(true)
         expect(await greyProblems(page)).toEqual([])
       })
     }
@@ -250,7 +250,7 @@ for (const { name, path, title } of pages) {
       test(`fits the window at ${width} px${fontSize ? ' with the root font size doubled' : ''}: no element wider than its box, no word broken, every target 44 px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 })
         for (const lang of ['sv', 'en'] as const) {
-          await page.goto(`${path}?lang=${lang}`)
+          expect((await page.goto(`${path}?lang=${lang}`))!.ok(), lang).toBe(true)
           if (fontSize) await page.addStyleTag({ content: `html { font-size: ${fontSize} }` })
           expect(await overflowProblems(page), lang).toEqual([])
           expect(await splitWords(page, 'main h2, main a, .site-foot a'), lang).toEqual([])
@@ -263,7 +263,7 @@ for (const { name, path, title } of pages) {
       test(`fits the window at ${width} px with the root font size doubled and every glyph widened: no element wider than its box`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 })
         for (const lang of ['sv', 'en'] as const) {
-          await page.goto(`${path}?lang=${lang}`)
+          expect((await page.goto(`${path}?lang=${lang}`))!.ok(), lang).toBe(true)
           await page.addStyleTag({ content: `html { font-size: 200% } ${widerGlyphs}` })
           expect(await overflowProblems(page), lang).toEqual([])
         }
