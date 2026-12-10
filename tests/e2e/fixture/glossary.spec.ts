@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
+import { entryAtTop, expectKeptAfterSwitch, settled, topOf } from './glossary-place'
 import { langButton, ui } from './start-checks'
 
 const order = (page: Page) => page.locator('.glossary-terms > li').evaluateAll((all) => all.map((item) => item.id))
@@ -35,6 +36,35 @@ test('marks a term not written yet as the steps mark it, without a definition, a
   const zone = parse(readFileSync('tests/fixtures/content/terms/zone.yaml', 'utf8')) as { menuLabel: string }
   await expect(page.locator('[id="zone"]')).toContainText(`${ui['term.menu-label']!.sv}: ${zone.menuLabel}`, { useInnerText: true })
   await expect(page.locator('[id="zone"] .stub-note')).toHaveCount(0)
+})
+
+test.describe('a language switch keeps the reader\'s place', () => {
+  test.use({ viewport: { width: 390, height: 600 } })
+
+  test('a term addressed by its fragment stays where it was, though it moves from fifth to second', async ({ page }) => {
+    await page.goto('./glossary/?lang=sv#change')
+    await expect.poll(() => order(page)).toEqual(swedish)
+    await settled(page)
+    const top = await topOf(page, 'change')
+    await expectKeptAfterSwitch(page, ui['lang.name']!.en, 'en', 'change', top, () => order(page), english)
+  })
+
+  test('on a page scrolled without a fragment, the term at the top of the view stays where it was', async ({ page }) => {
+    await page.goto('./glossary/?lang=sv')
+    await page.evaluate(() => window.scrollTo(0, 400))
+    await settled(page)
+    const { id, top } = await entryAtTop(page)
+    expect(english.indexOf(id), id).not.toBe(swedish.indexOf(id))
+    await expectKeptAfterSwitch(page, ui['lang.name']!.en, 'en', id, top, () => order(page), english)
+  })
+
+  test('at the top of the page, the page stays at the top', async ({ page }) => {
+    await page.goto('./glossary/?lang=sv')
+    expect(await settled(page)).toBe(0)
+    await langButton(page, 'en').click()
+    await expect.poll(() => order(page)).toEqual(english)
+    expect(await settled(page)).toBe(0)
+  })
 })
 
 test.describe('without JavaScript', () => {

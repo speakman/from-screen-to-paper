@@ -3,9 +3,9 @@
 // (`/glossary/#black-point`), with its name in both languages, the English menu
 // label where it has one, its definition and a link to the step that introduces
 // it. As built, the list is in the Swedish order; the script below sorts it by
-// the language shown, on load and on every change of language. A term not
-// written yet is marked as a step not written yet is, and is left out of a
-// release build.
+// the language shown, on load and on every change of language, keeping the
+// term being read where it was on the screen. A term not written yet is marked
+// as a step not written yet is, and is left out of a release build.
 import { getCollection } from 'astro:content'
 import SiteFoot from '../components/SiteFoot.astro'
 import T from '../i18n/T.astro'
@@ -120,16 +120,57 @@ const other = { sv: 'en', en: 'sv' } as const
   clearHeader()
   if (header) new ResizeObserver(clearHeader).observe(header)
 
+  /**
+   * The term being read and its distance from the top of the window: the
+   * addressed term while it is in view, else the first term whose bottom lies
+   * below the sticky bar. None at the top of the page with no term addressed,
+   * which stays at the top.
+   */
+  function readPlace(): { item: HTMLElement; top: number } | undefined {
+    if (!list) return undefined
+    const target = list.querySelector<HTMLElement>(':scope > :target')
+    if (scrollY === 0 && !target) return undefined
+    const ceiling = header?.getBoundingClientRect().bottom ?? 0
+    const below = (item: HTMLElement) => item.getBoundingClientRect().bottom > ceiling
+    const inView = (item: HTMLElement) => below(item) && item.getBoundingClientRect().top < innerHeight
+    const item = target && inView(target) ? target : ([...list.children] as HTMLElement[]).find(below)
+    return item && { item, top: item.getBoundingClientRect().top }
+  }
+
+  // The place is noted as the reader leaves it, before a switch: by the time the
+  // switch is announced the page already shows the other language's texts,
+  // whose heights move every term.
+  let place = readPlace()
+  const notePlace = () => {
+    place = readPlace()
+  }
+  addEventListener('scroll', notePlace, { passive: true })
+  addEventListener('resize', notePlace)
+
   sortTerms(getLang())
   // The window may have scrolled to an addressed term before the list was in the order shown.
   document.querySelector(':target')?.scrollIntoView()
-  onLangChange(sortTerms)
+  notePlace()
+
+  // A new order would move the term being read; it is put back where it was on the screen.
+  onLangChange((lang) => {
+    const kept = place
+    sortTerms(lang)
+    if (kept) window.scrollTo({ top: scrollY + kept.item.getBoundingClientRect().top - kept.top, behavior: 'instant' })
+    notePlace()
+  })
 </script>
 
 <style>
-  /* The room a term reached by its anchor leaves above it for the sticky bar; the script measures the bar. */
-  :global(html) {
-    scroll-padding-top: calc(var(--header-height, 5rem) + var(--s-4));
+  /*
+   * The room a term reached by its anchor, or a link in it reached by Tab,
+   * leaves above it for the sticky bar; the script measures the bar. Set on
+   * them and not as the page's scroll padding: with that, WebKit scrolls the
+   * page when a language button in the bar takes focus, as if the bar hid it.
+   */
+  .glossary-terms > li,
+  .glossary-terms a {
+    scroll-margin-top: calc(var(--header-height, 5rem) + var(--s-4));
   }
 
   .glossary {

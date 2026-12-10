@@ -7,6 +7,7 @@ import { parse } from 'yaml'
 import { greyProblems } from '../fixture/colours'
 import { splitWords } from '../fixture/geometry'
 import { untaggedTexts } from '../fixture/languages'
+import { entryAtTop, expectKeptAfterSwitch, settled, topOf } from '../fixture/glossary-place'
 import { brokenInternalLinks } from '../fixture/links'
 import { overflowProblems, widerGlyphs } from '../fixture/overflow'
 import { langButton, smallTargets, ui } from '../fixture/start-checks'
@@ -138,6 +139,58 @@ test.describe('the glossary', () => {
       })
     }
   }
+
+  test.describe('a language switch keeps the reader\'s place', () => {
+    const ids = (lang: Lang) => terms.toSorted((a, b) => new Intl.Collator(lang).compare(a.term[lang], b.term[lang])).map((term) => term.id)
+    const order = (page: Page) => () => entry(page).evaluateAll((all) => all.map((item) => item.id))
+
+    // A narrow window, and the same with large, wide text, where the list is many windows long.
+    for (const { width, style } of [
+      { width: 390, style: '' },
+      { width: 320, style: `html { font-size: 200% } ${widerGlyphs}` },
+    ]) {
+      test.describe(`at ${width} px${style ? ' with large, wide text' : ''}`, () => {
+        test.beforeEach(async ({ page }) => {
+          await page.setViewportSize({ width, height: 600 })
+          if (!style) return
+          await page.route('**/glossary/?lang=*', async (route) => {
+            const response = await route.fetch()
+            const body = (await response.text()).replace('</head>', `<style>${style}</style></head>`)
+            await route.fulfill({ response, body })
+          })
+        })
+
+        test('soft proofing, addressed by its fragment, stays where it was', async ({ page }) => {
+          await page.goto('./glossary/?lang=sv#soft-proof')
+          await settled(page)
+          const top = await topOf(page, 'soft-proof')
+          await expectKeptAfterSwitch(page, ui['lang.name']!.en, 'en', 'soft-proof', top, order(page), ids('en'))
+          await expectKeptAfterSwitch(page, ui['lang.name']!.sv, 'sv', 'soft-proof', top, order(page), ids('sv'))
+        })
+
+        // Luminance is third in Swedish and fourth in English.
+        test('on a page scrolled to luminance without a fragment, luminance stays where it was', async ({ page }) => {
+          await page.goto('./glossary/?lang=sv')
+          await page.evaluate(() => {
+            const bar = document.querySelector('.site-header')!.getBoundingClientRect().bottom
+            window.scrollTo(0, scrollY + document.getElementById('luminance')!.getBoundingClientRect().top - bar - 4)
+          })
+          await settled(page)
+          const { id, top } = await entryAtTop(page)
+          expect(id).toBe('luminance')
+          await expectKeptAfterSwitch(page, ui['lang.name']!.en, 'en', id, top, order(page), ids('en'))
+        })
+
+        test('at the top of the page, the page stays at the top', async ({ page }) => {
+          await page.goto('./glossary/?lang=sv')
+          expect(await settled(page)).toBe(0)
+          await langButton(page, 'en').click()
+          await expect.poll(order(page)).toEqual(ids('en'))
+          expect(await settled(page)).toBe(0)
+        })
+      })
+    }
+  })
 
   test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false })
