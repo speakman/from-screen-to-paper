@@ -7,7 +7,7 @@ import { parse } from 'yaml'
 import { greyProblems } from '../fixture/colours'
 import { splitWords } from '../fixture/geometry'
 import { untaggedTexts } from '../fixture/languages'
-import { entryAtTop, expectKeptAfterSwitch, settled, topOf } from '../fixture/glossary-place'
+import { belowBar, entryAtTop, expectKeptAfterSwitch, scrollUnderBar, settled } from '../fixture/glossary-place'
 import { brokenInternalLinks } from '../fixture/links'
 import { overflowProblems, widerGlyphs } from '../fixture/overflow'
 import { langButton, smallTargets, ui } from '../fixture/start-checks'
@@ -143,6 +143,7 @@ test.describe('the glossary', () => {
   test.describe('a language switch keeps the reader\'s place', () => {
     const ids = (lang: Lang) => terms.toSorted((a, b) => new Intl.Collator(lang).compare(a.term[lang], b.term[lang])).map((term) => term.id)
     const order = (page: Page) => () => entry(page).evaluateAll((all) => all.map((item) => item.id))
+    const [sv, en] = [ui['lang.name']!.sv, ui['lang.name']!.en]
 
     // A narrow window, and the same with large, wide text, where the list is many windows long.
     for (const { width, style } of [
@@ -160,26 +161,38 @@ test.describe('the glossary', () => {
           })
         })
 
-        test('soft proofing, addressed by its fragment, stays where it was', async ({ page }) => {
+        test('soft proofing, addressed by its fragment in Swedish, stays where it was over sv, en, sv', async ({ page }) => {
           await page.goto('./glossary/?lang=sv#soft-proof')
           await settled(page)
-          const top = await topOf(page, 'soft-proof')
-          await expectKeptAfterSwitch(page, ui['lang.name']!.en, 'en', 'soft-proof', top, order(page), ids('en'))
-          await expectKeptAfterSwitch(page, ui['lang.name']!.sv, 'sv', 'soft-proof', top, order(page), ids('sv'))
+          const below = await belowBar(page, 'soft-proof')
+          await expectKeptAfterSwitch(page, en, 'en', 'soft-proof', below, order(page), ids('en'))
+          await expectKeptAfterSwitch(page, sv, 'sv', 'soft-proof', below, order(page), ids('sv'))
         })
 
-        // Luminance is third in Swedish and fourth in English.
-        test('on a page scrolled to luminance without a fragment, luminance stays where it was', async ({ page }) => {
-          await page.goto('./glossary/?lang=sv')
-          await page.evaluate(() => {
-            const bar = document.querySelector('.site-header')!.getBoundingClientRect().bottom
-            window.scrollTo(0, scrollY + document.getElementById('luminance')!.getBoundingClientRect().top - bar - 4)
-          })
+        test('luminance, addressed by its fragment in English, stays clear of the bar and where it was after a switch to Swedish', async ({ page }) => {
+          await page.goto('./glossary/?lang=en#luminance')
           await settled(page)
-          const { id, top } = await entryAtTop(page)
-          expect(id).toBe('luminance')
-          await expectKeptAfterSwitch(page, ui['lang.name']!.en, 'en', id, top, order(page), ids('en'))
+          const below = await belowBar(page, 'luminance')
+          expect(below).toBeGreaterThanOrEqual(0)
+          await expectKeptAfterSwitch(page, sv, 'sv', 'luminance', below, order(page), ids('sv'))
         })
+
+        // Luminance is third in Swedish and fourth in English; the round trips switch three times.
+        for (const [first, second] of [
+          ['sv', 'en'],
+          ['en', 'sv'],
+        ] as const) {
+          test(`on a page opened in ${first} and scrolled to luminance without a fragment, luminance stays where it was over ${first}, ${second}, ${first}, ${second}`, async ({ page }) => {
+            await page.goto(`./glossary/?lang=${first}`)
+            await scrollUnderBar(page, 'luminance')
+            await settled(page)
+            const { id, below } = await entryAtTop(page)
+            expect(id).toBe('luminance')
+            for (const lang of [second, first, second]) {
+              await expectKeptAfterSwitch(page, ui['lang.name']![lang], lang, id, below, order(page), ids(lang))
+            }
+          })
+        }
 
         test('at the top of the page, the page stays at the top', async ({ page }) => {
           await page.goto('./glossary/?lang=sv')

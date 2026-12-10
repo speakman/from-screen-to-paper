@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
-import { entryAtTop, expectKeptAfterSwitch, settled, topOf } from './glossary-place'
+import { belowBar, entryAtTop, expectKeptAfterSwitch, settled } from './glossary-place'
 import { langButton, ui } from './start-checks'
 
 const order = (page: Page) => page.locator('.glossary-terms > li').evaluateAll((all) => all.map((item) => item.id))
@@ -45,17 +45,17 @@ test.describe('a language switch keeps the reader\'s place', () => {
     await page.goto('./glossary/?lang=sv#change')
     await expect.poll(() => order(page)).toEqual(swedish)
     await settled(page)
-    const top = await topOf(page, 'change')
-    await expectKeptAfterSwitch(page, ui['lang.name']!.en, 'en', 'change', top, () => order(page), english)
+    const below = await belowBar(page, 'change')
+    await expectKeptAfterSwitch(page, ui['lang.name']!.en, 'en', 'change', below, () => order(page), english)
   })
 
   test('on a page scrolled without a fragment, the term at the top of the view stays where it was', async ({ page }) => {
     await page.goto('./glossary/?lang=sv')
     await page.evaluate(() => window.scrollTo(0, 400))
     await settled(page)
-    const { id, top } = await entryAtTop(page)
+    const { id, below } = await entryAtTop(page)
     expect(english.indexOf(id), id).not.toBe(swedish.indexOf(id))
-    await expectKeptAfterSwitch(page, ui['lang.name']!.en, 'en', id, top, () => order(page), english)
+    await expectKeptAfterSwitch(page, ui['lang.name']!.en, 'en', id, below, () => order(page), english)
   })
 
   test('at the top of the page, the page stays at the top', async ({ page }) => {

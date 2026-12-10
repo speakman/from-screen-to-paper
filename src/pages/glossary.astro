@@ -4,8 +4,8 @@
 // label where it has one, its definition and a link to the step that introduces
 // it. As built, the list is in the Swedish order; the script below sorts it by
 // the language shown, on load and on every change of language, keeping the
-// term being read where it was on the screen. A term not written yet is marked
-// as a step not written yet is, and is left out of a release build.
+// term being read where it was below the sticky bar. A term not written yet is
+// marked as a step not written yet is, and is left out of a release build.
 import { getCollection } from 'astro:content'
 import SiteFoot from '../components/SiteFoot.astro'
 import T from '../i18n/T.astro'
@@ -121,43 +121,63 @@ const other = { sv: 'en', en: 'sv' } as const
   if (header) new ResizeObserver(clearHeader).observe(header)
 
   /**
-   * The term being read and its distance from the top of the window: the
+   * The term being read and the distance of its top below the sticky bar: the
    * addressed term while it is in view, else the first term whose bottom lies
    * below the sticky bar. None at the top of the page with no term addressed,
    * which stays at the top.
    */
-  function readPlace(): { item: HTMLElement; top: number } | undefined {
+  function readPlace(): { item: HTMLElement; below: number } | undefined {
     if (!list) return undefined
     const target = list.querySelector<HTMLElement>(':scope > :target')
     if (scrollY === 0 && !target) return undefined
-    const ceiling = header?.getBoundingClientRect().bottom ?? 0
+    const ceiling = barBottom()
     const below = (item: HTMLElement) => item.getBoundingClientRect().bottom > ceiling
     const inView = (item: HTMLElement) => below(item) && item.getBoundingClientRect().top < innerHeight
     const item = target && inView(target) ? target : ([...list.children] as HTMLElement[]).find(below)
-    return item && { item, top: item.getBoundingClientRect().top }
+    return item && { item, below: item.getBoundingClientRect().top - ceiling }
+  }
+
+  /** The bottom of the sticky bar in the window, which stays at the top of it. */
+  function barBottom(): number {
+    return header?.getBoundingClientRect().bottom ?? 0
   }
 
   // The place is noted as the reader leaves it, before a switch: by the time the
   // switch is announced the page already shows the other language's texts,
   // whose heights move every term.
   let place = readPlace()
+  // Where a switch put the page back. The window scrolls in whole pixels in some
+  // browsers, so the place it then shows may be a fraction off; it is not noted
+  // again, or every switch would move the term a little further.
+  let restoredAt: number | undefined
   const notePlace = () => {
+    if (restoredAt !== undefined && scrollY === restoredAt) return
+    restoredAt = undefined
     place = readPlace()
   }
   addEventListener('scroll', notePlace, { passive: true })
-  addEventListener('resize', notePlace)
+  addEventListener('resize', () => {
+    restoredAt = undefined
+    notePlace()
+  })
 
   sortTerms(getLang())
   // The window may have scrolled to an addressed term before the list was in the order shown.
   document.querySelector(':target')?.scrollIntoView()
   notePlace()
 
-  // A new order would move the term being read; it is put back where it was on the screen.
+  // A new order would move the term being read; it is put back at the same
+  // distance below the bar, which by now has its height in the new language.
   onLangChange((lang) => {
     const kept = place
     sortTerms(lang)
-    if (kept) window.scrollTo({ top: scrollY + kept.item.getBoundingClientRect().top - kept.top, behavior: 'instant' })
-    notePlace()
+    if (!kept) {
+      notePlace()
+      return
+    }
+    const below = kept.item.getBoundingClientRect().top - barBottom()
+    window.scrollTo({ top: scrollY + below - kept.below, behavior: 'instant' })
+    restoredAt = scrollY
   })
 </script>
 
