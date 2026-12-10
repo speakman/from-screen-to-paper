@@ -1,7 +1,8 @@
 // The `<demo-host>` element: loads the one demonstration a step needs, on
 // demand, mounts it once and keeps it in step with the page: a language change
-// refreshes the controls it made through its environment and then calls its
-// `redraw()`; a resize calls `redraw()`. The page renders the host inside the
+// clears what its live region said, refreshes the controls it made through its
+// environment and then calls its `redraw()`; a resize calls `redraw()`. The
+// page renders the host inside the
 // stage and an empty controls area under it:
 //
 //   <demo-host data-kind="probe">
@@ -223,6 +224,8 @@ async function start(host: HTMLElement, loaders: Record<string, Loader>, hostSig
 
     onLangChange(
       guard(() => {
+        // What was said is in the other language now; it is not said again.
+        live.textContent = ''
         for (const part of run.refreshable) part.refresh()
         redraw()
       }),

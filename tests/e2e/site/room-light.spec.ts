@@ -108,6 +108,9 @@ test('with a stored match, no assumption is noted; at eight times the light the 
   await controls(page).locator('[data-stop="3"]').click()
   await expect(page.locator('demo-host .demo-stage')).toHaveAttribute('data-over-range', 'true')
   await expect(note(page, 'too-bright')).toBeVisible()
+  // What was announced is not left behind in Swedish after a switch to English.
+  await switchLanguage(page, 'en')
+  expect(await otherLanguageTexts(page, messages)).toEqual([])
 })
 
 test('with paper brighter than the screen, the lower bound is noted and at "Now" the print is not too bright', async ({ page }) => {

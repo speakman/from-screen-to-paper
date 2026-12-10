@@ -243,6 +243,17 @@ describe('<demo-host>', () => {
     expect(regions[0]!.textContent).toBe('second')
   })
 
+  it('clears the live region on a language change, before redraw, without announcing again', async () => {
+    const env = await mountedEnv()
+    const region = document.querySelector('demo-host [aria-live="polite"]')!
+    env.announce('Papperets vita')
+    const seen: string[] = []
+    redraw.mockImplementation(() => seen.push(region.textContent ?? ''))
+    setLang('en')
+    expect(seen).toEqual([''])
+    expect(region.textContent).toBe('')
+  })
+
   it('reads prefers-reduced-motion and gives base-prefixed asset paths', async () => {
     const env = await mountedEnv()
     expect(typeof env.reducedMotion).toBe('boolean')

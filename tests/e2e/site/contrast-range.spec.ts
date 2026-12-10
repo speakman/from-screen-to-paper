@@ -161,6 +161,10 @@ test('with a match near the screen white a paper is too bright and so noted, and
   await choose(page, 'glossy')
   await expect(page.locator('demo-host .demo-stage')).toHaveAttribute('data-over-range', 'true')
   await expect(note(page, 'too-bright')).toBeVisible()
+  // What was announced is not left behind in Swedish after a switch to English, and back.
+  await switchLanguage(page, 'en')
+  expect(await otherLanguageTexts(page, messages)).toEqual([])
+  await switchLanguage(page, 'sv')
   await choose(page, 'screen')
   await expect(page.locator('demo-host .demo-stage')).toHaveAttribute('data-over-range', 'false')
   await expect(note(page, 'too-bright')).toBeHidden()
