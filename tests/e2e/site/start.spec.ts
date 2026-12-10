@@ -11,6 +11,7 @@ const content = (path: string) => parse(readFileSync(`src/content/${path}`, 'utf
 const photo = content('photos/forest-path.yaml') as { width: number; height: number; alt: Bilingual }
 const paperTest = (content('steps/paper-test.yaml') as { title: Bilingual }).title
 const roomLight = (content('steps/room-light.yaml') as { title: Bilingual }).title
+const contrastRange = (content('steps/contrast-range.yaml') as { title: Bilingual }).title
 
 const base = '/from-screen-to-paper/'
 // Every module of parts A to C by its number, in course order.
@@ -69,7 +70,7 @@ test('the contents has the preliminary step, three parts and eleven modules in o
   expect(shownNumbers.map((text) => text.trim())).toEqual(numbers)
 })
 
-test('module B4 links to the paper test and the room light; every module without a ready step is coming', async ({ page }) => {
+test('module B4 links to the paper test, the room light and the contrast range; every module without a ready step is coming', async ({ page }) => {
   await page.goto('./')
   const rows = page.locator('.contents .modules > li')
   await expect(rows).toHaveCount(11)
@@ -77,13 +78,15 @@ test('module B4 links to the paper test and the room light; every module without
     const number = (await row.locator('> .number').textContent())!.trim()
     if (number === 'B4') {
       const links = row.getByRole('link')
-      await expect(links).toHaveCount(2)
+      await expect(links).toHaveCount(3)
       expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')))).toEqual([
         `${base}step/paper-test/`,
         `${base}step/room-light/`,
+        `${base}step/contrast-range/`,
       ])
       await expect(links.first()).toContainText(`4.1 ${paperTest.sv}`, { useInnerText: true })
-      await expect(links.last()).toContainText(`4.2 ${roomLight.sv}`, { useInnerText: true })
+      await expect(links.nth(1)).toContainText(`4.2 ${roomLight.sv}`, { useInnerText: true })
+      await expect(links.last()).toContainText(`4.3 ${contrastRange.sv}`, { useInnerText: true })
       for (const link of await links.all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
     } else {
       await expect(row.getByRole('link'), number).toHaveCount(0)

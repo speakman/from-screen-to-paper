@@ -1,0 +1,291 @@
+// The contrast-range step on the real site: the photograph with the wedge
+// under it, the choice of screen, glossy and matte, the readout, the notes,
+// the simulation label and both languages. Its pixels are asserted on the
+// fixture site's test blocks.
+import { readFileSync } from 'node:fs'
+import { expect, test, type Page } from '@playwright/test'
+import { parse } from 'yaml'
+import { STORAGE_KEY } from '../../../src/lib/store'
+import { greyProblems } from '../fixture/colours'
+import { focusUnderBars, splitWords } from '../fixture/geometry'
+import { otherLanguageTexts } from '../fixture/languages'
+import { overflowProblems, widerGlyphs } from '../fixture/overflow'
+import { pixelProblems } from '../fixture/pixels'
+
+type Bilingual = { sv: string; en: string }
+type Lang = 'sv' | 'en'
+const step = parse(readFileSync('src/content/steps/contrast-range.yaml', 'utf8')) as { demo: { messages: Record<string, Bilingual> } }
+const messages = step.demo.messages
+const ui = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Record<string, Bilingual>
+const paperTestTitle = (parse(readFileSync('src/content/steps/paper-test.yaml', 'utf8')) as { title: Bilingual }).title
+
+const base = '/from-screen-to-paper/'
+const stepPath = './step/contrast-range/'
+const views = ['screen', 'glossy', 'matte'] as const
+const controls = (page: Page) => page.locator('[data-demo-controls]')
+const photo = (page: Page) => page.locator('demo-host .photo-view canvas')
+const wedge = (page: Page) => page.locator('demo-host canvas.wedge')
+const option = (page: Page, id: string) => controls(page).locator(`[data-option="${id}"]`)
+const readout = (page: Page) => controls(page).locator('.readout output')
+const note = (page: Page, key: string, lang: Lang = 'sv') => controls(page).locator('p.note', { hasText: messages[key]![lang] })
+const label = (page: Page) => page.locator('.work .simulation-label')
+
+/** Collects the uncaught errors of the page, for a test to expect none. */
+function collectErrors(page: Page): string[] {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  return errors
+}
+
+async function storePaperTest(page: Page, level: number, brighterThanScreen: boolean): Promise<void> {
+  const state = { visited: [], paperTest: { level, brighterThanScreen, takenAt: '2026-12-09T00:00:00.000Z' } }
+  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [STORAGE_KEY, JSON.stringify(state)] as const)
+}
+
+/** Opens the step and waits until the picture has drawn the full photograph. */
+async function open(page: Page, query = ''): Promise<void> {
+  await page.goto(`${stepPath}${query}`)
+  await expect(photo(page)).toHaveCount(1)
+  await expect.poll(() => photo(page).evaluate((c: HTMLCanvasElement) => c.width)).toBe(1600)
+}
+
+async function choose(page: Page, id: string): Promise<void> {
+  await option(page, id).click()
+  await expect(option(page, id)).toHaveAttribute('aria-checked', 'true')
+}
+
+/** The pixel at the middle of the wedge's darkest patch, as bytes. */
+function darkestPatch(page: Page): Promise<number[]> {
+  return wedge(page).evaluate((c: HTMLCanvasElement) => {
+    const { data } = c.getContext('2d')!.getImageData(Math.floor(c.width / 22), Math.floor(c.height / 2), 1, 1)
+    return [data[0]!, data[1]!, data[2]!]
+  })
+}
+
+async function switchLanguage(page: Page, lang: Lang): Promise<void> {
+  await page.locator(`button[data-set-lang="${lang}"]`).evaluate((button) => (button as HTMLButtonElement).click())
+  await expect(page.locator('html')).toHaveAttribute('lang', lang)
+}
+
+test.use({ locale: 'sv-SE' })
+
+test('shows the photograph with the wedge under it on the surround, the screen first chosen, without the simulation label', async ({ page }) => {
+  const errors = collectErrors(page)
+  await open(page)
+  await expect(page.locator('.surround [data-stage] canvas')).toHaveCount(2)
+  await expect(photo(page)).toHaveAttribute('aria-label', messages['photo.screen.alt']!.sv)
+  await expect(wedge(page)).toHaveAttribute('role', 'img')
+  await expect(wedge(page)).toHaveAttribute('aria-label', messages['wedge']!.sv)
+  await expect(page.locator('[data-stage-caption] > *')).toHaveCount(0)
+  await expect(option(page, 'screen')).toHaveAttribute('aria-checked', 'true')
+  await expect(label(page)).toBeHidden()
+  expect(errors).toEqual([])
+})
+
+test('the choice offers screen, glossy and matte in that order, first in the panel, the readout after it', async ({ page }) => {
+  await open(page)
+  const group = controls(page).getByRole('radiogroup', { name: messages['choice']!.sv })
+  await expect(group).toHaveCount(1)
+  await expect(group.getByRole('radio')).toHaveText(views.map((id) => messages[`choice.${id}`]!.sv))
+  expect(await controls(page).evaluate((panel) => panel.firstElementChild?.classList.contains('segmented'))).toBe(true)
+  expect(await controls(page).evaluate((panel) => panel.children[1]?.classList.contains('readout'))).toBe(true)
+})
+
+test('the simulation label shows for both papers and not for the screen', async ({ page }) => {
+  await open(page)
+  for (const id of ['glossy', 'matte', 'screen'] as const) {
+    await choose(page, id)
+    if (id === 'screen') await expect(label(page)).toBeHidden()
+    else {
+      await expect(label(page), id).toBeVisible()
+      await expect(label(page), id).toContainText(ui['simulation.label']!.sv)
+    }
+  }
+})
+
+test("choosing matte makes the wedge's darkest patch lighter than choosing glossy", async ({ page }) => {
+  await open(page)
+  await choose(page, 'glossy')
+  const glossy = await darkestPatch(page)
+  await choose(page, 'matte')
+  const matte = await darkestPatch(page)
+  for (let c = 0; c < 3; c++) expect(matte[c]!, `channel ${c}: ${matte} against ${glossy}`).toBeGreaterThan(glossy[c]!)
+  await expect(photo(page)).toHaveAttribute('aria-label', messages['photo.matte.alt']!.sv)
+})
+
+test('the readout names the view and gives its count, a new sentence for every choice, and the first choice reveals the notice', async ({ page }) => {
+  await open(page)
+  const texts: string[] = []
+  for (const id of views) {
+    if (id !== 'screen') await choose(page, id)
+    const text = (await readout(page).textContent())!
+    expect(text, id).toContain(messages[`choice.${id}`]!.sv)
+    expect(text, id).toMatch(/\d+ av 10\.$/)
+    texts.push(text)
+  }
+  expect(new Set(texts).size).toBe(3)
+  // The screen's wedge has all ten steps; matte has fewer.
+  expect(texts[0]).toMatch(/ 10 av 10\.$/)
+  expect(Number(/(\d+) av 10\.$/.exec(texts[2]!)![1])).toBeLessThan(10)
+  await expect(page.locator('article .notice')).toBeVisible()
+})
+
+test('without a stored paper test a paper notes the assumed level with a link to the paper test; the screen does not', async ({ page }) => {
+  await open(page)
+  await expect(note(page, 'assumed')).toBeHidden()
+  await choose(page, 'glossy')
+  await expect(note(page, 'assumed')).toBeVisible()
+  await expect(note(page, 'lower-bound')).toBeHidden()
+  await expect(note(page, 'too-bright')).toBeHidden()
+  const link = note(page, 'assumed').getByRole('link', { name: messages['assumed.link']!.sv })
+  await expect(link).toHaveAttribute('href', `${base}step/paper-test/`)
+  await link.click()
+  await expect(page).toHaveURL(new RegExp(`${base}step/paper-test/$`))
+  await expect(page.locator('article h1')).toContainText(paperTestTitle.sv)
+})
+
+test('with paper brighter than the screen a paper notes the lower bound and is not too bright', async ({ page }) => {
+  await storePaperTest(page, 1, true)
+  await open(page)
+  await expect(note(page, 'lower-bound')).toBeHidden()
+  await choose(page, 'matte')
+  await expect(note(page, 'lower-bound')).toBeVisible()
+  await expect(note(page, 'assumed')).toBeHidden()
+  await expect(page.locator('demo-host .demo-stage')).toHaveAttribute('data-over-range', 'false')
+  await expect(note(page, 'too-bright')).toBeHidden()
+})
+
+test('with a match near the screen white a paper is too bright and so noted, and the screen clears it', async ({ page }) => {
+  await storePaperTest(page, 0.99, false)
+  await open(page)
+  await choose(page, 'glossy')
+  await expect(page.locator('demo-host .demo-stage')).toHaveAttribute('data-over-range', 'true')
+  await expect(note(page, 'too-bright')).toBeVisible()
+  await choose(page, 'screen')
+  await expect(page.locator('demo-host .demo-stage')).toHaveAttribute('data-over-range', 'false')
+  await expect(note(page, 'too-bright')).toBeHidden()
+})
+
+test('the room-light step leads on to this step', async ({ page }) => {
+  await page.goto('./step/room-light/')
+  await expect(page.locator('.step-nav a[rel="next"]')).toHaveAttribute('href', `${base}step/contrast-range/`)
+})
+
+test('a language switch keeps focus and choice and leaves no text of the other language', async ({ page }) => {
+  await open(page)
+  await option(page, 'screen').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(option(page, 'glossy')).toHaveAttribute('aria-checked', 'true')
+  await expect(option(page, 'glossy')).toBeFocused()
+  expect(await otherLanguageTexts(page, messages)).toEqual([])
+
+  await switchLanguage(page, 'en')
+  await expect(option(page, 'glossy')).toBeFocused()
+  await expect(option(page, 'glossy')).toHaveAttribute('aria-checked', 'true')
+  await expect(controls(page).getByRole('radiogroup', { name: messages['choice']!.en })).toHaveCount(1)
+  await expect(readout(page)).toContainText(messages['choice.glossy']!.en)
+  await expect(note(page, 'assumed', 'en')).toBeVisible()
+  await expect(photo(page)).toHaveAttribute('aria-label', messages['photo.glossy.alt']!.en)
+  await expect(wedge(page)).toHaveAttribute('aria-label', messages['wedge']!.en)
+  expect(await otherLanguageTexts(page, messages)).toEqual([])
+
+  await switchLanguage(page, 'sv')
+  await expect(option(page, 'glossy')).toBeFocused()
+  expect(await otherLanguageTexts(page, messages)).toEqual([])
+})
+
+test('in English the step opens with the English texts', async ({ page }) => {
+  const errors = collectErrors(page)
+  await open(page, '?lang=en')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(readout(page)).toContainText(messages['choice.screen']!.en)
+  expect(await otherLanguageTexts(page, messages)).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('every control is at least 44 px each way and sits under the stage, the choice first', async ({ page }) => {
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await open(page)
+    await choose(page, 'glossy')
+    await expect(page.locator('.surround input, .surround button, .surround a')).toHaveCount(0)
+    for (const control of await controls(page).locator('input, button, a').all()) {
+      const box = (await control.boundingBox())!
+      expect(box.height, `${width}`).toBeGreaterThanOrEqual(44 - 1 / 60)
+      expect(box.width, `${width}`).toBeGreaterThanOrEqual(44 - 1 / 60)
+    }
+  }
+})
+
+test('no choice breaks inside a word or sticks out, at 320, 390 and 1280 px in both languages, with glyphs widened', async ({ page }) => {
+  for (const width of [320, 390, 1280]) {
+    for (const lang of ['sv', 'en'] as const) {
+      await page.setViewportSize({ width, height: 900 })
+      await open(page, `?lang=${lang}`)
+      await page.addStyleTag({ content: widerGlyphs })
+      expect(await splitWords(page, '[data-demo-controls] .segmented button'), `${width} ${lang}`).toEqual([])
+      const panel = (await controls(page).boundingBox())!
+      for (const button of await option(page, 'screen').locator('xpath=..').locator('button').all()) {
+        const box = (await button.boundingBox())!
+        expect(box.x + box.width, `${width} ${lang}`).toBeLessThanOrEqual(panel.x + panel.width + 0.5)
+        expect(await button.evaluate((b) => b.scrollWidth <= b.clientWidth), `${width} ${lang}`).toBe(true)
+      }
+    }
+  }
+})
+
+for (const width of [390, 1280]) {
+  test(`outside the stage the page shows only greys at ${width} px, with a paper chosen`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 })
+    await open(page)
+    await choose(page, 'matte')
+    await expect(note(page, 'assumed')).toBeVisible()
+    expect(await greyProblems(page)).toEqual([])
+    if (testInfo.project.name !== 'chromium') return
+    await page.mouse.move(0, 0)
+    expect(await pixelProblems(page, [page.locator('.surround')])).toEqual([])
+  })
+}
+
+for (const { width, height } of [
+  { width: 1280, height: 720 },
+  { width: 1440, height: 900 },
+  { width: 1600, height: 800 },
+]) {
+  test(`at ${width} × ${height} the stage stands left of the panel, wholly in view, and the choice is in view without scrolling`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await open(page)
+    const stage = (await page.locator('.surround').boundingBox())!
+    const panel = (await controls(page).boundingBox())!
+    expect(panel.x).toBeGreaterThan(stage.x + stage.width)
+    expect(stage.y + stage.height).toBeLessThanOrEqual(height)
+    const choice = (await controls(page).locator('.segmented').boundingBox())!
+    expect(choice.y + choice.height).toBeLessThanOrEqual(height)
+  })
+}
+
+for (const { width, height } of [
+  { width: 390, height: 844 },
+  { width: 1000, height: 800 },
+]) {
+  test(`at ${width} × ${height} no control focused by Tab lies under a sticky bar`, async ({ page, browserName }) => {
+    await page.setViewportSize({ width, height })
+    await open(page)
+    await choose(page, 'glossy')
+    await page.locator('details').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)))
+    const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+    expect(await focusUnderBars(page, key, browserName === 'firefox')).toEqual([])
+  })
+}
+
+for (const width of [320, 390]) {
+  test(`no element is wider than its box at ${width} px with the root font size doubled and every glyph widened`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    for (const lang of ['sv', 'en'] as const) {
+      await open(page, `?lang=${lang}`)
+      await choose(page, 'matte')
+      await page.addStyleTag({ content: `html { font-size: 200% } ${widerGlyphs}` })
+      expect(await overflowProblems(page), lang).toEqual([])
+    }
+  })
+}

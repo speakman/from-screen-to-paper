@@ -1,0 +1,6 @@
+status: ready
+term: { sv: svartpunkt, en: black point }
+definition:
+  sv: Den mörkaste ton som ett medium kan återge. På papper är det papperets svarta, som alltid kastar tillbaka lite ljus.
+  en: The darkest tone a medium can reproduce. On paper it is the paper's black, which always reflects a little light.
+introducedIn: contrast-range

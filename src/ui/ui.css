@@ -687,6 +687,31 @@ details[open] > summary .disc::before {
   margin: 0;
 }
 
+/* A photograph with a step wedge as wide as it under it, the surround between them. */
+.photo-and-wedge {
+  display: grid;
+  row-gap: var(--surround-pad);
+}
+
+.photo-and-wedge .wedge {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/*
+ * On a desktop the stage stands beside the panel and stays in view. A landscape
+ * photograph and its wedge are together about 0.85 times as tall as wide, so
+ * they are kept narrow enough for the stage to fit the window's height under
+ * the step's title and task (about 22rem with the surround), and centred.
+ */
+@media (min-width: 75em) {
+  .photo-and-wedge {
+    max-width: max(20rem, calc((100vh - 22rem) * 1.15));
+    margin-inline: auto;
+  }
+}
+
 /* A photograph fills its place's width; the canvas keeps the picture's proportions. */
 .photo-view {
   position: relative;

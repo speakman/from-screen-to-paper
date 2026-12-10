@@ -1,0 +1,6 @@
+status: ready
+term: { sv: kontrastomfång, en: contrast range }
+definition:
+  sv: Spannet från det mörkaste till det ljusaste som en bild eller ett medium kan visa. En utskrifts kontrastomfång går från papperets svarta till dess vita.
+  en: The span from the darkest to the lightest that a picture or a medium can show. A print's contrast range runs from the paper's black to its white.
+introducedIn: contrast-range

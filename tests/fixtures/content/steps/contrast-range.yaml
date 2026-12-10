@@ -1,0 +1,45 @@
+status: ready
+module: demos
+order: 2
+# The real contrast-range demonstration on the test blocks, whose pixels are known.
+title: { sv: Kontrastomfång, en: Contrast range }
+task: { sv: 'Välj skärm, blankt papper och matt papper.', en: 'Choose screen, glossy paper and matte paper.' }
+notice: { sv: Svart blev ljusast på matt papper., en: Black came out lightest on matte paper. }
+body:
+  sv: Tre fält i vitt, grått och svart på skärmen och som utskrift, med en stegkil under.
+  en: Three blocks of white, grey and black on the screen and as a print, with a step wedge under them.
+demo:
+  kind: contrast-range
+  params: { photo: test-blocks }
+  messages:
+    choice: { sv: Visa som, en: Show as }
+    choice.screen: { sv: Skärm, en: Screen }
+    choice.glossy: { sv: Blankt papper, en: Glossy paper }
+    choice.matte: { sv: Matt papper, en: Matte paper }
+    wedge:
+      sv: En stegkil med elva mörka gråtoner, från svart och uppåt, i den valda vyn.
+      en: A step wedge of eleven dark greys, from black upwards, in the chosen view.
+    result: { sv: Resultat, en: Result }
+    steps-distinct:
+      sv: "{view}. Steg i kilen som skiljer sig med minst en enhet i ljushet: {count} av {total}."
+      en: "{view}. Steps in the wedge that differ by at least one unit of lightness: {count} of {total}."
+    photo.screen.alt:
+      sv: Testbilden som den visas på skärmen, oförändrad. Tre lika breda fält, vitt, mellangrått och svart.
+      en: The test picture as the screen shows it, unchanged. Three equal blocks, white, mid-grey and black.
+    photo.glossy.alt:
+      sv: Samma bild som simulerad utskrift på blankt papper.
+      en: The same picture as a simulated print on glossy paper.
+    photo.matte.alt:
+      sv: Samma bild som simulerad utskrift på matt papper.
+      en: The same picture as a simulated print on matte paper.
+    photo.failed: { sv: Bilden kunde inte laddas., en: The picture could not be loaded. }
+    assumed:
+      sv: Inget papperstest är sparat, så utskriften visas med ett antaget förhållande till skärmen.
+      en: No paper test is stored, so the print is shown at an assumed brightness relative to the screen.
+    assumed.link: { sv: Gör papperstestet, en: Take the paper test }
+    lower-bound:
+      sv: Enligt ditt papperstest är papperet minst lika ljust som skärmens vita. Utskriften visas därför minst så här ljus; i verkligheten kan den vara ljusare.
+      en: Your paper test found the paper at least as bright as the screen's white. The print is therefore shown at least this bright; it may really be brighter.
+    too-bright:
+      sv: Utskriften är ljusare än skärmen kan visa. De streckade delarna är i verkligheten ljusare än de ser ut.
+      en: The print is brighter than the screen can show. The hatched parts are really brighter than they look.

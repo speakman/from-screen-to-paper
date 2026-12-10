@@ -17,8 +17,8 @@ const ui = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Record<string, 
 const messages = parse(readFileSync('tests/fixtures/content/steps/one.yaml', 'utf8')).demo.messages as Record<string, Bilingual>
 
 const base = '/from-screen-to-paper/'
-// `room-light` shows the simulation label from the start.
-const steps = ['intro', 'one', 'two', 'three', 'room-light'] as const
+// `room-light` shows the simulation label from the start; `contrast-range` once a paper is chosen.
+const steps = ['intro', 'one', 'two', 'three', 'room-light', 'contrast-range'] as const
 // The steps of module `alpha`, the module of step `one`.
 const alpha = ['one', 'two', 'three']
 const step = (id: string, lang?: Lang) => `./step/${id}/${lang ? `?lang=${lang}` : ''}`
@@ -40,6 +40,12 @@ const partHeading = (letter: 'A' | 'B' | 'C', lang: Lang) =>
 async function openProbe(page: Page, lang?: Lang): Promise<void> {
   await page.goto(step('one', lang))
   await expect(range(page)).toHaveCount(1)
+}
+
+/** On `contrast-range`, chooses matte paper and waits for the simulation label. */
+async function choosePaper(page: Page): Promise<void> {
+  await controls(page).locator('[data-option="matte"]').click()
+  await expect(label(page)).toBeVisible()
 }
 
 async function showSimulation(page: Page): Promise<void> {
@@ -244,6 +250,7 @@ for (const { width, fontSize } of sizes) {
         if (fontSize) await page.addStyleTag({ content: `html { font-size: ${fontSize} }` })
         if (id === 'one' || id === 'room-light') await expect(range(page)).toHaveCount(1)
         if (id === 'room-light') await expect(label(page)).toBeVisible()
+        if (id === 'contrast-range') await choosePaper(page)
         expect(await overflowProblems(page), `${id} in ${lang}`).toEqual([])
       }
     }
@@ -261,6 +268,7 @@ for (const width of [320, 390]) {
         await page.addStyleTag({ content: `html { font-size: 200% } ${widerGlyphs}` })
         if (id === 'one' || id === 'room-light') await expect(range(page)).toHaveCount(1)
         if (id === 'room-light') await expect(label(page)).toBeVisible()
+        if (id === 'contrast-range') await choosePaper(page)
         expect(await overflowProblems(page), `${id} in ${lang}`).toEqual([])
       }
     }
