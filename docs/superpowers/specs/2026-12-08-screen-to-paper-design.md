@@ -626,7 +626,10 @@ function printXyz(paper: PaperParams, dyeAmounts: Vec3, light: Spectrum): Vec3 /
   screen, the print is shown at screen white and labelled "at least this
   bright".
 - If a view would exceed what the screen can show, it is capped and hatched
-  and says so. Step 5.5's "beside the screen" mode uses a fixed moderate level
+  and says so. Every pixel beyond the screen is capped and hatched; the view
+  says so — a note, an announcement — only when at least one pixel in a
+  thousand is beyond it, since a note must point at something that can be
+  found in the picture. **[design, 2026-12-10]** Step 5.5's "beside the screen" mode uses a fixed moderate level
   so that a warm lamp's white fits.
 
 **Acceptance test,** run in the first slice before other work depends on it:
