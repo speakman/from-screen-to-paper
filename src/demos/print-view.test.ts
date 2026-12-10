@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ASSUMED_LEVEL, printToDisplay, whiteFitLevel } from '../colour/display'
+import { ASSUMED_LEVEL, overRange, printToDisplay, whiteFitLevel } from '../colour/display'
 import { luminance, type Vec3 } from '../colour/spaces'
 import { lightWhite, referenceLight } from '../colour/spectral'
 import { paper, paperWhite } from '../print/model'
@@ -65,5 +65,41 @@ describe('printMap', () => {
     printMap('lustre', 0.1)(0.5, 0.3, 0.7, low)
     printMap('lustre', 0.4)(0.5, 0.3, 0.7, high)
     for (let c = 0; c < 3; c++) expect(high[c]).toBeCloseTo(low[c]! * 4, 12)
+  })
+
+  it('takes the intent and the adaptation when given, and defaults to the relative intent under the lamp', () => {
+    const xyz: Vec3 = [0, 0, 0]
+    for (const [intent, adaptation] of [
+      ['perceptual', 'lamp'],
+      ['relative', 'paper'],
+      ['perceptual', 'paper'],
+    ] as const) {
+      const map = printMap('lustre', 0.6, intent, adaptation)
+      for (const rgb of [
+        [1, 1, 1],
+        [0.8, 0.2, 0.4],
+        [0.1, 0.6, 0.9],
+      ] as Vec3[]) {
+        sampleTable(printTable('lustre', intent), ...rgb, xyz)
+        const expected = printToDisplay(xyz, lightWhite(light), paperWhite(paper('lustre'), light), { adaptation, level: 0.6 })
+        const out: Vec3 = [0, 0, 0]
+        map(...rgb, out)
+        for (let c = 0; c < 3; c++) expect(out[c], `${intent} ${adaptation} ${rgb} channel ${c}`).toBeCloseTo(expected[c]!, 12)
+      }
+    }
+    const byDefault: Vec3 = [0, 0, 0]
+    const named: Vec3 = [0, 0, 0]
+    printMap('lustre', 0.6)(0.8, 0.2, 0.4, byDefault)
+    printMap('lustre', 0.6, 'relative', 'lamp')(0.8, 0.2, 0.4, named)
+    expect(byDefault).toEqual(named)
+  })
+
+  it("with the eye adapted to the paper at level 1, puts the photograph's white on the screen's white, within the screen", () => {
+    for (const id of ['glossy', 'lustre', 'matte'] as const) {
+      const white: Vec3 = [0, 0, 0]
+      printMap(id, 1, 'relative', 'paper')(1, 1, 1, white)
+      for (let c = 0; c < 3; c++) expect(white[c], `${id} channel ${c}`).toBeCloseTo(1, 5)
+      expect(overRange(white), id).toBe(false)
+    }
   })
 })
