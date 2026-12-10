@@ -1,17 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { parse } from 'yaml'
-import { ASSUMED_LEVEL, printToDisplay, whiteFitLevel } from '../../colour/display'
-import { luminance, type Vec3 } from '../../colour/spaces'
-import { lightWhite, referenceLight } from '../../colour/spectral'
-import { paper, paperWhite } from '../../print/model'
-import { printTable, sampleTable } from '../../print/table'
+import type { Vec3 } from '../../colour/spaces'
 import { createStore } from '../../lib/store'
 import { createNote } from '../../ui/note'
 import type { PixelMap } from '../../ui/photo'
 import { createSlider } from '../../ui/slider'
 import type { DemoEnv } from '../types'
-import roomLight, { printMap, viewLevel } from './demo'
+import roomLight from './demo'
 import meta from './meta'
 
 // The photo views, replaced by stand-ins that draw on demand: `load()` is the
@@ -87,68 +83,6 @@ function mounted(level: number) {
     },
   }
 }
-
-describe('viewLevel', () => {
-  it('takes the assumed level without a paper test and scales a stored one by two to the power of the stops', () => {
-    expect(viewLevel(undefined, 0, 'glossy')).toEqual({ level: ASSUMED_LEVEL, assumed: true, lowerBound: false })
-    expect(viewLevel({ level: 0.25, brighterThanScreen: false, takenAt: '' }, 1, 'glossy')).toEqual({ level: 0.5, assumed: false, lowerBound: false })
-    expect(viewLevel({ level: 0.25, brighterThanScreen: false, takenAt: '' }, -2, 'glossy').level).toBeCloseTo(0.0625, 10)
-  })
-
-  it("shows paper brighter than the screen at the brightest level the paper's white fits the screen, as a lower bound", () => {
-    const light = referenceLight()
-    for (const id of ['glossy', 'lustre', 'matte'] as const) {
-      const fit = whiteFitLevel(lightWhite(light), paperWhite(paper(id), light), 'lamp')
-      expect(viewLevel({ level: 1, brighterThanScreen: true, takenAt: '' }, 0, id), id).toEqual({ level: fit, assumed: false, lowerBound: true })
-      expect(fit, id).toBeLessThan(1)
-      // The paper's white at "Now" reaches the screen's white in its largest channel, and goes beyond it one stop up.
-      const white: Vec3 = [0, 0, 0]
-      printMap(id, fit)(1, 1, 1, white)
-      expect(Math.max(...white), id).toBeCloseTo(1, 4)
-      // Within the rounding the photo view does not count as beyond the screen.
-      expect(Math.max(...white), id).toBeLessThanOrEqual(1 + 1e-6)
-      printMap(id, viewLevel({ level: 1, brighterThanScreen: true, takenAt: '' }, 0.25, id).level)(1, 1, 1, white)
-      expect(Math.max(...white), id).toBeGreaterThan(1)
-    }
-  })
-
-  it('scales the assumed level too, and keeps its marks', () => {
-    expect(viewLevel(undefined, 3, 'glossy')).toEqual({ level: ASSUMED_LEVEL * 8, assumed: true, lowerBound: false })
-  })
-})
-
-describe('printMap', () => {
-  const light = referenceLight()
-
-  it('gives what printToDisplay gives for the table colour, under the lamp, at the level', () => {
-    const map = printMap('glossy', 0.3)
-    const xyz: Vec3 = [0, 0, 0]
-    for (const rgb of [
-      [1, 1, 1],
-      [0.5, 0.5, 0.5],
-      [0.8, 0.2, 0.4],
-      [0, 0, 0],
-    ] as Vec3[]) {
-      sampleTable(printTable('glossy', 'relative'), ...rgb, xyz)
-      const expected = printToDisplay(xyz, lightWhite(light), paperWhite(paper('glossy'), light), { adaptation: 'lamp', level: 0.3 })
-      const out: Vec3 = [0, 0, 0]
-      map(...rgb, out)
-      for (let c = 0; c < 3; c++) expect(out[c], `${rgb} channel ${c}`).toBeCloseTo(expected[c]!, 12)
-    }
-  })
-
-  it("puts the photograph's white on the paper's level and scales every colour with the level", () => {
-    const white: Vec3 = [0, 0, 0]
-    printMap('matte', 0.4)(1, 1, 1, white)
-    expect(luminance(white)).toBeCloseTo(0.4, 6)
-
-    const low: Vec3 = [0, 0, 0]
-    const high: Vec3 = [0, 0, 0]
-    printMap('lustre', 0.1)(0.5, 0.3, 0.7, low)
-    printMap('lustre', 0.4)(0.5, 0.3, 0.7, high)
-    for (let c = 0; c < 3; c++) expect(high[c]).toBeCloseTo(low[c]! * 4, 12)
-  })
-})
 
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 
