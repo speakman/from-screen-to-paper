@@ -7,6 +7,7 @@ import type { createReadout } from '../ui/readout'
 import type { createReset } from '../ui/reset'
 import type { createSegmented } from '../ui/segmented'
 import type { createSlider, SliderOptions } from '../ui/slider'
+import type { createSwitch } from '../ui/switch'
 import type { Text } from '../ui/text'
 
 /** What a demonstration's picture can be trusted for. */
@@ -35,6 +36,8 @@ export interface DemoEnv {
   segmented<T extends string>(options: Parameters<typeof createSegmented<T>>[0]): ReturnType<typeof createSegmented<T>>
   readout(label: Text): ReturnType<typeof createReadout>
   reset(label: Text, onReset: () => void): ReturnType<typeof createReset>
+  /** A switch for something on or off, named by `label`; it can be disabled while it has nothing to act on. */
+  toggle(options: Parameters<typeof createSwitch>[0]): ReturnType<typeof createSwitch>
   /** A plain action button named by `label`. */
   button(label: Text, onClick: () => void): ReturnType<typeof createButton>
   /**

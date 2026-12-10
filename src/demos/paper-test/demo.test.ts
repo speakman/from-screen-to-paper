@@ -9,6 +9,7 @@ import { createReadout } from '../../ui/readout'
 import { createReset } from '../../ui/reset'
 import { createSegmented } from '../../ui/segmented'
 import { createSlider } from '../../ui/slider'
+import { createSwitch } from '../../ui/switch'
 import type { DemoEnv } from '../types'
 import paperTest, { describeMatch, matchLevel } from './demo'
 import meta from './meta'
@@ -55,6 +56,7 @@ function harness(store: LearnerStore = createStore(null)) {
       return readout
     },
     reset: (label, onReset) => keep(createReset(label, onReset)),
+    toggle: (options) => keep(createSwitch(options)),
     button: (label, onClick) => keep(createButton(label, onClick)),
     note: (label) => keep(createNote(label)),
     keep,

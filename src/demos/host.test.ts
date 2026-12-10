@@ -117,6 +117,7 @@ describe('<demo-host>', () => {
     const reset = env.reset(() => env.t('title'), () => {})
     const button = env.button(() => env.t('title'), () => {})
     const note = env.note(() => env.t('title'))
+    const toggle = env.toggle({ label: () => env.t('title'), value: true, onChange() {} })
     const input = slider.el.querySelector('input')!
     const seen: string[] = []
     redraw.mockImplementation(() =>
@@ -128,12 +129,13 @@ describe('<demo-host>', () => {
           reset.el.textContent,
           button.el.textContent,
           note.el.textContent,
+          toggle.el.textContent,
         ].join('|'),
       ),
     )
     setLang('en')
     expect(note.el.matches('p.note')).toBe(true)
-    expect(seen).toEqual(['Title|Title|Title |Title|Title|Title'])
+    expect(seen).toEqual(['Title|Title|Title |Title|Title|Title|Title'])
   })
 
   it('aborts env.signal when the element is removed', async () => {
@@ -378,6 +380,20 @@ describe('<demo-host>', () => {
                 throw new Error('onReset broke')
               },
             )
+            .el.click()
+        },
+      ],
+      [
+        'toggle onChange',
+        (env) => {
+          env
+            .toggle({
+              label: () => 'S',
+              value: false,
+              onChange() {
+                throw new Error('toggle onChange broke')
+              },
+            })
             .el.click()
         },
       ],

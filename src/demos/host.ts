@@ -26,6 +26,7 @@ import { createReadout } from '../ui/readout'
 import { createReset } from '../ui/reset'
 import { createSegmented } from '../ui/segmented'
 import { createSlider } from '../ui/slider'
+import { createSwitch } from '../ui/switch'
 import type { Demo, DemoEnv } from './types'
 
 type Loader = () => Promise<{ default: Demo<any> }>
@@ -118,6 +119,7 @@ function createEnv(parts: Parts, kind: string, messages: Messages, run: Run): De
     segmented: (options) => keep(createSegmented({ ...options, onChange: guard(options.onChange) })),
     readout: (label) => keep(createReadout(label)),
     reset: (label, onReset) => keep(createReset(label, guard(onReset))),
+    toggle: (options) => keep(createSwitch({ ...options, onChange: guard(options.onChange) })),
     button: (label, onClick) => keep(createButton(label, guard(onClick))),
     note: (text, link) => keep(createNote(text, link)),
     keep,
