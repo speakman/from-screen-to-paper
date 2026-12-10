@@ -198,3 +198,41 @@ nav.start:
 nav.about:
   sv: Om kursen
   en: About the course
+# The glossary: every term of the course, in the alphabetical order of the
+# language shown, each with the step that introduces it.
+glossary.intro:
+  sv: Orden som kursen förklarar, i bokstavsordning. Varje ord leder till steget där det förklaras första gången.
+  en: The terms the course explains, in alphabetical order. Each leads to the step where it is first explained.
+# In the glossary, in place of the definition of a term not written yet.
+glossary.stub:
+  sv: Förklaringen är inte skriven än.
+  en: The explanation has not been written yet.
+# The about page. Its sections on the simulation and on privacy take their
+# titles from the start page (start.simulation.title, start.how.private.title).
+about.what.title:
+  sv: Vad det här är
+  en: What this is
+about.what.text:
+  sv: En kurs i korta steg om färg på skärm och i fotoutskrifter, för dig som fotograferar och skickar bilder till ett fotolabb. I de flesta steg prövar du själv i en liten demonstration, så att du lär dig förutse hur en bild blir på papper.
+  en: A course in short steps about colour on screens and in photo prints, for those who take photographs and send them to a photo lab. In most steps you try things yourself in a small demonstration, so that you learn to foresee how a picture will turn out on paper.
+about.simulation.text:
+  sv: Utskrifterna som kursen visar är beräknade från en modell av typiska fotopapper, inte av namngivna produkter. De visar skillnader mellan skärm och papper, inte exakt hur din utskrift blir.
+  en: The prints the course shows are computed from a model of typical photo papers, not of named products. They show differences between screen and paper, not exactly how your print will look.
+about.private.text:
+  sv: Inget samlas in, och inget av det du gör här skickas någonstans. Webbläsaren sparar en enda post för kursen, med språket du valt, steget du var på senast, stegen du har besökt och resultatet av papperstestet. Du tar bort den genom att rensa webbplatsens data i webbläsarens inställningar.
+  en: Nothing is collected, and nothing you do here is sent anywhere. Your browser keeps a single entry for the course, with the language you chose, the step you were on last, the steps you have visited and the result of the paper test. You remove it by clearing the site's data in your browser's settings.
+about.photos.title:
+  sv: Fotografierna
+  en: The photographs
+about.photos.text:
+  sv: Varje fotografi är märkt CC0 eller allmän egendom och står här med titel, fotograf och licens. Titeln leder till sidan där bilden hämtades.
+  en: Each photograph is marked CC0 or public domain and is listed here with its title, photographer and licence. The title leads to the page the picture was taken from.
+about.removal.title:
+  sv: Ta bort en bild
+  en: Having a picture removed
+about.removal.text:
+  sv: Vill du att en bild tas bort, till exempel för att du finns med på den eller har rätt till den? Skriv ett ärende i kursens öppna kodförråd på GitHub.
+  en: Do you want a picture removed, for example because you appear in it or hold rights to it? Open an issue in the course's public repository on GitHub.
+about.removal.link:
+  sv: Skriv ett ärende på GitHub
+  en: Open an issue on GitHub

@@ -1,0 +1,4 @@
+status: ready
+term: { sv: ö, en: island }
+definition: { sv: En ö som bara finns för test., en: An island that exists only for tests. }
+introducedIn: one

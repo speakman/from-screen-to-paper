@@ -1,0 +1,4 @@
+status: ready
+term: { sv: ändring, en: change }
+definition: { sv: En ändring som bara finns för test., en: A change that exists only for tests. }
+introducedIn: one

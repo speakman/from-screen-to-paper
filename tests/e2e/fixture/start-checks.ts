@@ -24,7 +24,7 @@ export const heroPhoto = (page: Page) => page.locator('.hero img')
 export const shown = (page: Page, key: string, lang: Lang) => page.getByText(ui[key]![lang], { exact: true })
 
 /** Every visible link and button smaller than 44 × 44 px. */
-async function smallTargets(page: Page): Promise<string[]> {
+export async function smallTargets(page: Page): Promise<string[]> {
   const found: string[] = []
   for (const target of await page.locator('a:visible, button:visible').all()) {
     const size = await target.boundingBox()

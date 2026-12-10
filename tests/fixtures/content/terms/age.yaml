@@ -1,0 +1,4 @@
+status: ready
+term: { sv: ålder, en: age }
+definition: { sv: En tid som bara finns för test., en: A time that exists only for tests. }
+introducedIn: one

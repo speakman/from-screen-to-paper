@@ -1,0 +1,7 @@
+# With the other terms of the fixture, an order that differs between Swedish
+# and English, and Swedish words with å, ä and ö, which Swedish sorts after z.
+status: ready
+term: { sv: zon, en: zone }
+menuLabel: Zone Tool
+definition: { sv: Ett område som bara finns för test., en: An area that exists only for tests. }
+introducedIn: one

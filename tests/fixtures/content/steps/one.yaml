@@ -22,4 +22,4 @@ demo:
     view: { sv: Vy, en: View }
     view.plain: { sv: Skärm, en: Screen }
     view.simulated: { sv: Simulerat tryck, en: Simulated print }
-introduces: [sample-term]
+introduces: [sample-term, zone, age, change, island]

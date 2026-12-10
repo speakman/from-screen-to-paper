@@ -5,6 +5,7 @@
 // every module open or marked as coming. A door, the photograph and each
 // module's state appear only for what this build holds.
 import { getCollection, getEntry } from 'astro:content'
+import SiteFoot from '../components/SiteFoot.astro'
 import type { Bilingual } from '../content/schemas'
 import T from '../i18n/T.astro'
 import { fill, partHeading, ui } from '../i18n/ui'
@@ -40,13 +41,12 @@ const [problemKicker, problem, problemText, problemComing, coming] = await t(
   'start.problem.coming',
   'state.coming',
 )
-const [howTitle, simulationTitle, simulationText, simulationLabel, courseTitle, footer] = await t(
+const [howTitle, simulationTitle, simulationText, simulationLabel, courseTitle] = await t(
   'start.how.title',
   'start.simulation.title',
   'start.simulation.text',
   'simulation.label',
   'start.course.title',
-  'footer.note',
 )
 const [photoCaption, photoCredit, partModules, written] = await t(
   'start.photo.caption',
@@ -319,9 +319,7 @@ const parts = (
     </section>
   </main>
 
-  <footer class="site-foot">
-    <p><T text={footer} /></p>
-  </footer>
+  <SiteFoot current="start" />
 </Base>
 
 <script>
@@ -900,21 +898,6 @@ const parts = (
   h4,
   .step-label {
     overflow-wrap: break-word;
-  }
-
-  .site-foot {
-    width: 100%;
-    max-width: var(--page-width);
-    margin: 0 auto;
-    padding: 0 var(--gutter) var(--s-8);
-    color: var(--ink-3);
-    font-size: var(--t-s);
-  }
-
-  .site-foot p {
-    margin: 0;
-    padding-top: var(--s-6);
-    border-top: 1.5px solid var(--line);
   }
 
   /*
