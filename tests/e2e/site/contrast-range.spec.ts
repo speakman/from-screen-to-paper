@@ -248,19 +248,29 @@ for (const width of [390, 1280]) {
 }
 
 for (const { width, height } of [
+  { width: 1200, height: 700 },
   { width: 1280, height: 720 },
   { width: 1440, height: 900 },
   { width: 1600, height: 800 },
 ]) {
-  test(`at ${width} × ${height} the stage stands left of the panel, wholly in view, and the choice is in view without scrolling`, async ({ page }) => {
+  test(`at ${width} × ${height} with a paper chosen the stage stands left of the panel and, with its simulation label and the choice, is wholly in view without scrolling, in both languages`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height })
-    await open(page)
-    const stage = (await page.locator('.surround').boundingBox())!
-    const panel = (await controls(page).boundingBox())!
-    expect(panel.x).toBeGreaterThan(stage.x + stage.width)
-    expect(stage.y + stage.height).toBeLessThanOrEqual(height)
-    const choice = (await controls(page).locator('.segmented').boundingBox())!
-    expect(choice.y + choice.height).toBeLessThanOrEqual(height)
+    for (const lang of ['sv', 'en'] as const) {
+      await open(page, `?lang=${lang}`)
+      await choose(page, 'matte')
+      await expect(label(page)).toBeVisible()
+      const stage = (await page.locator('.surround').boundingBox())!
+      const panel = (await controls(page).boundingBox())!
+      expect(panel.x, lang).toBeGreaterThan(stage.x + stage.width)
+      const tab = (await label(page).boundingBox())!
+      // Firefox lays out in sixtieths of a pixel.
+      expect(tab.y, lang).toBeGreaterThanOrEqual(stage.y + stage.height - 0.5)
+      expect(tab.y + tab.height, `${lang}: the simulation label`).toBeLessThanOrEqual(height)
+      const choice = (await controls(page).locator('.segmented').boundingBox())!
+      expect(choice.y + choice.height, `${lang}: the choice`).toBeLessThanOrEqual(height)
+    }
   })
 }
 
