@@ -255,6 +255,10 @@ for (const { width, height } of [
   { width: 1280, height: 720 },
   { width: 1440, height: 900 },
   { width: 1600, height: 800 },
+  // Wide and low: the column is at its widest and the picture tall, so the cap binds; for
+  // a photograph alone, only on a window as low as the stage still stays in view in.
+  { width: 1920, height: 720 },
+  { width: 1920, height: 640 },
 ]) {
   for (const widened of [false, true]) {
     test(`at ${width} × ${height}${widened ? ' with every glyph widened' : ''} and a paper chosen, the stage's top and the choice are in view at first, and the stuck stage with its simulation label is wholly in view, in both languages`, async ({
