@@ -165,50 +165,26 @@ async function countAnnouncements(page: Page): Promise<() => Promise<number>> {
   return () => page.evaluate(() => (window as unknown as { announced: number }).announced)
 }
 
-test('with paper white simulated at a stored level of 0.4 nothing is beyond the screen', async ({ page }) => {
-  await storePaperTest(page, 0.4, false)
-  await open(page)
-  await choose(page, 'print')
-  await expect(toggle(page)).toHaveAttribute('aria-checked', 'true')
-  await expect(stage(page)).toHaveAttribute('data-over-range', 'false')
-  await expect(note(page, 'too-bright')).toBeHidden()
-})
-
-test("without paper white some light yellows of this photograph lie beyond the screen: hatched, noted and said once per entry, cleared on the screen", async ({ page }) => {
-  await storePaperTest(page, 0.4, false)
-  await open(page)
-  const announced = await countAnnouncements(page)
-  await choose(page, 'print')
-  await toggle(page).click()
-  await expect(toggle(page)).toHaveAttribute('aria-checked', 'false')
-  await expect(stage(page)).toHaveAttribute('data-over-range', 'true')
-  await expect(note(page, 'too-bright')).toBeVisible()
-  expect(await announced()).toBe(1)
-  await choose(page, 'screen')
-  await expect(stage(page)).toHaveAttribute('data-over-range', 'false')
-  await expect(note(page, 'too-bright')).toBeHidden()
-  await choose(page, 'print')
-  await expect(stage(page)).toHaveAttribute('data-over-range', 'true')
-  expect(await announced()).toBe(2)
-})
-
-test('with a match near the screen white the simulated paper white is beyond the screen and so noted; without paper white it stays beyond, said once; the screen clears it', async ({ page }) => {
-  await storePaperTest(page, 0.99, false)
-  await open(page)
-  const announced = await countAnnouncements(page)
-  await choose(page, 'print')
-  await expect(stage(page)).toHaveAttribute('data-over-range', 'true')
-  await expect(note(page, 'too-bright')).toBeVisible()
-  expect(await announced()).toBe(1)
-  await toggle(page).click()
-  await expect(toggle(page)).toHaveAttribute('aria-checked', 'false')
-  await expect(stage(page)).toHaveAttribute('data-over-range', 'true')
-  await expect(note(page, 'too-bright')).toBeVisible()
-  expect(await announced()).toBe(1)
-  await choose(page, 'screen')
-  await expect(stage(page)).toHaveAttribute('data-over-range', 'false')
-  await expect(note(page, 'too-bright')).toBeHidden()
-})
+// Without paper white about 520 of the photograph's 1 812 800 pixels, light yellows, are beyond the
+// screen; at a stored 0.99 with it about 760 are. Both are below one in a thousand: they are capped and
+// hatched, and not noted. The test blocks of the fixture drive the state that is noted.
+for (const level of [0.4, 0.99]) {
+  test(`with a stored level of ${level}, the print with paper white or without is not noted as beyond the screen, and nothing is announced`, async ({
+    page,
+  }) => {
+    await storePaperTest(page, level, false)
+    await open(page)
+    const announced = await countAnnouncements(page)
+    await choose(page, 'print')
+    for (const on of [true, false, true, false]) {
+      await expect(toggle(page)).toHaveAttribute('aria-checked', String(on))
+      await expect(stage(page), `paper white ${on}`).toHaveAttribute('data-over-range', 'false')
+      await expect(note(page, 'too-bright'), `paper white ${on}`).toBeHidden()
+      await toggle(page).click()
+    }
+    expect(await announced()).toBe(0)
+  })
+}
 
 test('the contrast-range step leads on to this step', async ({ page }) => {
   await page.goto('./step/contrast-range/')

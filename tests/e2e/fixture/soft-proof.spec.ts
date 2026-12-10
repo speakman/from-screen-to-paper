@@ -172,12 +172,27 @@ test('with paper brighter than the screen the print view notes the lower bound a
   await expect(note(page, 'too-bright')).toBeHidden()
 })
 
-test('with a match near the screen white, the simulated paper white goes beyond the screen, hatched and so noted', async ({ page }) => {
+test('with a match near the screen white, the white block goes beyond the screen with paper white simulated: noted and said once per entry; without paper white it is within the screen', async ({ page }) => {
   await storePaperTest(page, 0.99)
   await open(page)
+  await page.evaluate(() => {
+    const w = window as unknown as { announced: number }
+    w.announced = 0
+    new MutationObserver((records) => {
+      for (const record of records) if (record.addedNodes.length > 0) w.announced++
+    }).observe(document.querySelector('demo-host [aria-live="polite"]')!, { childList: true })
+  })
+  const announced = () => page.evaluate(() => (window as unknown as { announced: number }).announced)
   await choose(page, 'print')
   await expect(stage(page)).toHaveAttribute('data-over-range', 'true')
   await expect(note(page, 'too-bright')).toBeVisible()
+  expect(await announced()).toBe(1)
+  await setPaperWhite(page, false)
+  await expect(stage(page)).toHaveAttribute('data-over-range', 'false')
+  await expect(note(page, 'too-bright')).toBeHidden()
+  await setPaperWhite(page, true)
+  await expect(stage(page)).toHaveAttribute('data-over-range', 'true')
+  expect(await announced()).toBe(2)
   await choose(page, 'screen')
   await expect(stage(page)).toHaveAttribute('data-over-range', 'false')
   await expect(note(page, 'too-bright')).toBeHidden()
