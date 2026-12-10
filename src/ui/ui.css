@@ -766,10 +766,10 @@ details[open] > summary .disc::before {
 /*
  * A photograph with a step wedge as wide as it under it, the surround between
  * them. A landscape photograph and its wedge are together about 0.85 times as
- * tall as wide, besides the gap.
+ * tall as wide, besides the gap; the rule below counts 1 / 1.15, a little more.
  */
 .photo-and-wedge {
-  --picture-ratio: 0.87;
+  --picture-ratio: calc(1 / 1.15);
   --picture-gap: var(--surround-pad);
   display: grid;
   row-gap: var(--picture-gap);
