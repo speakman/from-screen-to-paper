@@ -1,0 +1,81 @@
+---
+// The foot of the start page, the glossary and the about page: that nothing is
+// collected, then links to the two of these pages that are not the one shown.
+import T from '../i18n/T.astro'
+import { ui } from '../i18n/ui'
+import { href } from '../lib/url'
+
+interface Props {
+  /** The page the foot stands on, which it does not link to. */
+  current: 'start' | 'glossary' | 'about'
+}
+
+const { current } = Astro.props
+const note = await ui('footer.note')
+const pages = [
+  { id: 'start', path: '/', label: await ui('nav.start') },
+  { id: 'glossary', path: '/glossary/', label: await ui('nav.glossary') },
+  { id: 'about', path: '/about/', label: await ui('nav.about') },
+].filter((page) => page.id !== current)
+---
+
+<footer class="site-foot">
+  <p><T text={note} /></p>
+  <ul>
+    {
+      pages.map((page) => (
+        <li>
+          <a href={href(page.path)}>
+            <T text={page.label} />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</footer>
+
+<style>
+  .site-foot {
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 0 var(--gutter) var(--s-8);
+    color: var(--ink-3);
+    font-size: var(--t-s);
+  }
+
+  .site-foot p {
+    margin: 0;
+    padding-top: var(--s-6);
+    border-top: 1.5px solid var(--line);
+  }
+
+  /* The links as quiet pills of full target size, in a row that wraps. */
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-3);
+    margin: var(--s-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    max-width: 100%;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: var(--tap);
+    padding: var(--s-2) var(--s-4);
+    color: var(--ink);
+    background-color: var(--hollow);
+    border-radius: var(--r-pill);
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    overflow-wrap: break-word;
+  }
+</style>

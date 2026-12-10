@@ -187,6 +187,14 @@ start.course.title:
 part.modules:
   sv: Moduler {from}–{to}
   en: Modules {from}–{to}
-start.footer:
+# The foot of the start page, the glossary and the about page: one line, then
+# links to the two of these pages that are not the one shown.
+footer.note:
   sv: Inget samlas in och inget lämnar din webbläsare.
   en: Nothing is collected and nothing leaves your browser.
+nav.start:
+  sv: Startsidan
+  en: Start page
+nav.about:
+  sv: Om kursen
+  en: About the course
