@@ -38,6 +38,7 @@ function stepNumber(id: string): string {
 }
 
 const base = '/from-screen-to-paper/'
+const live = Boolean(process.env.PLAYWRIGHT_SITE_URL)
 const issues = 'https://github.com/speakman/from-screen-to-paper/issues'
 const pages = [
   { name: 'the glossary', path: './glossary/', title: 'nav.glossary' },
@@ -285,14 +286,16 @@ test('no request leaves the site while visiting the start page, a step, the glos
 
 for (const { name, path, title } of pages) {
   test.describe(name, () => {
-    test('has a title per language, the language switch, the work-in-progress note once, and every text from content in either language', async ({ page }) => {
+    test('has a title per language, the language switch, and every text from content in either language', async ({ page }) => {
       await page.goto(path)
       const siteName = ui['site.name']!
       await expect(page).toHaveTitle(`${ui[title]!.sv} · ${siteName.sv}`)
       await expect(page.locator('h1')).toHaveText(ui[title]!.sv, { useInnerText: true })
-      const note = page.getByText(ui['work-in-progress.note']!.sv)
-      await expect(note).toHaveCount(1)
-      await expect(note).toBeVisible()
+      if (!live) {
+        const note = page.getByText(ui['work-in-progress.note']!.sv)
+        await expect(note).toHaveCount(1)
+        await expect(note).toBeVisible()
+      }
       expect(await untaggedTexts(page), 'in Swedish').toEqual([])
       await langButton(page, 'en').click()
       await expect(page.locator('html')).toHaveAttribute('lang', 'en')

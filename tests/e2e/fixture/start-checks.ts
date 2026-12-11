@@ -35,7 +35,7 @@ export async function smallTargets(page: Page): Promise<string[]> {
   return found
 }
 
-export function startPageChecks(): void {
+export function startPageChecks(released = false): void {
   test.describe('the start page on either site', () => {
     test.use({ locale: 'sv-SE' })
 
@@ -194,12 +194,14 @@ export function startPageChecks(): void {
       for (const key of ['start.kicker', 'start.promise', 'start.how.title']) await expect(shown(page, key, 'sv'), key).toBeVisible()
     })
 
-    test('shows the work-in-progress note exactly once', async ({ page }) => {
-      await page.goto('./')
-      const note = page.getByText(ui['work-in-progress.note']!.sv)
-      await expect(note).toHaveCount(1)
-      await expect(note).toBeVisible()
-    })
+    if (!released) {
+      test('shows the work-in-progress note exactly once', async ({ page }) => {
+        await page.goto('./')
+        const note = page.getByText(ui['work-in-progress.note']!.sv)
+        await expect(note).toHaveCount(1)
+        await expect(note).toBeVisible()
+      })
+    }
   })
 
   test.describe('the start page without JavaScript', () => {

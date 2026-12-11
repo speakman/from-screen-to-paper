@@ -24,7 +24,7 @@ const numbers = ['A1', 'A2', 'A3', 'B4', 'B5', 'B6', 'B7', 'C8', 'C9', 'C10', 'C
 
 test.use({ locale: 'sv-SE' })
 
-startPageChecks()
+startPageChecks(Boolean(process.env.PLAYWRIGHT_SITE_URL))
 
 test('says what the course is and for whom', async ({ page }) => {
   await page.goto('./')

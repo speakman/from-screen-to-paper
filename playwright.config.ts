@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 // `npm run test:e2e` builds both sites under this base path before Playwright starts.
 const basePath = '/from-screen-to-paper/'
+const liveURL = process.env.PLAYWRIGHT_SITE_URL
+const liveSite = liveURL ? new URL(liveURL.endsWith('/') ? liveURL : `${liveURL}/`) : undefined
 
 const servers = {
   site: { port: 4321, env: { BASE_PATH: basePath } },
@@ -42,14 +44,15 @@ const browsers = [
   },
 ]
 
-// Each browser runs twice: against the real site (tests/e2e/site/, project
-// named after the browser) and against the fixture site (tests/e2e/fixture/,
-// project name with the suffix `-fixture`).
+// The deployed course uses the same site projects. Local runs also start
+// the fixture site and run each browser's `-fixture` project.
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // The link checks make a series of requests to Pages.
+  timeout: liveSite ? 60_000 : 30_000,
   // Each test owns a browser context. Keep local runs within the same resource budget as CI.
   workers: 1,
   reporter: [['list'], ['html', { open: 'never' }]],
@@ -58,19 +61,19 @@ export default defineConfig({
     {
       name,
       testDir: 'tests/e2e/site',
-      use: { ...use, baseURL: `http://localhost:${servers.site.port}${basePath}` },
+      use: { ...use, baseURL: liveSite?.href ?? `http://localhost:${servers.site.port}${basePath}` },
     },
-    {
+    ...(liveSite ? [] : [{
       name: `${name}-fixture`,
       testDir: 'tests/e2e/fixture',
       use: { ...use, baseURL: `http://localhost:${servers.fixture.port}${basePath}` },
-    },
+    }]),
   ]),
   // `--ignore-lock` keeps each preview server in the foreground, where Playwright
   // can stop it, and lets two of them run side by side: without it Astro allows
   // one preview server per project and moves it to the background when it
   // detects a coding agent.
-  webServer: Object.values(servers).map(({ port, env }) => ({
+  webServer: liveSite ? undefined : Object.values(servers).map(({ port, env }) => ({
     command: `npx astro preview --port ${port} --ignore-lock`,
     url: `http://localhost:${port}${basePath}`,
     env,
