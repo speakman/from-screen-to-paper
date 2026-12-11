@@ -261,13 +261,14 @@ const hasStage = stage !== ''
    * sticky below 64em on a window high enough, is a 56 px pill with 12 px
    * above and below, and the safe area. Each keeps 12 px more as air.
    *
-   * The clearance is a scroll margin on every element of the main column,
-   * which holds every control of a step, those a demonstration makes
-   * included, and not the page's scroll padding: with that, Chromium and
-   * WebKit scroll the page when a control in the sticky top bar takes focus,
-   * as if the bar hid it. For the same reason the bottom bar's own controls
-   * keep no margin below.
+   * The clearance is a scroll margin on the main column, the skip link's
+   * target, and on every element in it, which holds every control of a step,
+   * those a demonstration makes included; not the page's scroll padding: with
+   * that, Chromium and WebKit scroll the page when a control in the sticky top
+   * bar takes focus, as if the bar hid it. For the same reason the bottom
+   * bar's own controls keep no margin below.
    */
+  main,
   main :global(*) {
     scroll-margin-top: calc(var(--bar-height) + var(--s-3));
   }

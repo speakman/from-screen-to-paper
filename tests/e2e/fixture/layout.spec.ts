@@ -441,6 +441,40 @@ for (const { width, height } of [
   })
 }
 
+for (const { width, height } of [
+  { width: 390, height: 600 },
+  { width: 1280, height: 720 },
+]) {
+  test(`at ${width} × ${height} the skip link, followed from the keyboard, leaves the step's title below the top bar, also from a page scrolled part-way`, async ({ page, browserName }) => {
+    await page.setViewportSize({ width, height })
+    const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+    const titleBelowBar = () =>
+      page.evaluate(() => {
+        const title = document.querySelector('article h1')!.getBoundingClientRect()
+        const bar = document.querySelector('.top-bar')!.getBoundingClientRect()
+        return Math.round(title.top - bar.bottom)
+      })
+    for (const id of ['one', 'contrast-range']) {
+      await page.goto(step(id))
+      await expect(controls(page).locator(':scope > *').first()).toBeAttached()
+      // From the top of the page: the skip link is the first tab stop.
+      await page.keyboard.press(key)
+      await expect(page.locator('.skip-link')).toBeFocused()
+      await page.keyboard.press('Enter')
+      await expect(page.locator('main')).toBeFocused()
+      await expect.poll(titleBelowBar, `${id}, from the top`).toBeGreaterThanOrEqual(0)
+      // From a page scrolled part-way down.
+      await page.evaluate(() => {
+        scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) / 2))
+        document.querySelector<HTMLElement>('.skip-link')!.focus({ preventScroll: true })
+      })
+      await page.keyboard.press('Enter')
+      await expect(page.locator('main')).toBeFocused()
+      await expect.poll(titleBelowBar, `${id}, scrolled part-way`).toBeGreaterThanOrEqual(0)
+    }
+  })
+}
+
 test('at 1280 × 720 with the root font size doubled, the stage keeps at least a third of the article', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await openProbe(page)

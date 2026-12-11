@@ -465,10 +465,11 @@ with `.surround[data-simulation-room]` it keeps its room while hidden
   notice (after first use), body, practice link, "more", checklist, download;
   the work-in-progress note; the bar of Previous and Next.
 - The bottom bar is sticky below 64em on a window at least 32rem high.
-  A `scroll-margin` on every element of `main` (top always; bottom where the
-  bottom bar is sticky, except on the bottom bar's own controls) keeps a
-  control focused by Tab clear of both bars, a demonstration's controls
-  included. It is not the page's `scroll-padding`: with that, Chromium and
+  A `scroll-margin` on `main` itself (the skip link's target) and on every
+  element in it (top always; bottom where the bottom bar is sticky, except on
+  the bottom bar's own controls) keeps the step's title after the skip link,
+  and a control focused by Tab, clear of both bars, a demonstration's
+  controls included. It is not the page's `scroll-padding`: with that, Chromium and
   WebKit scroll the page when a control in the sticky top bar takes focus.
 - **From 64em** the map is a sidebar (300 px) and the step one column beside it.
 - **From 75em**, for a step with a stage (`.step.has-stage`): title and task
