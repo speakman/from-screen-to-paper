@@ -1,5 +1,5 @@
 status: ready
-term: { sv: ICC-profil, en: ICC profile }
+term: { sv: ICC‑profil, en: ICC profile }
 definition:
   sv: En fil eller uppsättning data som beskriver hur färgvärden översätts mellan en enhets eller bildfils färgsystem och en gemensam referens.
   en: A file or set of data describing how to translate between a device or image file’s colour system and a common reference.

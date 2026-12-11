@@ -32,3 +32,13 @@ test('finds course abbreviations in either language', async ({ page }) => {
   await expect(rows).toHaveCount(1)
   await expect(rows).toHaveAttribute('id', 'pixels-per-inch')
 })
+
+test('finds a compound term with either type of hyphen', async ({ page }) => {
+  await page.goto('./glossary/?lang=sv')
+  const rows = page.locator('[data-glossary] > li:visible')
+  const input = page.locator('input[type="search"]')
+  for (const query of ['ICC-profil', 'ICC‑profil']) {
+    await input.fill(query)
+    await expect(rows).toHaveAttribute('id', 'icc-profile')
+  }
+})
