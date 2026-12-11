@@ -44,6 +44,13 @@ vi.mock('../../ui/photo', () => ({
 
 type Messages = Record<string, { sv: string; en: string }>
 const messages = (parse(readFileSync('src/content/steps/room-light.yaml', 'utf8')) as { demo: { messages: Messages } }).demo.messages
+/** ui.yaml's `demo.<key>` in Swedish, as `env.shared` gives it; throws on a missing key. */
+const uiTexts = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Messages
+function shared(key: string, vars?: Record<string, string | number>): string {
+  const text = uiTexts[`demo.${key}`]?.sv
+  if (text === undefined) throw new Error(`no shared text demo.${key}`)
+  return text.replace(/\{(\w+)\}/g, (_, name: string) => String(vars?.[name]))
+}
 
 /** Mounts the step's demonstration with a stored match at `level`, in Swedish, with the real slider and notes. */
 function mounted(level: number) {
@@ -57,6 +64,7 @@ function mounted(level: number) {
     keep: (part) => part,
     stepHref: (id) => `/step/${id}/`,
     t: (key, vars) => messages[key]!.sv.replace(/\{(\w+)\}/g, (_, name: string) => String(vars?.[name])),
+    shared,
     format: (n, digits) => n.toFixed(digits ?? 3),
     store,
     asset: (path) => path,
@@ -87,7 +95,7 @@ function mounted(level: number) {
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 
 describe('the over-range announcement', () => {
-  const tooBright = messages['too-bright']!.sv
+  const tooBright = shared('print.too-bright')
 
   it('says once, on a settled draw, that the print has gone beyond the screen', () => {
     const demo = mounted(0.4)

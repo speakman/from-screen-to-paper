@@ -1,0 +1,17 @@
+status: ready
+module: m
+order: 1
+title: { sv: Steg, en: Step }
+body: { sv: Kort text., en: Short text. }
+demo:
+  kind: probe
+  params: { start: 0.5 }
+  messages:
+    slider: { sv: Reglage, en: Slider }
+    slider.decrease: { sv: Minska, en: Decrease }
+    slider.increase: { sv: Öka, en: Increase }
+    value: { sv: "{n} procent", en: "{n} percent" }
+    view: { sv: Vy, en: View }
+    view.plain: { sv: Skärm, en: Screen }
+    view.simulated: { sv: Simulerat tryck, en: Simulated print }
+    assumed: { sv: Antaget, en: Assumed }

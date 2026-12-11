@@ -61,6 +61,12 @@ describe('checkContent finds exactly one problem per broken rule', () => {
     expect(await only('missing-message')).toMatchObject({ file: 'steps/a.yaml', field: 'demo.messages.value' })
   })
 
+  it('a message the demonstration does not use, such as a text it now takes from ui.yaml', async () => {
+    const problem = await only('unused-message')
+    expect(problem).toMatchObject({ file: 'steps/a.yaml', field: 'demo.messages.assumed' })
+    expect(problem.message).toContain('no such message')
+  })
+
   it('parameters the demonstration rejects', async () => {
     expect(await only('bad-params')).toMatchObject({ file: 'steps/a.yaml', field: 'demo.params' })
   })

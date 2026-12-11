@@ -1,7 +1,8 @@
 ---
 // One page per step. A step with a demonstration gets a stage holding the
 // demonstration host, with the step's params (defaults filled in by the
-// demonstration's schema) and messages, and the text shown if it cannot start;
+// demonstration's schema) and messages, the texts every demonstration may
+// share (the `demo.*` texts of ui.yaml), and the text shown if it cannot start;
 // and an empty controls area under the stage, for the demonstration's controls.
 import { getCollection } from 'astro:content'
 import type { DemoMeta } from '../../demos/types'
@@ -25,8 +26,11 @@ let data = ''
 if (demo) {
   const meta = metas.find((entry) => entry.default.kind === demo.kind)?.default
   if (!meta) throw new Error(`Step "${step.id}" names an unknown demonstration "${demo.kind}"`)
+  const shared = Object.fromEntries(
+    (await getCollection('ui')).filter((entry) => entry.id.startsWith('demo.')).map((entry) => [entry.id.slice('demo.'.length), entry.data]),
+  )
   // `<` escaped, so that no text in the data can close the script element.
-  data = JSON.stringify({ params: meta.params.parse(demo.params), messages: demo.messages }).replaceAll('<', '\\u003c')
+  data = JSON.stringify({ params: meta.params.parse(demo.params), messages: demo.messages, shared }).replaceAll('<', '\\u003c')
 }
 const failed = await ui('demo.failed')
 ---

@@ -4,16 +4,14 @@
 // simulation off puts the file's white on the screen's white, and with it on
 // puts it on the paper's white, in its own tint, at the stored level.
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { parse } from 'yaml'
 import { luminance, type Vec3 } from '../../../src/colour/spaces'
 import { srgbEncode } from '../../../src/colour/transfer'
 import { STORAGE_KEY } from '../../../src/lib/store'
+import { demoTexts } from './languages'
 import { overflowProblems } from './overflow'
 
-type Bilingual = { sv: string; en: string }
-const messages = parse(readFileSync('tests/fixtures/content/steps/soft-proof.yaml', 'utf8')).demo.messages as Record<string, Bilingual>
+const messages = demoTexts('tests/fixtures/content/steps/soft-proof.yaml')
 
 const stepPath = './step/soft-proof/'
 const controls = (page: Page) => page.locator('[data-demo-controls]')

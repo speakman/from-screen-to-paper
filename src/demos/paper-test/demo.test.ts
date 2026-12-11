@@ -66,6 +66,9 @@ function harness(store: LearnerStore = createStore(null)) {
       return lang
     },
     t: (key, vars) => text(lang, key, vars),
+    shared: (key) => {
+      throw new Error(`the paper test uses no shared text, asked for demo.${key}`)
+    },
     format: (n, digits) => n.toFixed(digits ?? 3),
     reducedMotion: false,
     store,

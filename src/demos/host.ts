@@ -5,7 +5,7 @@
 // page renders the host inside the stage and an empty controls area under it:
 //
 //   <demo-host data-kind="probe">
-//     <script type="application/json">{ "params": …, "messages": … }</script>
+//     <script type="application/json">{ "params": …, "messages": …, "shared": … }</script>
 //     <p data-demo-failed hidden>…the failure text in both languages…</p>
 //   </demo-host>
 //   …
@@ -47,15 +47,29 @@ export const demoLoaders: Record<string, Loader> = Object.fromEntries(
   Object.entries(import.meta.glob<{ default: Demo<any> }>('./[a-z]*/demo.ts')).map(([key, load]) => [kindOf(key), load]),
 )
 
-/** The params and messages the page gives the host. */
-function readData(host: HTMLElement): { params: unknown; messages: Messages } {
+/**
+ * The params, the step's messages and the shared demonstration texts (the
+ * `demo.*` texts of ui.yaml, without the prefix) the page gives the host.
+ */
+function readData(host: HTMLElement): { params: unknown; messages: Messages; shared: Messages } {
   const script = host.querySelector(':scope > script[type="application/json"]')
   if (!script) throw new Error('the host has no data script')
   const data: unknown = JSON.parse(script.textContent ?? '')
   if (typeof data !== 'object' || data === null || !('messages' in data) || typeof data.messages !== 'object') {
     throw new Error('the host data has no messages')
   }
-  return { params: 'params' in data ? data.params : {}, messages: data.messages as Messages }
+  if (!('shared' in data) || typeof data.shared !== 'object' || data.shared === null) {
+    throw new Error('the host data has no shared texts')
+  }
+  return { params: 'params' in data ? data.params : {}, messages: data.messages as Messages, shared: data.shared as Messages }
+}
+
+/** `text` with each `{name}` filled from `vars`; `what` names the text in the error for a placeholder without a value. */
+function fillText(text: string, vars: Record<string, string | number> | undefined, what: string): string {
+  return text.replace(PLACEHOLDER, (_, name: string) => {
+    if (!vars || !Object.hasOwn(vars, name)) throw new Error(`${what} has no value for "{${name}}"`)
+    return String(vars[name])
+  })
 }
 
 /** Calls `cb` at most once per animation frame after the width of `element` changes, until `signal` aborts. */
@@ -98,7 +112,8 @@ interface Run {
   fail(error: unknown): void
 }
 
-function createEnv(parts: Parts, kind: string, messages: Messages, run: Run): DemoEnv {
+function createEnv(parts: Parts, kind: string, texts: { messages: Messages; shared: Messages }, run: Run): DemoEnv {
+  const { messages, shared } = texts
   const { host, live } = parts
   const { guard } = run
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -130,12 +145,11 @@ function createEnv(parts: Parts, kind: string, messages: Messages, run: Run): De
     },
     t(key, vars) {
       if (!Object.hasOwn(messages, key)) throw new Error(`Demonstration "${kind}" has no message "${key}"`)
-      return messages[key]![getLang()].replace(PLACEHOLDER, (_, name: string) => {
-        if (!vars || !Object.hasOwn(vars, name)) {
-          throw new Error(`Demonstration "${kind}" gave no value for "{${name}}" in message "${key}"`)
-        }
-        return String(vars[name])
-      })
+      return fillText(messages[key]![getLang()], vars, `Demonstration "${kind}", message "${key}",`)
+    },
+    shared(key, vars) {
+      if (!Object.hasOwn(shared, key)) throw new Error(`Demonstration "${kind}": ui.yaml has no text "demo.${key}"`)
+      return fillText(shared[key]![getLang()], vars, `Demonstration "${kind}", shared text "demo.${key}",`)
     },
     format(n, digits) {
       const decimals = digits === undefined ? { maximumFractionDigits: 3 } : { minimumFractionDigits: digits, maximumFractionDigits: digits }
@@ -204,7 +218,7 @@ async function start(host: HTMLElement, loaders: Record<string, Loader>, hostSig
     // its children; they are in place one microtask later. A browser's parser
     // has appended them before the page's module script defines the element.
     await Promise.resolve()
-    const { params, messages } = readData(host)
+    const { params, messages, shared } = readData(host)
     const controls = host.closest('[data-step]')?.querySelector<HTMLElement>('[data-demo-controls]')
     if (!controls) throw new Error('the page has no controls area for the demonstration')
     const caption = host.closest('.work')?.querySelector<HTMLElement>('[data-stage-caption]')
@@ -222,7 +236,7 @@ async function start(host: HTMLElement, loaders: Record<string, Loader>, hostSig
     host.append(stage, live)
     parts = { host, stage, controls, caption, live }
 
-    const { redraw } = demo.mount({ stage, controls, caption }, params, createEnv(parts, kind, messages, run))
+    const { redraw } = demo.mount({ stage, controls, caption }, params, createEnv(parts, kind, { messages, shared }, run))
     // `env.fail()` during `mount` has already stopped it.
     if (controller.signal.aborted) return
 

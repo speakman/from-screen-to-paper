@@ -54,7 +54,7 @@ const softProof: Demo<SoftProofParams> = {
       createPhotoView({
         url,
         alt: () => env.t(choice === 'screen' ? 'photo.screen.alt' : paperWhite ? 'photo.print.alt' : 'photo.print-screen-white.alt'),
-        failedText: () => env.t('photo.failed'),
+        failedText: () => env.shared('photo.failed'),
         onDraw({ overRange }) {
           stage.dataset.overRange = String(overRange)
           tooBright.el.hidden = !overRange
@@ -68,7 +68,7 @@ const softProof: Demo<SoftProofParams> = {
     picture.append(photo.el)
     stage.append(picture)
 
-    const assumedNote = env.note(() => env.t('assumed'), { href: env.stepHref('paper-test'), label: () => env.t('assumed.link') })
+    const assumedNote = env.note(() => env.t('assumed'), { href: env.stepHref('paper-test'), label: () => env.shared('paper-test.link') })
     const lowerBoundNote = env.note(() => env.t('lower-bound'))
 
     // The print table is built the first time the print is chosen.

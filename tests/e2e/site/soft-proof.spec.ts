@@ -8,14 +8,13 @@ import { parse } from 'yaml'
 import { STORAGE_KEY } from '../../../src/lib/store'
 import { greyProblems } from '../fixture/colours'
 import { focusUnderBars, minTarget, splitWords } from '../fixture/geometry'
-import { otherLanguageTexts } from '../fixture/languages'
+import { demoTexts, otherLanguageTexts } from '../fixture/languages'
 import { overflowProblems, widerGlyphs } from '../fixture/overflow'
 import { pixelProblems } from '../fixture/pixels'
 
 type Bilingual = { sv: string; en: string }
 type Lang = 'sv' | 'en'
-const step = parse(readFileSync('src/content/steps/soft-proof.yaml', 'utf8')) as { demo: { messages: Record<string, Bilingual> } }
-const messages = step.demo.messages
+const messages = demoTexts('src/content/steps/soft-proof.yaml')
 const ui = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Record<string, Bilingual>
 const paperTestTitle = (parse(readFileSync('src/content/steps/paper-test.yaml', 'utf8')) as { title: Bilingual }).title
 
@@ -59,6 +58,15 @@ async function switchLanguage(page: Page, lang: Lang): Promise<void> {
 }
 
 test.use({ locale: 'sv-SE' })
+
+test('when the photograph cannot be loaded, the picture says so in the language shown', async ({ page }) => {
+  await page.route('**/photos/forest-path.jpg', (route) => route.fulfill({ status: 404 }))
+  await page.goto(stepPath)
+  const failed = page.locator('demo-host .photo-failed')
+  await expect(failed.first()).toHaveText(messages['photo.failed']!.sv)
+  await switchLanguage(page, 'en')
+  await expect(failed.first()).toHaveText(messages['photo.failed']!.en)
+})
 
 test('shows one photograph on the surround, the screen first chosen, without the simulation label', async ({ page }) => {
   const errors = collectErrors(page)
@@ -151,7 +159,7 @@ test('without a stored paper test the print notes the assumed level with a link 
   await toggle(page).click()
   await expect(note(page, 'assumed')).toBeHidden()
   await toggle(page).click()
-  const link = note(page, 'assumed').getByRole('link', { name: messages['assumed.link']!.sv })
+  const link = note(page, 'assumed').getByRole('link', { name: messages['paper-test.link']!.sv })
   await expect(link).toHaveAttribute('href', `${base}step/paper-test/`)
   await link.click()
   await expect(page).toHaveURL(new RegExp(`${base}step/paper-test/$`))

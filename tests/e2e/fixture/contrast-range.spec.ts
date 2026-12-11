@@ -4,17 +4,14 @@
 // paper's white and its black on the paper's black at the stored level, and
 // the wedge under the picture is drawn through the same map.
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { parse } from 'yaml'
 import { luminance, type Vec3 } from '../../../src/colour/spaces'
 import { srgbEncode } from '../../../src/colour/transfer'
 import { STORAGE_KEY } from '../../../src/lib/store'
-import { otherLanguageTexts } from './languages'
+import { demoTexts, otherLanguageTexts } from './languages'
 import { overflowProblems } from './overflow'
 
-type Bilingual = { sv: string; en: string }
-const messages = parse(readFileSync('tests/fixtures/content/steps/contrast-range.yaml', 'utf8')).demo.messages as Record<string, Bilingual>
+const messages = demoTexts('tests/fixtures/content/steps/contrast-range.yaml')
 
 const stepPath = './step/contrast-range/'
 const controls = (page: Page) => page.locator('[data-demo-controls]')
@@ -140,18 +137,18 @@ test('the simulation label and the notes of a print show only while a paper is c
   await open(page)
   const stage = page.locator('demo-host .demo-stage')
   await expect(label(page)).toBeHidden()
-  await expect(note(page, 'assumed')).toBeHidden()
+  await expect(note(page, 'print.assumed')).toBeHidden()
   await expect(stage).toHaveAttribute('data-over-range', 'false')
   for (const id of ['glossy', 'matte'] as const) {
     await choose(page, id)
     await expect(label(page), id).toBeVisible()
-    await expect(note(page, 'assumed'), id).toBeVisible()
-    await expect(note(page, 'lower-bound'), id).toBeHidden()
-    await expect(note(page, 'too-bright'), id).toBeHidden()
+    await expect(note(page, 'print.assumed'), id).toBeVisible()
+    await expect(note(page, 'print.lower-bound'), id).toBeHidden()
+    await expect(note(page, 'print.too-bright'), id).toBeHidden()
   }
   await choose(page, 'screen')
   await expect(label(page)).toBeHidden()
-  await expect(note(page, 'assumed')).toBeHidden()
+  await expect(note(page, 'print.assumed')).toBeHidden()
 })
 
 test('with a match near the screen white, a paper goes beyond the screen, hatched and so noted; the screen does not', async ({ page }) => {
@@ -160,7 +157,7 @@ test('with a match near the screen white, a paper goes beyond the screen, hatche
   const stage = page.locator('demo-host .demo-stage')
   await choose(page, 'glossy')
   await expect(stage).toHaveAttribute('data-over-range', 'true')
-  await expect(note(page, 'too-bright')).toBeVisible()
+  await expect(note(page, 'print.too-bright')).toBeVisible()
   // What was announced is not left behind in Swedish after a switch to English, and back.
   for (const lang of ['en', 'sv'] as const) {
     await page.locator(`button[data-set-lang="${lang}"]`).evaluate((button) => (button as HTMLButtonElement).click())
@@ -169,7 +166,7 @@ test('with a match near the screen white, a paper goes beyond the screen, hatche
   }
   await choose(page, 'screen')
   await expect(stage).toHaveAttribute('data-over-range', 'false')
-  await expect(note(page, 'too-bright')).toBeHidden()
+  await expect(note(page, 'print.too-bright')).toBeHidden()
 })
 
 test('the picture and the wedge under it stand on one surround, each with at least 12 px of it around, the wedge as wide as the picture', async ({ page }) => {

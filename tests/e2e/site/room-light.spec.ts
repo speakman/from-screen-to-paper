@@ -7,15 +7,14 @@ import { parse } from 'yaml'
 import { STORAGE_KEY } from '../../../src/lib/store'
 import { greyProblems } from '../fixture/colours'
 import { focusUnderBars, minTarget, sliderHidden, splitWords } from '../fixture/geometry'
-import { otherLanguageTexts } from '../fixture/languages'
+import { demoTexts, otherLanguageTexts } from '../fixture/languages'
 import { countLiveTexts } from '../fixture/live'
 import { overflowProblems, widerGlyphs } from '../fixture/overflow'
 import { pixelProblems } from '../fixture/pixels'
 
 type Bilingual = { sv: string; en: string }
 type Lang = 'sv' | 'en'
-const step = parse(readFileSync('src/content/steps/room-light.yaml', 'utf8')) as { demo: { messages: Record<string, Bilingual> } }
-const messages = step.demo.messages
+const messages = demoTexts('src/content/steps/room-light.yaml')
 const ui = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Record<string, Bilingual>
 const paperTestTitle = (parse(readFileSync('src/content/steps/paper-test.yaml', 'utf8')) as { title: Bilingual }).title
 
@@ -55,6 +54,15 @@ async function switchLanguage(page: Page, lang: Lang): Promise<void> {
 }
 
 test.use({ locale: 'sv-SE' })
+
+test('when the photograph cannot be loaded, the picture says so in the language shown', async ({ page }) => {
+  await page.route('**/photos/forest-path.jpg', (route) => route.fulfill({ status: 404 }))
+  await page.goto(stepPath)
+  const failed = page.locator('demo-host .photo-failed')
+  await expect(failed.first()).toHaveText(messages['photo.failed']!.sv)
+  await switchLanguage(page, 'en')
+  await expect(failed.first()).toHaveText(messages['photo.failed']!.en)
+})
 
 test('shows the photograph twice, fetched once, labelled screen and print under the stage, with the simulation label', async ({ page }) => {
   const errors = collectErrors(page)
@@ -100,10 +108,10 @@ test('the slider runs from −2 to +3 stops in quarters, starting at now, with i
 
 test('without a stored paper test the assumed level is noted with a link to the paper test', async ({ page }) => {
   await open(page)
-  await expect(note(page, 'assumed')).toBeVisible()
-  await expect(note(page, 'lower-bound')).toBeHidden()
-  await expect(note(page, 'too-bright')).toBeHidden()
-  const link = note(page, 'assumed').getByRole('link', { name: messages['assumed.link']!.sv })
+  await expect(note(page, 'print.assumed')).toBeVisible()
+  await expect(note(page, 'print.lower-bound')).toBeHidden()
+  await expect(note(page, 'print.too-bright')).toBeHidden()
+  const link = note(page, 'print.assumed').getByRole('link', { name: messages['paper-test.link']!.sv })
   await expect(link).toHaveAttribute('href', `${base}step/paper-test/`)
   await link.click()
   await expect(page).toHaveURL(new RegExp(`${base}step/paper-test/$`))
@@ -113,11 +121,11 @@ test('without a stored paper test the assumed level is noted with a link to the 
 test('with a stored match, no assumption is noted; at eight times the light the print is too bright and so noted', async ({ page }) => {
   await storePaperTest(page, 0.4, false)
   await open(page)
-  await expect(note(page, 'assumed')).toBeHidden()
-  await expect(note(page, 'lower-bound')).toBeHidden()
+  await expect(note(page, 'print.assumed')).toBeHidden()
+  await expect(note(page, 'print.lower-bound')).toBeHidden()
   await controls(page).locator('[data-stop="3"]').click()
   await expect(page.locator('demo-host .demo-stage')).toHaveAttribute('data-over-range', 'true')
-  await expect(note(page, 'too-bright')).toBeVisible()
+  await expect(note(page, 'print.too-bright')).toBeVisible()
   // What was announced is not left behind in Swedish after a switch to English.
   await switchLanguage(page, 'en')
   expect(await otherLanguageTexts(page, messages)).toEqual([])
@@ -130,8 +138,8 @@ test('with a stored match, the note beyond the screen does not change while the 
   // At +1.5 the full file has several pixels in a thousand beyond the screen; the 480 px copy has fewer than one.
   await range(page).fill('1.5')
   await expect(stage).toHaveAttribute('data-over-range', 'true')
-  await expect(note(page, 'too-bright')).toBeVisible()
-  const seen = await note(page, 'too-bright').evaluate(async (note: HTMLElement) => {
+  await expect(note(page, 'print.too-bright')).toBeVisible()
+  const seen = await note(page, 'print.too-bright').evaluate(async (note: HTMLElement) => {
     const input = document.querySelector<HTMLInputElement>('[data-demo-controls] input[type="range"]')!
     const print = document.querySelectorAll<HTMLCanvasElement>('demo-host .photo-view canvas')[1]!
     const stage = document.querySelector<HTMLElement>('demo-host .demo-stage')!
@@ -164,16 +172,16 @@ test('with a stored match, the note beyond the screen does not change while the 
   await range(page).dispatchEvent('change')
   await expect.poll(() => page.locator('demo-host .photo-view canvas').nth(1).evaluate((c: HTMLCanvasElement) => c.width)).toBe(1600)
   await expect(stage).toHaveAttribute('data-over-range', 'true')
-  await expect(note(page, 'too-bright')).toBeVisible()
+  await expect(note(page, 'print.too-bright')).toBeVisible()
 })
 
 test('with paper brighter than the screen, the lower bound is noted and at "Now" the print is not too bright', async ({ page }) => {
   await storePaperTest(page, 1, true)
   await open(page)
-  await expect(note(page, 'lower-bound')).toBeVisible()
-  await expect(note(page, 'assumed')).toBeHidden()
+  await expect(note(page, 'print.lower-bound')).toBeVisible()
+  await expect(note(page, 'print.assumed')).toBeHidden()
   await expect(page.locator('demo-host .demo-stage')).toHaveAttribute('data-over-range', 'false')
-  await expect(note(page, 'too-bright')).toBeHidden()
+  await expect(note(page, 'print.too-bright')).toBeHidden()
 })
 
 test('the paper test links forward to this step', async ({ page }) => {
@@ -194,7 +202,7 @@ test('a language switch keeps focus and value on the slider and leaves no text o
   await expect(input).toHaveValue('0.25')
   await expect(input).toHaveAccessibleName(messages['slider']!.en)
   await expect(page.locator('[data-stage-caption] > *')).toHaveText([messages['frame.screen']!.en, messages['frame.print']!.en])
-  await expect(note(page, 'assumed', 'en')).toBeVisible()
+  await expect(note(page, 'print.assumed', 'en')).toBeVisible()
   await expect(canvases(page).nth(1)).toHaveAttribute('aria-label', messages['frame.print.alt']!.en)
   expect(await otherLanguageTexts(page, messages)).toEqual([])
 
@@ -208,7 +216,7 @@ test('in English the step opens with the English texts', async ({ page }) => {
   const errors = collectErrors(page)
   await open(page, '?lang=en')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  await expect(note(page, 'assumed', 'en')).toBeVisible()
+  await expect(note(page, 'print.assumed', 'en')).toBeVisible()
   expect(await otherLanguageTexts(page, messages)).toEqual([])
   expect(errors).toEqual([])
 })
@@ -260,7 +268,7 @@ for (const width of [390, 1280]) {
     await storePaperTest(page, 0.4, false)
     await open(page)
     await controls(page).locator('[data-stop="3"]').click()
-    await expect(note(page, 'too-bright')).toBeVisible()
+    await expect(note(page, 'print.too-bright')).toBeVisible()
     expect(await greyProblems(page)).toEqual([])
     if (testInfo.project.name !== 'chromium') return
     await page.mouse.move(0, 0)

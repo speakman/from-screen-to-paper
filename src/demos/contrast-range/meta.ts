@@ -23,11 +23,6 @@ const meta: DemoMeta<ContrastRangeParams> = {
     'photo.screen.alt',
     'photo.glossy.alt',
     'photo.matte.alt',
-    'photo.failed',
-    'assumed',
-    'assumed.link',
-    'lower-bound',
-    'too-bright',
   ],
   truthBasis: 'relative',
 }

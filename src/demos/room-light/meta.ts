@@ -29,11 +29,6 @@ const meta: DemoMeta<RoomLightParams> = {
     'frame.print',
     'frame.screen.alt',
     'frame.print.alt',
-    'photo.failed',
-    'assumed',
-    'assumed.link',
-    'lower-bound',
-    'too-bright',
   ],
   truthBasis: 'relative',
 }

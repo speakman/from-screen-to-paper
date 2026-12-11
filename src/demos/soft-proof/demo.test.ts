@@ -54,6 +54,13 @@ vi.mock('../../ui/photo', () => ({
 type Messages = Record<string, { sv: string; en: string }>
 const messages = (parse(readFileSync('src/content/steps/soft-proof.yaml', 'utf8')) as { demo: { messages: Messages } }).demo.messages
 const sv = (key: string) => messages[key]!.sv
+/** ui.yaml's `demo.<key>` in Swedish, as `env.shared` gives it; throws on a missing key. */
+const uiTexts = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Messages
+function shared(key: string, vars?: Record<string, string | number>): string {
+  const text = uiTexts[`demo.${key}`]?.sv
+  if (text === undefined) throw new Error(`no shared text demo.${key}`)
+  return text.replace(/\{(\w+)\}/g, (_, name: string) => String(vars?.[name]))
+}
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -117,6 +124,7 @@ function mounted(paperTest?: PaperTest) {
       if (text === undefined) throw new Error(`no message ${key}`)
       return text.replace(/\{(\w+)\}/g, (_, name: string) => String(vars?.[name]))
     },
+    shared,
     format: (n, digits) => n.toFixed(digits ?? 3),
     store,
     asset: (path) => path,

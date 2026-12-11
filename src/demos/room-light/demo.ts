@@ -26,12 +26,12 @@ const roomLight: Demo<RoomLightParams> = {
   mount({ stage, controls, caption }, params, env) {
     const stored = env.store.get().paperTest
     const url = env.asset(`/photos/${params.photo}.jpg`)
-    const failedText = () => env.t('photo.failed')
+    const failedText = () => env.shared('photo.failed')
 
     // Shown while the print's view reports it beyond the screen (at least one
     // pixel in a thousand beyond it), and said to screen readers when a settled
     // draw first reports it.
-    const tooBright = env.note(() => env.t('too-bright'))
+    const tooBright = env.note(() => env.shared('print.too-bright'))
     tooBright.el.hidden = true
     let settled = true
     let overWhenSettled = false
@@ -49,7 +49,7 @@ const roomLight: Demo<RoomLightParams> = {
           stage.dataset.overRange = String(overRange)
           tooBright.el.hidden = !overRange
           if (!settled) return
-          if (overRange && !overWhenSettled) env.announce(env.t('too-bright'))
+          if (overRange && !overWhenSettled) env.announce(env.shared('print.too-bright'))
           overWhenSettled = overRange
         },
       }),
@@ -95,9 +95,9 @@ const roomLight: Demo<RoomLightParams> = {
     })
 
     const { assumed, lowerBound } = viewLevel(stored, 0, params.paper)
-    const assumedNote = env.note(() => env.t('assumed'), { href: env.stepHref('paper-test'), label: () => env.t('assumed.link') })
+    const assumedNote = env.note(() => env.shared('print.assumed'), { href: env.stepHref('paper-test'), label: () => env.shared('paper-test.link') })
     assumedNote.el.hidden = !assumed
-    const lowerBoundNote = env.note(() => env.t('lower-bound'))
+    const lowerBoundNote = env.note(() => env.shared('print.lower-bound'))
     lowerBoundNote.el.hidden = !lowerBound
 
     controls.append(slider.el, tooBright.el, assumedNote.el, lowerBoundNote.el)

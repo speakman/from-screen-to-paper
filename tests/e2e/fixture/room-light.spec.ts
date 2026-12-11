@@ -2,15 +2,13 @@
 // 600 × 400, each block a third of the width), whose pixels are known: the
 // screen's picture never changes, the print scales with the light in linear
 // light, and the notes follow the stored paper test.
-import { readFileSync } from 'node:fs'
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { parse } from 'yaml'
 import { STORAGE_KEY } from '../../../src/lib/store'
 import { minTarget } from './geometry'
+import { demoTexts } from './languages'
 import { overflowProblems } from './overflow'
 
-type Bilingual = { sv: string; en: string }
-const messages = parse(readFileSync('tests/fixtures/content/steps/room-light.yaml', 'utf8')).demo.messages as Record<string, Bilingual>
+const messages = demoTexts('tests/fixtures/content/steps/room-light.yaml')
 
 const stepPath = './step/room-light/'
 const controls = (page: Page) => page.locator('[data-demo-controls]')
@@ -137,39 +135,39 @@ test('at +3 stops with a stored level of 0.4 the print is over range, hatched an
   await open(page)
   const stage = page.locator('demo-host .demo-stage')
   await expect(stage).toHaveAttribute('data-over-range', 'false')
-  await expect(note(page, 'too-bright')).toBeHidden()
+  await expect(note(page, 'print.too-bright')).toBeHidden()
   expect(await hatchedShare(printCanvas(page))).toBe(0)
   await toStop(page, 3)
   await expect(stage).toHaveAttribute('data-over-range', 'true')
   // A third of each stripe period is dark.
   expect(await hatchedShare(printCanvas(page))).toBeGreaterThan(0.25)
-  await expect(note(page, 'too-bright')).toBeVisible()
-  await expect(note(page, 'assumed')).toBeHidden()
-  await expect(note(page, 'lower-bound')).toBeHidden()
+  await expect(note(page, 'print.too-bright')).toBeVisible()
+  await expect(note(page, 'print.assumed')).toBeHidden()
+  await expect(note(page, 'print.lower-bound')).toBeHidden()
   await toStop(page, 0)
   await expect(stage).toHaveAttribute('data-over-range', 'false')
-  await expect(note(page, 'too-bright')).toBeHidden()
+  await expect(note(page, 'print.too-bright')).toBeHidden()
 })
 
 test('without a stored paper test the assumed level is noted, with a link to the paper test', async ({ page }) => {
   await open(page)
-  await expect(note(page, 'assumed')).toBeVisible()
-  const link = note(page, 'assumed').getByRole('link', { name: messages['assumed.link']!.sv })
+  await expect(note(page, 'print.assumed')).toBeVisible()
+  const link = note(page, 'print.assumed').getByRole('link', { name: messages['paper-test.link']!.sv })
   await expect(link).toHaveAttribute('href', '/from-screen-to-paper/step/paper-test/')
   // Firefox lays out in sixtieths of a pixel.
   expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(minTarget)
-  await expect(note(page, 'lower-bound')).toBeHidden()
+  await expect(note(page, 'print.lower-bound')).toBeHidden()
 })
 
 test('with paper brighter than the screen, the lower bound is noted and the white shows at screen white, unhatched', async ({ page }) => {
   await storePaperTest(page, 1, true)
   await open(page)
-  await expect(note(page, 'lower-bound')).toBeVisible()
-  await expect(note(page, 'assumed')).toBeHidden()
+  await expect(note(page, 'print.lower-bound')).toBeVisible()
+  await expect(note(page, 'print.assumed')).toBeHidden()
   // At "Now" the paper's white is as bright as the screen can show it: its largest channel full, none beyond.
   const stage = page.locator('demo-host .demo-stage')
   await expect(stage).toHaveAttribute('data-over-range', 'false')
-  await expect(note(page, 'too-bright')).toBeHidden()
+  await expect(note(page, 'print.too-bright')).toBeHidden()
   expect(await hatchedShare(printCanvas(page))).toBe(0)
   const white = await blockLuminance(printCanvas(page), 0)
   expect(white).toBeGreaterThanOrEqual(0.9)
@@ -179,7 +177,7 @@ test('with paper brighter than the screen, the lower bound is noted and the whit
   await page.locator('[data-demo-controls] input[type="range"]').focus()
   await page.keyboard.press('ArrowRight')
   await expect(stage).toHaveAttribute('data-over-range', 'true')
-  await expect(note(page, 'too-bright')).toBeVisible()
+  await expect(note(page, 'print.too-bright')).toBeVisible()
 })
 
 test('the two pictures stand side by side on the surround, each labelled under the stage', async ({ page }) => {

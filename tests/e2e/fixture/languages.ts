@@ -1,9 +1,23 @@
 // The language guard shared by the demonstration tests: after a language
 // switch, nothing a demonstration shows or names may still be in the other
-// language. Every demonstration's spec calls it with its step's messages.
+// language. Every demonstration's spec calls it with its step's texts.
+import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
+import { parse } from 'yaml'
 
 type Bilingual = { sv: string; en: string }
+
+/**
+ * Every text a step's demonstration can show: the shared texts of ui.yaml
+ * (`demo.<key>`, under `<key>`, as `env.shared` reads them) and the step's own
+ * messages (as `env.t` reads them), from the step file `stepFile`.
+ */
+export function demoTexts(stepFile: string): Record<string, Bilingual> {
+  const ui = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Record<string, Bilingual>
+  const shared = Object.entries(ui).filter(([key]) => key.startsWith('demo.')).map(([key, text]) => [key.slice('demo.'.length), text])
+  const step = parse(readFileSync(stepFile, 'utf8')) as { demo: { messages: Record<string, Bilingual> } }
+  return { ...Object.fromEntries(shared), ...step.demo.messages }
+}
 
 /**
  * Every `aria-label`, `aria-valuetext`, `alt`, `title` and visible text inside the demonstration

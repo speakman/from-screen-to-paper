@@ -248,10 +248,23 @@ export async function partHeading(letter: string): Promise<Bilingual>
 ```
 
 `ui()` reads `ui.yaml` through `astro:content` and is available only in
-`.astro` files at build time. **A demonstration cannot read `ui.yaml`**: every
-text it shows, including its alt texts, its picture's failure text and its
-notes, is a message of its step. That is why the three print steps each carry
-`photo.failed`, `assumed`, `assumed.link`, `lower-bound` and `too-bright`.
+`.astro` files at build time. **A demonstration reads only two kinds of
+text**: its step's messages (`env.t`), and the shared demonstration texts,
+the keys `demo.<key>` of `ui.yaml` (`env.shared('<key>')`), which the step
+page hands the host with the messages. The shared texts are:
+
+| `env.shared(…)` | Text |
+|---|---|
+| `photo.failed` | A picture's failure text, for every photo view |
+| `paper-test.link` | The label of the link to the paper test in the `assumed` note |
+| `print.assumed`, `print.lower-bound`, `print.too-bright` | The three notes of a print view, as worded for "the print" (section 7.4) |
+| `reset` | The label of `env.reset` |
+| `failed` | The host's own failure text (`demo.failed`) |
+
+A text many demonstrations show in the same words is added here (a shared
+change), not copied into each step. A step whose truth differs keeps its own
+message under its own key (`soft-proof`'s notes speak of the paper's white, so
+it keeps `assumed`, `lower-bound` and `too-bright` as messages).
 
 ### 3.3 The rule
 
@@ -293,6 +306,7 @@ export interface DemoEnv {
   stepHref(stepId: string): string
   readonly lang: Lang
   t(key: string, vars?: Record<string, string | number>): string
+  shared(key: string, vars?: Record<string, string | number>): string
   format(n: number, digits?: number): string
   readonly reducedMotion: boolean
   readonly store: LearnerStore
@@ -324,6 +338,7 @@ export interface Demo<P> {
 | `stepHref(id)` | `href('/step/<id>/')`. |
 | `lang` | The language shown now (a getter). |
 | `t(key, vars?)` | The step's message in the current language with `{name}` filled; **throws** on a missing key or a placeholder without a value. |
+| `shared(key, vars?)` | `ui.yaml`'s `demo.<key>` in the current language, filled as `t` fills; **throws** on a missing key or a placeholder without a value (section 3.2). Not a step message: it is not in `messageKeys`. |
 | `format(n, digits?)` | `Intl.NumberFormat` of `sv-SE` or `en-GB`: exactly `digits` decimals, or at most three; a minus sign only for negatives. |
 | `reducedMotion` | `prefers-reduced-motion: reduce`, read when asked. Nothing else handles motion: a demonstration that animates must check it. |
 | `store` | The page's `learnerStore()`. |
@@ -394,7 +409,7 @@ The step page (`src/pages/step/[id].astro`) renders, for a non-stub step with
   <div class="surround">
     <div class="stage" data-stage data-demo="<kind>">
       <demo-host data-kind="<kind>">
-        <script type="application/json">{ "params": …, "messages": … }</script>
+        <script type="application/json">{ "params": …, "messages": …, "shared": … }</script>
         <p class="demo-failed" data-demo-failed hidden>…demo.failed in both languages…</p>
         <!-- added by the host: -->
         <div class="demo-stage"></div>            <!-- parts.stage -->
@@ -610,6 +625,7 @@ own; a new shared rule is a shared change.
   and loads `env.asset(`/photos/${params.photo}.jpg`)`. Its alt texts are
   the step's messages, one per view (`photo.screen.alt`, `photo.print.alt`, …),
   each true for that view; the record's `alt` is used outside demonstrations.
+  Its failure text is the shared one: `failedText: () => env.shared('photo.failed')`.
 - `forest-path` (1600 × 1133) is the photograph of the first slice.
 - Test pictures for pixel assertions are generated, not photographed:
   `tools/photos/test-blocks.ts` writes `tests/fixtures/public/photos/test-blocks.jpg`
@@ -795,13 +811,14 @@ the print table under the reference light, then to linear screen sRGB at
    `viewLevel(stored, 0, paper)` unless the lesson says otherwise. The level is
    always the paper test's, or the assumed one, or the white-fit level.
 2. Three notes, made once with `env.note` and placed after the control (and
-   readout) in the panel, each a message of the step:
-   - `assumed` (with `{ href: env.stepHref('paper-test'), label: () => env.t('assumed.link') }`):
+   readout) in the panel, with the shared texts (`env.shared`), or with the
+   step's own messages where their words would not be true for this view:
+   - `print.assumed` (with `{ href: env.stepHref('paper-test'), label: () => env.shared('paper-test.link') }`):
      shown when `assumed` is true **and the print is on view**;
-   - `lower-bound`: shown when `lowerBound` is true and the print is on view;
-   - `too-bright`: shown while the last draw reported `overRange`. Set
+   - `print.lower-bound`: shown when `lowerBound` is true and the print is on view;
+   - `print.too-bright`: shown while the view reports `overRange`. Set
      `stage.dataset.overRange = String(overRange)` in `onDraw`; announce
-     `too-bright` once when a settled draw first goes beyond the screen
+     the note once when a settled draw first goes beyond the screen
      (`room-light` announces only on settled draws); before switching to a
      new map, set `data-over-range="false"` and hide the note.
    In `soft-proof` the first two show only with paper white simulated, since
@@ -838,7 +855,8 @@ Testing a mounted demonstration (see `soft-proof/demo.test.ts`,
   `paper-test`'s `harness()` is a fuller one that keeps the controls and
   switches the language as the host does (refresh, then `redraw`).
 - `t` reads the step's real messages from its YAML (`parse(readFileSync('src/content/steps/<id>.yaml'))`)
-  and throws on a missing key, as the host does.
+  and throws on a missing key, as the host does; `shared` reads `demo.<key>`
+  from `src/content/ui.yaml` the same way (see `room-light/demo.test.ts`).
 - Mount with `meta.params.parse(...)` and three fresh `div`s for
   `stage`, `controls` and `caption`.
 - Replace the photo view with `vi.mock('../../ui/photo', …)`: a stand-in that
@@ -893,6 +911,7 @@ files). Compare bytes within 1.
 | `pixelProblems(page, mask)` and `pngProblems(page, png, skip?)` (`pixels.ts`) | Chromatic pixels or pixels lighter than 242 in a viewport screenshot, leaving out the boxes of `mask` (the stage). Used in Chromium only. |
 | `overflowProblems(page)`, `widerGlyphs` (`overflow.ts`) | "document" if the page is wider than the window, and every element whose content is wider than its box. `widerGlyphs` is a style (`letter-spacing: 0.08em`) to add with `page.addStyleTag`. |
 | `otherLanguageTexts(page, messages)` (`languages.ts`) | Every `aria-label`, `aria-valuetext`, `alt`, `title` and visible text inside the host, the panel and the caption that equals a message in the language not shown (a placeholder matches anything). |
+| `demoTexts(stepFile)` (`languages.ts`) | Every text a step's demonstration can show: the shared `demo.*` texts under the keys `env.shared` uses, and the step's messages. Specs look notes up in it and hand it to `otherLanguageTexts`. |
 | `untaggedTexts(page)` (`languages.ts`) | Visible text with two letters or more outside any `data-l`, the language switch, a host and a panel: text written into a template. |
 | `sliderHidden(page)` (`geometry.ts`) | What keeps the demonstration's range input from being seen without scrolling: outside the window or covered. |
 | `positionKeepsToTitle(page)` (`geometry.ts`) | Whether the top bar's position stays on the line of the module title's last word. |

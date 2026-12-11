@@ -77,17 +77,17 @@ const contrastRange: Demo<ContrastRangeParams> = {
 
     // Shown while the view reports the print beyond the screen (at least one
     // pixel in a thousand beyond it), and said to screen readers when it first does.
-    const tooBright = env.note(() => env.t('too-bright'))
+    const tooBright = env.note(() => env.shared('print.too-bright'))
     let overBefore = false
     const photo = env.keep(
       createPhotoView({
         url,
         alt: () => env.t(`photo.${view}.alt`),
-        failedText: () => env.t('photo.failed'),
+        failedText: () => env.shared('photo.failed'),
         onDraw({ overRange }) {
           stage.dataset.overRange = String(overRange)
           tooBright.el.hidden = !overRange
-          if (overRange && !overBefore) env.announce(env.t('too-bright'))
+          if (overRange && !overBefore) env.announce(env.shared('print.too-bright'))
           overBefore = overRange
         },
       }),
@@ -121,8 +121,8 @@ const contrastRange: Demo<ContrastRangeParams> = {
       )
     }
 
-    const assumedNote = env.note(() => env.t('assumed'), { href: env.stepHref('paper-test'), label: () => env.t('assumed.link') })
-    const lowerBoundNote = env.note(() => env.t('lower-bound'))
+    const assumedNote = env.note(() => env.shared('print.assumed'), { href: env.stepHref('paper-test'), label: () => env.shared('paper-test.link') })
+    const lowerBoundNote = env.note(() => env.shared('print.lower-bound'))
 
     // A paper's print table is built the first time that paper is chosen.
     const show = (next: View): void => {

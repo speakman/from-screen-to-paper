@@ -22,9 +22,14 @@ const messages = {
   title: { sv: 'Titel', en: 'Title' },
   count: { sv: '{n} stycken', en: '{n} items' },
 }
+// The `demo.*` texts of ui.yaml, without the prefix, as the page hands them over.
+const shared = {
+  'photo.failed': { sv: 'Bilden kunde inte laddas.', en: 'The picture could not be loaded.' },
+  'print.level': { sv: 'Nivå {n}', en: 'Level {n}' },
+}
 
 /** A step page as the site renders it: the step, the stage on its surround with the host, the caption under it, and the controls area. */
-function page(kind: string, data: unknown = { params: { start: 0.25 }, messages }): HTMLElement {
+function page(kind: string, data: unknown = { params: { start: 0.25 }, messages, shared }): HTMLElement {
   document.body.innerHTML = `
     <article data-step="one">
       <div class="work">
@@ -162,6 +167,33 @@ describe('<demo-host>', () => {
     expect(env.lang).toBe('en')
     expect(env.t('title')).toBe('Title')
     expect(env.t('count', { n: 3 })).toBe('3 items')
+  })
+
+  it('gives a shared demonstration text in the current language, with placeholders filled', async () => {
+    const env = await mountedEnv()
+    expect(env.shared('photo.failed')).toBe('Bilden kunde inte laddas.')
+    expect(env.shared('print.level', { n: 2 })).toBe('Nivå 2')
+    document.documentElement.lang = 'en'
+    expect(env.shared('photo.failed')).toBe('The picture could not be loaded.')
+    expect(env.shared('print.level', { n: 2 })).toBe('Level 2')
+  })
+
+  it('throws, naming the kind and the key, for a missing shared text or a placeholder without a value', async () => {
+    const env = await mountedEnv()
+    expect(() => env.shared('nope')).toThrow(/fake/)
+    expect(() => env.shared('nope')).toThrow(/demo\.nope/)
+    // A step message is not a shared text, nor the other way round.
+    expect(() => env.shared('title')).toThrow(/title/)
+    expect(() => env.t('photo.failed')).toThrow(/photo\.failed/)
+    expect(() => env.shared('print.level')).toThrow(/\{n\}/)
+  })
+
+  it('fails when the page hands over no shared texts', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    page('fake', { params: {}, messages })
+    await vi.waitFor(() => expect(failure().hidden).toBe(false))
+    expect(mount).not.toHaveBeenCalled()
+    expect(String(error.mock.calls[0])).toContain('shared')
   })
 
   it('throws, naming the kind and the key, for a missing message', async () => {

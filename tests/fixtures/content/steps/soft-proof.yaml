@@ -25,11 +25,9 @@ demo:
     photo.print-screen-white.alt:
       sv: Samma bild som simulerad utskrift på halvmatt papper, med papperets vita visat som skärmens vita.
       en: The same picture as a simulated print on lustre paper, with the paper's white shown as the screen's white.
-    photo.failed: { sv: Bilden kunde inte laddas., en: The picture could not be loaded. }
     assumed:
       sv: Inget papperstest är sparat, så papperets vita visas med ett antaget förhållande till skärmen.
       en: No paper test is stored, so the paper's white is shown at an assumed brightness relative to the screen.
-    assumed.link: { sv: Gör papperstestet, en: Take the paper test }
     lower-bound:
       sv: Enligt ditt papperstest är papperet minst lika ljust som skärmens vita. Papperets vita visas därför minst så här ljust; i verkligheten kan det vara ljusare.
       en: Your paper test found the paper at least as bright as the screen's white. The paper's white is therefore shown at least this bright; it may really be brighter.

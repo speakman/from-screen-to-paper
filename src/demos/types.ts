@@ -70,6 +70,13 @@ export interface DemoEnv {
    * `vars`; throws when the step has no such message or a placeholder has no value.
    */
   t(key: string, vars?: Record<string, string | number>): string
+  /**
+   * The text of `ui.yaml`'s key `demo.<key>` in the current language, filled
+   * as `t` fills it: a text that many demonstrations show in the same words
+   * (a photograph's failure text, the notes of a print view, a reset label).
+   * Throws when there is no such text or a placeholder has no value.
+   */
+  shared(key: string, vars?: Record<string, string | number>): string
   /** `n` in the current language's notation, with exactly `digits` decimals, or at most three without it. */
   format(n: number, digits?: number): string
   /** Whether the learner asks for reduced motion, read when asked. */
