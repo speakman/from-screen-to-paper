@@ -3,7 +3,7 @@
 This is the reference for building a step of the course: its content file,
 its terms and facts, its demonstration with its description, its unit tests,
 its end-to-end specs and its fixture step. It describes the shared code **as
-it is at the end of the first slice** (the preliminary step, steps 4.1, 4.2,
+it is with the first steps built** (the preliminary step, steps 4.1, 4.2,
 4.3 and 10.1, the start page, the glossary and the about page).
 
 **The code is the source of truth.** Where this document and the code
@@ -38,7 +38,7 @@ a file's id is its name without `.yaml`.
 | `facts/<id>.yaml` | `factSchema` | `claim`, `value?`, `source` (URL, never a site's front page), `checkedOn?` (YYYY-MM-DD), `status` (`verified` needs `checkedOn`, or `to-verify`) |
 | `photos/<id>.yaml` | `photoSchema` | see section 6 |
 | `checklists/<id>.yaml` | `checklistSchema` | `groups: [{ id, title?, items: [bilingual, …] }]` |
-| `editors/table.yaml` | `editorsSchema` | the menu table; only this one file may exist in the folder |
+| `editors/table.yaml` | `editorsSchema` | the menu table; only this one file may exist in the folder. A step's `block: { kind: editor-table }` passes the schema and the check, but no page renders it yet (only `checklist` blocks are rendered) |
 | `symptoms/<id>.yaml` | `symptomSchema` | not used by the course pages yet |
 | `ui.yaml` | `bilingual` per top-level key | interface strings shared by every page (section 3.2) |
 
@@ -65,7 +65,7 @@ demo:
   params: { photo: forest-path, paper: glossy }
   messages:                 # exactly the demonstration's messageKeys, no more, no fewer
     slider: { sv: …, en: … }
-block: { kind: checklist, ref: display-features }   # or { kind: editor-table }
+block: { kind: checklist, ref: display-features }   # or { kind: editor-table }, which no page renders yet
 download: { file: /downloads/x.jpg, label: { sv: …, en: … } }  # a path in public/
 introduces: [illuminance]   # term ids this step introduces
 facts: [srgb-transfer-function]  # fact ids its texts rely on
@@ -96,13 +96,18 @@ any text.
 Placeholders `{name}` may appear in any text that code fills (demonstration
 messages, `ui.yaml`). A name is anything without a space or a brace
 (`{step-title}`, `{n}`): one pattern, `PLACEHOLDER` in `src/i18n/fill.ts`,
-serves `fill`, the host's `env.t` and the content check. The Swedish and English text of one entry must use the
-same set of placeholders.
+serves `fill`, the host's `env.t` and `env.shared`, and the content check.
+The Swedish and English text of one entry must use the same set of
+placeholders.
 
 ### 1.4 The content check
 
 `npm run check:content` (`tsx scripts/check-content.ts`) prints one line per
-problem as `file: field [lang]: message` and exits 1 on any. It checks:
+problem as `file: field [lang]: message` and exits 1 on any. It checks the
+real content only; the fixture content is checked with
+`CONTENT_ROOT=tests/fixtures/content PUBLIC_DIR=tests/fixtures/public npm run check:content`,
+and `npm test` checks both (`scripts/check-content.test.ts`). The fixture
+content has no `ui.yaml`, so its check leaves `ui.yaml` out. It checks:
 
 - every file against its schema; kebab-case file names; YAML readable;
 - placeholders equal in `sv` and `en` of every text; term markup well formed
@@ -110,9 +115,10 @@ problem as `file: field [lang]: message` and exits 1 on any. It checks:
 - per step: known `module`; word limits; `practice.step` exists; for `demo`:
   the kind exists, `params` pass the demonstration's `meta.params` schema,
   every key of `meta.messageKeys` is in `messages` and every key of
-  `messages` is in `meta.messageKeys`; a `photo` param (in any
-  demonstration's parsed params) names a record in `photos/` and its
-  `<photo>.jpg` is in the public folder's `photos/`; a checklist block names an existing
+  `messages` is in `meta.messageKeys`; a top-level param named exactly
+  `photo` with a string value (in any demonstration's parsed params) names a
+  record in `photos/` and its `<photo>.jpg` is in the public folder's
+  `photos/`; a checklist block names an existing
   checklist; an editor-table block needs `editors/table.yaml`; a `download`
   file exists in the public folder; `introduces` and `facts` ids exist;
 - no two steps share `module` and `order`;
@@ -127,6 +133,9 @@ problem as `file: field [lang]: message` and exits 1 on any. It checks:
   `demo.<key>` in `ui.yaml` (checked where the content folder has its
   `ui.yaml`, that is on the real content; a key built at run time is the
   demonstration's own tests' to cover; unused `demo.*` keys are not reported).
+
+It does not check that a key listed in `messageKeys` is ever passed to
+`env.t`: an unused one passes.
 
 `npm run check:release` adds: no `stub` step, no `stub` term, no `to-verify`
 fact. A build with the variable `RELEASED=true` (`isReleased()` in
@@ -144,7 +153,7 @@ work-in-progress note and `noindex`, and the glossary leaves out stub terms.
 export function moduleNumber(module: Pick<ModuleEntry, 'part' | 'order'>): string
 export function orderedSteps(modules: ModuleEntry[], steps: StepEntry[]): StepRef[]
 export function neighbours(ordered: StepRef[], id: string): { previous?: StepRef; next?: StepRef }
-export function symptomPath(symptom: Pick<SymptomEntry, 'causes'>): string[]
+export function symptomPath(symptom: Pick<SymptomEntry, 'causes'>): string[]  // used by nothing yet
 ```
 
 Modules sort by `order`, steps by `order` within their module. A step's
@@ -263,7 +272,7 @@ page hands the host with the messages. The shared texts are:
 | `paper-test.link` | The label of the link to the paper test in the `assumed` note |
 | `print.assumed`, `print.lower-bound`, `print.too-bright` | The three notes of a print view, as worded for "the print" (section 7.4) |
 | `reset` | The label of `env.reset` |
-| `failed` | The host's own failure text (`demo.failed`) |
+| `failed` | Not for demonstrations: the step page renders `demo.failed` itself as the failure text of a demonstration that cannot start; it reaches `env.shared` only because every `demo.*` key is handed over |
 
 A text many demonstrations show in the same words is added here (a shared
 change), not copied into each step. A step whose truth differs keeps its own
@@ -277,7 +286,7 @@ literal is written in a component, a page or a demonstration. Every such text
 comes from a content file, in Swedish and English. Marks that carry no words
 (the slider's `−` and `+`, chevrons, the information ring) are hidden from
 assistive technology. The end-to-end helpers `untaggedTexts` and
-`otherLanguageTexts` (section 7.4) catch a text that breaks this.
+`otherLanguageTexts` (section 8.4) catch a text that breaks this.
 
 ---
 
@@ -336,8 +345,8 @@ export interface Demo<P> {
 
 | Member | What it does |
 |---|---|
-| `slider`, `segmented`, `readout`, `reset`, `toggle`, `button`, `note` | Make the shared controls of `src/ui/` (section 5). The host keeps each one and calls its `refresh()` on a language change, before `redraw()`. Callbacks given to them run under the host's guard: one that throws stops the demonstration as `fail()` does. A demonstration puts their `el` into `parts.controls` itself, in the order it wants. |
-| `keep(part)` | Hands the host any other part with `refresh()` (a photo view, for its alt and failure texts). Controls and kept parts are made once, during `mount`. |
+| `slider`, `segmented`, `readout`, `reset`, `toggle`, `button`, `note` | Make the shared controls of `src/ui/` (section 5). The host keeps each one and calls its `refresh()` on a language change, before `redraw()`. Callbacks given to them run under the host's guard: one that throws stops the demonstration as `fail()` does. **Asynchronous callbacks are not under the guard**: a photo view's first `onDraw` runs in a promise's `then`, and a demonstration's own `requestAnimationFrame` or `then` runs outside it, so an exception there is an unhandled error, not a stop. Catch it in your own asynchronous callbacks and call `env.fail(error)`. A demonstration puts their `el` into `parts.controls` itself, in the order it wants. |
+| `keep(part)` | Hands the host any other part with `refresh()` (a photo view, for its alt and failure texts). Controls and kept parts are made once, during `mount`. A photo view reads its `alt` again only on `refresh()`: where the alt text depends on the state, call `view.refresh()` when the state changes, as `contrast-range` and `soft-proof` do. |
 | `fail(error)` | For a failure found after `mount`: logs once, aborts `signal`, removes the stage, the live region, the controls and the caption, clears the simulation label, and shows the step's `demo.failed` text. |
 | `stepHref(id)` | `href('/step/<id>/')`. |
 | `lang` | The language shown now (a getter). |
@@ -348,7 +357,7 @@ export interface Demo<P> {
 | `store` | The page's `learnerStore()`. |
 | `asset(path)` | Base-prefixed path in `public/`, such as `env.asset('/photos/forest-path.jpg')`. |
 | `interacted()` | Sets `data-interacted` on the step's `article`; the notice line shows from then on. Call it on every user action. |
-| `setSimulation(on)` | Toggles `data-simulated` on the stage's `.surround`, which shows the label `simulation.label` under the stage. Call it with `true` exactly while a simulated print is on view. The first call, on or off, also sets `data-simulation-room`: from then on the label keeps its room under the stage while hidden (from sight and from assistive technology), so nothing moves when it shows. **A demonstration that can show a simulated print calls it during `mount`** (`false` for a view that starts unchanged); one that never does reserves nothing. |
+| `setSimulation(on)` | Toggles `data-simulated` on the stage's `.surround`, which shows the label `simulation.label` under the stage. Call it with `true` exactly while a simulated print is on view. The first call, on or off, also sets `data-simulation-room`: from then on the label keeps its room under the stage while hidden (from sight and from assistive technology), so nothing moves when it shows. **A demonstration that can show a simulated print calls it during `mount`** (`false` for a view that starts unchanged); one that never does reserves nothing. The fixture-only `probe` calls it only on a change: do not copy `probe` here. |
 | `announce(text)` | Writes to the host's polite live region. Cleared on a language change, so nothing is left in the other language. A readout announces itself; do not announce what a readout already says. |
 | `signal` | Aborted when the host leaves the page or the demonstration fails. Check it in an asynchronous callback (`requestAnimationFrame`, a `then`). |
 
@@ -363,11 +372,12 @@ text goes on the surround itself.
 `redraw()` updates the picture and the demonstration's own texts (caption
 labels, a canvas `aria-label`, a readout's sentence); controls, focus and
 values stay as they are. The host does not call it after `mount`: a
-demonstration draws its first state in `mount` (the built ones end `mount`
-with `redraw()`).
+demonstration draws its first state in `mount` (`room-light`,
+`contrast-range` and `paper-test` end `mount` with `redraw()`; `soft-proof`
+draws through its own `show()` and returns an empty `redraw`).
 
-`truthBasis` is declared in every `meta.ts` (the spec's truth basis for the
-step) but nothing reads it yet.
+`truthBasis` is declared in every `meta.ts` (what the step's picture can be
+trusted for) but nothing reads it yet.
 
 ### 4.2 The description — `src/demos/<kind>/meta.ts`
 
@@ -436,6 +446,8 @@ What the host does, in order:
    else is edited.
 2. **Mounts once**, after reading the data script and finding the controls
    and caption areas; a host element that leaves the page stays stopped.
+   Once `mount` has returned, the readouts made during it start announcing
+   their changes (section 5).
 3. **On a language change** (`onLangChange`): clears the live region, calls
    `refresh()` on every control and kept part, then `redraw()` — all under
    the guard.
@@ -448,13 +460,14 @@ What the host does, in order:
    the failure text.
 
 `src/demos/probe/` is a minimal demonstration (a slider, a readout, a plain
-and a simulated view) used only by the fixture site.
+and a simulated view) used only by the fixture site. It calls
+`setSimulation` only on a change; a print view does not copy that (4.1).
 
 ### 4.4 The page around a demonstration
 
 `src/components/Stage.astro`: the surround (`--surround`, `#777777`) with
 `--surround-pad` (at least 12 px) around what it holds, rounded corners, a
-soft shadow, no text and no control on it. The caption area under it is
+hanging shadow (`--shadow-hang`), no text and no control on it. The caption area under it is
 empty and takes no room until a demonstration fills it. The simulation label
 is a tab under the stage's lower left edge, shown by `.surround[data-simulated]`;
 with `.surround[data-simulation-room]` it keeps its room while hidden
@@ -509,7 +522,7 @@ host keeps and refreshes them; in a unit test, call the `create…` function.
 | `reset.ts` `createReset(label, onReset)` | `button.reset` with a circular arrow | — | Named by its label |
 | `button.ts` `createButton(label, onClick)` | `button.action`, full width | — | Named by its label |
 | `note.ts` `createNote(text, link?)` | `p.note` with an information ring; with `link: { href, label }` an `a.note-link` pill after the text | hide with `el.hidden` | The link is a full 44 px target |
-| `canvas.ts` `fitCanvas(canvas, maxDpr = 2)` | — | Sizes the backing store to the shown size × device pixel ratio (at most 2) and scales the context to CSS pixels | — |
+| `canvas.ts` `fitCanvas(canvas, maxDpr = 2)` | — | Sizes the backing store to the shown size × device pixel ratio (at most 2), scales the context to CSS pixels and returns the 2D context | — |
 | `photo.ts` | see 5.1 | | |
 
 Rules for using them:
@@ -594,8 +607,8 @@ own; a new shared rule is a shared change.
   `.chip` (dashed state mark), `.round` (dark disc with a chevron),
   `.chevron`, `.disc`, `.primary`, `.visually-hidden`, `.stage-caption`,
   `.frames` (pictures side by side in equal columns with the surround between,
-  matching the caption's columns), `.photo-view`, `.wedge` (a canvas as wide
-  as its picture). The slider's stops stand in one row where the slider is at
+  matching the caption's columns), `.photo-view`, `.photo-and-wedge .wedge` (a
+  canvas as wide as the photograph above it; `.wedge` has no rule of its own). The slider's stops stand in one row where the slider is at
   least 20rem wide, otherwise in rows of up to three; a stop's label never
   breaks.
 - **The picture-fit rule.** From 75em, a picture container with
@@ -635,11 +648,12 @@ own; a new shared rule is a shared change.
   the step's messages, one per view (`photo.screen.alt`, `photo.print.alt`, …),
   each true for that view; the record's `alt` is used outside demonstrations.
   Its failure text is the shared one: `failedText: () => env.shared('photo.failed')`.
-- `forest-path` (1600 × 1133) is the photograph of the first slice.
+- `forest-path` (1600 × 1133) is the photograph of the built print steps.
 - Test pictures for pixel assertions are generated, not photographed:
   `tools/photos/test-blocks.ts` writes `tests/fixtures/public/photos/test-blocks.jpg`
   (600 × 400: white, mid-grey and black blocks, each a third of the width),
-  recorded in `tests/fixtures/content/photos/test-blocks.yaml`.
+  recorded in `tests/fixtures/content/photos/test-blocks.yaml`. Regenerate it
+  with `npx tsx tools/photos/test-blocks.ts`.
 
 ---
 
@@ -827,9 +841,11 @@ the print table under the reference light, then to linear screen sRGB at
    - `print.lower-bound`: shown when `lowerBound` is true and the print is on view;
    - `print.too-bright`: shown while the view reports `overRange`. Set
      `stage.dataset.overRange = String(overRange)` in `onDraw`; announce
-     the note once when a settled draw first goes beyond the screen
-     (`room-light` announces only on settled draws); before switching to a
-     new map, set `data-over-range="false"` and hide the note.
+     the note once when a settled draw first goes beyond the screen. For a
+     choice (`contrast-range`, `soft-proof`), before switching to a new map,
+     set `data-over-range="false"` and hide the note; for a slider, copy
+     `room-light`, which keeps the last settled result and announces only on
+     settled draws.
    In `soft-proof` the first two show only with paper white simulated, since
    only then is the level the paper test's.
 3. `env.setSimulation(true)` exactly while a print is on view;
@@ -865,13 +881,18 @@ Testing a mounted demonstration (see `soft-proof/demo.test.ts`,
   switches the language as the host does (refresh, then `redraw`).
 - `t` reads the step's real messages from its YAML (`parse(readFileSync('src/content/steps/<id>.yaml'))`)
   and throws on a missing key, as the host does; `shared` reads `demo.<key>`
-  from `src/content/ui.yaml` the same way (see `room-light/demo.test.ts`).
+  from `src/content/ui.yaml` the same way. Fill placeholders with
+  `PLACEHOLDER` from `src/i18n/fill.ts` and throw on a placeholder without a
+  value, as the host does and as `paper-test/demo.test.ts` does (the fake `t`
+  and `shared` of `room-light/demo.test.ts` use their own pattern and do not
+  throw there; do not copy that part).
 - Mount with `meta.params.parse(...)` and three fresh `div`s for
   `stage`, `controls` and `caption`.
 - Replace the photo view with `vi.mock('../../ui/photo', …)`: a stand-in that
   records each `setMap` (map and `settled`) and calls `onDraw` with
   `overRange` computed from what the map gives for white. Compare maps by
-  sampling them (`expectSameMap` against `printMap(...)`).
+  sampling them against `printMap(...)`: `expectSameMap` is a local function
+  of `soft-proof/demo.test.ts`; copy it.
 - happy-dom draws nothing: stub `HTMLCanvasElement.prototype.getContext` with a
   recording context where a test needs fills.
 - Drive controls through the DOM: click `[data-option="<id>"]`,
@@ -907,10 +928,11 @@ demonstrations on `test-blocks`** (orders 1 `room-light`, 2 `contrast-range`,
 3 `soft-proof`), whose pixels are known; that is where a demonstration's
 pixel assertions run. Expected print values come from the model, not from
 copied numbers: `tests/e2e/fixture/print-ends.ts` is run with
-`execFileSync('node_modules/.bin/tsx', ['tests/e2e/fixture/print-ends.ts', level, adaptation])`
-and prints, as JSON, each paper's bare white and full black in linear sRGB at
-that level and adaptation (the Playwright loader cannot import the paper JSON
-files). Compare bytes within 1.
+`execFileSync('node_modules/.bin/tsx', ['tests/e2e/fixture/print-ends.ts', String(level), adaptation])`
+(the arguments are strings; the adaptation may be left out and is then
+`lamp`) and prints, as JSON, each paper's bare white and full black in linear
+sRGB at that level and adaptation (the Playwright loader cannot import the
+paper JSON files). Compare bytes within 1.
 
 ### 8.4 Shared end-to-end helpers — `tests/e2e/fixture/*.ts`
 
@@ -925,29 +947,38 @@ files). Compare bytes within 1.
 | `sliderHidden(page)` (`geometry.ts`) | What keeps the demonstration's range input from being seen without scrolling: outside the window or covered. |
 | `positionKeepsToTitle(page)` (`geometry.ts`) | Whether the top bar's position stays on the line of the module title's last word. |
 | `splitWords(page, selector)` (`geometry.ts`) | Every word inside the matched elements broken across lines although it had room. |
-| `focusUnderBars(page, key, wholly?)` (`geometry.ts`) | Tabs through the page (`'Alt+Tab'` in WebKit, `'Tab'` elsewhere) and returns each focused control covered by a sticky bar, reading a covered one again for up to 2 s. |
+| `focusUnderBars(page, key, wholly?)` (`geometry.ts`) | Tabs through the page with `key` and returns each focused control covered by a sticky bar, reading a covered one again for up to 2 s. The caller passes `'Alt+Tab'` in WebKit (where plain Tab skips links) and `'Tab'` elsewhere, and `wholly = browserName === 'firefox'`: Firefox leaves a partly visible control where it is, so there only a control wholly under a bar counts. Every built call does both; without them a new spec fails in WebKit or Firefox. |
+| `minTarget` (`geometry.ts`) | `44 − 1/60`: the least size a 44 px target may be measured at (Firefox lays out in sixtieths of a pixel). Every built spec compares target sizes with it, never with 44. |
 | `countLiveTexts(page)` (`live.ts`) | Call before opening the page; returns a reader of how many texts were written into a live region while it was live (what a screen reader announces) since the page began to load. |
 | `barFocusScrolls(page, key)` (`geometry.ts`) | On a page scrolled part-way down, Tab and Shift+Tab into and through the controls of each sticky bar (the top bar, and the bottom bar where it is sticky); every move that scrolled the page (read once settled). |
 | `brokenInternalLinks(page, base)` (`links.ts`) | Every link inside the site that does not answer 200. |
 | `smallTargets(page)`, `startPageChecks()`, `ui`, `shown`, `langButton` (`start-checks.ts`) | Visible links and buttons under 44 × 44 px; the start page's checks run on both sites; the parsed `ui.yaml`. |
 
-### 8.5 Checks every new step carries
+### 8.5 Checks a new step carries
 
-From the specs of `room-light`, `contrast-range` and `soft-proof`:
+From the specs of `room-light`, `contrast-range` and `soft-proof`; an item
+that names a condition applies where it holds.
 
-**`tests/e2e/site/<module>.spec.ts`, per step**
+**`tests/e2e/site/<step-id>.spec.ts`**
 - [ ] Opens with no page error; the picture(s) on the surround with their
       alt texts; caption labels if any; the photograph fetched once.
+- [ ] For a photograph: when it cannot be loaded, the picture's failure text
+      in the language shown, and after a language switch.
 - [ ] The control's range, step, start value and accessible name; stops or
       options in order; the first use reveals the notice.
 - [ ] The simulation label shows exactly while a print is on view; choosing
       a print does not move the panel at 320 and 390 px, also with the root
-      font size doubled and `widerGlyphs`, in both languages.
+      font size doubled and `widerGlyphs` or `widestGlyphs`, in both languages.
 - [ ] Each note in each paper-test state (none stored, an ordinary match,
       brighter than the screen), with the assumed note's link reaching the
       paper test; `data-over-range` where the photograph can reach it.
-- [ ] Nothing is announced when the step opens, with or without a stored
-      paper test (`countLiveTexts`); a readout's later change is.
+- [ ] For a step with a readout or a note it announces: nothing is announced
+      when the step opens, with or without a stored paper test
+      (`countLiveTexts`), and a readout's first change after that is
+      (`soft-proof`'s spec does not carry this check).
+- [ ] For a slider over a photograph that can go beyond the screen: the
+      beyond-the-screen state does not change while the slider is dragged,
+      and is right after release.
 - [ ] The step it follows (or practises) links to it.
 - [ ] A language switch mid-adjustment keeps focus and value and leaves no
       text of the other language (`otherLanguageTexts`), also after an
@@ -965,6 +996,8 @@ From the specs of `room-light`, `contrast-range` and `soft-proof`:
       including a size where the cap bites (1920 × 640 or 1920 × 720).
 - [ ] No focused control under a sticky bar at 390 × 844 and 1000 × 800
       (`focusUnderBars`, every `details` opened).
+- [ ] A control of a sticky bar taking focus does not move the page
+      (`barFocusScrolls`, at a phone width where both bars are sticky).
 - [ ] No overflow at 320 and 390 px with the root font size doubled and
       `widerGlyphs`, in both languages (`overflowProblems`).
 
@@ -972,19 +1005,22 @@ From the specs of `room-light`, `contrast-range` and `soft-proof`:
 - [ ] The unchanged view is the file's own pixels.
 - [ ] Each print state's white and black blocks equal the model's values from
       `print-ends.ts` within 1 byte (and a lesson-specific value, such as a
-      quarter of the light at −2 stops).
+      quarter of the light at −2 stops), or, where the lesson is a ratio,
+      their luminances in that ratio (`room-light`'s fixture spec compares
+      luminance ratios).
 - [ ] A state beyond the screen is hatched, noted and said once.
 - [ ] The simulation label and the notes in each state.
 - [ ] The picture(s) with at least 12 px of surround around; nothing wider
       than the window at 320 px with the label showing, in both languages.
 
-**Unit tests**: the helpers with the step's numbers; the panel order; each
-view's map; notes per paper-test state; announcements once; a language
-change keeps values.
+**Unit tests**: the helpers with the step's numbers; each view's map;
+announcements once; and, where the demonstration has them, the panel order,
+the notes per paper-test state and the values kept across a language change
+(only some of the built demonstrations' unit tests carry these three).
 
 ---
 
-## 9. Lessons from the first slice
+## 9. Lessons from the built steps
 
 - **Text is wider on GitHub's Linux runner than on macOS.** A width, fit or
   overflow test must also pass with every glyph widened (`widerGlyphs`), and a
@@ -1001,9 +1037,9 @@ change keeps values.
   switch on and off. A note shows only in the states where its words hold.
 - **A note must point at something the learner can find.** Hence the
   one-in-a-thousand rule for "beyond the screen".
-- **One heavy command at a time** on the development machine: a build, the
-  end-to-end suite or a browser run alongside another starves both.
-- **Commands** (from the project's `CLAUDE.md`): `npm run dev`,
+- **One heavy command at a time**: a build, the end-to-end suite or a browser
+  run alongside another starves both.
+- **Commands**: `npm run dev`,
   `npm run check:content`, `npm run check:release`, `npm run check`
   (`astro check`), `npm test`, `npm run test:e2e`, `npm run build`,
   `npm run photos:prepare`. The full chain, in this order, before a push:
@@ -1019,13 +1055,15 @@ change keeps values.
 
 ## 10. Adding a step
 
-1. **Content.** Turn the stub `src/content/steps/<step-id>.yaml` into a ready
-   step: task, notice, body, `more`, `practice` if it leads on, `demo` with
+1. **Content.** If a stub `src/content/steps/<step-id>.yaml` exists, turn it
+   into a ready step; otherwise create the file (`status`, `module`, `order`,
+   `title`). A ready step has task, notice, body, `more`, `practice` if it leads on, `demo` with
    `kind`, `params` and every message, `introduces`, `facts`. Keep the word
    limits. Write Swedish first, then English with the same meaning.
 2. **Terms.** For each term the step introduces, make
-   `src/content/terms/<term-id>.yaml` ready (both names, definition,
-   `introducedIn: <step-id>`) and mark it in the text as `[[term-id|ord]]`.
+   `src/content/terms/<term-id>.yaml` ready if it exists as a stub, or create
+   it (`status: ready`, both names, definition, `introducedIn: <step-id>`),
+   and mark it in the text as `[[term-id|ord]]`.
 3. **Facts.** For each number or claim about standards, products or
    practice, a `src/content/facts/<fact-id>.yaml` with a primary source,
    listed in the step's `facts`.
@@ -1042,7 +1080,17 @@ change keeps values.
 5. **Unit tests** in `src/demos/<kind>/demo.test.ts` (section 8.1).
 6. **Fixture step** for pixel assertions: a step in the fixture's `demos`
    module using the real demonstration on a generated test picture, and
-   `tests/e2e/fixture/<step-id>.spec.ts`.
-7. **Site spec** `tests/e2e/site/<module>.spec.ts` with the checklist of 8.5.
-8. Run `npm run check:content` after each content file, then the full chain.
+   `tests/e2e/fixture/<step-id>.spec.ts`. The built fixture steps have an id
+   equal to the demonstration's kind, `status: ready` with a body, every
+   message, and `photo: test-blocks`. A new fixture step changes the shared
+   fixture specs that list the fixture's steps: `tests/e2e/fixture/frame.spec.ts`
+   (the order, the chain of Next links, the count of the map's entries) and
+   `tests/e2e/fixture/layout.spec.ts` (`steps`, with the per-step setup that
+   shows the simulation label).
+7. **Site spec** `tests/e2e/site/<step-id>.spec.ts` with the checklist of 8.5.
+   A new ready step also changes real-site specs that state today's
+   contents: `tests/e2e/site/start.spec.ts` (which modules have links, and
+   how many) and the neighbour checks of the steps before and after it.
+8. Run `npm run check:content` after each content file (and the fixture's
+   check, 1.4, after a fixture file), then the full chain.
    Look at the step in both languages on a phone width and at 1280 px.
