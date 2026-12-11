@@ -1,6 +1,8 @@
 claim:
-  sv: Kromaticiteten hos en Planckstrålare följer en rationell approximation av Krystek (1985) upp till 15 000 K och en kubisk approximation av Kang m.fl. (2002) därovanför.
-  en: The chromaticity of a Planck radiator follows a rational approximation by Krystek (1985) up to 15,000 K and a cubic approximation by Kang et al. (2002) above it.
-value: Krystek 1000–15000 K in CIE 1960 u, v; Kang et al. 1667–25000 K in x, y
-source: https://doi.org/10.1002/col.5080100109
-status: to-verify
+  sv: Verktyget approximerar Planckstrålarens kromaticitet med Krysteks rationella formler under 15 000 K och med de kubiska formlerna i Kim m.fl. från 15 000 K.
+  en: The tool approximates the chromaticity of a Planck radiator with Krystek’s rational formulas below 15,000 K and with the cubic formulas in Kim et al. from 15,000 K.
+value: '1000 K ≤ T < 15000 K: Krystek, equations 14–15 in CIE 1960 u, v. 15000 K ≤ T ≤ 25000 K: US7024034B2, equations 4–5 in CIE 1931 x, y.'
+# Krystek (1985), equations 14–15: https://doi.org/10.1002/col.5080100109
+source: https://patents.google.com/patent/US7024034B2/en
+checkedOn: 2026-12-11
+status: verified

@@ -22,7 +22,7 @@ export interface View {
  * An assumption, not a measurement: white paper on an office desk
  * (fact `office-desk-illuminance`, 471 lux) with an assumed reflectance of
  * 0.88 has about 471 × 0.88 / π ≈ 132 cd/m², which is 0.4 of a screen white
- * of about 330 cd/m² (fact `typical-screen-white`, still to be confirmed).
+ * of about 330 cd/m² (illustrative bright laptop, fact `typical-screen-white`).
  * The learner sees it labelled as an assumption, and their own paper test
  * replaces it as soon as one is stored.
  */

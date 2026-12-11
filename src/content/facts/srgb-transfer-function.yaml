@@ -2,5 +2,6 @@ claim:
   sv: sRGB omvandlar ett kodat värde V mellan 0 och 1 till linjärt ljus med en rät linje nära svart och en potenskurva med exponenten 2,4 däröver.
   en: sRGB converts an encoded value V between 0 and 1 to linear light with a straight line near black and a power curve with the exponent 2.4 above it.
 value: 'linear = V / 12.92 for V ≤ 0.04045, else ((V + 0.055) / 1.055) ^ 2.4'
-source: https://webstore.iec.ch/en/publication/6169
-status: to-verify
+source: https://www.w3.org/TR/2026/CRD-css-color-4-20261207/#predefined-sRGB
+checkedOn: 2026-12-11
+status: verified

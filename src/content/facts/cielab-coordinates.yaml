@@ -1,0 +1,7 @@
+claim:
+  sv: I CIELAB anger L* ljushet. Vid en given ljushet beskriver a* och b* färgens läge. Avståndet från den neutrala axeln anger kroma, och vinkeln runt axeln anger nyans.
+  en: In CIELAB, L* is lightness. At a given lightness, a* and b* define the colour's position. Distance from the neutral axis gives chroma, and the angle around the axis gives hue.
+value: 'CIE 015:2018, §8.2.1, equations 8.3–8.5 and 8.12–8.13'
+source: https://law.resource.org/pub/us/cfr/ibr/inc/ansi/cie.015.2018.pdf#page=38
+checkedOn: 2026-12-11
+status: verified

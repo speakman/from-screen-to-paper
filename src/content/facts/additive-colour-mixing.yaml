@@ -1,0 +1,6 @@
+claim:
+  sv: Vid additiv färgblandning adderas komponenternas färgvärden. Blandningens Y-värde, som är proportionellt mot luminansen, ökar när ytterligare ljus med positivt Y-värde läggs till.
+  en: Additive colour mixtures sum component tristimulus values. The mixture's Y value, which is proportional to luminance, increases when light with positive Y is added.
+source: https://www.w3.org/TR/2026/CRD-css-color-4-20261207/#additive-color-space
+checkedOn: 2026-12-11
+status: verified

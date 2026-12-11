@@ -3,5 +3,5 @@ claim:
   en: Sharma, Wu and Dalal (2005) give test data for the CIEDE2000 colour-difference formula, pairs of Lab values with their difference ΔE00, for checking an implementation.
 value: ciede2000testdata.txt
 source: https://hajim.rochester.edu/ece/sites/gsharma/ciede2000/
-checkedOn: 2026-12-08
+checkedOn: 2026-12-11
 status: verified

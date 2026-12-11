@@ -1,0 +1,6 @@
+claim:
+  sv: För en idealt diffust reflekterande yta är den återkastade ljusmängden proportionell mot belysningsstyrkan när reflektansen hålls fast.
+  en: For an ideal diffuse reflector, reflected light is proportional to the illuminance when reflectance is fixed.
+source: https://ies.org/definitions/lambertian-units-of-luminance/
+checkedOn: 2026-12-11
+status: verified

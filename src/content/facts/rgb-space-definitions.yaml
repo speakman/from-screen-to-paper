@@ -1,0 +1,6 @@
+claim:
+  sv: CSS Color anger grundfärger, vitpunkter och kodningsfunktioner för sRGB, Adobe RGB (1998) och Display P3. sRGB är standard för otaggade färger på webben. Display P3 har samma kodningskurva som sRGB.
+  en: CSS Color specifies the primaries, white points and transfer functions of sRGB, Adobe RGB (1998) and Display P3. sRGB is the default for untagged colours on the web. Display P3 shares sRGB's transfer curve.
+source: https://www.w3.org/TR/2026/CRD-css-color-4-20261027/#predefined
+checkedOn: 2026-12-11
+status: verified

@@ -1,0 +1,6 @@
+claim:
+  sv: sRGB och Display P3 använder röda, gröna och blå grundfärger. Display P3 har andra röda och gröna koordinater och täcker ett större område i ett kromaticitetsdiagram.
+  en: sRGB and Display P3 use red, green and blue primaries. Display P3 has different red and green coordinates and covers a larger region in a chromaticity diagram.
+source: https://www.w3.org/TR/2026/CRD-css-color-4-20261027/#predefined-display-p3
+checkedOn: 2026-12-11
+status: verified

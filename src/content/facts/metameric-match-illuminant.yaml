@@ -1,0 +1,6 @@
+claim:
+  sv: Två prover med olika spektral reflektans som har samma färgvärden för en viss betraktare under en viss belysning kan få olika färgvärden när belysningen byts.
+  en: Two samples with different spectral reflectances that match for a given observer under one illuminant may have different colour values under a different illuminant.
+source: https://cie.co.at/publications/special-metamerism-index-change-observer
+checkedOn: 2026-12-11
+status: verified

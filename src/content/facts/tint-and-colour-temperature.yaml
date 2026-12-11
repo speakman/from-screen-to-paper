@@ -1,0 +1,6 @@
+claim:
+  sv: En ljusfärg kan beskrivas med både korrelerad färgtemperatur och det tecknade avståndet till Planckkurvan i ett jämnt färgdiagram, Duv. Färgtemperatur ensam bestämmer inte kromaticiteten.
+  en: A light colour can be described by both correlated colour temperature and signed distance to the Planckian locus in a uniform chromaticity diagram, Duv. Colour temperature alone does not determine chromaticity.
+source: https://www.nist.gov/publications/practical-use-and-calculation-cct-and-duv
+checkedOn: 2026-12-11
+status: verified

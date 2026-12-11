@@ -1,0 +1,6 @@
+claim:
+  sv: WhiteWall tolkar otaggade RGB-bilder som sRGB och läser inbäddade profiler som sRGB och Adobe RGB. Deras särskilda utskriftsprofiler är avsedda för skärmkorrektur.
+  en: WhiteWall assumes sRGB for untagged RGB images and reads embedded profiles such as sRGB and Adobe RGB. Its output profiles are intended for soft proofing.
+source: https://www.whitewall.com/us/magazine/guides/digital-image/image-optimizations
+checkedOn: 2026-12-11
+status: verified

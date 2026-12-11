@@ -1,0 +1,6 @@
+claim:
+  sv: Photoshop använder namnen Perceptuell och Relativa färgvärden i sina färgkonverteringsinställningar. Svartpunktskompensation för över den mörkaste neutrala färgen i källfärgrymden till den mörkaste neutrala färgen i målfärgrymden.
+  en: Photoshop uses the names Perceptual and Relative Colorimetric in its colour conversion settings. Black point compensation maps the darkest neutral colour in the source space to the darkest neutral colour in the destination space.
+source: https://helpx.adobe.com/se/photoshop/desktop/adjust-color/color-effects-techniques/color-conversion-and-advanced-color-controls.html
+checkedOn: 2026-12-11
+status: verified

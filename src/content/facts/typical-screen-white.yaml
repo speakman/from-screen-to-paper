@@ -1,6 +1,7 @@
 claim:
-  sv: Att bekräfta — luminansen hos en vanlig skärms vita så som människor har den inställd, i cd/m²; antagandet här är omkring 330 cd/m². Den citerade studien mäter vad bärbara datorers skärmar kan nå, inte hur människor har dem inställda, och stöder alltså inte antagandet.
-  en: To be confirmed — the luminance of a typical screen's white as people have it set, in cd/m²; the value assumed here is about 330 cd/m². The study cited measures what laptop displays can reach, not how people have them set, so it does not support the assumption.
-value: about 330 cd/m² (assumed, not yet sourced)
-source: https://doi.org/10.1016/j.displa.2021.102019
-status: to-verify
+  sv: En av de 57 bärbara datorer som Leccese m.fl. testade i ett laboratorium nådde 333 cd/m² på ett vitt fält i testmönstret vid full ljusstyrka. Kursens antagande på cirka 330 cd/m² är ett räkneexempel för en ljus skärm.
+  en: One of the 57 laptops that Leccese et al. tested in a laboratory reached 333 cd/m² on a white patch of the test pattern at full brightness. The course’s assumption of about 330 cd/m² is an illustrative value for a bright screen.
+value: '333 cd/m² (Table 2, laptop 3, white target, 100% brightness)'
+source: https://iris.uniroma1.it/retrieve/e383532c-d793-15e8-e053-a505fe0a3de9/Leccese_Laptop%20displays%20performance_2021.pdf#page=5
+checkedOn: 2026-12-11
+status: verified

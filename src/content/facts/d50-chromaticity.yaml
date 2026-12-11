@@ -1,6 +1,7 @@
 claim:
-  sv: CIE-illuminanten D50 har kromaticiteten x 0,3457, y 0,3585; det är vitpunkten för ICC-profiler och för betraktning av tryck.
-  en: The CIE illuminant D50 has the chromaticity x 0.3457, y 0.3585; it is the white point of ICC profiles and of print viewing.
-value: 'x = 0.3457, y = 0.3585'
-source: https://cie.co.at/publications/colorimetry-3rd-edition
-status: to-verify
+  sv: CIE:s normalljus D50 har kromaticiteten x 0,3457 och y 0,3585 avrundat till fyra decimaler. ICC:s profilspecifikation ICC.1:2022 använder D50 som vitpunkt i profilernas gemensamma färgrymd och som referensbelysning för att bedöma utskrifter.
+  en: CIE standard illuminant D50 has chromaticity x 0.3457 and y 0.3585 rounded to four decimal places. The ICC.1:2022 profile specification uses D50 as the white point of the profile connection space and as the reference illuminant for assessing prints.
+value: 'CIE 1931: x ≈ 0.3457, y ≈ 0.3585'
+source: https://www.color.org/specifications/ICC.1-2022-05.pdf
+checkedOn: 2026-12-11
+status: verified

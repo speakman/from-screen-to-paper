@@ -1,0 +1,4 @@
+claim: { sv: "För en idealiskt diffust reflekterande yta är luminansen belysningsstyrkan gånger reflektansen delat med π. Vid antagna 100 lux och 80 procents reflektans ger modellen cirka 25 cd/m².", en: "For a perfectly diffuse reflector, luminance equals illuminance times reflectance divided by π. Assuming 100 lux and 80 percent reflectance gives about 25 cd/m²." }
+source: https://ies.org/definitions/lambertian-units-of-luminance/
+checkedOn: 2026-12-11
+status: verified

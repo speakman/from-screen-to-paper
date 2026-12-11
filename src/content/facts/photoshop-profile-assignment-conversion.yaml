@@ -1,0 +1,6 @@
+claim:
+  sv: Photoshops Tilldela profil behåller färgvärdena och ändrar hur de tolkas. Konvertera till profil räknar om värdena för att bevara utseendet så långt det går.
+  en: Photoshop's Assign Profile keeps the colour values and changes how they are interpreted. Convert to Profile recalculates the values to preserve appearance where possible.
+source: https://helpx.adobe.com/se/photoshop/desktop/adjust-color/color-profiles/change-a-documents-color-profile.html
+checkedOn: 2026-12-11
+status: verified

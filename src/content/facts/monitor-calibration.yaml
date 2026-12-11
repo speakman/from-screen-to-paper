@@ -1,0 +1,4 @@
+claim: { sv: "En skärm justeras mot kalibreringsmål med en mätare. En profil beskriver skärmens uppmätta färgegenskaper.", en: "A sensor is used to adjust the monitor to calibration targets. The profile describes its measured colour response." }
+source: https://www.eizo.com/library/management/hardware-vs-software-calibration/
+checkedOn: 2026-12-11
+status: verified

@@ -1,0 +1,6 @@
+claim:
+  sv: En inbäddad ICC-profil beskriver filens färgrymd och hur dess färgvärden översätts till ICC:s gemensamma referensrymd.
+  en: An embedded ICC profile describes the file's colour space and how its encoded colour values are translated to the common ICC reference space.
+source: https://archive.color.org/files/technotes/ICC-Technote-ProfileEmbedding.pdf
+checkedOn: 2026-12-11
+status: verified

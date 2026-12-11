@@ -1,0 +1,6 @@
+claim:
+  sv: CSS-färger som ligger utanför målets färgomfång kan vid visning ersättas med färger som ryms i målets färgomfång.
+  en: At display time, CSS colours outside a destination gamut can be replaced by colours the destination can reproduce.
+source: https://www.w3.org/TR/2026/CRD-css-color-4-20261207/#css-gamut-mapping
+checkedOn: 2026-12-11
+status: verified

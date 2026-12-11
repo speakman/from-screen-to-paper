@@ -1,0 +1,6 @@
+claim:
+  sv: WhiteWalls automatiska bildoptimering är påslagen som standard och kan stängas av i beställningsverktyget. Den kan ändra kontrast, mättnad, ljushet, färgstick och teckning i skuggorna.
+  en: WhiteWall's automatic image optimization is on by default and can be disabled in its order configurator. It can change contrast, saturation, brightness, colour casts and shadow detail.
+source: https://service.whitewall.com/hc/en-us/articles/4411252872593-What-is-the-automatic-image-optimization
+checkedOn: 2026-12-11
+status: verified

@@ -1,0 +1,6 @@
+claim:
+  sv: Digital Pro Lab anvisar bildfiler i RGB med sRGB-profil för sina vanliga beställningar. Det är ett exempel på att labbet vill ha en RGB-fil.
+  en: Digital Pro Lab specifies RGB image files with an sRGB profile for its standard orders. It is an example of a lab asking for an RGB file.
+source: https://www.digitalprolab.com/faq-support/#file-preparation
+checkedOn: 2026-12-11
+status: verified

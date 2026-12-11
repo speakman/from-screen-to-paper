@@ -1,0 +1,6 @@
+claim:
+  sv: Hård JPEG-komprimering kastar bort mer bilddata och kan ge synliga block eller vågmönster.
+  en: Strong JPEG compression discards more image data and can cause visible blocks or wavelike patterns.
+source: https://helpx.adobe.com/photoshop-elements/desktop/saving-printing-and-sharing-photos/optimizing-images-jpeg-format.html
+checkedOn: 2026-12-11
+status: verified

@@ -1,0 +1,6 @@
+claim:
+  sv: Automatisk bildförbättring kan vara påslagen från start i Saal Digitals datorprogram. Inställningen för att alltid stänga av bildförbättring gör att funktionen är avstängd från början.
+  en: Automatic image enhancement can be enabled by default in Saal Digital's desktop software. The always-disable setting makes the feature off by default.
+source: https://www.saal-digital.com/help-center/settings/
+checkedOn: 2026-12-11
+status: verified

@@ -1,0 +1,6 @@
+claim:
+  sv: "DxO PhotoLab Elite kan läsa labbets ICC-profil i paletten för skärmkorrektur. Labbet anger vilken färgrymd som ska användas vid export."
+  en: "DxO PhotoLab Elite can load a lab ICC profile in its Soft Proofing palette. The lab specifies the required export colour space."
+source: https://support.dxo.com/hc/en-us/articles/7031463811869-Can-I-use-an-ICC-profile-provided-by-a-printing-company-in-DxO-PhotoLab-for-soft-proofing-Can-I-use-CMYK-ICC-profiles
+status: verified
+checkedOn: 2026-12-11

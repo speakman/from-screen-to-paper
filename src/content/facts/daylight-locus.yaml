@@ -1,6 +1,7 @@
 claim:
-  sv: Kromaticiteten hos CIE:s dagsljus mellan 4000 K och 25 000 K ges av en formel för dagsljuskurvan i CIE 15:2004.
-  en: The chromaticity of CIE daylight between 4000 K and 25,000 K is given by a formula for the daylight locus in CIE 15:2004.
-value: x as a cubic in 1/T, separately for 4000–7000 K and 7000–25000 K; y = −3.000 x² + 2.870 x − 0.275
-source: https://cie.co.at/publications/colorimetry-3rd-edition
-status: to-verify
+  sv: CIE 015:2018 beskriver hur kromaticiteten hos en dagsljusilluminant beräknas vid en nominell korrelerad färgtemperatur på cirka 4 000 till 25 000 K.
+  en: CIE 015:2018 describes how to calculate the chromaticity of a daylight illuminant at a nominal correlated colour temperature of about 4,000 to 25,000 K.
+value: 'Equations 4.7–4.9: x is cubic in 1/T, with separate equations up to 7000 K and above 7000 K. y = −3.000 x² + 2.870 x − 0.275.'
+source: https://law.resource.org/pub/us/cfr/ibr/inc/ansi/cie.015.2018.pdf#page=22
+checkedOn: 2026-12-11
+status: verified

@@ -1,0 +1,6 @@
+claim:
+  sv: CSS Color anger att otaggade bilder ska behandlas som sRGB.
+  en: CSS Color specifies sRGB as the default interpretation for untagged images.
+source: https://www.w3.org/TR/2026/CRD-css-color-4-20261027/#untagged
+checkedOn: 2026-12-11
+status: verified
