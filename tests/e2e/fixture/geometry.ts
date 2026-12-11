@@ -96,10 +96,10 @@ export function splitWords(page: Page, selector: string): Promise<string[]> {
 
 /**
  * On a page scrolled part-way down, moves focus with `key` (`'Tab'`, or
- * `'Alt+Tab'` in WebKit) into and through every control of each sticky bar,
- * and back again with Shift: the top bar from the skip link, and, where it is
- * sticky (below 64em on a window high enough), the bottom bar from the
- * control before it. Returns every move into a bar's control that scrolled
+ * `'Alt+Tab'` in WebKit) into and through every control of each bar that is
+ * sticky, and back again with Shift: the top bar from the skip link, and the
+ * bottom bar (sticky below 64em on a window high enough) from the control
+ * before it. A bar that is not sticky is left out. Returns every move into a bar's control that scrolled
  * the page, with where it was and where it went. A position is read once it
  * has stayed the same for a quarter of a second, since a browser may scroll a
  * moment after the key press (WebKit on Linux does).
@@ -167,14 +167,18 @@ export async function barFocusScrolls(page: Page, key: 'Tab' | 'Alt+Tab'): Promi
     }
   }
 
-  await page.evaluate(() => document.querySelector<HTMLElement>('.skip-link')!.focus({ preventScroll: true }))
-  await through('.top-bar')
+  const sticky = (selector: string) =>
+    page.evaluate((selector) => {
+      const bar = document.querySelector<HTMLElement>(selector)
+      return !!bar && getComputedStyle(bar).position === 'sticky'
+    }, selector)
+  // A bar that is not sticky scrolls with the page; a control in it may well scroll the page into view.
+  if (await sticky('.top-bar')) {
+    await page.evaluate(() => document.querySelector<HTMLElement>('.skip-link')!.focus({ preventScroll: true }))
+    await through('.top-bar')
+  }
 
-  const bottomSticky = await page.evaluate(() => {
-    const bar = document.querySelector<HTMLElement>('.step-nav')
-    return !!bar && getComputedStyle(bar).position === 'sticky'
-  })
-  if (bottomSticky) {
+  if (await sticky('.step-nav')) {
     // Rest focus on the control before the bottom bar: from its first control, one step back.
     await page.evaluate(() => document.querySelector<HTMLElement>('.step-nav a, .step-nav button')!.focus({ preventScroll: true }))
     await page.keyboard.press(`Shift+${key}`)
@@ -221,6 +225,44 @@ export async function focusUnderBars(page: Page, key: 'Tab' | 'Alt+Tab', wholly 
     // A browser may scroll the focused control into view a moment after the
     // key press returns (WebKit on Linux does), so a covered control is read
     // again until it is clear; one that stays covered is still reported.
+    let focused = await read()
+    for (const end = Date.now() + 2000; focused?.problem && Date.now() < end; ) {
+      await page.waitForTimeout(50)
+      focused = await read()
+    }
+    if (!focused || focused.name === first) break
+    first ??= focused.name
+    if (focused.problem) found.push(focused.problem)
+  }
+  return found
+}
+
+/**
+ * Tabs through every control of a page from its top with `key` and returns
+ * each focused control outside the window, in part (the default) or wholly,
+ * after the browser has scrolled it into view. The skip link is left out.
+ */
+export async function focusOutOfView(page: Page, key: 'Tab' | 'Alt+Tab', wholly = false): Promise<string[]> {
+  await page.evaluate(() => {
+    window.scrollTo(0, 0)
+    ;(document.activeElement as HTMLElement | null)?.blur()
+  })
+  const found: string[] = []
+  let first: string | undefined
+  for (let i = 0; i < 80; i++) {
+    await page.keyboard.press(key)
+    const read = () =>
+      page.evaluate((wholly) => {
+        const element = document.activeElement
+        if (!element || element === document.body) return null
+        const name = element.outerHTML.slice(0, 70)
+        if (element.matches('.skip-link')) return { name, problem: '' }
+        const box = element.getBoundingClientRect()
+        const inView = wholly
+          ? box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth
+          : box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth
+        return { name, problem: inView ? '' : `${name}: ${Math.round(box.top)}–${Math.round(box.bottom)} in ${innerHeight}` }
+      }, wholly)
     let focused = await read()
     for (const end = Date.now() + 2000; focused?.problem && Date.now() < end; ) {
       await page.waitForTimeout(50)

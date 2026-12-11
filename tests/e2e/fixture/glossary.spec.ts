@@ -46,7 +46,7 @@ test.describe('a language switch keeps the reader\'s place', () => {
     await expect.poll(() => order(page)).toEqual(swedish)
     await settled(page)
     const below = await belowBar(page, 'change')
-    await expectKeptAfterSwitch(page, ui['lang.name']!.en, 'en', 'change', below, () => order(page), english)
+    await expectKeptAfterSwitch(page, ui['lang.accessible']!.en, 'en', 'change', below, () => order(page), english)
   })
 
   test('on a page scrolled without a fragment, the term at the top of the view stays where it was', async ({ page }) => {
@@ -55,7 +55,7 @@ test.describe('a language switch keeps the reader\'s place', () => {
     await settled(page)
     const { id, below } = await entryAtTop(page)
     expect(english.indexOf(id), id).not.toBe(swedish.indexOf(id))
-    await expectKeptAfterSwitch(page, ui['lang.name']!.en, 'en', id, below, () => order(page), english)
+    await expectKeptAfterSwitch(page, ui['lang.accessible']!.en, 'en', id, below, () => order(page), english)
   })
 
   test('at the top of the page, the page stays at the top', async ({ page }) => {

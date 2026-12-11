@@ -15,7 +15,7 @@ const base = '/from-screen-to-paper/'
 const visibleTerm = (page: Page) => page.locator('button.term:visible')
 const explanation = (page: Page) => page.locator('[data-term-explanation="sample-term"]')
 const langButton = (page: Page, lang: 'sv' | 'en') =>
-  page.getByRole('button', { name: ui['lang.name']![lang], exact: true })
+  page.getByRole('button', { name: ui['lang.accessible']![lang], exact: true })
 
 /** Collects the uncaught errors of the page, for a test to expect none. */
 function collectErrors(page: Page): string[] {

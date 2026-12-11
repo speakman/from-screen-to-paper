@@ -52,19 +52,17 @@ const sorted = (names: string[], lang: Lang) => [...names].sort(new Intl.Collato
 
 test.use({ locale: 'sv-SE' })
 
-test('on every ready step, at 320 and 390 px, the position, its dot and its numbers, keeps to the last word of the module title, in both languages', async ({ page }) => {
-  const ready = entries<{ status: string }>('steps').filter((step) => step.status === 'ready')
-  expect(ready.length).toBeGreaterThan(0)
-  for (const width of [320, 390]) {
-    await page.setViewportSize({ width, height: 700 })
-    for (const { id } of ready) {
+for (const { id } of entries<{ status: string }>('steps').filter(step => step.status === 'ready')) {
+  test(`the position stays with the module title on ${id} in both languages`, async ({ page }) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 700 })
       for (const lang of ['sv', 'en'] as const) {
         await page.goto(`./step/${id}/?lang=${lang}`)
-        expect(await positionKeepsToTitle(page), `${id} ${lang} ${width}`).toBe(true)
+        expect(await positionKeepsToTitle(page), `${lang} ${width}`).toBe(true)
       }
     }
-  }
-})
+  })
+}
 
 test('the footer of the start page, the glossary and the about page links to the other two', async ({ page }) => {
   const expected = [
@@ -157,7 +155,7 @@ test.describe('the glossary', () => {
   test.describe('a language switch keeps the reader\'s place', () => {
     const ids = (lang: Lang) => terms.toSorted((a, b) => new Intl.Collator(lang).compare(a.term[lang], b.term[lang])).map((term) => term.id)
     const order = (page: Page) => () => entry(page).evaluateAll((all) => all.map((item) => item.id))
-    const [sv, en] = [ui['lang.name']!.sv, ui['lang.name']!.en]
+    const [sv, en] = [ui['lang.accessible']!.sv, ui['lang.accessible']!.en]
 
     // A narrow window, and the same with large, wide text, where the list is many windows long.
     for (const { width, style } of [
@@ -203,7 +201,7 @@ test.describe('the glossary', () => {
             const { id, below } = await entryAtTop(page)
             expect(id).toBe('luminance')
             for (const lang of [second, first, second]) {
-              await expectKeptAfterSwitch(page, ui['lang.name']![lang], lang, id, below, order(page), ids(lang))
+              await expectKeptAfterSwitch(page, ui['lang.accessible']![lang], lang, id, below, order(page), ids(lang))
             }
           })
         }

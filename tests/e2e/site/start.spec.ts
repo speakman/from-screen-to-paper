@@ -1,7 +1,7 @@
 // The start page of the real course: what it is and for whom, the two doors,
 // the photograph, the contents with the steps written so far, and the link
 // back to the last step visited.
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { parse } from 'yaml'
 import { minTarget } from '../fixture/geometry'
@@ -11,9 +11,12 @@ type Bilingual = { sv: string; en: string }
 const content = (path: string) => parse(readFileSync(`src/content/${path}`, 'utf8'))
 const photo = content('photos/forest-path.yaml') as { width: number; height: number; alt: Bilingual }
 const paperTest = (content('steps/paper-test.yaml') as { title: Bilingual }).title
-const roomLight = (content('steps/room-light.yaml') as { title: Bilingual }).title
-const contrastRange = (content('steps/contrast-range.yaml') as { title: Bilingual }).title
-const softProof = (content('steps/soft-proof.yaml') as { title: Bilingual }).title
+const moduleIds = readdirSync('src/content/modules').filter(name => name.endsWith('.yaml'))
+  .sort((a, b) => content('modules/' + a).order - content('modules/' + b).order)
+  .map(name => name.slice(0, -5)).filter(id => id !== 'start')
+const readySteps = readdirSync('src/content/steps').filter(name => name.endsWith('.yaml')).map(name => ({
+  id: name.slice(0, -5), ...content('steps/' + name),
+})).filter(step => step.status === 'ready').sort((a, b) => a.order - b.order)
 
 const base = '/from-screen-to-paper/'
 // Every module of parts A to C by its number, in course order.
@@ -32,24 +35,21 @@ test('the course door is one link to the first step', async ({ page }) => {
   await page.goto('./')
   await expect(courseDoor(page)).toHaveAttribute('href', `${base}step/before-you-start/`)
   await expect(courseDoor(page)).toContainText(ui['start.learn']!.sv)
-  // Named by its heading and its button text only, in the language shown.
-  await expect(courseDoor(page)).toHaveAccessibleName(`${ui['start.learn']!.sv} ${ui['start.learn.go']!.sv}`)
+  // Speech input can use the visible words in their reading order.
+  await expect(courseDoor(page)).toHaveAccessibleName(['nav.course', 'start.learn', 'start.learn.text', 'start.learn.go'].map(key => ui[key]!.sv).join(' '))
   await langButton(page, 'en').click()
-  await expect(courseDoor(page)).toHaveAccessibleName(`${ui['start.learn']!.en} ${ui['start.learn.go']!.en}`)
+  await expect(courseDoor(page)).toHaveAccessibleName(['nav.course', 'start.learn', 'start.learn.text', 'start.learn.go'].map(key => ui[key]!.en).join(' '))
   await courseDoor(page).click()
   await expect(page).toHaveURL(new RegExp(`${base}step/before-you-start/$`))
 })
 
-test('the troubleshooting door is marked as coming, with no link and nothing to focus', async ({ page }) => {
+test('the troubleshooting door opens the list of symptoms', async ({ page }) => {
   await page.goto('./')
-  const door = page.locator('.door-problem')
-  await expect(door).toBeVisible()
+  const door = page.locator('a.door-problem')
   await expect(door).toContainText(ui['start.problem']!.sv)
-  await expect(door).toContainText(ui['state.coming']!.sv)
-  expect(await door.evaluate((element) => element.tagName)).not.toBe('A')
-  await expect(door).not.toHaveAttribute('tabindex')
-  await expect(door).not.toHaveAttribute('aria-disabled')
-  await expect(door.locator('a, button, input, select, textarea, [tabindex]')).toHaveCount(0)
+  await expect(door).toHaveAttribute('href', `${base}troubleshooting/`)
+  await door.click()
+  await expect(page.locator('.symptoms a')).toHaveCount(9)
 })
 
 test('the contents has the preliminary step, three parts and eleven modules in order', async ({ page }) => {
@@ -72,34 +72,22 @@ test('the contents has the preliminary step, three parts and eleven modules in o
   expect(shownNumbers.map((text) => text.trim())).toEqual(numbers)
 })
 
-test('module B4 links to the paper test, the room light and the contrast range, C10 to soft proofing; every module without a ready step is coming', async ({ page }) => {
+test('each module links to its ready steps in order', async ({ page }) => {
   await page.goto('./')
   const rows = page.locator('.contents .modules > li')
-  await expect(rows).toHaveCount(11)
-  for (const row of await rows.all()) {
-    const number = (await row.locator('> .number').textContent())!.trim()
-    if (number === 'B4') {
-      const links = row.getByRole('link')
-      await expect(links).toHaveCount(3)
-      expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')))).toEqual([
-        `${base}step/paper-test/`,
-        `${base}step/room-light/`,
-        `${base}step/contrast-range/`,
-      ])
-      await expect(links.first()).toContainText(`4.1 ${paperTest.sv}`, { useInnerText: true })
-      await expect(links.nth(1)).toContainText(`4.2 ${roomLight.sv}`, { useInnerText: true })
-      await expect(links.last()).toContainText(`4.3 ${contrastRange.sv}`, { useInnerText: true })
-      for (const link of await links.all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(minTarget)
-    } else if (number === 'C10') {
-      const links = row.getByRole('link')
-      await expect(links).toHaveCount(1)
-      await expect(links).toHaveAttribute('href', `${base}step/soft-proof/`)
-      await expect(links).toContainText(`10.1 ${softProof.sv}`, { useInnerText: true })
-      expect((await links.boundingBox())!.height).toBeGreaterThanOrEqual(minTarget)
-    } else {
-      await expect(row.getByRole('link'), number).toHaveCount(0)
-      await expect(row, number).toContainText(ui['state.coming']!.sv)
+  await expect(rows).toHaveCount(moduleIds.length)
+  for (const [i, id] of moduleIds.entries()) {
+    const row = rows.nth(i)
+    const expected = readySteps.filter(step => step.module === id)
+    const links = row.getByRole('link')
+    await expect(links).toHaveCount(expected.length)
+    for (const [j, step] of expected.entries()) {
+      const link = links.nth(j)
+      await expect(link).toHaveAttribute('href', `${base}step/${step.id}/`)
+      await expect(link).toContainText(`${i + 1}.${step.order} ${step.title.sv}`, { useInnerText: true })
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(minTarget)
     }
+    if (!expected.length) await expect(row).toContainText(ui['state.coming']!.sv)
   }
 })
 

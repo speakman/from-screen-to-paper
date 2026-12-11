@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { greyProblems } from './colours'
 import { untaggedTexts } from './languages'
-import { barFocusScrolls, focusUnderBars, minTarget, positionKeepsToTitle, sliderHidden } from './geometry'
+import { barFocusScrolls, focusOutOfView, focusUnderBars, minTarget, positionKeepsToTitle, sliderHidden } from './geometry'
 import { overflowProblems, widerGlyphs, widestGlyphs } from './overflow'
 import { pixelProblems } from './pixels'
 
@@ -29,7 +29,7 @@ const surround = (page: Page) => page.locator('.surround')
 const label = (page: Page) => page.locator('.work .simulation-label')
 const topBar = (page: Page) => page.locator('.top-bar')
 const bottomBar = (page: Page) => page.locator('.step-nav')
-const langButton = (page: Page, lang: Lang) => page.getByRole('button', { name: ui['lang.name']![lang], exact: true })
+const langButton = (page: Page, lang: Lang) => page.getByRole('button', { name: ui['lang.accessible']![lang], exact: true })
 const mapButton = (page: Page) => page.getByRole('button', { name: ui['nav.map']!.sv })
 const term = (page: Page) => page.locator('button.term:visible')
 const openExplanation = (page: Page) => page.locator('[data-term-explanation]:popover-open')
@@ -430,6 +430,80 @@ for (const { width, height } of [
     }
   })
 }
+
+/** The top and bottom bars' heights, and whether each is sticky. */
+const bars = (page: Page) =>
+  page.evaluate(() => {
+    const read = (selector: string) => {
+      const bar = document.querySelector<HTMLElement>(selector)!
+      return { height: bar.offsetHeight, sticky: getComputedStyle(bar).position === 'sticky' }
+    }
+    return { top: read('.top-bar'), bottom: read('.step-nav') }
+  })
+/** Waits until the page's script has placed the bars after a change of style or window. */
+const settledBars = async (page: Page) => {
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  return bars(page)
+}
+const keyFor = (browserName: string) => (browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
+
+test('at 320 × 700 with large, wide text, navigation scrolls away so controls stay reachable by click and Tab', async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.goto(step('contrast-range', 'sv'))
+  await expect(controls(page).locator(':scope > *').first()).toBeAttached()
+  await page.addStyleTag({ content: `html { font-size: 200% } ${widestGlyphs}` })
+  const { top, bottom } = await settledBars(page)
+  expect(top.height + bottom.height).toBeGreaterThan(350)
+  expect([top.sticky, bottom.sticky]).toEqual([false, false])
+  await choosePaper(page)
+  await expect(controls(page).locator('[data-option="matte"]')).toHaveAttribute('aria-checked', 'true')
+  expect(await focusOutOfView(page, keyFor(browserName), browserName === 'firefox')).toEqual([])
+})
+
+test('with the root font size doubled at 320 px, in a window just high enough for the bars to take less than half of it, they are sticky and no control focused by Tab lies under them', async ({
+  page,
+  browserName,
+}) => {
+  for (const id of ['one', 'contrast-range']) {
+    await page.setViewportSize({ width: 320, height: 3000 })
+    await page.goto(step(id))
+    await expect(controls(page).locator(':scope > *').first()).toBeAttached()
+    await page.addStyleTag({ content: 'html { font-size: 200% }' })
+    const tall = await settledBars(page)
+    // Their heights depend on the width and the text, not on the window's height.
+    await page.setViewportSize({ width: 320, height: Math.ceil(2 * (tall.top.height + tall.bottom.height)) + 16 })
+    const { top, bottom } = await settledBars(page)
+    expect([top.sticky, bottom.sticky], id).toEqual([true, true])
+    await page.locator('details').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)))
+    expect(await focusUnderBars(page, keyFor(browserName), browserName === 'firefox'), id).toEqual([])
+  }
+})
+
+test('with the root font size doubled at 320 px, the bars stop being sticky when the window becomes too low for them, and are sticky again when it grows, without moving the page', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 3000 })
+  await page.goto(step('contrast-range'))
+  await expect(controls(page).locator(':scope > *').first()).toBeAttached()
+  await page.addStyleTag({ content: 'html { font-size: 200% }' })
+  const tall = await settledBars(page)
+  const limit = 2 * (tall.top.height + tall.bottom.height)
+  const high = Math.ceil(limit) + 16
+  const low = Math.floor(limit) - 16
+  await page.setViewportSize({ width: 320, height: high })
+  expect((await settledBars(page)).top.sticky, 'high').toBe(true)
+  await page.evaluate(() => scrollTo(0, 400))
+  const y = await page.evaluate(() => scrollY)
+  await page.setViewportSize({ width: 320, height: low })
+  const lowBars = await settledBars(page)
+  expect([lowBars.top.sticky, lowBars.bottom.sticky], 'low').toEqual([false, false])
+  expect(await page.evaluate(() => scrollY), 'the page stays where it was').toBe(y)
+  await page.setViewportSize({ width: 320, height: high })
+  const highAgain = await settledBars(page)
+  expect([highAgain.top.sticky, highAgain.bottom.sticky], 'high again').toEqual([true, true])
+  expect(await page.evaluate(() => scrollY), 'the page stays where it was').toBe(y)
+})
 
 test('at 320 × 700 with the root font size doubled and glyphs widened twice as much, no control focused by Tab lies under a sticky bar', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 320, height: 700 })

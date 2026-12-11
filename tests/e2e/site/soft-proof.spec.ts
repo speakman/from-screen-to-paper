@@ -213,8 +213,8 @@ for (const level of [0.4, 0.99]) {
   })
 }
 
-test('the contrast-range step leads on to this step', async ({ page }) => {
-  await page.goto('./step/contrast-range/')
+test('the last screen setup step leads on to soft proofing', async ({ page }) => {
+  await page.goto('./step/phones-and-hdr/')
   await expect(page.locator('.step-nav a[rel="next"]')).toHaveAttribute('href', `${base}step/soft-proof/`)
 })
 

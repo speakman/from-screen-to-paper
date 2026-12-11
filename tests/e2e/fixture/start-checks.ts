@@ -15,7 +15,7 @@ type Bilingual = { sv: string; en: string }
 type Lang = 'sv' | 'en'
 export const ui = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Record<string, Bilingual>
 
-export const langButton = (page: Page, lang: Lang) => page.getByRole('button', { name: ui['lang.name']![lang], exact: true })
+export const langButton = (page: Page, lang: Lang) => page.getByRole('button', { name: ui['lang.accessible']![lang], exact: true })
 export const courseDoor = (page: Page) => page.locator('.door-course')
 export const continueLink = (page: Page) => page.locator('a[data-continue]')
 export const heroPhoto = (page: Page) => page.locator('.hero img')

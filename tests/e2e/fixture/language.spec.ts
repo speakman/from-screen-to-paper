@@ -6,7 +6,7 @@ import { minTarget } from './geometry'
 
 const ui = parse(readFileSync('src/content/ui.yaml', 'utf8')) as Record<string, { sv: string; en: string }>
 const title = ui['site.name']!
-const name = ui['lang.name']!
+const name = ui['lang.accessible']!
 
 const html = (page: Page) => page.locator('html')
 const button = (page: Page, lang: 'sv' | 'en') => page.getByRole('button', { name: name[lang], exact: true })
