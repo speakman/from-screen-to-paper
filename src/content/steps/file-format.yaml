@@ -2,7 +2,7 @@ status: ready
 module: order
 order: 1
 title:
-  sv: Filformat och JPEG-kvalitet
+  sv: Filformat och JPEG‑kvalitet
   en: File format and JPEG quality
 task:
   sv: Dra ned kvaliteten. Leta efter block eller brutna övergångar i den förstorade himlen.

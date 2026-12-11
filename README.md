@@ -5,7 +5,8 @@ photo prints: how light and colour work, why a print can never look exactly
 like a glowing screen, and what to do so that prints from a photo lab hold no
 surprises.
 
-The [published preview](https://speakman.github.io/from-screen-to-paper/) shows the earlier course. The local review version includes all 51 steps and nine troubleshooting paths.
+The [course preview](https://speakman.github.io/from-screen-to-paper/) includes
+all 51 steps and nine troubleshooting paths.
 
 - Design: [`docs/superpowers/specs/2026-12-08-screen-to-paper-design.md`](docs/superpowers/specs/2026-12-08-screen-to-paper-design.md)
 - Implementation plan: [`tasks/todo.md`](tasks/todo.md) and [`tasks/module-packages.md`](tasks/module-packages.md)
