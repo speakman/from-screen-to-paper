@@ -2,7 +2,7 @@
 
 ## Final local candidate
 
-The complete Astra correction pass was integrated on `foundation` at `bfc9e81`. The [Astra report](astra-course.md#omprov-efter-rättningarna) records the findings, their independent retests and a mobile screenshot. The [photo review](photos.md) tracks reverse-image checks separately from source licensing.
+The complete Astra correction pass was integrated on `foundation` at `bfc9e81`. The [Astra report](astra-course.md#omprov-efter-rättningarna) records the findings, their independent retests and a mobile screenshot. The [photo review](photos.md) records visual-search comparisons and licensing evidence for all seven photographs.
 
 | Verification | Result |
 |---|---|
@@ -10,6 +10,7 @@ The complete Astra correction pass was integrated on `foundation` at `bfc9e81`. 
 | Astro and TypeScript | 308 files checked by Astro with zero errors, warnings or hints. Standalone TypeScript passed. |
 | Vitest with one worker | 593 tests passed in 73 files |
 | Release and fixture builds under the Pages base path | 64 and 12 pages. The link checker followed 3,781 and 210 references respectively and found zero missing local pages, assets or fragments. The fixture site has no facts collection directory. Astro’s loader logged a warning for it. |
+| Standalone hosting and print JPEG | The root-path production build also produced 64 pages and passed the same 3,781 reference checks. All seven photographs and the 1200 × 1800 test print retained their embedded RGB ICC profiles. |
 | Chrome keyboard, accessibility and layout | All 51 steps were reachable by keyboard. axe-core found zero WCAG 2 A/AA or 2.1 A/AA violations on all 64 pages in each of two states: Swedish on arrival and English after exercising an available control. Checked 320 px at double text size, 390 px and desktop. |
 | Firefox and WebKit | In each engine all 64 pages loaded, switched language and fit a 390 px window. Firefox followed all nine troubleshooting paths in both languages and verified a return to the correct symptom after 68 lesson visits. WebKit exercised the real tulip mask three times. The first click took 0–1 ms of main-thread time while the mask was calculated in the background. The subsequent result identified the red petals. |
 | Chart and controls | At 390 × 844 the 334 px map and lightness control fit above navigation together. The 1440 × 720 check kept the colour diagrams in view while pinned and scrolled the active entry inside the course sidebar. |
@@ -49,10 +50,10 @@ The browser check used Chrome’s debugging interface. The full Playwright matri
 
 The course uses predefined photos and model papers, keeps a single local storage key, and has no learner accounts, upload path, analytics or scored quizzes. It teaches previewing in the learner’s editor and distinguishes a proofing profile from the delivery colour space. The 7.1 swatches are an illustration of colour encoding.
 
-## Before publishing
+## Gates recorded on the earlier build
 
-- Complete the [device checklist](../../docs/device-checklist.md) and approve the photos. All seven original source pages were reopened successfully. The six remaining exact-image searches are documented in the [photo review](photos.md).
-- Complete the pending cross-browser verification with the owner’s agreement on where and how to run it. Obtain release and merge approval before changing GitHub Pages.
+- Complete the [device checklist](../../docs/device-checklist.md) and approve the photos. All seven original source pages were reopened successfully. The [photo review](photos.md) gives the later visual-search results.
+- Cross-browser verification was pending at that point. The final candidate results above cover Chrome, WebKit and Firefox. Merge and release approval are still required before changing GitHub Pages.
 
 ## JavaScript by step on the corrected build
 

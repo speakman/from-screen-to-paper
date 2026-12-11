@@ -1,6 +1,10 @@
 # Astras granskning av Från skärm till papper
 
-Granskad version är `c57c7b1` på `foundation`, 11 december 2026. **Astra rekommenderar att vänta med publicering.** Framför allt behöver papperstestet och våglängdsdiagrammet rättas. En elev som följer instruktionerna kan i dag få ett missvisande resultat i båda.
+**Slutbedömning den 11 december 2026.** Astra har omprövat rättningarna i `bfc9e81` på `foundation` och bedömer att alla ursprungliga programvarufynd är åtgärdade. Kursen är klar för ägarens fysiska provning. [Resultat från omprovet](#omprov-efter-rättningarna) · [Checklista](../../docs/device-checklist.md)
+
+## Den första granskningen
+
+På `c57c7b1` rekommenderade Astra att vänta med publicering. Framför allt behövde papperstestet och våglängdsdiagrammet rättas. En elev som följde instruktionerna kunde få ett missvisande resultat i båda. Fynden nedan beskriver den versionen.
 
 Tre oberoende granskningar med GPT-6.2 Astra täckte pedagogik och språk, färgmodeller och demonstrationer samt faktisk användning och tillgänglighet. Granskningen utgick från kursens mål och omfattade introduktionen, alla 50 numrerade lektioner på svenska och engelska, de nio felsökningsvägarna, ordlistan, guiden till bildprogrammen och provutskriften. Kontrollerna nedan skiljer på vad som reproducerats i körning och vad som framgår av läsning av text och kod.
 
@@ -41,7 +45,7 @@ Tre oberoende granskningar med GPT-6.2 Astra täckte pedagogik och språk, färg
 - En separat, isolerad WebKit-vy på 390 × 844 öppnade alla 64 publicerbara sidor under webbplatsens verkliga sökväg. Språkbytet fungerade på samtliga efter att skripten laddat. Alla interaktiva lektioner monterades, och provade reglage kunde aktiveras utan synlig felsignal.
 - Två pedagogiska detaljer är värda att behålla. Steg 8.3 hjälper eleven att skilja mellan klippta bilddata och ett papper som har lägre kontrast. Färgpipetten i steg 8.4 låter eleven undersöka flera hudtoner utan att föreskriva ett enda korrekt RGB-värde.
 - Färggranskningen omfattade alla 43 demonstrationstyper och använde de medföljande fotografierna för att kontrollera bland annat vitbalans och gamutvarning. De specifika omprövningarna av källor gällde bland annat CIE:s spektralkurva och Fujifilms papperssnitt. Den tidigare genomgången av kursens 80 faktaposter finns i [faktagranskningen](facts.md).
-- Fysisk telefon, uppläst återkoppling med en verklig skärmläsare och jämförelsen mellan skärm och fysisk provutskrift återstår. För sex fotografier är de planerade omvända bildsökningarna fortfarande öppna. [Checklista för enheter](../../docs/device-checklist.md) · [Fotogranskning](photos.md)
+- Fysisk telefon, uppläst återkoppling med en verklig skärmläsare och jämförelsen mellan skärm och fysisk provutskrift återstår. Vid den första granskningen återstod omvända bildsökningar för sex fotografier. [Checklista för enheter](../../docs/device-checklist.md) · [Fotogranskning](photos.md)
 
 ## Omprov efter rättningarna
 
@@ -56,3 +60,5 @@ Astra granskade den integrerade versionen `bfc9e81`. Samtliga ursprungliga fynd 
 | Gamutvarning | I tre nya WebKit-körningar tog första klickhanteringen 0–1 ms. Beräkningen fortsatte i bakgrunden och det färdiga resultatet pekade ut de röda kronbladen. Snabba av- och påslag gav rätt slutläge. |
 | Mobil och navigering | Vid 390 × 844 fick hela den 334 pixlar breda kartan, teckenförklaringen och ljushetsreglaget plats samtidigt. På dator syntes även den sista lektionen i sidomenyn vid direktbesök. Delat språk, felsökningsväg och den dynamiska länken till pappersmätningen provades. Sökning på HDR och ppi hittade rätt term på båda språken. [Mobil efter rättning](astra-gamut-mobile-after.jpg) |
 | Återkoppling och provutskrift | Ändrade tangentbordsval gav resultattexter för bland annat färgomfång, återgivningsmetod och pappersyta. Chromes tillgänglighetsträd innehöll förklaringarna i aktiva statusregioner. Både 10.5 och 11.5 erbjöd samma referens-JPEG. |
+
+Alla sju fotografier har nu genomgått omvänd bildsökning. För färgkartan jämfördes hela bildrutan, inklusive händerna och marken omkring instrumentet. Träffarna visade andra fotografier av samma sorts instrument. [Fotogranskning](photos.md)
