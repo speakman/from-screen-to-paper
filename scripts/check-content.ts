@@ -25,6 +25,7 @@ import {
   type Bilingual,
 } from '../src/content/schemas'
 import type { DemoMeta } from '../src/demos/types'
+import { PLACEHOLDER } from '../src/i18n/fill'
 import { countWords, strayMarkup, termIds } from '../src/lib/rich'
 
 type Lang = 'sv' | 'en'
@@ -44,7 +45,6 @@ interface Entry<T> {
 }
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/
-const PLACEHOLDER = /\{([^{}\s]+)\}/g
 
 function listFiles(dir: string, extension: string): string[] {
   if (!existsSync(dir)) return []

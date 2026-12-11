@@ -17,6 +17,7 @@
 // When the demonstration cannot start, its `mount`, `redraw` or a control
 // callback throws, or it calls `env.fail()`, the error is logged once,
 // everything it built is removed and the failure text is shown.
+import { PLACEHOLDER } from '../i18n/fill'
 import { getLang, onLangChange, type Lang } from '../i18n/lang'
 import { learnerStore } from '../lib/store'
 import { asset, href } from '../lib/url'
@@ -32,7 +33,6 @@ import type { Demo, DemoEnv } from './types'
 type Loader = () => Promise<{ default: Demo<any> }>
 type Messages = Record<string, { sv: string; en: string }>
 
-const PLACEHOLDER = /\{([^{}\s]+)\}/g
 const LOCALES: Record<Lang, string> = { sv: 'sv-SE', en: 'en-GB' }
 
 /** The kind of a demonstration from its path relative to this folder: `./room-light/demo.ts` → `room-light`. */

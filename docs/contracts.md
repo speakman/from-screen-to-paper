@@ -94,7 +94,9 @@ message is shown raw. The check still validates every term id it finds in
 any text.
 
 Placeholders `{name}` may appear in any text that code fills (demonstration
-messages, `ui.yaml`). The Swedish and English text of one entry must use the
+messages, `ui.yaml`). A name is anything without a space or a brace
+(`{step-title}`, `{n}`): one pattern, `PLACEHOLDER` in `src/i18n/fill.ts`,
+serves `fill`, the host's `env.t` and the content check. The Swedish and English text of one entry must use the
 same set of placeholders.
 
 ### 1.4 The content check
@@ -240,6 +242,7 @@ export function onLangChange(cb: (lang: Lang) => void, signal?: AbortSignal): vo
 
 ```ts
 export async function ui(key: string): Promise<Bilingual>            // build time; a missing key fails the build
+export const PLACEHOLDER = /\{([^{}\s]+)\}/g                       // fill.ts
 export function fill(text: Bilingual, values: Record<string, FillValue>): Bilingual
 export async function partHeading(letter: string): Promise<Bilingual>
 ```
