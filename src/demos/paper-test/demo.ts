@@ -58,13 +58,8 @@ const paperTest: Demo<PaperTestParams> = {
     const readout = env.readout(() => env.t('result'))
     const showResult = (): void => {
       // The readout appears with the first result, or at once with a stored one.
-      // Until then it holds an empty text: a readout does not announce the first
-      // text it is given, and the first result the learner takes must be.
       readout.el.hidden = !result
-      if (!result) {
-        readout.set('')
-        return
-      }
+      if (!result) return
       const { key, times } = describeMatch(result.level, result.brighterThanScreen)
       if (times === undefined) readout.set(env.t(key))
       else readout.set(env.t(key, { times }), env.t('result.figure', { times }))

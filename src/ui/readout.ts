@@ -2,10 +2,10 @@
 // whenever it changes. A caller updates it when a value is committed, not on
 // every drag event: the range input already announces its own value. Setting
 // the text it already shows changes nothing, so a redraw is not announced again.
-// The first text it is given, usually while the page loads, is not announced:
-// the output becomes a live region only once it holds that text. A readout
-// that has nothing to say at first is given an empty text, so that the first
-// result it shows later is announced.
+// It is silent until `announceChanges()` makes its output a live region: the
+// host calls it once the demonstration has mounted, so that what a readout
+// shows when the page loads is not announced, and every text set after that,
+// the first included, is.
 //
 // A short reading (such as "≈3×") can be shown large beside the sentence as its
 // figure. The figure is hidden from assistive technology, because the sentence
@@ -14,7 +14,13 @@ import type { Text } from './text'
 
 let count = 0
 
-export function createReadout(label: Text): { el: HTMLElement; set(text: string, figure?: string): void; refresh(): void } {
+export function createReadout(label: Text): {
+  el: HTMLElement
+  set(text: string, figure?: string): void
+  refresh(): void
+  /** Makes the output a live region: from now on every text set is announced. */
+  announceChanges(): void
+} {
   const el = document.createElement('p')
   el.className = 'readout'
   const name = document.createElement('span')
@@ -39,8 +45,10 @@ export function createReadout(label: Text): { el: HTMLElement; set(text: string,
       shownFigure.hidden = figure === undefined
       shownFigure.textContent = figure ?? ''
       if (output.textContent !== text) output.textContent = text
-      output.setAttribute('aria-live', 'polite')
     },
     refresh,
+    announceChanges() {
+      output.setAttribute('aria-live', 'polite')
+    },
   }
 }

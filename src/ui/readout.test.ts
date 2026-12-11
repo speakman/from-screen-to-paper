@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { createReadout } from './readout'
 
 describe('createReadout', () => {
-  it('shows its label and the value, which it announces politely', () => {
+  it('shows its label and the value, which it announces politely once told to', () => {
     let name = 'Nivå'
     const r = createReadout(() => name)
+    r.announceChanges()
     r.set('42 %')
     const value = r.el.querySelector('output')!
     expect(value.textContent).toBe('42 %')
@@ -20,41 +21,43 @@ describe('createReadout', () => {
     expect(value.textContent).toBe('42 %')
   })
 
-  it('does not announce the first text it is given, and announces every later change', () => {
-    const r = createReadout(() => 'Nivå')
-    document.body.append(r.el)
+  /** Each text written into the readout's output, with whether the output was live when it was written. */
+  function recordWrites(r: ReturnType<typeof createReadout>) {
     const value = r.el.querySelector('output')!
-    // Each text written into the output, with whether the output was live when it was written.
     const written: [string, boolean][] = []
     const observer = new MutationObserver(() => {})
     observer.observe(value, { childList: true, attributes: true, attributeFilter: ['aria-live'] })
-    const take = () => {
+    let live = value.getAttribute('aria-live') === 'polite'
+    return () => {
       for (const record of observer.takeRecords()) {
-        if (record.type === 'childList' && record.addedNodes.length > 0) written.push([value.textContent ?? '', liveBefore])
-        if (record.type === 'attributes') liveBefore = value.getAttribute('aria-live') === 'polite'
+        if (record.type === 'childList' && record.addedNodes.length > 0) written.push([value.textContent ?? '', live])
+        if (record.type === 'attributes') live = value.getAttribute('aria-live') === 'polite'
       }
+      return written
     }
-    let liveBefore = value.getAttribute('aria-live') === 'polite'
+  }
+
+  it('is silent until it is told to announce, then announces every change, the first included', () => {
+    const r = createReadout(() => 'Nivå')
+    const value = r.el.querySelector('output')!
+    const take = recordWrites(r)
     r.set('42 %')
     take()
+    expect(value.hasAttribute('aria-live')).toBe(false)
+    r.announceChanges()
     r.set('43 %')
-    take()
-    observer.disconnect()
-    r.el.remove()
-    expect(written).toEqual([
+    expect(take()).toEqual([
       ['42 %', false],
       ['43 %', true],
     ])
-    expect(value.getAttribute('aria-live')).toBe('polite')
   })
 
-  it('announces the first non-empty text after an empty first one', () => {
+  it('announces its very first text when it was told to announce before any', () => {
     const r = createReadout(() => 'Nivå')
-    const value = r.el.querySelector('output')!
-    r.set('')
-    expect(value.getAttribute('aria-live')).toBe('polite')
+    const take = recordWrites(r)
+    r.announceChanges()
     r.set('42 %')
-    expect(value.textContent).toBe('42 %')
+    expect(take()).toEqual([['42 %', true]])
   })
 
   it('leaves the value alone when it is set to the text it already shows, so that it is not announced again', () => {

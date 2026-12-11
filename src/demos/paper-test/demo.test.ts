@@ -39,6 +39,8 @@ function harness(store: LearnerStore = createStore(null)) {
   const refreshable: { refresh(): void }[] = []
   // Every call of the readout's `set`, with its text and its figure.
   const readoutCalls: { text: string; figure: string | undefined }[] = []
+  // As the host does, readouts announce their changes once the demonstration has mounted.
+  const readouts: ReturnType<DemoEnv['readout']>[] = []
   const keep = <C extends { refresh(): void }>(part: C): C => {
     refreshable.push(part)
     return part
@@ -48,6 +50,7 @@ function harness(store: LearnerStore = createStore(null)) {
     segmented: (options) => keep(createSegmented(options)),
     readout: (label) => {
       const readout = keep(createReadout(label))
+      readouts.push(readout)
       const set = readout.set
       readout.set = (text, figure) => {
         readoutCalls.push({ text, figure })
@@ -83,6 +86,7 @@ function harness(store: LearnerStore = createStore(null)) {
   const caption = document.createElement('div')
   document.body.append(stage, controls, caption)
   const { redraw } = paperTest.mount({ stage, controls, caption }, meta.params.parse(step.demo.params), env)
+  for (const readout of readouts) readout.announceChanges()
   return {
     env,
     store,
@@ -212,9 +216,9 @@ describe('the paper test', () => {
     expect(fills.at(-1)).toBe(`rgb(${Math.round(0.66 * 255)} ${Math.round(0.66 * 255)} ${Math.round(0.66 * 255)})`)
   })
 
-  it('without a stored result, has its readout live before the first result, so that the first result taken is announced', () => {
-    const { controls, input, result } = harness()
-    // A readout does not announce the first text it is given; the paper test gives it an empty one at the start.
+  it('without a stored result, sets no text while mounting, so that the first result taken is the readout\'s first and announced', () => {
+    const { controls, input, result, lastReadoutCall } = harness()
+    expect(lastReadoutCall()).toBeUndefined()
     expect(controls.querySelector('output')!.getAttribute('aria-live')).toBe('polite')
     expect(result()).toBe('')
     dragTo(input, 0.66)

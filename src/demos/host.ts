@@ -105,6 +105,10 @@ interface Parts {
 
 interface Run {
   signal: AbortSignal
+  /** Whether `mount` has returned; readouts made before then announce only after it. */
+  mounted: boolean
+  /** The readouts made while mounting, to announce their changes once it has returned. */
+  readouts: { announceChanges(): void }[]
   /** Every control and kept part, refreshed on a language change. */
   refreshable: { refresh(): void }[]
   /** Wraps a callback of the demonstration: an exception in it stops the demonstration. */
@@ -132,7 +136,13 @@ function createEnv(parts: Parts, kind: string, texts: { messages: Messages; shar
         }),
       ),
     segmented: (options) => keep(createSegmented({ ...options, onChange: guard(options.onChange) })),
-    readout: (label) => keep(createReadout(label)),
+    readout: (label) => {
+      const readout = keep(createReadout(label))
+      // What a readout shows while the demonstration mounts is not announced.
+      if (run.mounted) readout.announceChanges()
+      else run.readouts.push(readout)
+      return readout
+    },
     reset: (label, onReset) => keep(createReset(label, guard(onReset))),
     toggle: (options) => keep(createSwitch({ ...options, onChange: guard(options.onChange) })),
     button: (label, onClick) => keep(createButton(label, guard(onClick))),
@@ -211,7 +221,7 @@ async function start(host: HTMLElement, loaders: Record<string, Loader>, hostSig
         fail(error)
       }
     }
-  const run: Run = { signal: controller.signal, refreshable: [], guard, fail }
+  const run: Run = { signal: controller.signal, mounted: false, readouts: [], refreshable: [], guard, fail }
 
   try {
     // In the unit tests' DOM, `innerHTML` connects the host before appending
@@ -239,6 +249,8 @@ async function start(host: HTMLElement, loaders: Record<string, Loader>, hostSig
     const { redraw } = demo.mount({ stage, controls, caption }, params, createEnv(parts, kind, { messages, shared }, run))
     // `env.fail()` during `mount` has already stopped it.
     if (controller.signal.aborted) return
+    run.mounted = true
+    for (const readout of run.readouts) readout.announceChanges()
 
     onLangChange(
       guard(() => {

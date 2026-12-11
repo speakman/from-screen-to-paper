@@ -281,6 +281,33 @@ describe('<demo-host>', () => {
     expect(surround.hasAttribute('data-simulation-room')).toBe(false)
   })
 
+  it('keeps a readout silent while the demonstration mounts, and lets it announce every text after, the first included', async () => {
+    let early: ReturnType<DemoEnv['readout']> | undefined
+    let late: ReturnType<DemoEnv['readout']> | undefined
+    let given: DemoEnv | undefined
+    mount.mockImplementation((parts, params, env) => {
+      given = env
+      early = env.readout(() => 'Antal')
+      late = env.readout(() => 'Resultat')
+      parts.controls.append(early.el, late.el)
+      early.set('3 steg')
+      // While mounting, neither is live.
+      expect(early.el.querySelector('output')!.hasAttribute('aria-live')).toBe(false)
+      expect(late.el.querySelector('output')!.hasAttribute('aria-live')).toBe(false)
+      return record(parts, params, env)
+    })
+    page('fake')
+    await vi.waitFor(() => expect(mount).toHaveBeenCalled())
+    await vi.waitFor(() => expect(early!.el.querySelector('output')!.getAttribute('aria-live')).toBe('polite'))
+    // The text set while mounting is in place; the first text of the other, set later, is written into a live region.
+    expect(early!.el.querySelector('output')!.textContent).toBe('3 steg')
+    expect(late!.el.querySelector('output')!.getAttribute('aria-live')).toBe('polite')
+    late!.set('Papperet är ljusare')
+    expect(late!.el.querySelector('output')!.textContent).toBe('Papperet är ljusare')
+    // A readout made after mount is live from the start.
+    expect(given!.readout(() => 'X').el.querySelector('output')!.getAttribute('aria-live')).toBe('polite')
+  })
+
   it('announces through one polite live region', async () => {
     const env = await mountedEnv()
     env.announce('first')
