@@ -243,10 +243,10 @@ Each was decided one way for now. Look, and keep it or change it.
    level of your paper test, as in 4.2, so the print also looks darker than
    the screen as a whole, not only at the dark end. Keep, or show 4.3's papers
    at screen brightness so that only the dark end differs?
-2. **Glossy keeps all ten wedge steps in 4.3.** The count is 10 of 10 on the
-   screen and on glossy paper, and only matte shows a loss, so the texts speak
-   of matte. Keep, or also show something that differs on glossy (for example
-   the span from the darkest to the lightest patch)?
+2. **Reading the wedge in 4.3.** Compare the reported counts for screen,
+   glossy paper and matte paper. The paper counts follow the actual greys
+   drawn at your saved or assumed paper-white level. Does the example help
+   explain why shadow separation changes?
 3. **Picture size on a computer (4.3, 10.1).** The picture is sized so that
    the whole stage with its label fits the window once the stage is pinned
    while you scroll. On some window sizes the foot of the wedge is below the

@@ -1,5 +1,25 @@
 # Local release verification
 
+## Final local candidate
+
+The complete Astra correction pass was integrated on `foundation` at `bfc9e81`. The [Astra report](astra-course.md#omprov-efter-rättningarna) records the findings, their independent retests and a mobile screenshot. The [photo review](photos.md) tracks reverse-image checks separately from source licensing.
+
+| Verification | Result |
+|---|---|
+| Release content validation | 51 steps, 54 terms, 83 verified fact files |
+| Astro and TypeScript | 308 files checked by Astro with zero errors, warnings or hints. Standalone TypeScript passed. |
+| Vitest with one worker | 593 tests passed in 73 files |
+| Release and fixture builds under the Pages base path | 64 and 12 pages. The link checker followed 3,781 and 210 references respectively and found zero missing local pages, assets or fragments. The fixture site has no facts collection directory. Astro’s loader logged a warning for it. |
+| Chrome keyboard, accessibility and layout | All 51 steps were reachable by keyboard. axe-core found zero WCAG 2 A/AA or 2.1 A/AA violations on all 64 pages in each of two states: Swedish on arrival and English after exercising an available control. Checked 320 px at double text size, 390 px and desktop. |
+| Firefox and WebKit | In each engine all 64 pages loaded, switched language and fit a 390 px window. Firefox followed all nine troubleshooting paths in both languages and verified a return to the correct symptom after 68 lesson visits. WebKit exercised the real tulip mask three times. The first click took 0–1 ms of main-thread time while the mask was calculated in the background. The subsequent result identified the red petals. |
+| Chart and controls | At 390 × 844 the 334 px map and lightness control fit above navigation together. The 1440 × 720 check kept the colour diagrams in view while pinned and scrolled the active entry inside the course sidebar. |
+| External requests and JavaScript | No off-origin HTTP request in the course walkthrough. Largest step loaded 31,298 bytes of gzipped JS. The gamut warning check includes its worker. |
+| Print workflow | In the browser, confirmed an initial white match without moving the slider, saved an encoded 0.50 patch as 0.214 in linear light and revisited the separate white reference without changing that match. Lessons 10.5 and 11.5 downloaded the same file. |
+
+The browser checks used isolated sessions, one browser at a time, without Playwright. Listening with an actual screen reader, the owner’s read-through on a physical phone and the print comparison remain open. The production version is available in the local preview. The release on GitHub Pages requires the owner’s approval.
+
+## Earlier verification
+
 Verified on 11 December 2026 against course commit `922bce5`. The branch contains the introductory step, 50 numbered lessons, 48 interactive steps using 43 types of demonstration, 54 glossary entries, 9 troubleshooting paths and 7 credited photographs.
 
 ## Build and tests
@@ -34,60 +54,60 @@ The course uses predefined photos and model papers, keeps a single local storage
 - Complete the [device checklist](../../docs/device-checklist.md) and approve the photos. All seven original source pages were reopened successfully. The six remaining exact-image searches are documented in the [photo review](photos.md).
 - Complete the pending cross-browser verification with the owner’s agreement on where and how to run it. Obtain release and merge approval before changing GitHub Pages.
 
-## JavaScript by step
+## JavaScript by step on the corrected build
 
-Compressed size includes the distinct script resources loaded by the step plus its executable inline scripts. It excludes photos, sample data embedded as JSON, styles and the externally injected accessibility auditor. Each file was gzip-compressed independently.
+Compressed size includes the distinct script resources loaded by the lesson and its executable inline scripts. It excludes photos, sample data embedded as JSON, styles and the externally injected accessibility auditor. The gamut-warning lesson includes its worker.
 
 | Step | Gzipped bytes |
-|---|---:|
-| `adjust-for-print` | 21,064 |
-| `almost-all` | 14,889 |
-| `and-vice-versa` | 20,698 |
-| `auto-correction` | 15,523 |
-| `before-you-start` | 10,208 |
-| `black-is-not-black` | 17,377 |
-| `brightness-for-print` | 11,342 |
-| `calibration` | 12,223 |
-| `clipping` | 17,272 |
-| `colour-space` | 15,289 |
-| `contrast-range` | 21,860 |
-| `dye-filters` | 17,519 |
-| `embedded-profile` | 15,626 |
-| `export-colour` | 15,824 |
-| `eye-adapts` | 12,741 |
-| `eyedropper` | 15,136 |
-| `file-format` | 15,937 |
-| `gamut-map` | 21,846 |
-| `histogram` | 17,272 |
-| `how-labs-print` | 12,895 |
-| `in-your-editor` | 10,208 |
-| `kelvin` | 13,770 |
-| `lab-profile` | 30,621 |
-| `light-mixing` | 12,635 |
-| `metamers` | 14,813 |
-| `numbers-not-brightness` | 11,487 |
-| `out-of-gamut` | 20,564 |
-| `paper-does-not-glow` | 17,427 |
-| `paper-test` | 12,490 |
-| `paper-types` | 21,821 |
-| `paper-white` | 17,460 |
-| `phones-and-hdr` | 12,253 |
-| `profile-chain` | 29,473 |
-| `rendering-intents` | 20,328 |
-| `room-light` | 21,447 |
-| `same-numbers` | 12,689 |
-| `shadows-in-print` | 21,838 |
-| `size-and-resolution` | 12,234 |
-| `soft-proof` | 21,341 |
-| `spectrum` | 14,708 |
-| `subpixels` | 15,771 |
-| `surround` | 15,151 |
-| `test-print` | 10,208 |
-| `test-your-screen` | 11,215 |
-| `the-room` | 11,152 |
-| `three-cones` | 14,413 |
-| `tone-curve` | 12,310 |
-| `two-kinds-of-warm` | 14,506 |
-| `viewing-light` | 17,747 |
-| `white-balance` | 16,625 |
-| `why-dark` | 12,366 |
+|---|---|
+| `adjust-for-print` | 21,846 |
+| `almost-all` | 14,882 |
+| `and-vice-versa` | 21,550 |
+| `auto-correction` | 16,342 |
+| `before-you-start` | 10,885 |
+| `black-is-not-black` | 18,054 |
+| `brightness-for-print` | 12,049 |
+| `calibration` | 12,900 |
+| `clipping` | 18,054 |
+| `colour-space` | 15,285 |
+| `contrast-range` | 22,650 |
+| `dye-filters` | 18,196 |
+| `embedded-profile` | 16,425 |
+| `export-colour` | 16,606 |
+| `eye-adapts` | 13,418 |
+| `eyedropper` | 15,919 |
+| `file-format` | 16,718 |
+| `gamut-map` | 22,698 |
+| `histogram` | 18,054 |
+| `how-labs-print` | 13,580 |
+| `in-your-editor` | 10,885 |
+| `kelvin` | 14,447 |
+| `lab-profile` | 31,298 |
+| `light-mixing` | 13,312 |
+| `metamers` | 15,609 |
+| `numbers-not-brightness` | 12,164 |
+| `out-of-gamut` | 21,120 |
+| `paper-does-not-glow` | 18,104 |
+| `paper-test` | 13,197 |
+| `paper-types` | 22,534 |
+| `paper-white` | 18,137 |
+| `phones-and-hdr` | 12,930 |
+| `profile-chain` | 30,150 |
+| `rendering-intents` | 21,021 |
+| `room-light` | 22,422 |
+| `same-numbers` | 13,366 |
+| `shadows-in-print` | 22,619 |
+| `size-and-resolution` | 12,911 |
+| `soft-proof` | 22,217 |
+| `spectrum` | 14,660 |
+| `subpixels` | 16,627 |
+| `surround` | 15,933 |
+| `test-print` | 10,885 |
+| `test-your-screen` | 11,892 |
+| `the-room` | 11,829 |
+| `three-cones` | 15,209 |
+| `tone-curve` | 12,987 |
+| `two-kinds-of-warm` | 15,183 |
+| `viewing-light` | 18,424 |
+| `white-balance` | 17,481 |
+| `why-dark` | 13,043 |

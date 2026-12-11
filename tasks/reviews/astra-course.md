@@ -42,3 +42,17 @@ Tre oberoende granskningar med GPT-6.2 Astra täckte pedagogik och språk, färg
 - Två pedagogiska detaljer är värda att behålla. Steg 8.3 hjälper eleven att skilja mellan klippta bilddata och ett papper som har lägre kontrast. Färgpipetten i steg 8.4 låter eleven undersöka flera hudtoner utan att föreskriva ett enda korrekt RGB-värde.
 - Färggranskningen omfattade alla 43 demonstrationstyper och använde de medföljande fotografierna för att kontrollera bland annat vitbalans och gamutvarning. De specifika omprövningarna av källor gällde bland annat CIE:s spektralkurva och Fujifilms papperssnitt. Den tidigare genomgången av kursens 80 faktaposter finns i [faktagranskningen](facts.md).
 - Fysisk telefon, uppläst återkoppling med en verklig skärmläsare och jämförelsen mellan skärm och fysisk provutskrift återstår. För sex fotografier är de planerade omvända bildsökningarna fortfarande öppna. [Checklista för enheter](../../docs/device-checklist.md) · [Fotogranskning](photos.md)
+
+## Omprov efter rättningarna
+
+Astra granskade den integrerade versionen `bfc9e81`. Samtliga ursprungliga fynd ovan har åtgärdats. Två följdfel upptäcktes och rättades i samma omgång. Felsökningens sammanhang följer även med länkar som skapas efter sidladdning. Den simulerade utskriften och skuggkilen i 10.2 har en gemensam mellangrå ram när de visas intill reglagen.
+
+| Område | Omprov på den rättade kursen |
+|---|---|
+| Pappersmätning | Den ursprungliga vita ytan gick att spara som 1,0. Att dra till 0,50 ändrade först enbart ytan. Efter bekräftelsen lagrades 0,214 i linjärt ljus. I 9.1 uppmättes RGB 255 i den vita ytan medan samma gråmatchning låg kvar. Fallet med ljusare papper behöll sin markering i 4.2. |
+| Spektrum och färgkartor | 700 nm återgavs som RGB 255, 0, 0. Den nya kromaticitetsberäkningen jämfördes med CIE för alla 321 heltalsvåglängder mellan 380 och 700 nm. Största euklidiska avvikelse i xy var 0,0052. sRGB täckte 33,5221 procent av diagramarean, jämfört med 33,5225 procent från referensen med samma gränser. |
+| Vitbalans och papperslager | Den röda provrutan gav en förklaring om reglagens gränser och behöll sin färg när reglaget flyttades tillbaka. Den grå referensen flyttade markören till rätt ställe och gav RGB 122, 122, 122 vid 3260 K och nyans −16. De valbara papperslagren följde Fujifilms snitt. |
+| Skuggkil | Antalet steg beräknas från samma pixlar som eleven ser. På den antagna belysningsnivån blev antalet 10 på skärmen, 6 på blankt papper och 0 på matt papper. Den sparade pappersnivån kan ge andra antal. |
+| Gamutvarning | I tre nya WebKit-körningar tog första klickhanteringen 0–1 ms. Beräkningen fortsatte i bakgrunden och det färdiga resultatet pekade ut de röda kronbladen. Snabba av- och påslag gav rätt slutläge. |
+| Mobil och navigering | Vid 390 × 844 fick hela den 334 pixlar breda kartan, teckenförklaringen och ljushetsreglaget plats samtidigt. På dator syntes även den sista lektionen i sidomenyn vid direktbesök. Delat språk, felsökningsväg och den dynamiska länken till pappersmätningen provades. Sökning på HDR och ppi hittade rätt term på båda språken. [Mobil efter rättning](astra-gamut-mobile-after.jpg) |
+| Återkoppling och provutskrift | Ändrade tangentbordsval gav resultattexter för bland annat färgomfång, återgivningsmetod och pappersyta. Chromes tillgänglighetsträd innehöll förklaringarna i aktiva statusregioner. Både 10.5 och 11.5 erbjöd samma referens-JPEG. |

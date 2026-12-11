@@ -203,7 +203,7 @@ To verify: file formats and colour spaces labs accept; whether their automatic c
 
 - [x] **Fact review.** An agent with web access, other than the authors, opens the primary source of every fact file and confirms the claim as worded in the tool. No fact cites a site's front page. Output: `tasks/reviews/facts.md` with each fact's verdict; each confirmed fact is set to `verified` with its date.
 - [x] **Language review.** An agent other than the authors reads all 51 steps, the symptoms and the glossary in both languages for plain language, consistent terms and equivalence. Output: `tasks/reviews/language.md`.
-- [ ] **Accessibility pass.** Keyboard-only walk through every step in the end-to-end suite; automated checks with `@axe-core/playwright` (a devDependency) on every page; every demonstration's text result is announced.
+- [ ] **Accessibility pass.** Keyboard-only walk through every step in the end-to-end suite; automated checks with `@axe-core/playwright` (a devDependency) on every page; every demonstration's text result is announced. The corrected build passed a one-tab keyboard walkthrough and axe-core checks on all 64 pages in two language states. Native browser checks follow the owner’s instruction to avoid Playwright. Listening with an actual screen reader remains on the [device checklist](../docs/device-checklist.md).
 - [x] **Weight.** A step page's JavaScript is at most 60 kB gzipped, not counting photographs; reported per page from the build.
 - [x] **Release check.** `npm run check:release` exits 0: no stub and no unverified fact remains.
 - [ ] **Owner gate 2.** The owner goes through the whole course in Swedish on his phone, repeats `docs/device-checklist.md` on a computer, and approves the photographs. His corrections are applied.

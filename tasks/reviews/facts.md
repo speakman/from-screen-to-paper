@@ -1,6 +1,6 @@
 # Fact review
 
-Reviewed 11 December 2026. All 80 records have a source-specific verdict. The two reviews cover complementary lessons and identify shared or previously authored facts. Three records support the underlying model and colour tests. The final pass also checked the new records introduced during review.
+Reviewed 11 December 2026. The first review covered 80 records. The course now has 83, including three added during the Astra corrections below. The two reviews cover complementary lessons and identify shared or previously authored facts. Three records support the underlying model and colour tests. The final pass also checked the new records introduced during review.
 
 [Review A](course-review-a.md) and [review B](course-review-b.md) give the supporting passage, corrections and source-access notes.
 
@@ -10,6 +10,7 @@ Reviewed 11 December 2026. All 80 records have a source-specific verdict. The tw
 | `adobe-histogram-and-clipping` | Confirmed. [B](course-review-b.md) |
 | `album-lab-paper-maximum-density` | Confirmed. The Album HD row gives starting red, green and blue aims of 2.20, 2.20 and 2.10. [Primary source](https://asset.fujifilm.com/www/ca/files/2020-02/fc2dbe4ed0a35243ef558f40facc522f/CLP013-rev-E-Lambda-Aim-Values.pdf) |
 | `analytic-colour-matching-functions` | Confirmed. [A](course-review-a.md) |
+| `analytic-spectral-chromaticity` | Confirmed against the published analytic chromaticity functions. An independent comparison across 321 wavelengths gave a maximum xy distance of 0.0052 from the CIE reference. [Puls](https://jcgt.org/published/0014/01/01/paper.pdf#page=12) · [CIE coordinates](https://www.cie.co.at/datatable/cie-1931-chromaticity-coordinates-spectrum-loci-2-degree-observer) |
 | `android-adaptive-brightness` | Confirmed. [A](course-review-a.md) · [B](course-review-b.md) |
 | `android-display-settings` | Confirmed. [A](course-review-a.md) · [B](course-review-b.md) |
 | `android-night-light` | Confirmed. [A](course-review-a.md) · [B](course-review-b.md) |
@@ -57,7 +58,7 @@ Reviewed 11 December 2026. All 80 records have a source-specific verdict. The tw
 | `pearl-inkjet-paper-white` | Confirmed. ILFORD’s data sheet lists its target tint at L* 95.1, a* 0.6 and b* −4.6. [Primary source](https://www.freestylephoto.com/pdf/product_pdfs/ilford/IlfordGaleriePrestigePearlData.pdf) |
 | `phone-display-p3-capture` | Confirmed. [A](course-review-a.md) |
 | `phone-hdr-luminance` | Confirmed. [B](course-review-b.md) |
-| `photo-paper-dye-layers` | Confirmed. [B](course-review-b.md) |
+| `photo-paper-dye-layers` | Figure 15 on PDF page 3 shows cyan, magenta and yellow from the surface towards the support. [Fujifilm cross-section](https://asset.fujifilm.com/www/us/files/2020-02/163713cdabb935105a4cffb1cbfac572/AF3-0234U_Fujicolor-Crystal-Archive-Album-HD.pdf#page=3) |
 | `photoshop-profile-assignment-conversion` | Confirmed. [A](course-review-a.md) · Adobe distinguishes assigning a new interpretation from converting the document values. [Primary source](https://helpx.adobe.com/se/photoshop/desktop/adjust-color/color-profiles/change-a-documents-color-profile.html) |
 | `photoshop-rendering-intents` | Confirmed. [B](course-review-b.md) |
 | `planckian-locus` | Confirmed. [A](course-review-a.md) · [B](course-review-b.md) |
@@ -67,6 +68,8 @@ Reviewed 11 December 2026. All 80 records have a source-specific verdict. The tw
 | `rgb-space-definitions` | Confirmed. [A](course-review-a.md) |
 | `rgb-subpixel-layout` | Confirmed. [A](course-review-a.md) |
 | `saal-default-enhancement` | Confirmed. [A](course-review-a.md) |
+| `saal-glossy-proof-settings` | The product’s ICC section specifies relative colorimetric intent, black point compensation on, paper colour simulation on and Preserve RGB Numbers off. [Glossy photo print settings](https://www.saal-digital.com/service/professional-zone/fujifilm-crystal-archive-dp-ii-professional-glossy/) |
+| `saal-profile-downloads` | Saal links per-product surface pages with settings and profiles and provides a combined ZIP. [Saal profile index](https://www.saal-digital.com/service/professional-zone/softproof-and-icc-profile/) |
 | `saal-soft-proof-profile` | Confirmed. [A](course-review-a.md) |
 | `si-nano-prefix` | Confirmed. [A](course-review-a.md) · NIST gives the symbol n and factor 10⁻⁹. [Primary source](https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes) |
 | `srgb-display-p3-primaries` | Confirmed. [A](course-review-a.md) |
