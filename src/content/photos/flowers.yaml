@@ -1,0 +1,23 @@
+file: flowers.jpg
+width: 1519
+height: 1600
+alt:
+  sv: Röda tulpaner på gröna stjälkar, med en gul och rosa tulpan i förgrunden.
+  en: Red tulips on green stems, with a yellow and pink tulip in the foreground.
+title: Field of red tulips in bloom
+creator: Bruce Dupree, Alabama Extension
+sourcePage: https://commons.wikimedia.org/wiki/File:Field_of_red_tulips_in_bloom.jpg
+upstreamSource: https://www.flickr.com/photos/184594136@N08/49746214351/
+licence: CC0-1.0
+licenceEvidence: >-
+  The Commons file page lists Alabama Extension as the Flickr source and credits
+  Bruce Dupree in the description. Commons' FlickreviewR 2 verified the CC0 licence
+  of the original on 30 March 2021.
+checkedOn: 2026-12-11
+archiveSnapshot: https://commons.wikimedia.org/w/index.php?oldid=1164769385
+people: none
+trademarks: none
+modifications: >-
+  Cropped at 0,850 to 2848 × 3000 px, then resized from the original capture
+  and saved as JPEG quality 85 with embedded sRGB and other metadata removed
+  (tools/photos/prepare.ts).

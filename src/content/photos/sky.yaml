@@ -1,0 +1,23 @@
+file: sky.jpg
+width: 1600
+height: 800
+alt:
+  sv: En klar kvällshimmel som skiftar från mörkt blågrått till ljust gult nära horisonten.
+  en: A clear evening sky shading from dark blue-grey to pale yellow near the horizon.
+title: Toposcope Sunset
+creator: Dario Barresi
+sourcePage: https://polyhaven.com/a/toposcope_sunset
+upstreamSource: https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/4k/toposcope_sunset_4k.exr
+licence: CC0-1.0
+licenceEvidence: >-
+  The asset page credits Dario Barresi and labels the photographic HDRI as CC0.
+  Poly Haven's asset licence (https://polyhaven.com/license) covers its published
+  assets. The asset API lists MD5 e8fdde0b0e0bc8aa5208b336e9d5cb09 for the 4K EXR.
+checkedOn: 2026-12-11
+people: none
+trademarks: none
+modifications: >-
+  Cropped a 1600 × 800 px section at 300,190 from the 4096 × 2048 px EXR with
+  32-bit floating-point channels. Applied a uniform 0.20× gain in linear light
+  and encoded to a 16-bit sRGB TIFF (tools/photos/prepare-high-bit.py).
+  Saved as JPEG quality 85 with embedded sRGB (tools/photos/prepare.ts).

@@ -1,0 +1,24 @@
+file: chart-evening.jpg
+width: 1600
+height: 1379
+alt:
+  sv: En färgkarta hålls över tegelstenar i varmt kvällsljus. Gråfälten har en rödaktig ton.
+  en: A colour chart is held above brick paving in warm evening light. The grey patches have a reddish cast.
+title: Twilight Sunset — colour chart
+creator: Dimitrios Savva (photography), Jarod Guest (processing)
+sourcePage: https://polyhaven.com/a/twilight_sunset
+upstreamSource: https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Color%20Charts/twilight_sunset.zip
+licence: CC0-1.0
+licenceEvidence: >-
+  The asset page names the authors, links the Color Chart bundle and labels the asset CC0.
+  Poly Haven's asset licence (https://polyhaven.com/license) covers its published assets.
+  The chart is DSCF5798.RAF from the bundle with MD5 bc5793f75467cf379bbcdec42f225d24,
+  as listed in the asset API.
+checkedOn: 2026-12-11
+people: unidentifiable
+trademarks: Colour chart maker’s marks on the photographed instrument.
+modifications: >-
+  Developed the RAF at half size with daylight white balance and a uniform 2.2×
+  exposure multiplier to a 16-bit sRGB TIFF (tools/photos/prepare-high-bit.py).
+  Cropped at 930,100 to 2100 × 1810 px, then resized and saved as JPEG quality 85
+  with embedded sRGB and other metadata removed (tools/photos/prepare.ts).

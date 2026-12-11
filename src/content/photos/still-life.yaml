@@ -1,0 +1,24 @@
+file: still-life.jpg
+width: 1600
+height: 1067
+alt:
+  sv: Skivad gul drakfrukt i en träskål mot en dämpad blå bakgrund.
+  en: Sliced yellow dragon fruit in a wooden bowl against a muted blue background.
+title: Luminous Delicacy Sliced Yellow Dragon Fruit Elegance
+creator: Raju C Reddy
+sourcePage: https://commons.wikimedia.org/wiki/File:Luminous_Delicacy_Sliced_Yellow_Dragon_Fruit_Elegance_by_Raju_C_Reddy.jpg
+upstreamSource: https://www.flickr.com/photos/198850942@N03/53180718270/
+licence: CC0-1.0
+licenceEvidence: >-
+  The Commons file page credits Raju C Reddy and links the photographer's
+  Flickr upload. Commons' FlickreviewR 2 verified the original CC0 licence
+  on 25 December 2023.
+checkedOn: 2026-12-11
+archiveSnapshot: https://commons.wikimedia.org/w/index.php?oldid=1287411510
+people: none
+trademarks: none
+modifications: >-
+  Compressed the encoded RGB channel ranges uniformly with ImageMagick
+  (-channel RGB -evaluate multiply 0.78 -evaluate add 9.41% +channel).
+  Resized from 6000 × 4000 px and saved as JPEG quality 85 with embedded sRGB
+  and other metadata removed (tools/photos/prepare.ts).
