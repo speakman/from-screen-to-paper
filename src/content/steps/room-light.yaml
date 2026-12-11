@@ -11,11 +11,11 @@ notice:
   sv: Utskriften följde ljuset, men skärmen gjorde det inte. En utskrift är bara så ljus som ljuset som faller på den.
   en: The print followed the light, but the screen did not. A print is only as bright as the light that falls on it.
 body:
-  sv: Skärmen ger eget ljus. I övningen är ljuset från skärmen konstant, medan utskriften följer [[illuminance|belysningsstyrkan]], hur mycket ljus som faller på papperet. Läget Nu motsvarar ljuset i rummet just nu. Varje läge åt höger dubblar ljuset på papperet.
-  en: The screen emits its own light. In this exercise, the light from the screen stays constant while the print follows the [[illuminance|illuminance]], the light falling on the paper. Now represents the light in the room right now. Each mark to the right doubles the light on the paper.
+  sv: Skärmen ger eget ljus. I övningen är ljuset från skärmen konstant, medan utskriften följer [[illuminance|belysningsstyrkan]], hur mycket ljus som faller på papperet. Reglaget börjar vid en referensnivå från ditt sparade papperstest eller från ett antagande. Varje läge åt höger dubblar ljuset på papperet.
+  en: The screen emits its own light. In this exercise, the light from the screen stays constant while the print follows the [[illuminance|illuminance]], the light falling on the paper. The slider starts at a reference level from your saved paper test or from an assumption. Each mark to the right doubles the light on the paper.
 more:
-  sv: Utskriften visas med papperets vita i förhållande till skärmens vita, så som ditt papperstest mätte dem. Utan ett sparat test antar verktyget ett förhållande och säger det. Reglaget går i steg där varje helt steg dubblar eller halverar ljuset på papperet, och utskriften blir lika många gånger ljusare eller mörkare. Bilden på skärmen ändras aldrig. När utskriften skulle bli ljusare än skärmens vita kan skärmen inte visa den; de delarna streckas i stället. Simuleringen visar skillnaden i ljushet mellan bilderna, inte exakt hur en verklig utskrift ser ut.
-  en: The print is shown with the paper's white relative to the screen's white, as your paper test measured them. Without a stored test the tool assumes a ratio and says so. The slider moves in steps where each whole step doubles or halves the light on the paper, and the print becomes as many times lighter or darker. The picture on the screen never changes. Where the print would be lighter than the screen's white, the screen cannot show it; those parts are hatched instead. The simulation shows the difference in lightness between the pictures, not exactly how a real print looks.
+  sv: Utskriften visas med papperets vita i förhållande till skärmens vita, så som ditt papperstest mätte dem. Utan ett sparat test antar verktyget ett förhållande. Om testet gav en undre gräns visar simuleringen en försiktig uppskattning. Reglaget går i steg där varje helt steg dubblar eller halverar ljuset på papperet, och utskriften blir lika många gånger ljusare eller mörkare. Bilden på skärmen ändras aldrig. När utskriften skulle bli ljusare än skärmens vita kan skärmen inte visa den; de delarna streckas i stället. Simuleringen visar skillnaden i ljushet mellan bilderna, inte exakt hur en verklig utskrift ser ut.
+  en: The print is shown with the paper's white relative to the screen's white, as your paper test measured them. Without a saved test the tool assumes a ratio. When the test gives a lower bound, the simulation shows a conservative estimate. The slider moves in steps where each whole step doubles or halves the light on the paper, and the print becomes as many times lighter or darker. The picture on the screen never changes. Where the print would be lighter than the screen's white, the screen cannot show it; those parts are hatched instead. The simulation shows the difference in lightness between the pictures, not exactly how a real print looks.
 demo:
   kind: room-light
   params: { photo: forest-path, paper: glossy }
@@ -23,13 +23,26 @@ demo:
     slider: { sv: Ljuset i rummet, en: The light in the room }
     slider.decrease: { sv: Mindre ljus, en: Less light }
     slider.increase: { sv: Mer ljus, en: More light }
-    slider.value: { sv: "{factor} gånger ljuset nu", en: "{factor} times the light now" }
+    slider.value: { sv: "{factor} gånger referensnivån", en: "{factor} times the reference level" }
     stop.quarter: { sv: ¼×, en: ¼× }
     stop.half: { sv: ½×, en: ½× }
-    stop.now: { sv: Nu, en: Now }
+    stop.base: { sv: 1×, en: 1× }
+    value.base: { sv: Referensnivå, en: Reference level }
     stop.double: { sv: 2×, en: 2× }
     stop.four: { sv: 4×, en: 4× }
     stop.eight: { sv: 8×, en: 8× }
+    baseline.saved:
+      sv: Referensnivån kommer från ditt sparade papperstest och gäller belysningen och skärmen vid testet.
+      en: The reference level comes from your saved paper test and applies to the lighting and screen at the time of the test.
+    result.base:
+      sv: Utskriften är tillbaka på referensnivån. Skärmbilden är oförändrad.
+      en: The print is back at the reference level. The screen image is unchanged.
+    result.dimmer:
+      sv: Utskriften ser mörkare ut vid {factor} gånger referensbelysningen. Skärmbilden är oförändrad.
+      en: The print looks darker at {factor} times the reference light. The screen image is unchanged.
+    result.brighter:
+      sv: Utskriften ser ljusare ut vid {factor} gånger referensbelysningen. Skärmbilden är oförändrad.
+      en: The print looks brighter at {factor} times the reference light. The screen image is unchanged.
     frame.screen: { sv: Skärm, en: Screen }
     frame.print: { sv: Utskrift, en: Print }
     frame.screen.alt:

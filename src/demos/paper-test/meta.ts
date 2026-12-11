@@ -1,8 +1,10 @@
 import { z } from 'astro/zod'
 import type { DemoMeta } from '../types'
 
-// `start`: the encoded grey of the patch before the learner moves the slider, within the slider's range.
-const params = z.strictObject({ start: z.number().min(0.2).max(1).default(1) })
+const params = z.strictObject({
+  start: z.number().min(0.2).max(1).default(1),
+  mode: z.enum(['match', 'adjust-screen']).default('match'),
+})
 
 export type PaperTestParams = z.infer<typeof params>
 
@@ -13,6 +15,7 @@ const meta: DemoMeta<PaperTestParams> = {
     'slider',
     'slider.decrease',
     'slider.increase',
+    'save',
     'brighter',
     'result',
     'result.close',

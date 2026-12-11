@@ -1,11 +1,5 @@
-// The paper test: the learner holds a sheet of white paper beside the screen and
-// drags one slider until a grey patch is as bright as the paper. The match is
-// stored as the paper's luminance as a share of the screen's white, in linear
-// light, and reported as a rounded estimate. A button covers paper that is
-// brighter than the patch even at full white. The slider stands first, directly
-// under the stage; last in the panel, always visible, a note states the
-// conditions the test needs. A match given as a number also
-// shows that number as the readout's figure.
+// A white or grey patch to compare with bare paper. Adjusting the patch
+// previews a match; only the save actions write to the learner's store.
 import { srgbDecode, srgbEncode } from '../../colour/transfer'
 import type { PaperTest } from '../../lib/store'
 import { fitCanvas } from '../../ui/canvas'
@@ -65,12 +59,15 @@ const paperTest: Demo<PaperTestParams> = {
       else readout.set(env.t(key, { times }), env.t('result.figure', { times }))
     }
     const store = (level: number, brighterThanScreen: boolean): void => {
+      env.interacted()
       result = { level, brighterThanScreen, takenAt: new Date().toISOString() }
       env.store.update({ paperTest: result })
       showResult()
     }
 
-    const start = result ? (result.brighterThanScreen ? 1 : srgbEncode(result.level)) : params.start
+    let start = params.start
+    if (params.mode === 'adjust-screen' || result?.brighterThanScreen) start = 1
+    else if (result) start = srgbEncode(result.level)
     const slider = env.slider({
       min: 0.2,
       max: 1,
@@ -83,20 +80,19 @@ const paperTest: Demo<PaperTestParams> = {
         env.interacted()
         paint(v)
       },
-      onCommit: (v) => store(matchLevel(v), false),
     })
 
+    const save = env.button(() => env.t('save'), () => store(matchLevel(slider.value), false))
     const brighter = env.button(
       () => env.t('brighter'),
       () => {
-        env.interacted()
         slider.value = 1
         paint(1)
         store(1, true)
       },
     )
 
-    controls.append(slider.el, brighter.el, readout.el, conditions.el)
+    controls.append(slider.el, save.el, brighter.el, readout.el, conditions.el)
 
     const redraw = (): void => {
       context = fitCanvas(canvas)

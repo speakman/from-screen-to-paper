@@ -28,6 +28,11 @@ const meta: DemoMeta<SoftProofParams> = {
     'assumed',
     'lower-bound',
     'too-bright',
+    'result.screen',
+    'result.screen-white',
+    'result.assumed',
+    'result.saved',
+    'result.lower-bound',
   ],
   truthBasis: 'relative',
 }

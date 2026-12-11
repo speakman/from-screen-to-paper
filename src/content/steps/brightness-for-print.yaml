@@ -5,37 +5,38 @@ title:
   sv: "Skärmens ljusstyrka inför utskrift"
   en: "Screen brightness for print"
 task:
-  sv: Jämför papperet med skärmens vita. Ändra skärmens egen ljusstyrka och gör sedan om papperstestet.
-  en: Compare the paper with screen white. Adjust the display’s own brightness, then repeat the paper test.
+  sv: Jämför papperet med den vita ytan. Justera ljusstyrkan med skärmens egna reglage. Matcha sedan ytan mot papperet och spara.
+  en: Compare the paper with the white patch. Adjust brightness with your display controls. Then match the patch to the paper and save.
 notice:
-  sv: Ditt senaste resultat ersätter det tidigare och används i kursens utskriftsvyer.
-  en: Your latest result replaces the previous one and is used in the course’s print views.
+  sv: Den sparade matchningen gäller för kursens utskriftsvyer tills du sparar ett nytt resultat.
+  en: The course’s print views use your saved match until you save a new result.
 body:
-  sv: Sitt där du brukar redigera. Belys papperet från rummet och undvik reflexer på skärmen. Kontrollera inställningarna nedan om ljusstyrkan eller färgen ändras av sig själv. Gör en ny matchning när rumsbelysningen ändras.
-  en: Sit where you normally edit. Light the paper from the room and avoid reflections on the screen. Check the settings below if brightness or colour changes by itself. Take a new match when the room lighting changes.
+  sv: Sitt där du brukar redigera. Belys papperet från rummet och undvik reflexer på skärmen. Kontrollera inställningarna nedan om ljusstyrkan eller färgen ändras av sig själv. Ytan börjar vid skärmens vita. Reglaget här ändrar ytan när du gör själva matchningen. Längst till höger visar det skärmens vita igen.
+  en: Sit where you normally edit. Light the paper from the room and avoid reflections on the screen. Check the settings below if brightness or colour changes by itself. The patch starts at screen white. Use the slider here to change the patch for the match. Move it all the way right to see screen white again.
 block: { kind: checklist, ref: display-features }
 practice:
   step: test-your-screen
   text: { sv: Kontrollera vilka toner du kan urskilja här., en: Check which tones you can distinguish here. }
 demo:
   kind: paper-test
-  params: { start: 1 }
+  params: { mode: adjust-screen }
   messages:
     slider: { sv: Ytans ljusstyrka, en: Brightness of the patch }
     slider.decrease: { sv: Mörkare, en: Darker }
     slider.increase: { sv: Ljusare, en: Brighter }
-    brighter: { sv: Papperet är ljusare även vid full ljusstyrka, en: The paper is brighter even at full brightness }
-    result: { sv: Resultat, en: Result }
-    result.close: { sv: Skärmens vita och papperet är ungefär lika ljusa i det här ljuset., en: The screen's white and the paper are about equally bright in this light. }
-    result.times: { sv: "Skärmens vita är ungefär {times} gånger ljusare än papperet i det här ljuset.", en: "The screen's white is roughly {times} times brighter than the paper in this light." }
+    save: { sv: Spara matchningen, en: Save match }
+    brighter: { sv: Spara att papperet är ljusare än skärmens vita, en: Save paper brighter than screen white }
+    result: { sv: Sparad matchning, en: Saved match }
+    result.close: { sv: Skärmens vita och papperet är ungefär lika ljusa vid testet., en: The screen's white and the paper are about equally bright at the time of the test. }
+    result.times: { sv: "Skärmens vita är ungefär {times} gånger ljusare än papperet vid testet.", en: "The screen's white is roughly {times} times brighter than the paper at the time of the test." }
     result.figure: { sv: "≈{times}×", en: "≈{times}×" }
-    result.many-times: { sv: Skärmens vita är många gånger ljusare än papperet i det här ljuset., en: The screen's white is many times brighter than the paper in this light. }
+    result.many-times: { sv: Skärmens vita är många gånger ljusare än papperet vid testet., en: The screen's white is many times brighter than the paper at the time of the test. }
     result.screen-dimmer:
-      sv: Papperet är minst lika ljust som skärmens vita; testet kan inte mäta om det är ljusare. En utskrift på lika vitt papper är alltså minst lika ljus som skärmens vita i det här ljuset.
-      en: The paper is at least as bright as the screen's white; the test cannot measure whether it is brighter. A print on paper as white is therefore at least as bright as the screen's white in this light.
+      sv: Vid testet var det vita papperet minst lika ljust som skärmens vita. Det är en undre gräns för otryckta ytor på lika vitt papper.
+      en: In the test, the white paper was at least as bright as screen white. This gives a lower bound for unprinted areas on equally white paper.
     conditions:
-      sv: Vanligt vitt papper, belyst av rummet och inte av skärmen, bredvid skärmen och sett rakt framifrån. Jämför ljusstyrkan och bortse från skillnader i färgton. Automatisk ljusstyrka och HDR avstängda.
-      en: Plain white paper, lit by the room and not by the screen, held beside the screen and seen straight on. Compare brightness and ignore any difference in tint. Automatic brightness and HDR off.
+      sv: Vanligt vitt papper, belyst av rummet och inte av skärmen, bredvid skärmen och sett rakt framifrån. Jämför ljusstyrkan och bortse från skillnader i färgton. Stäng av automatisk ljusstyrka och HDR. Är papperet ljusare än skärmens vita, spara det med den andra knappen.
+      en: Plain white paper, lit by the room and not by the screen, held beside the screen and seen straight on. Compare brightness and ignore any difference in tint. Turn off automatic brightness and HDR. If paper is brighter than screen white, use the second save button.
 facts:
   - srgb-transfer-function
   - monitor-room

@@ -90,15 +90,16 @@ for (const stored of [undefined, { level: 0.4, brighter: false }, { level: 1, br
   })
 }
 
-test('the slider runs from −2 to +3 stops in quarters, starting at now, with its six labelled stops', async ({ page }) => {
+test('the slider runs from −2 to +3 stops in quarters, starting at the reference level, with its six labelled stops', async ({ page }) => {
   await open(page)
   await expect(range(page)).toHaveAttribute('min', '-2')
   await expect(range(page)).toHaveAttribute('max', '3')
   await expect(range(page)).toHaveAttribute('step', '0.25')
   await expect(range(page)).toHaveValue('0')
   await expect(range(page)).toHaveAccessibleName(messages['slider']!.sv)
+  await expect(range(page)).toHaveAttribute('aria-valuetext', messages['value.base']!.sv)
   const stops = controls(page).locator('[data-stop]')
-  await expect(stops).toHaveText(['stop.quarter', 'stop.half', 'stop.now', 'stop.double', 'stop.four', 'stop.eight'].map((key) => messages[key]!.sv))
+  await expect(stops).toHaveText(['stop.quarter', 'stop.half', 'stop.base', 'stop.double', 'stop.four', 'stop.eight'].map((key) => messages[key]!.sv))
   expect(await stops.evaluateAll((all) => all.map((b) => (b as HTMLElement).dataset.stop))).toEqual(['-2', '-1', '0', '1', '2', '3'])
   await expect(controls(page).locator('[data-stop="0"]')).toHaveAttribute('aria-pressed', 'true')
   await controls(page).locator('[data-stop="1"]').click()
@@ -122,6 +123,7 @@ test('with a stored match, no assumption is noted; at eight times the light the 
   await storePaperTest(page, 0.4, false)
   await open(page)
   await expect(note(page, 'print.assumed')).toBeHidden()
+  await expect(note(page, 'baseline.saved')).toBeVisible()
   await expect(note(page, 'print.lower-bound')).toBeHidden()
   await controls(page).locator('[data-stop="3"]').click()
   await expect(page.locator('demo-host .demo-stage')).toHaveAttribute('data-over-range', 'true')
@@ -175,7 +177,7 @@ test('with a stored match, the note beyond the screen does not change while the 
   await expect(note(page, 'print.too-bright')).toBeVisible()
 })
 
-test('with paper brighter than the screen, the lower bound is noted and at "Now" the print is not too bright', async ({ page }) => {
+test('with paper brighter than the screen, the lower bound is noted and at the reference level the print is not too bright', async ({ page }) => {
   await storePaperTest(page, 1, true)
   await open(page)
   await expect(note(page, 'print.lower-bound')).toBeVisible()
@@ -195,6 +197,8 @@ test('a language switch keeps focus and value on the slider and leaves no text o
   await input.focus()
   await input.press('ArrowRight')
   await expect(input).toHaveValue('0.25')
+  const live = page.locator('demo-host [aria-live="polite"]')
+  await expect(live).toHaveText(messages['result.brighter']!.sv.replace('{factor}', '1,19'))
   expect(await otherLanguageTexts(page, messages)).toEqual([])
 
   await switchLanguage(page, 'en')
@@ -204,11 +208,14 @@ test('a language switch keeps focus and value on the slider and leaves no text o
   await expect(page.locator('[data-stage-caption] > *')).toHaveText([messages['frame.screen']!.en, messages['frame.print']!.en])
   await expect(note(page, 'print.assumed', 'en')).toBeVisible()
   await expect(canvases(page).nth(1)).toHaveAttribute('aria-label', messages['frame.print.alt']!.en)
+  await expect(live).toBeEmpty()
+  await input.press('ArrowLeft')
+  await expect(live).toHaveText(`${messages['result.base']!.en} ${messages['print.assumed']!.en}`)
   expect(await otherLanguageTexts(page, messages)).toEqual([])
 
   await switchLanguage(page, 'sv')
   await expect(input).toBeFocused()
-  await expect(input).toHaveValue('0.25')
+  await expect(input).toHaveValue('0')
   expect(await otherLanguageTexts(page, messages)).toEqual([])
 })
 

@@ -24,6 +24,21 @@ demo:
     view.screen: { sv: Skärm, en: Screen }
     view.print: { sv: Utskrift, en: Print }
     paper-white: { sv: Simulera papperets vithet, en: Simulate paper white }
+    result.screen:
+      sv: Bilden visas med filens färger.
+      en: The image shows the file’s colours.
+    result.screen-white:
+      sv: Papperets vita visas som skärmens vita. Skuggor och färger följer utskriftens simulering.
+      en: Paper white is shown as screen white. Shadows and colours follow the print simulation.
+    result.assumed:
+      sv: Papperets vita visas med papperets ton och en antagen ljushet.
+      en: Paper white is shown with the paper’s tint and an assumed brightness.
+    result.saved:
+      sv: Papperets vita visas med papperets ton och ljusheten från ditt papperstest.
+      en: Paper white is shown with the paper’s tint and the brightness from your paper test.
+    result.lower-bound:
+      sv: Papperets vita visas med papperets ton och en undre uppskattning av ljusheten.
+      en: Paper white is shown with the paper’s tint and a lower estimate of its brightness.
     photo.screen.alt:
       sv: Fotografiet som det visas på skärmen, oförändrat. En stig genom skuggig skog i en ravin, med granar, ormbunkar och en liten träbro.
       en: The photograph as the screen shows it, unchanged. A path through shaded woodland in a ravine, with spruces, ferns and a small wooden footbridge.
@@ -37,8 +52,8 @@ demo:
       sv: Inget papperstest är sparat, så papperets vita visas med ett antaget förhållande till skärmen.
       en: No paper test is stored, so the paper's white is shown at an assumed brightness relative to the screen.
     lower-bound:
-      sv: Enligt ditt papperstest är papperet minst lika ljust som skärmens vita. Papperets vita visas därför minst så här ljust; i verkligheten kan det vara ljusare.
-      en: Your paper test found the paper at least as bright as the screen's white. The paper's white is therefore shown at least this bright; it may really be brighter.
+      sv: Vid ditt papperstest var det vita papperet minst lika ljust som skärmens vita. Simuleringen använder en undre gräns för papperets vita.
+      en: In your paper test, the white paper was at least as bright as screen white. The simulation uses a lower estimate for paper white.
     too-bright:
       sv: Delar av utskriften ligger utanför det som skärmen kan visa. De streckade delarna ser i verkligheten annorlunda ut än här.
       en: Parts of the print lie beyond what the screen can show. The hatched parts really look different from how they are shown here.

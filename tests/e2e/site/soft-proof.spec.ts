@@ -196,7 +196,7 @@ async function countAnnouncements(page: Page): Promise<() => Promise<number>> {
 // screen; at a stored 0.99 with it about 760 are. Both are below one in a thousand: they are capped and
 // hatched, and not noted. The test blocks of the fixture drive the state that is noted.
 for (const level of [0.4, 0.99]) {
-  test(`with a stored level of ${level}, the print with paper white or without is not noted as beyond the screen, and nothing is announced`, async ({
+  test(`with a stored level of ${level}, the print with paper white or without announces each view change without a clipping warning`, async ({
     page,
   }) => {
     await storePaperTest(page, level, false)
@@ -209,7 +209,9 @@ for (const level of [0.4, 0.99]) {
       await expect(note(page, 'too-bright'), `paper white ${on}`).toBeHidden()
       await toggle(page).click()
     }
-    expect(await announced()).toBe(0)
+    const live = page.locator('demo-host [aria-live="polite"]')
+    await expect(live).toHaveText(messages['result.saved']!.sv)
+    expect(await announced()).toBe(5)
   })
 }
 
@@ -223,6 +225,8 @@ test('a language switch keeps focus, choice and switch, and leaves no text of th
   await option(page, 'screen').focus()
   await page.keyboard.press('ArrowRight')
   await expect(option(page, 'print')).toHaveAttribute('aria-checked', 'true')
+  const live = page.locator('demo-host [aria-live="polite"]')
+  await expect(live).toHaveText(messages['result.assumed']!.sv)
   await toggle(page).click()
   await toggle(page).focus()
   expect(await otherLanguageTexts(page, messages)).toEqual([])
@@ -239,6 +243,7 @@ test('a language switch keeps focus, choice and switch, and leaves no text of th
   await page.keyboard.press('Space')
   await expect(toggle(page, 'en')).toHaveAttribute('aria-checked', 'true')
   await expect(note(page, 'assumed', 'en')).toBeVisible()
+  await expect(live).toHaveText(messages['result.assumed']!.en)
   await switchLanguage(page, 'sv')
   await expect(toggle(page)).toBeFocused()
   expect(await otherLanguageTexts(page, messages)).toEqual([])

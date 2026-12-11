@@ -292,16 +292,18 @@ describe('the notes of a print view', () => {
     expect(demo.stage.dataset.overRange).toBe('true')
     expect(demo.shown('too-bright')).toBe(true)
     expect(demo.announce).toHaveBeenCalledTimes(1)
-    expect(demo.announce).toHaveBeenCalledWith(tooBright)
+    expect(demo.announce).toHaveBeenCalledWith(`${sv('result.saved')} ${tooBright}`)
 
     demo.toggle.click()
     expect(demo.stage.dataset.overRange).toBe('false')
     expect(demo.shown('too-bright')).toBe(false)
-    expect(demo.announce).toHaveBeenCalledTimes(1)
+    expect(demo.announce).toHaveBeenCalledTimes(2)
+    expect(demo.announce).toHaveBeenLastCalledWith(sv('result.screen-white'))
 
     demo.toggle.click()
     expect(demo.stage.dataset.overRange).toBe('true')
-    expect(demo.announce).toHaveBeenCalledTimes(2)
+    expect(demo.announce).toHaveBeenCalledTimes(3)
+    expect(demo.announce).toHaveBeenLastCalledWith(`${sv('result.saved')} ${tooBright}`)
 
     demo.choose('screen')
     expect(demo.stage.dataset.overRange).toBe('false')
@@ -314,5 +316,22 @@ describe('the notes of a print view', () => {
     demo.choose('print')
     expect(demo.stage.dataset.overRange).toBe('false')
     for (const key of ['assumed', 'lower-bound', 'too-bright']) expect(demo.shown(key), key).toBe(false)
+  })
+})
+
+
+describe('spoken feedback', () => {
+  it.each([
+    { stored: undefined, key: 'result.assumed' },
+    { stored: { level: 0.4, brighterThanScreen: false, takenAt: '' }, key: 'result.saved' },
+    { stored: { level: 1, brighterThanScreen: true, takenAt: '' }, key: 'result.lower-bound' },
+  ])('announces the result once using $key when paper white is simulated', ({ stored, key }) => {
+    const demo = mounted(stored)
+    demo.photo.load()
+    expect(demo.announce).not.toHaveBeenCalled()
+    demo.choose('print')
+    demo.toggle.click()
+    demo.choose('screen')
+    expect(demo.announce.mock.calls).toEqual([[sv(key)], [sv('result.screen-white')], [sv('result.screen')]])
   })
 })

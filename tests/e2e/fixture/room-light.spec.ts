@@ -123,11 +123,11 @@ test("the screen's picture is the same, pixel for pixel, at −2, 0 and +3 stops
 
 test("the print's mid-grey is a quarter as bright, in linear light, at −2 stops as at 0", async ({ page }) => {
   await open(page)
-  const atNow = await blockLuminance(printCanvas(page), 1)
+  const atReference = await blockLuminance(printCanvas(page), 1)
   await toStop(page, -2)
   const atQuarter = await blockLuminance(printCanvas(page), 1)
-  expect(atQuarter / atNow).toBeGreaterThanOrEqual(0.25 * 0.98)
-  expect(atQuarter / atNow).toBeLessThanOrEqual(0.25 * 1.02)
+  expect(atQuarter / atReference).toBeGreaterThanOrEqual(0.25 * 0.98)
+  expect(atQuarter / atReference).toBeLessThanOrEqual(0.25 * 1.02)
 })
 
 test('at +3 stops with a stored level of 0.4 the print is over range, hatched and so noted', async ({ page }) => {
@@ -164,7 +164,7 @@ test('with paper brighter than the screen, the lower bound is noted and the whit
   await open(page)
   await expect(note(page, 'print.lower-bound')).toBeVisible()
   await expect(note(page, 'print.assumed')).toBeHidden()
-  // At "Now" the paper's white is as bright as the screen can show it: its largest channel full, none beyond.
+  // At the reference level the paper's white is as bright as the screen can show it: its largest channel full, none beyond.
   const stage = page.locator('demo-host .demo-stage')
   await expect(stage).toHaveAttribute('data-over-range', 'false')
   await expect(note(page, 'print.too-bright')).toBeHidden()

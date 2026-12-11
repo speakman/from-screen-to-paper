@@ -69,8 +69,8 @@ demo.print.assumed:
   sv: Inget papperstest är sparat, så utskriften visas med ett antaget förhållande till skärmen.
   en: No paper test is stored, so the print is shown at an assumed brightness relative to the screen.
 demo.print.lower-bound:
-  sv: Enligt ditt papperstest är papperet minst lika ljust som skärmens vita. Utskriften visas därför minst så här ljus; i verkligheten kan den vara ljusare.
-  en: Your paper test found the paper at least as bright as the screen's white. The print is therefore shown at least this bright; it may really be brighter.
+  sv: Vid ditt papperstest var det vita papperet minst lika ljust som skärmens vita. Simuleringen utgår från en undre gräns för papperets vita. Utskriften kan i verkligheten vara ljusare.
+  en: In your paper test, the white paper was at least as bright as screen white. The simulation uses a lower estimate for paper white. The actual print may be brighter.
 demo.print.too-bright:
   sv: Utskriften är ljusare än skärmen kan visa. De streckade delarna är i verkligheten ljusare än de ser ut.
   en: The print is brighter than the screen can show. The hatched parts are really brighter than they look.

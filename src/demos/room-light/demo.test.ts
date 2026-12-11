@@ -53,10 +53,10 @@ function shared(key: string, vars?: Record<string, string | number>): string {
 }
 
 /** Mounts the step's demonstration with a stored match at `level`, in Swedish, with the real slider and notes. */
-function mounted(level: number) {
+function mounted(level?: number, brighterThanScreen = false) {
   views.length = 0
   const store = createStore(null)
-  store.update({ paperTest: { level, brighterThanScreen: false, takenAt: '' } })
+  if (level !== undefined) store.update({ paperTest: { level, brighterThanScreen, takenAt: '' } })
   const announce = vi.fn()
   const env = {
     slider: (options) => createSlider(options),
@@ -80,6 +80,8 @@ function mounted(level: number) {
   const input = controls.querySelector<HTMLInputElement>('input[type="range"]')!
   return {
     announce,
+    controls,
+    input,
     print: views[1]!,
     stop: (value: number) => controls.querySelector<HTMLButtonElement>(`[data-stop="${value}"]`)!.click(),
     drag(value: number) {
@@ -97,33 +99,40 @@ const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() 
 describe('the over-range announcement', () => {
   const tooBright = shared('print.too-bright')
 
-  it('says once, on a settled draw, that the print has gone beyond the screen', () => {
+  it('announces each settled result once and adds the clipping warning on entry', () => {
     const demo = mounted(0.4)
     demo.print.load()
     expect(demo.announce).not.toHaveBeenCalled()
+
     demo.stop(3)
     expect(demo.announce).toHaveBeenCalledTimes(1)
-    expect(demo.announce).toHaveBeenCalledWith(tooBright)
-    // Staying beyond the screen says nothing more.
+    expect(demo.announce).toHaveBeenLastCalledWith(expect.stringContaining(tooBright))
+
     demo.stop(2)
-    expect(demo.announce).toHaveBeenCalledTimes(1)
-    // Coming back says nothing; going beyond again says it again.
-    demo.stop(0)
-    expect(demo.announce).toHaveBeenCalledTimes(1)
-    demo.stop(3)
     expect(demo.announce).toHaveBeenCalledTimes(2)
+    expect(demo.announce).toHaveBeenLastCalledWith(expect.not.stringContaining(tooBright))
+
+    demo.stop(0)
+    expect(demo.announce).toHaveBeenCalledTimes(3)
+    expect(demo.announce).toHaveBeenLastCalledWith(messages['result.base']!.sv)
+    demo.stop(0)
+    expect(demo.announce).toHaveBeenCalledTimes(3)
+
+    demo.stop(3)
+    expect(demo.announce).toHaveBeenCalledTimes(4)
+    expect(demo.announce).toHaveBeenLastCalledWith(expect.stringContaining(tooBright))
   })
 
-  it('says nothing during a drag, and says it on release', async () => {
+  it('says nothing during a drag and reports the darker print on release', async () => {
     const demo = mounted(0.4)
     demo.print.load()
-    demo.drag(2.5)
-    demo.drag(3)
+    demo.drag(-0.5)
+    demo.drag(-1)
     await nextFrame()
     expect(demo.announce).not.toHaveBeenCalled()
     demo.release()
     expect(demo.announce).toHaveBeenCalledTimes(1)
-    expect(demo.announce).toHaveBeenCalledWith(tooBright)
+    expect(demo.announce).toHaveBeenCalledWith(messages['result.dimmer']!.sv.replace('{factor}', '0.50'))
   })
 })
 
@@ -148,5 +157,24 @@ describe('drawing the print', () => {
     demo.release()
     await nextFrame()
     expect(demo.print.draws).toEqual([true, false, true])
+  })
+})
+
+
+describe('the reference light', () => {
+  it('identifies an assumed level and a saved match in the controls', () => {
+    const assumed = mounted()
+    expect(assumed.input.getAttribute('aria-valuetext')).toBe(messages['value.base']!.sv)
+    expect(assumed.controls.querySelector('[data-stop="0"]')!.textContent).toBe(messages['stop.base']!.sv)
+    const note = (demo: ReturnType<typeof mounted>, text: string) =>
+      [...demo.controls.querySelectorAll<HTMLElement>('.note')].find((el) => !el.hidden && el.textContent?.includes(text))
+    expect(note(assumed, shared('print.assumed'))).toBeDefined()
+    const saved = mounted(0.4)
+    expect(note(saved, messages['baseline.saved']!.sv)).toBeDefined()
+    expect(note(saved, shared('print.assumed'))).toBeUndefined()
+    const lowerBound = mounted(1, true)
+    expect(note(lowerBound, shared('print.lower-bound'))).toBeDefined()
+    lowerBound.stop(-1)
+    expect(note(lowerBound, shared('print.lower-bound'))).toBeDefined()
   })
 })

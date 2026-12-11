@@ -16,12 +16,12 @@ import meta from './meta'
 
 type Messages = Record<string, { sv: string; en: string }>
 const step = parse(readFileSync('src/content/steps/paper-test.yaml', 'utf8')) as { demo: { params: unknown; messages: Messages } }
-const messages = step.demo.messages
+const brightnessStep = parse(readFileSync('src/content/steps/brightness-for-print.yaml', 'utf8')) as typeof step
 
 const PLACEHOLDER = /\{([^{}\s]+)\}/g
 
 /** The text of `key` in `lang`, filled as the host fills it. */
-function text(lang: Lang, key: string, vars: Record<string, string | number> = {}): string {
+function text(lang: Lang, key: string, vars: Record<string, string | number> = {}, messages = step.demo.messages): string {
   const message = messages[key]
   if (!message) throw new Error(`no message "${key}"`)
   return message[lang].replace(PLACEHOLDER, (_, name: string) => {
@@ -34,7 +34,7 @@ function text(lang: Lang, key: string, vars: Record<string, string | number> = {
  * An environment like the host's: the real controls, a store in memory, the
  * step's messages, and a language switch that refreshes the controls and then redraws.
  */
-function harness(store: LearnerStore = createStore(null)) {
+function harness(store: LearnerStore = createStore(null), lesson = step) {
   let lang: Lang = 'sv'
   const refreshable: { refresh(): void }[] = []
   // Every call of the readout's `set`, with its text and its figure.
@@ -68,7 +68,7 @@ function harness(store: LearnerStore = createStore(null)) {
     get lang() {
       return lang
     },
-    t: (key, vars) => text(lang, key, vars),
+    t: (key, vars) => text(lang, key, vars, lesson.demo.messages),
     shared: (key) => {
       throw new Error(`the paper test uses no shared text, asked for demo.${key}`)
     },
@@ -85,7 +85,7 @@ function harness(store: LearnerStore = createStore(null)) {
   const controls = document.createElement('div')
   const caption = document.createElement('div')
   document.body.append(stage, controls, caption)
-  const { redraw } = paperTest.mount({ stage, controls, caption }, meta.params.parse(step.demo.params), env)
+  const { redraw } = paperTest.mount({ stage, controls, caption }, meta.params.parse(lesson.demo.params), env)
   for (const readout of readouts) readout.announceChanges()
   return {
     env,
@@ -93,7 +93,8 @@ function harness(store: LearnerStore = createStore(null)) {
     stage,
     controls,
     input: controls.querySelector<HTMLInputElement>('input[type="range"]')!,
-    brighter: () => [...controls.querySelectorAll('button')].find((b) => b.textContent === text(lang, 'brighter'))!,
+    save: () => [...controls.querySelectorAll('button')].find((b) => b.textContent === text(lang, 'save', {}, lesson.demo.messages))!.click(),
+    brighter: () => [...controls.querySelectorAll('button')].find((b) => b.textContent === text(lang, 'brighter', {}, lesson.demo.messages))!,
     result: () => controls.querySelector('output')!.textContent,
     readout: () => controls.querySelector<HTMLElement>('.readout')!,
     lastReadoutCall: () => readoutCalls.at(-1),
@@ -168,8 +169,8 @@ describe('the paper test', () => {
     expect(env.interacted).not.toHaveBeenCalled()
   })
 
-  it('follows the drag with the patch and stores the match on release', () => {
-    const { input, store, env, result, readout } = harness()
+  it('updates the patch on drag and saves only when the learner confirms the match', () => {
+    const { input, store, env, result, readout, save } = harness()
     input.value = '0.66'
     input.dispatchEvent(new Event('input'))
     expect(fills.at(-1)).toBe(`rgb(${Math.round(0.66 * 255)} ${Math.round(0.66 * 255)} ${Math.round(0.66 * 255)})`)
@@ -177,6 +178,8 @@ describe('the paper test', () => {
     expect(store.get().paperTest).toBeUndefined()
 
     input.dispatchEvent(new Event('change'))
+    expect(store.get().paperTest).toBeUndefined()
+    save()
     const stored = store.get().paperTest!
     expect(stored.level).toBeCloseTo(0.3931, 4)
     expect(stored.brighterThanScreen).toBe(false)
@@ -186,9 +189,33 @@ describe('the paper test', () => {
     expect(env.announce).not.toHaveBeenCalled()
   })
 
+  it('can confirm a match at the initial white patch without moving the slider', () => {
+    const { store, save, result } = harness()
+    save()
+    expect(store.get().paperTest).toMatchObject({ level: 1, brighterThanScreen: false })
+    expect(result()).toBe(text('sv', 'result.close'))
+  })
+
+  it('opens the brightness adjustment at screen white and leaves an earlier match intact until saving', () => {
+    const store = createStore(null)
+    const previous = { level: 0.3931, brighterThanScreen: false, takenAt: '2026-12-09T00:00:00.000Z' }
+    store.update({ paperTest: previous })
+    const { input, save, switchTo } = harness(store, brightnessStep)
+    expect(input.value).toBe('1')
+    expect(fills.at(-1)).toBe('rgb(255 255 255)')
+    dragTo(input, 0.9)
+    switchTo('en')
+    expect(input.value).toBe('0.9')
+    expect(store.get().paperTest).toEqual(previous)
+    save()
+    expect(store.get().paperTest).toMatchObject({ brighterThanScreen: false })
+    expect(store.get().paperTest!.level).toBeCloseTo(0.787412, 6)
+  })
+
   it('never shows a decimal for a match at the bottom of the slider', () => {
-    const { input, result } = harness()
+    const { input, result, save } = harness()
     dragTo(input, 0.2)
+    save()
     expect(result()).toBe(text('sv', 'result.many-times'))
     expect(result()).not.toMatch(/\d/)
   })
@@ -206,7 +233,9 @@ describe('the paper test', () => {
 
   it('shows the stored result again, at the stored match, when it is mounted again', () => {
     const store = createStore(null)
-    dragTo(harness(store).input, 0.66)
+    const first = harness(store)
+    dragTo(first.input, 0.66)
+    first.save()
     document.body.innerHTML = ''
 
     const again = harness(store)
@@ -217,34 +246,40 @@ describe('the paper test', () => {
   })
 
   it('without a stored result, sets no text while mounting, so that the first result taken is the readout\'s first and announced', () => {
-    const { controls, input, result, lastReadoutCall } = harness()
+    const { controls, input, result, lastReadoutCall, save } = harness()
     expect(lastReadoutCall()).toBeUndefined()
     expect(controls.querySelector('output')!.getAttribute('aria-live')).toBe('polite')
     expect(result()).toBe('')
     dragTo(input, 0.66)
+    save()
     expect(result()).toBe(text('sv', 'result.times', { times: 3 }))
   })
 
-  it('a drag after the button for brighter paper stores an ordinary match again', () => {
-    const { input, store, brighter, result } = harness()
+  it('keeps the lower bound while adjusting the patch and can explicitly replace it with an ordinary match', () => {
+    const { input, store, brighter, result, save } = harness()
     brighter().click()
     expect(store.get().paperTest!.brighterThanScreen).toBe(true)
     dragTo(input, 0.66)
+    expect(store.get().paperTest).toMatchObject({ level: 1, brighterThanScreen: true })
+    save()
     expect(store.get().paperTest).toMatchObject({ brighterThanScreen: false })
     expect(store.get().paperTest!.level).toBeCloseTo(0.3931, 4)
     expect(result()).toBe(text('sv', 'result.times', { times: 3 }))
   })
 
   it('a new match replaces the stored one', () => {
-    const { input, store } = harness()
+    const { input, store, save } = harness()
     dragTo(input, 0.66)
+    save()
     dragTo(input, 0.9)
+    save()
     expect(store.get().paperTest!.level).toBeCloseTo(matchLevel(0.9), 8)
   })
 
   it('keeps the slider value after a language change and shows its texts in the new language', () => {
-    const { input, switchTo, result, controls, brighter } = harness()
+    const { input, switchTo, result, controls, brighter, save } = harness()
     dragTo(input, 0.66)
+    save()
     switchTo('en')
     expect(input.value).toBe('0.66')
     expect(result()).toBe(text('en', 'result.times', { times: 3 }))
@@ -253,17 +288,20 @@ describe('the paper test', () => {
     expect(brighter()).toBeDefined()
   })
   it('shows a match as a rounded number with the same number as a large figure', () => {
-    const { input, lastReadoutCall, controls } = harness()
+    const { input, lastReadoutCall, controls, save } = harness()
     dragTo(input, 0.66)
+    save()
     expect(lastReadoutCall()).toEqual({ text: text('sv', 'result.times', { times: 3 }), figure: text('sv', 'result.figure', { times: 3 }) })
     expect(controls.querySelector('.readout-figure')!.textContent).toBe('≈3×')
   })
 
   it('passes no figure for a result that is not a number', () => {
-    const { input, lastReadoutCall, brighter } = harness()
+    const { input, lastReadoutCall, brighter, save } = harness()
     dragTo(input, 0.2)
+    save()
     expect(lastReadoutCall()).toEqual({ text: text('sv', 'result.many-times'), figure: undefined })
     dragTo(input, 1)
+    save()
     expect(lastReadoutCall()).toEqual({ text: text('sv', 'result.close'), figure: undefined })
     dragTo(input, 0.66)
     brighter().click()
@@ -273,11 +311,12 @@ describe('the paper test', () => {
   it('puts the slider first in the panel, directly under the stage, then the button, the result and the conditions', () => {
     const { controls, input, brighter, readout } = harness()
     const parts = [...controls.children]
-    expect(parts).toHaveLength(4)
+    expect(parts).toHaveLength(5)
     expect(parts[0]!.contains(input)).toBe(true)
-    expect(parts[1]!.contains(brighter())).toBe(true)
-    expect(parts[2]).toBe(readout())
-    expect(parts[3]!.matches('p.note')).toBe(true)
+    expect(parts[1]!.textContent).toBe(text('sv', 'save'))
+    expect(parts[2]).toBe(brighter())
+    expect(parts[3]).toBe(readout())
+    expect(parts[4]!.matches('p.note')).toBe(true)
   })
 
   it('states the conditions in a note, which follows the language', () => {

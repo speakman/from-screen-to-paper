@@ -47,9 +47,10 @@ const softProof: Demo<SoftProofParams> = {
     let paperWhite = true
 
     // Shown while the view reports the print beyond the screen (at least one
-    // pixel in a thousand beyond it), and said to screen readers when it first does.
+    // pixel in a thousand beyond it). Include the warning in the live result.
     const tooBright = env.note(() => env.t('too-bright'))
     let overBefore = false
+    let resultKey: string | undefined
     const photo = env.keep(
       createPhotoView({
         url,
@@ -58,8 +59,11 @@ const softProof: Demo<SoftProofParams> = {
         onDraw({ overRange }) {
           stage.dataset.overRange = String(overRange)
           tooBright.el.hidden = !overRange
-          if (overRange && !overBefore) env.announce(env.t('too-bright'))
+          const warning = overRange && !overBefore ? env.t('too-bright') : ''
+          const result = resultKey ? env.t(resultKey) : ''
           overBefore = overRange
+          resultKey = undefined
+          if (result || warning) env.announce([result, warning].filter(Boolean).join(' '))
         },
       }),
     )
@@ -72,7 +76,7 @@ const softProof: Demo<SoftProofParams> = {
     const lowerBoundNote = env.note(() => env.t('lower-bound'))
 
     // The print table is built the first time the print is chosen.
-    const show = (): void => {
+    const show = (report = false): void => {
       const print = choice === 'print' ? proofView(paperWhite, stored, params.paper) : undefined
       const map = print && printMap(params.paper, print.level, params.intent, print.adaptation)
       toggle.disabled = !print
@@ -82,6 +86,13 @@ const softProof: Demo<SoftProofParams> = {
       stage.dataset.overRange = 'false'
       tooBright.el.hidden = true
       if (!map) overBefore = false
+      if (report) {
+        if (!print) resultKey = 'result.screen'
+        else if (!paperWhite) resultKey = 'result.screen-white'
+        else if (print.assumed) resultKey = 'result.assumed'
+        else if (print.lowerBound) resultKey = 'result.lower-bound'
+        else resultKey = 'result.saved'
+      }
       photo.refresh()
       photo.setMap(map, true)
       env.setSimulation(!!print)
@@ -94,7 +105,7 @@ const softProof: Demo<SoftProofParams> = {
       onChange: (id) => {
         env.interacted()
         choice = id
-        show()
+        show(true)
       },
     })
     const toggle = env.toggle({
@@ -103,7 +114,7 @@ const softProof: Demo<SoftProofParams> = {
       onChange: (on) => {
         env.interacted()
         paperWhite = on
-        show()
+        show(true)
       },
     })
 

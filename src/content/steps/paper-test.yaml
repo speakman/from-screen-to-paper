@@ -5,8 +5,8 @@ title:
   sv: Papperstestet
   en: The paper test
 task:
-  sv: Håll ett vanligt vitt papper bredvid skärmen. Dra reglaget tills den grå ytan är lika ljus som papperet.
-  en: Hold a plain white sheet of paper beside the screen. Drag the slider until the grey patch is as bright as the paper.
+  sv: Håll vitt papper bredvid skärmen. Justera ytan tills den är lika ljus som papperet. Spara matchningen.
+  en: Hold white paper beside the screen. Adjust the patch until it is as bright as the paper. Save the match.
 notice:
   sv: Ju mörkare ytan behövde bli, desto ljusare är skärmens vita jämfört med papperet i rummets ljus.
   en: The darker the patch had to become, the brighter the screen's white is compared with the paper in the room's light.
@@ -15,12 +15,12 @@ body:
   en: The screen shines with its own light, but the paper only reflects part of the light in the room. What you compare is [[luminance|luminance]], how much light reaches the eye from the surface. If the screen is much brighter than the paper, pictures look brighter on screen than in a print. The result is kept only in your browser.
 practice:
   text:
-    sv: Nästa steg använder ditt resultat för att visa hur ljus en utskrift blir i ditt rum när ljuset ändras.
-    en: The next step uses your result to show how bright a print is in your room as the light changes.
+    sv: Nästa steg utgår från din sparade matchning och simulerar hur belysningen påverkar en utskrift.
+    en: The next step uses your saved match to simulate how changes in lighting affect a print.
   step: room-light
 more:
-  sv: Resultatet är en uppskattning. Verktyget räknar om reglagets läge till ljus med tonkurvan i färgrymden sRGB och utgår från att din skärm följer den. Halva vägen på reglaget är därför inte halva ljuset. Hur du håller papperet spelar också roll; lutar det bort från ljuset blir det mörkare. Resultatet gäller ljuset i rummet just nu, så gör om testet när ljuset ändras. Är papperet ljusare än ytan även vid full ljusstyrka vet verktyget bara att papperet är minst lika ljust som skärmens vita, inte hur mycket ljusare det är.
-  en: The result is an estimate. The tool converts the slider's position to light with the tone curve of the sRGB colour space and assumes that your screen follows it. Half way along the slider is therefore not half the light. How you hold the paper matters too; tilted away from the light, it looks darker. The result applies to the light in the room right now, so take the test again when the light changes. If the paper is brighter than the patch even at full brightness, the tool knows only that the paper is at least as bright as the screen's white, not how much brighter it is.
+  sv: Verktyget uppskattar ljuset från ytan med tonkurvan i färgrymden sRGB och utgår från att din skärm följer den. Halvvägs på reglaget ger därför mindre än halva ljuset. Håll papperet som du skulle hålla utskriften. Lutningen påverkar hur ljust det ser ut. Om papperet redan matchar den vita ytan kan du spara direkt. Är det ljusare även när reglaget står längst till höger, spara det som en undre gräns. Gör ett nytt test när belysningen eller skärmens ljusstyrka ändras.
+  en: The tool estimates light from the patch using the sRGB tone curve and assumes your screen follows it. Halfway along the slider gives less than half the light. Hold the paper as you would hold the print. Its angle affects how bright it looks. If the paper already matches the white patch, you can save immediately. If it is brighter even with the slider all the way to the right, save it as a lower bound. Take a new test when the lighting or screen brightness changes.
 demo:
   kind: paper-test
   params: { start: 1 }
@@ -28,17 +28,18 @@ demo:
     slider: { sv: Ytans ljusstyrka, en: Brightness of the patch }
     slider.decrease: { sv: Mörkare, en: Darker }
     slider.increase: { sv: Ljusare, en: Brighter }
-    brighter: { sv: Papperet är ljusare även vid full ljusstyrka, en: The paper is brighter even at full brightness }
-    result: { sv: Resultat, en: Result }
-    result.close: { sv: Skärmens vita och papperet är ungefär lika ljusa i det här ljuset., en: The screen's white and the paper are about equally bright in this light. }
-    result.times: { sv: "Skärmens vita är ungefär {times} gånger ljusare än papperet i det här ljuset.", en: "The screen's white is roughly {times} times brighter than the paper in this light." }
+    save: { sv: Spara matchningen, en: Save match }
+    brighter: { sv: Spara att papperet är ljusare än skärmens vita, en: Save paper brighter than screen white }
+    result: { sv: Sparad matchning, en: Saved match }
+    result.close: { sv: Skärmens vita och papperet är ungefär lika ljusa vid testet., en: The screen's white and the paper are about equally bright at the time of the test. }
+    result.times: { sv: "Skärmens vita är ungefär {times} gånger ljusare än papperet vid testet.", en: "The screen's white is roughly {times} times brighter than the paper at the time of the test." }
     result.figure: { sv: "≈{times}×", en: "≈{times}×" }
-    result.many-times: { sv: Skärmens vita är många gånger ljusare än papperet i det här ljuset., en: The screen's white is many times brighter than the paper in this light. }
+    result.many-times: { sv: Skärmens vita är många gånger ljusare än papperet vid testet., en: The screen's white is many times brighter than the paper at the time of the test. }
     result.screen-dimmer:
-      sv: Papperet är minst lika ljust som skärmens vita; testet kan inte mäta om det är ljusare. En utskrift på lika vitt papper är alltså minst lika ljus som skärmens vita i det här ljuset.
-      en: The paper is at least as bright as the screen's white; the test cannot measure whether it is brighter. A print on paper as white is therefore at least as bright as the screen's white in this light.
+      sv: Vid testet var det vita papperet minst lika ljust som skärmens vita. Det är en undre gräns för otryckta ytor på lika vitt papper.
+      en: In the test, the white paper was at least as bright as screen white. This gives a lower bound for unprinted areas on equally white paper.
     conditions:
-      sv: Vanligt vitt papper, belyst av rummet och inte av skärmen, bredvid skärmen och sett rakt framifrån. Jämför ljusstyrkan och bortse från skillnader i färgton. Automatisk ljusstyrka och HDR avstängda.
-      en: Plain white paper, lit by the room and not by the screen, held beside the screen and seen straight on. Compare brightness and ignore any difference in tint. Automatic brightness and HDR off.
+      sv: Vanligt vitt papper, belyst av rummet och inte av skärmen, bredvid skärmen och sett rakt framifrån. Jämför ljusstyrkan och bortse från skillnader i färgton. Stäng av automatisk ljusstyrka och HDR. Längst till höger visar reglaget skärmens vita. Är papperet ljusare då, spara det med den andra knappen.
+      en: Plain white paper, lit by the room and not by the screen, held beside the screen and seen straight on. Compare brightness and ignore any difference in tint. Turn off automatic brightness and HDR. Move the slider all the way right to see screen white. If the paper is brighter there, use the second save button.
 introduces: [luminance]
 facts: [srgb-transfer-function]

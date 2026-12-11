@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
+import { STORAGE_KEY, type LearnerState } from '../../../src/lib/store'
 import { greyProblems } from '../fixture/colours'
 import { focusUnderBars, minTarget, positionKeepsToTitle, sliderHidden } from '../fixture/geometry'
 import { otherLanguageTexts } from '../fixture/languages'
@@ -18,6 +19,8 @@ const patch = (page: Page) => page.locator('demo-host canvas')
 const result = (page: Page) => controls(page).locator('.readout output')
 const figure = (page: Page) => controls(page).locator('.readout-figure')
 const brighter = (page: Page, lang: 'sv' | 'en' = 'sv') => controls(page).getByRole('button', { name: messages['brighter']![lang] })
+const save = (page: Page, lang: 'sv' | 'en' = 'sv') => controls(page).getByRole('button', { name: messages['save']![lang] })
+const savedPaperTest = (page: Page) => page.evaluate((key) => (JSON.parse(localStorage.getItem(key) ?? '{}') as LearnerState).paperTest, STORAGE_KEY)
 const text = (key: string, lang: 'sv' | 'en', vars: Record<string, number> = {}) =>
   messages[key]![lang].replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name]))
 
@@ -76,6 +79,7 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 })
     await open(page)
     await range(page).fill('0.66')
+    await save(page).click()
     await expect(result(page)).toHaveText(text('result.times', 'sv', { times: 3 }))
     expect(await greyProblems(page)).toEqual([])
   })
@@ -88,6 +92,7 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 })
     await open(page)
     await range(page).fill('0.66')
+    await save(page).click()
     await expect(figure(page)).toBeVisible()
     await page.mouse.move(0, 0)
     expect(await pixelProblems(page, [page.locator('.surround')]), 'at the top').toEqual([])
@@ -99,6 +104,7 @@ for (const width of [390, 1280]) {
 test('a match shows its number as a large figure, which assistive technology does not read twice', async ({ page }) => {
   await open(page)
   await range(page).fill('0.66')
+  await save(page).click()
   await expect(figure(page)).toBeVisible()
   await expect(figure(page)).toHaveText(text('result.figure', 'sv', { times: 3 }))
   await expect(figure(page)).toHaveText('≈3×')
@@ -106,6 +112,7 @@ test('a match shows its number as a large figure, which assistive technology doe
   expect(await controls(page).ariaSnapshot()).not.toContain('≈3×')
 
   await range(page).fill('0.2')
+  await save(page).click()
   await expect(result(page)).toHaveText(messages['result.many-times']!.sv)
   await expect(figure(page)).toBeHidden()
 })
@@ -139,6 +146,7 @@ for (const { width, fontSize } of [
     await open(page)
     if (fontSize) await page.addStyleTag({ content: `html { font-size: ${fontSize} }` })
     await range(page).fill('0.66')
+    await save(page).click()
     await expect(figure(page)).toBeVisible()
     await expect(result(page)).toHaveText(text('result.times', 'sv', { times: 3 }))
     const words = await sentenceWords(page)
@@ -165,6 +173,33 @@ test('nothing is announced when the step opens, with or without a stored result;
   expect(await said()).toBe(0)
 })
 
+for (const lang of ['sv', 'en'] as const) {
+  test(`saves the unchanged white patch and preserves that match during a screen adjustment in ${lang}`, async ({ page }) => {
+    await open(page, `?lang=${lang}`)
+    await expect.poll(() => centrePixel(page)).toEqual([255, 255, 255])
+    await expect.poll(() => savedPaperTest(page)).toBeUndefined()
+    await save(page, lang).press('Enter')
+    await expect(result(page)).toHaveText(messages['result.close']![lang])
+    expect(await savedPaperTest(page)).toMatchObject({ level: 1, brighterThanScreen: false })
+
+    await range(page).fill('0.66')
+    await save(page, lang).click()
+    const previous = await savedPaperTest(page)
+    expect(previous?.level).toBeCloseTo(0.3931, 4)
+
+    await page.goto(`./step/brightness-for-print/?lang=${lang}`)
+    await expect(range(page)).toHaveValue('1')
+    await expect.poll(() => centrePixel(page)).toEqual([255, 255, 255])
+    await expect(result(page)).toHaveText(text('result.times', lang, { times: 3 }))
+    await range(page).fill('0.9')
+    await range(page).press('End')
+    expect(await savedPaperTest(page)).toEqual(previous)
+    await brighter(page, lang).press('Enter')
+    await expect(result(page)).toHaveText(messages['result.screen-dimmer']![lang])
+    expect(await savedPaperTest(page)).toMatchObject({ level: 1, brighterThanScreen: true })
+  })
+}
+
 test('the paper test shows no simulated print and keeps no room for the simulation label', async ({ page }) => {
   await open(page)
   await expect(page.locator('.work .simulation-label')).toHaveCSS('display', 'none')
@@ -190,6 +225,7 @@ test('every control of the test is at least 44 px high and sits under the stage'
 test('a match is worded as a rounded estimate and reveals the notice', async ({ page }) => {
   await open(page)
   await range(page).fill('0.66')
+  await save(page).click()
   await expect(result(page)).toHaveText(text('result.times', 'sv', { times: 3 }))
   await expect(controls(page).locator('.readout')).toBeVisible()
   await expect(page.locator('article .notice')).toBeVisible()
@@ -198,6 +234,7 @@ test('a match is worded as a rounded estimate and reveals the notice', async ({ 
 test('a match at the bottom of the slider says many times, without a number', async ({ page }) => {
   await open(page)
   await range(page).fill('0.2')
+  await save(page).click()
   await expect(result(page)).toHaveText(messages['result.many-times']!.sv)
   await expect(result(page)).not.toHaveText(/\d/)
 })
@@ -228,6 +265,7 @@ test('the button for brighter paper is in the keyboard order and works from the 
 test('after a reload the stored result is shown again, in the current language, and a new match replaces it', async ({ page }) => {
   await open(page)
   await range(page).fill('0.66')
+  await save(page).click()
   await expect(result(page)).toHaveText(text('result.times', 'sv', { times: 3 }))
 
   await page.reload()
@@ -241,6 +279,7 @@ test('after a reload the stored result is shown again, in the current language, 
   await expect(result(page)).toHaveText(text('result.times', 'en', { times: 3 }))
 
   await range(page).fill('0.9')
+  await save(page, 'en').click()
   await expect(result(page)).toHaveText(messages['result.close']!.en)
   await page.reload()
   await expect(result(page)).toHaveText(messages['result.close']!.en)
@@ -248,6 +287,7 @@ test('after a reload the stored result is shown again, in the current language, 
 
 test('a language switch keeps focus and value on the slider and leaves no text of the other language', async ({ page }) => {
   await open(page)
+  await save(page).click()
   const input = range(page)
   await input.focus()
   for (let i = 0; i < 3; i++) await input.press('ArrowLeft')

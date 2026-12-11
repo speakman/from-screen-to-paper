@@ -15,13 +15,26 @@ demo:
     slider: { sv: Ljuset i rummet, en: The light in the room }
     slider.decrease: { sv: Mindre ljus, en: Less light }
     slider.increase: { sv: Mer ljus, en: More light }
-    slider.value: { sv: "{factor} gånger ljuset nu", en: "{factor} times the light now" }
+    slider.value: { sv: "{factor} gånger referensnivån", en: "{factor} times the reference level" }
     stop.quarter: { sv: ¼×, en: ¼× }
     stop.half: { sv: ½×, en: ½× }
-    stop.now: { sv: Nu, en: Now }
+    stop.base: { sv: 1×, en: 1× }
+    value.base: { sv: Referensnivå, en: Reference level }
     stop.double: { sv: 2×, en: 2× }
     stop.four: { sv: 4×, en: 4× }
     stop.eight: { sv: 8×, en: 8× }
+    baseline.saved:
+      sv: Referensnivån kommer från ditt sparade papperstest och gäller belysningen och skärmen vid testet.
+      en: The reference level comes from your saved paper test and applies to the lighting and screen at the time of the test.
+    result.base:
+      sv: Utskriften är tillbaka på referensnivån. Skärmbilden är oförändrad.
+      en: The print is back at the reference level. The screen image is unchanged.
+    result.dimmer:
+      sv: Utskriften ser mörkare ut vid {factor} gånger referensbelysningen. Skärmbilden är oförändrad.
+      en: The print looks darker at {factor} times the reference light. The screen image is unchanged.
+    result.brighter:
+      sv: Utskriften ser ljusare ut vid {factor} gånger referensbelysningen. Skärmbilden är oförändrad.
+      en: The print looks brighter at {factor} times the reference light. The screen image is unchanged.
     frame.screen: { sv: Skärm, en: Screen }
     frame.print: { sv: Utskrift, en: Print }
     frame.screen.alt:
