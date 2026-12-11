@@ -163,6 +163,26 @@ async function loadDemos(demosDir: string, problems: Problem[]): Promise<Map<str
   return demos
 }
 
+/** A key given to `env.shared` as a plain string: in quotes, or in backticks without `${`. */
+const SHARED_CALL = /\benv\.shared\(\s*(?:'([^'\\]*)'|"([^"\\]*)"|`([^`$\\]*)`)/g
+
+/**
+ * Every distinct key a demonstration's `demo.ts` gives `env.shared` as a
+ * literal, by file. A key built at run time is not seen; its demonstration's
+ * own tests must cover it.
+ */
+function sharedKeys(demosDir: string): { file: string; key: string }[] {
+  if (!existsSync(demosDir)) return []
+  const found: { file: string; key: string }[] = []
+  for (const name of readdirSync(demosDir).sort()) {
+    const source = join(demosDir, name, 'demo.ts')
+    if (!existsSync(source)) continue
+    const keys = new Set([...readFileSync(source, 'utf8').matchAll(SHARED_CALL)].map((match) => match[1] ?? match[2] ?? match[3]!))
+    for (const key of [...keys].sort()) found.push({ file: `demos/${name}/demo.ts`, key })
+  }
+  return found
+}
+
 export async function checkContent(o: {
   contentDir: string
   demosDir: string
@@ -196,15 +216,24 @@ export async function checkContent(o: {
   const photoIds = ids('photos')
 
   const ui: Entry<unknown>[] = []
+  // Every key of ui.yaml, valid or not; undefined when the content has no ui.yaml (the fixture site uses the real one).
+  let uiKeys: Set<string> | undefined
   if (existsSync(join(contentDir, 'ui.yaml'))) {
     const raw = readYaml(contentDir, 'ui.yaml', problems)
     if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
       if (raw !== undefined) add('ui.yaml', '', 'must map keys to texts')
     } else {
+      uiKeys = new Set(Object.keys(raw))
       for (const [key, value] of Object.entries(raw)) {
         const data = validate(bilingual, value, 'ui.yaml', problems, key)
         if (data) ui.push({ id: key, file: 'ui.yaml', data: { [key]: data } })
       }
+    }
+  }
+
+  if (uiKeys) {
+    for (const { file, key } of sharedKeys(o.demosDir)) {
+      if (!uiKeys.has(`demo.${key}`)) add(file, 'env.shared', `ui.yaml has no "demo.${key}"`)
     }
   }
 

@@ -122,7 +122,11 @@ problem as `file: field [lang]: message` and exits 1 on any. It checks:
 - every photo record has its file in `public/photos/`, and every file there
   has a record;
 - every folder under `src/demos/` is kebab-case starting with a letter, and
-  its `meta.ts` declares `kind` equal to the folder name.
+  its `meta.ts` declares `kind` equal to the folder name;
+- every key a `demo.ts` gives `env.shared` as a string literal exists as
+  `demo.<key>` in `ui.yaml` (checked where the content folder has its
+  `ui.yaml`, that is on the real content; a key built at run time is the
+  demonstration's own tests' to cover; unused `demo.*` keys are not reported).
 
 `npm run check:release` adds: no `stub` step, no `stub` term, no `to-verify`
 fact. A build with the variable `RELEASED=true` (`isReleased()` in

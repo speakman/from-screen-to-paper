@@ -127,6 +127,15 @@ describe('checkContent finds exactly one problem per broken rule', () => {
     expect(problems.map((problem) => `${problem.file}|${problem.field}`).sort()).toEqual(['photos/p.yaml|file', 'steps/a.yaml|demo.params.photo'])
   })
 
+  it('a key given to env.shared as a literal that ui.yaml has no demo.<key> for, one line each', async () => {
+    const dir = join(import.meta.dirname, 'fixtures', 'unknown-shared-text')
+    const problems = await checkContent({ contentDir: dir, demosDir: join(dir, 'demos'), publicDir: join(dir, 'public'), release: false })
+    expect(problems.map((problem) => `${problem.file}|${problem.field}|${problem.message}`).sort()).toEqual([
+      'demos/sharer/demo.ts|env.shared|ui.yaml has no "demo.nope"',
+      'demos/sharer/demo.ts|env.shared|ui.yaml has no "demo.print.gone"',
+    ])
+  })
+
   it('a stub step in a release', async () => {
     expect(await only('release-with-stub', true)).toMatchObject({ file: 'steps/a.yaml', field: 'status' })
     expect(await check('release-with-stub', false)).toEqual([])

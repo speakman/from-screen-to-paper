@@ -1,0 +1,6 @@
+demo.known:
+  sv: Känd
+  en: Known
+demo.unused:
+  sv: Oanvänd
+  en: Unused
