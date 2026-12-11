@@ -1,8 +1,8 @@
 # Device checklist for the complete course
 
-Use the local review build for this checklist. The published GitHub Pages site
-may still show the earlier preview. Allow time to read all eleven modules on
-the phone. The detailed hands-on checks below can be repeated on the computer.
+Open the [Swedish course preview](https://speakman.github.io/from-screen-to-paper/?lang=sv)
+on your phone. Allow time to read all eleven modules. Repeat the hands-on
+checks below on your computer.
 
 ## Complete-course review
 
