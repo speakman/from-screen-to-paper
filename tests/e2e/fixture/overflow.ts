@@ -34,3 +34,10 @@ export function overflowProblems(page: Page): Promise<string[]> {
  * installed where they run.
  */
 export const widerGlyphs = '* { letter-spacing: 0.08em !important }'
+
+/**
+ * Glyphs widened twice as much, as text drawn wider still (GitHub's Linux
+ * runner draws it wider than macOS): for the tightest layouts, at 320 px
+ * with the root font size doubled.
+ */
+export const widestGlyphs = '* { letter-spacing: 0.16em !important }'

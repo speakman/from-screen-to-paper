@@ -8,7 +8,7 @@ import { parse } from 'yaml'
 import { greyProblems } from './colours'
 import { untaggedTexts } from './languages'
 import { barFocusScrolls, focusUnderBars, minTarget, positionKeepsToTitle, sliderHidden } from './geometry'
-import { overflowProblems, widerGlyphs } from './overflow'
+import { overflowProblems, widerGlyphs, widestGlyphs } from './overflow'
 import { pixelProblems } from './pixels'
 
 type Bilingual = { sv: string; en: string }
@@ -309,6 +309,21 @@ for (const width of [320, 390]) {
     }
   })
 }
+
+test('no step is wider than the window, nor any element than its box, at 320 px with the root font size doubled and every glyph widened twice as much', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  for (const lang of ['sv', 'en'] as const) {
+    for (const id of steps) {
+      await page.goto(step(id, lang))
+      await page.addStyleTag({ content: `html { font-size: 200% } ${widestGlyphs}` })
+      if (id === 'one' || id === 'room-light') await expect(range(page)).toHaveCount(1)
+      if (id === 'room-light') await expect(label(page)).toBeVisible()
+      if (id === 'contrast-range') await choosePaper(page)
+      if (id === 'soft-proof') await choosePrint(page)
+      expect(await overflowProblems(page), `${id} in ${lang}`).toEqual([])
+    }
+  }
+})
 
 for (const width of [390, 1280]) {
   test(`every target on intro and one is at least 44 px each way, at ${width} px, with the map and a term explanation open`, async ({

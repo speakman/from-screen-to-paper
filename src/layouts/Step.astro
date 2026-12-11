@@ -335,8 +335,9 @@ const hasStage = stage !== ''
 
   /*
    * The no-break spaces keep the position to the title's last word; on a place
-   * too narrow for the two it may still break, but before the numbers, never
-   * inside them.
+   * too narrow for the two it may still break, before the numbers. The numbers
+   * stay together on one line wherever they fit, and break inside only on a
+   * place narrower than they are, never sticking out of it.
    */
   .position {
     color: var(--ink-3);
@@ -345,7 +346,8 @@ const hasStage = stage !== ''
   }
 
   .numbers {
-    white-space: nowrap;
+    display: inline-block;
+    max-width: 100%;
   }
 
   /* The steps of this module: a hollow bar not visited, a filled one visited, a long filled one for this step. */
