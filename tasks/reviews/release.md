@@ -1,4 +1,8 @@
-# Local release verification
+# Release verification
+
+## Publication approval
+
+On 11 December 2026 the owner approved the complete course for GitHub Pages after reviewing the public preview at `adf1d70`. The [preview workflow](https://github.com/speakman/from-screen-to-paper/actions/runs/48767852751) passed on all four browser profiles. Physical device checks, listening with a screen reader and comparing a physical print remain on the [follow-up checklist](../../docs/device-checklist.md).
 
 ## Final local candidate
 
@@ -17,7 +21,7 @@ The complete Astra correction pass was integrated on `foundation` at `bfc9e81`. 
 | External requests and JavaScript | No off-origin HTTP request in the course walkthrough. Largest step loaded 31,298 bytes of gzipped JS. The gamut warning check includes its worker. |
 | Print workflow | In the browser, confirmed an initial white match without moving the slider, saved an encoded 0.50 patch as 0.214 in linear light and revisited the separate white reference without changing that match. Lessons 10.5 and 11.5 downloaded the same file. |
 
-The browser checks used isolated sessions, one browser at a time, without Playwright. Listening with an actual screen reader, the owner’s read-through on a physical phone and the print comparison remain open. The production version is available in the local preview. The release on GitHub Pages requires the owner’s approval.
+The browser checks used isolated sessions, one browser at a time, without Playwright. Listening with an actual screen reader, the owner’s read-through on a physical phone and the print comparison remain open. These local results preceded the owner’s Pages review.
 
 ## Earlier verification
 

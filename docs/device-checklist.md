@@ -1,6 +1,8 @@
 # Device checklist for the complete course
 
-Open the [Swedish course preview](https://speakman.github.io/from-screen-to-paper/?lang=sv)
+The course was approved for publication on 11 December 2026. Use this checklist for the practical follow-up.
+
+Open the [Swedish course](https://speakman.github.io/from-screen-to-paper/?lang=sv)
 on your phone. Allow time to read all eleven modules. Repeat the hands-on
 checks below on your computer.
 
@@ -13,7 +15,7 @@ checks below on your computer.
 - [ ] In 6.3, judge the complete map while using the slider. In 6.1 and 6.4, use a screen reader and listen to what changed after using the control.
 - [ ] Inspect each of the seven photographs and its credit on the About page. Record any image or crop that needs changing.
 - [ ] Download the reference JPEG in 10.5, soft-proof that file in your editor and compare it with a physical print of the same file under the intended light.
-- [ ] Record the devices and any corrections below before approving publication.
+- [ ] Record the devices and any corrections below.
 
 Before you start:
 

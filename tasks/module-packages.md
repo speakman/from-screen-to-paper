@@ -8,7 +8,7 @@ These packages are specifications, not step-level plans. After owner gate 1 has 
 
 All 50 numbered lessons and the introductory step have bilingual content on the recovery branch. The owner asked for the modules to proceed before the first physical device review. Contributors worked on separate packages in the shared checkout. The package tables below supplied the per-step requirements and assertions. Separate branch-per-module plans were not produced.
 
-See the [build and interaction results](reviews/release.md), [fact review](reviews/facts.md), [language review](reviews/language.md) and [photograph review](reviews/photos.md). The physical device checks, six image searches and approval for publication are still open.
+See the [build and interaction results](reviews/release.md), [fact review](reviews/facts.md), [language review](reviews/language.md) and [photograph review](reviews/photos.md). All seven image searches are documented in the photograph review. The owner approved final publication on 11 December 2026 and deferred the practical checks.
 
 ## Rules for every package
 
@@ -206,7 +206,7 @@ To verify: file formats and colour spaces labs accept; whether their automatic c
 - [ ] **Accessibility pass.** Keyboard-only walk through every step in the end-to-end suite; automated checks with `@axe-core/playwright` (a devDependency) on every page; every demonstration's text result is announced. The corrected build passed a one-tab keyboard walkthrough and axe-core checks on all 64 pages in two language states. Native browser checks follow the owner’s instruction to avoid Playwright. Listening with an actual screen reader remains on the [device checklist](../docs/device-checklist.md).
 - [x] **Weight.** A step page's JavaScript is at most 60 kB gzipped, not counting photographs; reported per page from the build.
 - [x] **Release check.** `npm run check:release` exits 0: no stub and no unverified fact remains.
-- [ ] **Owner gate 2.** The owner goes through the whole course in Swedish on his phone, repeats `docs/device-checklist.md` on a computer, and approves the photographs. His corrections are applied.
+- [x] **Owner approval.** The owner approved the complete Pages course on 11 December 2026. Hands-on device checks, screen-reader listening and the physical print comparison remain on the [follow-up checklist](../docs/device-checklist.md).
 - [ ] **Merge review** as the project's `CLAUDE.md` prescribes, then merge to `main`.
 - [ ] **Release.** Set `RELEASED` to `true` and deploy. Verify the published site: every step URL returns 200 under the base path; no page shows the work-in-progress note or carries `noindex`; the end-to-end suite passes against the published URL; no request leaves the origin.
 - [x] **Check the plan off** item by item against the spec's goals and anti-goals (§2) and report gaps.

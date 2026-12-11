@@ -1212,7 +1212,7 @@ e2e: in the screen view the canvas equals the photograph's pixels; in the print 
 
 ### Task 21: Slice verification and owner gate 1
 
-**Recovery status, 2026-12-11.** The owner requested that module development proceed before the first device review. Physical review and publication approval remain open. The first slice and its previously deferred troubleshooting entry are now present. See the [complete-course verification](reviews/release.md).
+**Recovery status, 2026-12-11.** The owner requested that module development proceed before the first device review. The owner subsequently approved final publication and deferred the practical checks. The first slice and its previously deferred troubleshooting entry are now present. See the [complete-course verification](reviews/release.md).
 
 **Files:**
 - Create: `docs/device-checklist.md`, `docs/contracts.md`
