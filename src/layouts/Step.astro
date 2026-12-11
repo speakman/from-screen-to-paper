@@ -94,7 +94,7 @@ const hasStage = stage !== ''
         {moduleNumber(module) && <span class="module-number">{moduleNumber(module)}</span>}
         {
           langs.map((lang) => (
-            <span class="module" data-l={lang} lang={lang}>{module.title[lang]}<span class="position">{`\u00a0·\u00a0${position}/${inModule.length}`}</span></span>
+            <span class="module" data-l={lang} lang={lang}>{module.title[lang]}<span class="position">{'\u00a0·\u00a0'}<span class="numbers">{`${position}/${inModule.length}`}</span></span></span>
           ))
         }
       </p>
@@ -325,11 +325,19 @@ const hasStage = stage !== ''
     margin-right: 0.3em;
   }
 
-  /* No nowrap: the no-break spaces keep it to the title's last word, and on a place too narrow for the two it may still break rather than stick out. */
+  /*
+   * The no-break spaces keep the position to the title's last word; on a place
+   * too narrow for the two it may still break, but before the numbers, never
+   * inside them.
+   */
   .position {
     color: var(--ink-3);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
+  }
+
+  .numbers {
+    white-space: nowrap;
   }
 
   /* The steps of this module: a hollow bar not visited, a filled one visited, a long filled one for this step. */
