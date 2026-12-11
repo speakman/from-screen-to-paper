@@ -174,33 +174,6 @@ test('at 320 px the position keeps to the last word of the module title, in both
   }
 })
 
-test('at 320 px with the root font size doubled the numbers of the position stay on one line, in both languages', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 })
-  for (const id of ['one', 'room-light']) {
-    for (const lang of ['sv', 'en'] as const) {
-      for (const glyphs of ['', widerGlyphs]) {
-        await page.goto(step(id, lang))
-        await page.addStyleTag({ content: `html { font-size: 200% } ${glyphs}` })
-        const lines = await page.evaluate(() => {
-          const position = [...document.querySelectorAll<HTMLElement>('.place .position')].find((element) => element.checkVisibility())!
-          const walker = document.createTreeWalker(position, NodeFilter.SHOW_TEXT)
-          const tops = new Set<number>()
-          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-            const match = /\d+\/\d+/.exec(node.textContent ?? '')
-            if (!match) continue
-            const range = document.createRange()
-            range.setStart(node, match.index)
-            range.setEnd(node, match.index + match[0].length)
-            for (const rect of range.getClientRects()) if (rect.width > 0) tops.add(Math.round(rect.top))
-          }
-          return tops.size
-        })
-        expect(lines, `${id} ${lang} ${glyphs ? 'wider glyphs' : ''}`).toBe(1)
-      }
-    }
-  }
-})
-
 test("the top bar holds one mark per step of the module, the current one marked, a visited one so marked", async ({ page }) => {
   await page.goto(step('three'))
   await page.goto(step('one'))

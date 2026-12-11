@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { greyProblems } from '../fixture/colours'
-import { splitWords } from '../fixture/geometry'
+import { positionKeepsToTitle, splitWords } from '../fixture/geometry'
 import { untaggedTexts } from '../fixture/languages'
 import { belowBar, entryAtTop, expectKeptAfterSwitch, scrollUnderBar, settled } from '../fixture/glossary-place'
 import { brokenInternalLinks } from '../fixture/links'
@@ -51,6 +51,20 @@ const shownNames = (page: Page, lang: Lang) => page.locator(`.glossary-terms > l
 const sorted = (names: string[], lang: Lang) => [...names].sort(new Intl.Collator(lang).compare)
 
 test.use({ locale: 'sv-SE' })
+
+test('on every ready step, at 320 and 390 px, the position, its dot and its numbers, keeps to the last word of the module title, in both languages', async ({ page }) => {
+  const ready = entries<{ status: string }>('steps').filter((step) => step.status === 'ready')
+  expect(ready.length).toBeGreaterThan(0)
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 700 })
+    for (const { id } of ready) {
+      for (const lang of ['sv', 'en'] as const) {
+        await page.goto(`./step/${id}/?lang=${lang}`)
+        expect(await positionKeepsToTitle(page), `${id} ${lang} ${width}`).toBe(true)
+      }
+    }
+  }
+})
 
 test('the footer of the start page, the glossary and the about page links to the other two', async ({ page }) => {
   const expected = [

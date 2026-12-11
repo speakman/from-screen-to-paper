@@ -30,7 +30,8 @@ export function sliderHidden(page: Page): Promise<string[]> {
 
 /**
  * Whether the place's position (`· 2/5`) is on the same line as the last word
- * of the module's title shown, so that it never starts a line by itself.
+ * of the module's title shown, so that it never starts a line by itself: both
+ * its first box (the dot) and the first box of its numbers.
  */
 export function positionKeepsToTitle(page: Page): Promise<boolean> {
   return page.evaluate(() => {
@@ -39,15 +40,24 @@ export function positionKeepsToTitle(page: Page): Promise<boolean> {
     const position = title?.querySelector<HTMLElement>('.position')
     const text = title?.firstChild
     if (!title || !position || !text || text.nodeType !== Node.TEXT_NODE) return false
-    const range = document.createRange()
+    const boxOf = (node: Node, start: number, end: number): DOMRect => {
+      const range = document.createRange()
+      range.setStart(node, start)
+      range.setEnd(node, end)
+      return range.getClientRects()[0] ?? range.getBoundingClientRect()
+    }
     const length = text.textContent!.trimEnd().length
-    range.setStart(text, length - 1)
-    range.setEnd(text, length)
-    const last = range.getBoundingClientRect()
-    const first = position.getClientRects()[0]!
-    // On one line when the two boxes overlap vertically by more than half the smaller one.
-    const overlap = Math.min(last.bottom, first.bottom) - Math.max(last.top, first.top)
-    return overlap > Math.min(last.height, first.height) / 2
+    const last = boxOf(text, length - 1, length)
+    const walker = document.createTreeWalker(position, NodeFilter.SHOW_TEXT)
+    let digits: DOMRect | undefined
+    for (let node = walker.nextNode(); node && !digits; node = walker.nextNode()) {
+      const at = (node.textContent ?? '').search(/\d/)
+      if (at >= 0) digits = boxOf(node, at, at + 1)
+    }
+    if (!digits) return false
+    // On one line when two boxes overlap vertically by more than half the smaller one.
+    const sameLine = (a: DOMRect, b: DOMRect) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > Math.min(a.height, b.height) / 2
+    return sameLine(last, position.getClientRects()[0]!) && sameLine(last, digits)
   })
 }
 
