@@ -9,9 +9,10 @@ the phone. The detailed hands-on checks below can be repeated on the computer.
 - [ ] Read the introductory step and all 50 numbered steps in Swedish on the phone.
 - [ ] Try each demonstration by touch, and repeat the controls with a keyboard on the computer. Note the step, device and browser for any blocked control.
 - [ ] Follow each of the nine troubleshooting paths, including the link back to its symptom. On one path, switch language partway through.
-- [ ] Filter the glossary in both languages and open a term from the results.
+- [ ] Filter the glossary for HDR and ppi in both languages and open a term from the results.
+- [ ] In 6.3, judge the complete map while using the slider. In 6.1 and 6.4, use a screen reader and listen to what changed after using the control.
 - [ ] Inspect each of the seven photographs and its credit on the About page. Record any image or crop that needs changing.
-- [ ] Open the editor table, download the test-print JPEG and compare a physical print under the intended light.
+- [ ] Download the reference JPEG in 10.5, soft-proof that file in your editor and compare it with a physical print of the same file under the intended light.
 - [ ] Record the devices and any corrections below before approving publication.
 
 Before you start:
@@ -66,7 +67,8 @@ Notes:
 ## 3. 4.1 Papperstestet — in a dim room and in a bright room
 
 Hold the paper beside the screen, lit by the room, seen straight on. Drag the
-slider "Ytans ljusstyrka" until the grey patch is as bright as the paper.
+slider "Ytans ljusstyrka" until the patch is as bright as the paper and select
+"Spara matchningen". Try saving once with the starting white unchanged.
 
 | | Phone, dim | Phone, bright | Computer, dim | Computer, bright |
 |---|---|---|---|---|
@@ -78,16 +80,18 @@ slider "Ytans ljusstyrka" until the grey patch is as bright as the paper.
 |---|:-:|:-:|
 | The slider works with a thumb drag (phone) and with the arrow keys after Tab (computer) | [ ] | [ ] |
 | "−" (Mörkare) and "+" (Ljusare) each move it one step | [ ] | [ ] |
-| The button "Papperet är ljusare även vid full ljusstyrka" works; the result then says the paper is at least as bright as the screen's white | [ ] | [ ] |
+| The button "Spara att papperet är ljusare än skärmens vita" works; the result describes bare paper white as a lower bound | [ ] | [ ] |
 | The line of conditions under the result is clear | [ ] | [ ] |
 | With a screen reader on (VoiceOver, TalkBack, NVDA), the first result you take is read out; a stored result is not read out again when the page opens | [ ] | [ ] |
 | "Lägg märke till" appears after the first use, and is true for what you saw | [ ] | [ ] |
-| After a reload the stored result is still shown; a new match replaces it | [ ] | [ ] |
+| Dragging without saving retains the previous result on reload. Saving a new match replaces it | [ ] | [ ] |
 | The term "luminans" opens its explanation (see section 8) | [ ] | [ ] |
 | The "Öva" link leads to Rummets ljus | [ ] | [ ] |
 
-Keep the result of the bright room stored for the next steps; redo the test if
-you change rooms.
+With a saved grey match, open 9.1. Check that the patch starts at full white.
+Use the display’s brightness controls, then return to 4.1 and verify that
+the saved match is still there. Keep a result from the lighting you will use
+for the following steps.
 
 Notes:
 
@@ -99,9 +103,9 @@ Notes:
 |---|:-:|:-:|
 | Two pictures, "Skärm" and "Utskrift" under them, and the simulation label under the stage | [ ] | [ ] |
 | The slider "Ljuset i rummet" works by drag, by "−"/"+" (Mindre ljus / Mer ljus) and by keys | [ ] | [ ] |
-| The stops ¼×, ½×, Nu, 2×, 4×, 8× each work with one tap; none is too small for a thumb | [ ] | [ ] |
+| The stops ¼×, ½×, 1×, 2×, 4×, 8× each work with one tap; none is too small for a thumb | [ ] | [ ] |
 | Only the print changes; the screen picture stays the same | [ ] | [ ] |
-| At "Nu" the print looks about as bright, against the screen picture, as your paper did against the screen | [ ] | [ ] |
+| At 1× the reference note identifies the saved test or the assumed starting level | [ ] | [ ] |
 | Towards 8×, where the print gets brighter than the screen can show, its light parts are hatched and the note "Utskriften är ljusare än skärmen kan visa…" shows | [ ] | [ ] |
 | On the computer the stage stays in view while you scroll the text beside it | — | [ ] |
 
