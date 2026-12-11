@@ -29,7 +29,9 @@ demo:
     paper: { sv: Heldragen — blankt papper, en: Solid — glossy paper }
     screen: { sv: Streckad — sRGB, en: Dashed — sRGB }
     unshown: { sv: Skrafferat område kan inte visas i sRGB., en: The hatched area cannot be shown in sRGB. }
+    unshown.none: { sv: Kartan visar inget område där papperet når utanför sRGB vid den här ljusheten., en: The map shows no paper colours beyond sRGB at this lightness. }
     no-paper: { sv: Papperet når inte vald ljushet., en: The paper cannot reach the selected lightness. }
+    slice.paper: { sv: Både papperet och sRGB har ett färgomfång vid den här ljusheten., en: The paper and sRGB both have a colour gamut at this lightness. }
     picked: { sv: Vald färg, en: Selected colour }
     picked.inside: { sv: Färgen ryms på papperet., en: The colour fits on the paper. }
     picked.outside: { sv: Pilen visar färgen som papperet kan återge., en: The arrow shows the colour the paper can reproduce. }

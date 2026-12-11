@@ -45,6 +45,6 @@ test('the three switches independently raise screen white, scale the print, and 
     ['Se vad ljuset gör', 'room-light'],
     ['Jämför kontrastomfång', 'contrast-range'],
   ]) {
-    await expect(controls(page).getByRole('link', { name: label! })).toHaveAttribute('href', new RegExp(`/step/${target}/$`))
+    await expect(controls(page).getByRole('link', { name: label! })).toHaveAttribute('href', new RegExp(`/step/${target}/\\?lang=sv$`))
   }
 })

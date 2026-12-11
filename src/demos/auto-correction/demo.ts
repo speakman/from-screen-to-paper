@@ -60,16 +60,23 @@ const demo: Demo<AutoCorrectionParams> = {
         enabled = value
         env.interacted()
         draw()
+        announceResult()
       },
     })
     toggle.disabled = true
     const reset = env.reset(() => env.shared('reset'), () => {
+      const changed = enabled
       enabled = toggle.value = false
       env.interacted()
       draw()
+      if (changed) announceResult()
     })
     const note = env.note(() => env.t('illustration'))
     controls.append(toggle.el, reset.el, note.el)
+
+    function announceResult(): void {
+      env.announce(env.t(enabled ? 'result.on' : 'result.off'))
+    }
 
     function draw(): void {
       view.setMap(enabled ? map : darken, true)

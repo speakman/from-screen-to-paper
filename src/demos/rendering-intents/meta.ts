@@ -11,6 +11,6 @@ export type RenderingIntentsParams = z.infer<typeof params>
 export default {
   kind: 'rendering-intents',
   params,
-  messageKeys: ['intent', 'intent.relative', 'intent.perceptual', 'screen', 'print'],
+  messageKeys: ['intent', 'intent.relative', 'intent.perceptual', 'screen', 'print', 'result.relative', 'result.perceptual'],
   truthBasis: 'numeric',
 } satisfies DemoMeta<RenderingIntentsParams>

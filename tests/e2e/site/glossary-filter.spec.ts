@@ -18,3 +18,17 @@ test('filters the glossary in the selected language and restores every term on c
   await expect(rows).toHaveCount(count)
   await expect(page.locator('[data-no-matches]')).toBeEmpty()
 })
+
+test('finds course abbreviations in either language', async ({ page }) => {
+  await page.goto('./glossary/?lang=sv')
+  const rows = page.locator('[data-glossary] > li:visible')
+  const input = page.locator('input[type="search"]')
+  await input.fill('hdr')
+  await expect(rows).toHaveCount(1)
+  await expect(rows).toHaveAttribute('id', 'hdr')
+  await page.locator('[data-set-lang="en"]').click()
+  await expect(rows).toHaveAttribute('id', 'hdr')
+  await input.fill('PPI')
+  await expect(rows).toHaveCount(1)
+  await expect(rows).toHaveAttribute('id', 'pixels-per-inch')
+})

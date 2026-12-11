@@ -18,7 +18,3 @@ const symptoms = (await getCollection('symptoms')).sort((a, b) => a.data.order -
     <a href={href('/')}><T text={await ui('nav.start')} /></a>
   </main>
 </Base>
-<script>
-  import { keepLinkLanguage } from '../../i18n/link-language'
-  keepLinkLanguage([...document.querySelectorAll<HTMLAnchorElement>('.troubleshooting a')])
-</script>

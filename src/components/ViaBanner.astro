@@ -5,8 +5,8 @@ import { symptomPath } from '../lib/course'
 import T from '../i18n/T.astro'
 import { fill, ui } from '../i18n/ui'
 import { href } from '../lib/url'
-interface Props { step: string; ordered: StepRef[] }
-const { step, ordered } = Astro.props
+interface Props { step: string; ordered: StepRef[]; practice?: string | undefined }
+const { step, ordered, practice } = Astro.props
 const titles = new Map(ordered.map(ref => [ref.id, ref.title]))
 const walk = await ui('trouble.position')
 const back = await ui('trouble.back')
@@ -21,12 +21,12 @@ const routes = (await getCollection('symptoms')).flatMap(({ id, data }) => {
   const page = href(`/troubleshooting/${id}/`)
   const to = (s?: string) => s ? href(`/step/${s}/`) + '?via=' + id : page
   const next = path[i + 1]
-  return [{ id, page, position: fill(walk, { title: data.title, n: i + 1, total: path.length }),
+  return [{ id, page, hasPractice: practice !== undefined && path.includes(practice), position: fill(walk, { title: data.title, n: i + 1, total: path.length }),
     prev: to(path[i - 1]), next: to(next), nextLabel: next ? fill(nextTo, { title: titles.get(next)! }) : back }]
 })
 ---
 {routes.map(route => (
-  <template data-via={route.id}>
+  <template data-via={route.id} data-route-practice={route.hasPractice ? '' : undefined}>
     <span data-route-title><T text={route.position} /></span>
     <div data-route-links>
       <a href={route.page}><T text={back} /></a>
@@ -38,7 +38,6 @@ const routes = (await getCollection('symptoms')).flatMap(({ id, data }) => {
   </template>
 ))}
 <script>
-  import { keepLinkLanguage } from '../i18n/link-language'
   const params = new URLSearchParams(location.search)
   const selected = [...document.querySelectorAll<HTMLTemplateElement>('template[data-via]')]
     .find(template => template.dataset.via === params.get('via'))
@@ -49,7 +48,12 @@ const routes = (await getCollection('symptoms')).flatMap(({ id, data }) => {
     document.querySelector('.head')?.append(links)
     const nav = document.querySelector('.step-nav')
     nav?.replaceChildren(content.querySelector('[data-route-prev]')!, content.querySelector('[data-route-next]')!)
-    keepLinkLanguage([...links.querySelectorAll('a'), ...nav?.querySelectorAll('a') ?? []])
+    const practice = document.querySelector<HTMLAnchorElement>('[data-practice-link]')
+    if (practice && selected.hasAttribute('data-route-practice')) {
+      const target = new URL(practice.href)
+      target.searchParams.set('via', selected.dataset.via!)
+      practice.setAttribute('href', target.pathname + target.search + target.hash)
+    }
   }
 </script>
 <style>

@@ -33,7 +33,3 @@ const path = symptomPath(symptom)
     <a href={href('/troubleshooting/')}><T text={await ui('trouble.list')} /></a>
   </main>
 </Base>
-<script>
-  import { keepLinkLanguage } from '../../i18n/link-language'
-  keepLinkLanguage([...document.querySelectorAll<HTMLAnchorElement>('.troubleshooting a')])
-</script>

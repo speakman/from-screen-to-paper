@@ -25,5 +25,7 @@ demo:
     intent.perceptual: { sv: Perceptuell, en: Perceptual }
     screen: { sv: På skärmen, en: On screen }
     print: { sv: På blankt papper, en: On glossy paper }
+    result.relative: { sv: "De starkaste färgerna i den nedre remsan klipps vid papperets gräns och flyter ihop.", en: "In the lower strip, the strongest colours clip at the paper’s limit and merge." }
+    result.perceptual: { sv: "Starka färger tonas ned gradvis så att fler steg går att skilja åt i den nedre remsan.", en: "Strong colours are softened gradually, so more steps remain distinct in the lower strip." }
 introduces: [rendering-intent, black-point-compensation]
 facts: [photoshop-rendering-intents]

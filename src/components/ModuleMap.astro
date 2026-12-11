@@ -112,6 +112,8 @@ const parts = (
 </nav>
 
 <script>
+  import { onLangChange } from '../i18n/lang'
+
   // On a narrow window the map is a sheet over the page: opening it puts focus
   // on its close button. Closing it gives focus back to the map button only
   // when focus is nowhere or still in the map: on nothing, on the body, on the
@@ -120,6 +122,21 @@ const parts = (
   // beside the sheet, or a term explanation that the tap has just opened.
   // On a wide window the map is a sidebar that never opens or closes.
   const map = document.getElementById('module-map')
+  const desktop = matchMedia('(min-width: 64em)')
+  const current = map?.querySelector('[aria-current="page"]')
+  const showCurrent = () => {
+    if (!map || !current || !desktop.matches) return
+    const bounds = map.getBoundingClientRect()
+    const active = current.getBoundingClientRect()
+    if (active.top < bounds.top || active.bottom > bounds.bottom) {
+      // Scroll the sidebar alone, leaving the lesson and keyboard focus in place.
+      map.scrollTop += (active.top + active.bottom - bounds.top - bounds.bottom) / 2
+    }
+  }
+  showCurrent()
+  if (map) new ResizeObserver(showCurrent).observe(map)
+  onLangChange(showCurrent)
+
   map?.addEventListener('toggle', (event) => {
     const active = document.activeElement
     const nowhere = !active || active === document.body || active.id === 'main'

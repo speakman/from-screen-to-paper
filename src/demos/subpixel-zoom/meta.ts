@@ -8,6 +8,6 @@ export default {
   kind: 'subpixel-zoom',
   params,
   messageKeys: ['photo.alt', 'pixel.alt', 'subpixel.alt', 'zoom', 'zoom.full', 'zoom.crop',
-    'zoom.pixel', 'zoom.subpixel'],
+    'zoom.pixel', 'zoom.subpixel', 'result.full', 'result.crop'],
   truthBasis: 'relative',
 } satisfies DemoMeta<SubpixelZoomParams>

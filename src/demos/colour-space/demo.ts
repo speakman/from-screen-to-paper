@@ -28,7 +28,8 @@ const demo: Demo<ColourSpaceParams> = {
     const canvas = document.createElement('canvas')
     canvas.width = 352
     canvas.height = 351
-    canvas.style.cssText = 'display:block;width:100%;height:auto'
+    canvas.className = 'chromaticity-diagram'
+    canvas.style.setProperty('--diagram-ratio', String(canvas.width / canvas.height))
     canvas.setAttribute('role', 'img')
     stage.append(canvas)
     const ctx = canvas.getContext('2d')

@@ -34,7 +34,7 @@ a file's id is its name without `.yaml`.
 |---|---|---|
 | `modules/<id>.yaml` | `moduleSchema` | `part` (`start`, `A`, `B`, `C`), `order`, `title`, `goal` |
 | `steps/<id>.yaml` | `stepSchema` | see 1.2 |
-| `terms/<id>.yaml` | `termSchema` | `status`, `term` {sv,en}, `menuLabel?` (plain string: the English menu name), `definition?`, `introducedIn` (step id); a `ready` term needs a `definition` |
+| `terms/<id>.yaml` | `termSchema` | `status`, `term` {sv,en}, `aliases?` (search names such as abbreviations), `menuLabel?` (plain string: the English menu name), `definition?`, `introducedIn` (step id); a `ready` term needs a `definition` |
 | `facts/<id>.yaml` | `factSchema` | `claim`, `value?`, `source` (URL, never a site's front page), `checkedOn?` (YYYY-MM-DD), `status` (`verified` needs `checkedOn`, or `to-verify`) |
 | `photos/<id>.yaml` | `photoSchema` | see section 6 |
 | `checklists/<id>.yaml` | `checklistSchema` | `groups: [{ id, title?, items: [bilingual, …] }]` |
@@ -241,7 +241,8 @@ export function onLangChange(cb: (lang: Lang) => void, signal?: AbortSignal): vo
   `src/layouts/Base.astro` repeats this rule before first paint; change both
   together. `applyLang` shows a language without storing it; `setLang` (the
   language switch) stores it, rewrites an existing `lang` parameter and
-  dispatches `langchange`, which `onLangChange` listens to.
+  dispatches `langchange`, which `onLangChange` listens to. On a shared URL
+  with a valid `lang`, the links to course pages carry the language shown.
 - **Static texts** are rendered by `src/i18n/T.astro` (`<T text={…} as="p" rich?>`)
   once per language with `data-l="sv"|"en"` and `lang`; `ui.css` hides the one
   not shown. `rich` inserts pre-rendered HTML (`renderRich`), only for content
@@ -1110,8 +1111,8 @@ the fix first. Its walk follows the unique step IDs in cause order. A recognised
 symptom and a link into ordinary course order. An unknown ID leaves ordinary
 navigation in place. The same step and its controls serve both routes.
 
-The glossary filters the current language’s term names and restores the list when
-the search is cleared. The editor-table block reads its dated paths and caveats
+The glossary filters the current language’s term names and shared aliases. It
+restores the list when the search is cleared. The editor-table block reads its dated paths and caveats
 from `editors/table.yaml`. The two red swatches in the “more” disclosure of
 `same-numbers` use sRGB and Display P3. The reference JPEG for the last step
 is prepared by `tools/photos/build-reference.ts` before the production build.

@@ -16,7 +16,7 @@ export function createGamutPlot() {
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Missing 2D context')
   const fill = ctx.createImageData(SIZE, SIZE)
-  let current: { lightness: number; paper: PaperId; highlight: boolean; paperPath: Ab[]; screenPath: Ab[]; hasPaper: boolean } | undefined
+  let current: { lightness: number; paper: PaperId; highlight: boolean; paperPath: Ab[]; screenPath: Ab[]; hasPaper: boolean; hasHatching: boolean } | undefined
 
   const outline = (points: Ab[], dashed: boolean) => {
     ctx.beginPath()
@@ -67,7 +67,7 @@ export function createGamutPlot() {
           }
         }
         canvas.dataset.hatchedPixels = String(marked)
-        current = { lightness, paper, highlight, paperPath, screenPath, hasPaper }
+        current = { lightness, paper, highlight, paperPath, screenPath, hasPaper, hasHatching: marked > 0 }
       }
       ctx.putImageData(fill, 0, 0)
       ctx.strokeStyle = '#777777'
@@ -108,7 +108,7 @@ export function createGamutPlot() {
         ctx.lineWidth = 1.5
         ctx.stroke()
       }
-      return current.hasPaper
+      return { hasPaper: current.hasPaper, hasHatching: current.hasHatching }
     },
   }
 }

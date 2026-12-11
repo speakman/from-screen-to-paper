@@ -32,12 +32,14 @@ demo:
       sv: En förstorad del av blombilden. Bildpunkterna syns som rutor.
       en: A magnified part of the flower photograph. Individual pixels are visible as squares.
     subpixel.alt:
-      sv: Förstorade bildpunkter uppdelade i grupper med en röd, en grön och en blå stapel.
-      en: Magnified pixels split into groups with one red, one green and one blue bar.
+      sv: Varje förstorad bildpunkt ritas som tre staplar i rött, grönt och blått. Staplarnas ljusstyrka visar de tre kanalvärdena.
+      en: Each magnified pixel is drawn as a red, green and blue bar. The brightness of each bar represents its channel value.
     zoom: { sv: Förstoring, en: Zoom level }
     zoom.full: { sv: Hel bild, en: Full image }
     zoom.crop: { sv: Utsnitt, en: Close-up }
     zoom.pixel: { sv: Bildpunkter, en: Pixels }
     zoom.subpixel: { sv: Delpixlar, en: Subpixels }
+    result.full: { sv: "Hela fotografiet visas igen.", en: "The whole photograph is visible again." }
+    result.crop: { sv: "Mitten av fotografiet fyller bilden så att detaljerna syns bättre.", en: "The centre of the photo fills the view, making the details easier to see." }
 introduces: [pixel, subpixel]
 facts: [rgb-subpixel-layout]

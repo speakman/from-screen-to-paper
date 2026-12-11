@@ -172,7 +172,7 @@ const hasStage = stage !== ''
                       <T text={practiceLabel} />
                     </strong>
                     <T as="div" text={rich(step.practice.text)} rich />
-                    <a href={href(`/step/${practiceTarget.id}/`)}>
+                    <a data-practice-link href={href(`/step/${practiceTarget.id}/`)}>
                       {practiceTarget.number && <span class="number">{practiceTarget.number}</span>}
                       <T text={practiceTarget.title} />
                       <span class="chevron" aria-hidden="true" />
@@ -203,7 +203,7 @@ const hasStage = stage !== ''
         }
       </article>
 
-      <ViaBanner step={step.id} ordered={ordered} />
+      <ViaBanner step={step.id} ordered={ordered} practice={practiceTarget?.id} />
       <StepNav previous={previous} next={next} />
       {terms.length > 0 && <Term ids={terms} ordered={ordered} />}
     </main>

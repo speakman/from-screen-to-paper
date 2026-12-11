@@ -39,15 +39,11 @@ const demo: Demo<PaperTypesParams> = {
       },
     }))
     const comparison = document.createElement('div')
-    comparison.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center'
+    comparison.className = 'frames'
     const picture = document.createElement('div')
     picture.className = 'photo-and-wedge'
-    picture.style.cssText = 'flex:1 1 14rem;min-width:0;max-width:22rem'
     picture.append(photo.el, wedge)
-    const plotColumn = document.createElement('div')
-    plotColumn.style.cssText = 'flex:1 1 11rem;min-width:0;max-width:16rem'
-    plotColumn.append(plot.canvas)
-    comparison.append(picture, plotColumn)
+    comparison.append(picture, plot.canvas)
     stage.append(comparison)
 
     const redraw = () => {
@@ -71,7 +67,12 @@ const demo: Demo<PaperTypesParams> = {
       options: PAPER_IDS.map((id) => ({ id, label: () => env.t(`paper.${id}`) })),
       value: paper,
       label: () => env.t('paper'),
-      onChange(id) { paper = id; env.interacted(); show() },
+      onChange(id) {
+        paper = id
+        env.interacted()
+        show()
+        env.announce(env.t(`result.${id}`))
+      },
     })
     controls.append(choice.el, assumed.el, lower.el, tooBright.el)
     env.setSimulation(true)

@@ -31,5 +31,7 @@ demo:
     illustration: { sv: Illustration av automatisk korrigering, en: Illustration of automatic correction }
     photo.original: { sv: En avsiktligt mörk bild av en stig i skogen., en: An intentionally dark photograph of a path through woodland. }
     photo.corrected: { sv: Samma skogsstig med korrigering av ljushet och färgbalans., en: The same woodland path with lightness and colour balance corrected. }
+    result.on: { sv: "Skuggorna öppnas och färgbalansen ändras i bilden av stigen.", en: "The shadows open up and the colour balance shifts in the woodland photo." }
+    result.off: { sv: "Den mörkare bilden visas igen med sin ursprungliga färgbalans.", en: "The darker photo returns with its original colour balance." }
 introduces: [automatic-correction]
 facts: [whitewall-automatic-optimization, saal-default-enhancement]

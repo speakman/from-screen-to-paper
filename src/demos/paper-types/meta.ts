@@ -11,6 +11,6 @@ export type PaperTypesParams = z.infer<typeof params>
 export default {
   kind: 'paper-types',
   params,
-  messageKeys: ['paper', 'paper.glossy', 'paper.lustre', 'paper.matte', 'photo.alt', 'map.alt', 'wedge.alt', 'diagram.caption', 'picture.caption'],
+  messageKeys: ['paper', 'paper.glossy', 'paper.lustre', 'paper.matte', 'photo.alt', 'map.alt', 'wedge.alt', 'diagram.caption', 'picture.caption', 'result.glossy', 'result.lustre', 'result.matte'],
   truthBasis: 'relative',
 } satisfies DemoMeta<PaperTypesParams>

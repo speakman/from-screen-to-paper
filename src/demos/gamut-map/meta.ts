@@ -12,6 +12,6 @@ export type GamutMapParams = z.infer<typeof params>
 export default {
   kind: 'gamut-map',
   params,
-  messageKeys: ['diagram.alt', 'photo.alt', 'pick', 'lightness', 'lighter', 'darker', 'paper', 'screen', 'unshown', 'no-paper', 'picked', 'picked.inside', 'picked.outside'],
+  messageKeys: ['diagram.alt', 'photo.alt', 'pick', 'lightness', 'lighter', 'darker', 'paper', 'screen', 'unshown', 'unshown.none', 'no-paper', 'slice.paper', 'picked', 'picked.inside', 'picked.outside'],
   truthBasis: 'numeric',
 } satisfies DemoMeta<GamutMapParams>

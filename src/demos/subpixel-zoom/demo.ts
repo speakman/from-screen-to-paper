@@ -9,6 +9,7 @@ export function channelBars([r, g, b]: Vec3): [Vec3, Vec3, Vec3] {
 
 const levels = ['full', 'crop', 'pixel', 'subpixel'] as const
 type Level = typeof levels[number]
+const zoomResult = { full: 'result.full', crop: 'result.crop', pixel: 'pixel.alt', subpixel: 'subpixel.alt' }
 
 function drawCrop(input: HTMLCanvasElement, output: CanvasRenderingContext2D, level: 'full' | 'crop' | 'pixel'): void {
   const { width, height } = input
@@ -62,9 +63,10 @@ const demo: Demo<SubpixelZoomParams> = {
     if (!sourceCtx) throw new Error('Missing 2D context')
     let photo: Photo | undefined
     let level: Level = 'full'
+    let pendingResult = false
 
     const redraw = () => {
-      const alt = { full: 'photo.alt', crop: 'photo.alt', pixel: 'pixel.alt', subpixel: 'subpixel.alt' }[level]
+      const alt = level === 'full' ? 'photo.alt' : zoomResult[level]
       canvas.setAttribute('aria-label', env.t(alt))
       failed.textContent = env.shared('photo.failed')
       label.textContent = env.t(`zoom.${level}`)
@@ -72,20 +74,24 @@ const demo: Demo<SubpixelZoomParams> = {
       if (level === 'subpixel') drawBars(ctx, photo)
       else drawCrop(source, ctx, level)
     }
+    const select = (next: Level) => {
+      level = next
+      env.interacted()
+      redraw()
+      if (photo) env.announce(env.t(zoomResult[level]))
+      else pendingResult = failed.hasAttribute('hidden')
+    }
     const choose = env.segmented({
       options: levels.map(id => ({ id, label: () => env.t(`zoom.${id}`) })),
       label: () => env.t('zoom'),
       value: level as Level,
-      onChange(id) {
-        level = id
-        env.interacted()
-        redraw()
-      },
+      onChange: select,
     })
     const reset = env.reset(() => env.shared('reset'), () => {
-      choose.value = level = 'full'
-      env.interacted()
-      redraw()
+      if (level !== 'full') {
+        choose.value = 'full'
+        select('full')
+      }
     })
     controls.append(choose.el, reset.el)
 
@@ -98,6 +104,8 @@ const demo: Demo<SubpixelZoomParams> = {
         canvas.height = Math.round(canvas.width * photo.height / photo.width)
         drawPhoto(sourceCtx, photo)
         redraw()
+        if (pendingResult) env.announce(env.t(zoomResult[level]))
+        pendingResult = false
       } catch (error) {
         env.fail(error)
       }
@@ -108,6 +116,8 @@ const demo: Demo<SubpixelZoomParams> = {
       canvas.style.display = 'none'
       failed.hidden = false
       label.hidden = true
+      if (pendingResult) env.announce(env.shared('photo.failed'))
+      pendingResult = false
     })
     redraw()
     return { redraw }

@@ -29,7 +29,9 @@ const demo: Demo<PrimariesTriangleParams> = {
     const canvas = document.createElement('canvas')
     canvas.width = WIDTH
     canvas.height = HEIGHT
-    canvas.style.cssText = 'display:block;width:100%;height:auto;touch-action:none'
+    canvas.style.touchAction = 'none'
+    canvas.className = 'chromaticity-diagram'
+    canvas.style.setProperty('--diagram-ratio', String(WIDTH / HEIGHT))
     canvas.tabIndex = 0
     canvas.setAttribute('role', 'application')
     stage.append(canvas)

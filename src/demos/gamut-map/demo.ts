@@ -9,22 +9,18 @@ const demo: Demo<GamutMapParams> = {
     const plot = createGamutPlot()
     const highlight = params.highlight === 'paper-beyond-screen'
     const pictures = document.createElement('div')
-    pictures.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center'
-    const column = () => {
-      const div = document.createElement('div')
-      div.style.cssText = 'flex:1 1 13rem;min-width:0;max-width:19rem'
-      pictures.append(div)
-      return div
-    }
-    column().append(plot.canvas)
+    pictures.className = 'frames'
+    pictures.append(plot.canvas)
     stage.append(pictures)
     let picked: PickedColour | undefined
     let lightness = params.lightness
+    let sliceResult: string
+    let lastAnnouncement: string | undefined
     const paper = document.createElement('span')
     const screen = document.createElement('span')
     caption.append(paper, screen)
     const unavailable = env.note(() => env.t('unshown'))
-    unavailable.el.hidden = !highlight
+    const available = env.note(() => env.t('unshown.none'))
     const noPaper = env.note(() => env.t('no-paper'))
     const readout = env.readout(() => env.t('picked'))
     readout.el.hidden = true
@@ -33,8 +29,11 @@ const demo: Demo<GamutMapParams> = {
       plot.canvas.setAttribute('aria-label', env.t('diagram.alt'))
       paper.textContent = env.t('paper')
       screen.textContent = env.t('screen')
-      const hasPaper = plot.draw(lightness, params.paper, highlight, picked)
+      const { hasPaper, hasHatching } = plot.draw(lightness, params.paper, highlight, picked)
+      unavailable.el.hidden = !hasHatching
+      available.el.hidden = !highlight || !hasPaper || hasHatching
       noPaper.el.hidden = hasPaper
+      sliceResult = !hasPaper ? 'no-paper' : !highlight ? 'slice.paper' : hasHatching ? 'unshown' : 'unshown.none'
       stage.dataset.lightness = String(lightness)
       readout.el.hidden = !picked
       if (picked) readout.set(env.t(picked.destination ? 'picked.outside' : 'picked.inside'))
@@ -53,6 +52,13 @@ const demo: Demo<GamutMapParams> = {
         env.interacted()
         redraw()
       },
+      onCommit() {
+        const message = env.t(sliceResult)
+        if (message !== lastAnnouncement) {
+          env.announce(message)
+          lastAnnouncement = message
+        }
+      },
     })
     const photo = env.keep(createPhotoView({
       url: env.asset(`/photos/${params.photo}.jpg`),
@@ -63,12 +69,14 @@ const demo: Demo<GamutMapParams> = {
         picked = locateColour(params.paper, rgb)
         lightness = picked.source[0]
         slider.value = lightness
+        lastAnnouncement = undefined
+        env.announce('')
         env.interacted()
         redraw()
       },
     }))
-    column().append(photo.el)
-    controls.append(slider.el, readout.el, unavailable.el, noPaper.el)
+    pictures.append(photo.el)
+    controls.append(slider.el, readout.el, unavailable.el, available.el, noPaper.el)
     redraw()
     return { redraw }
   },

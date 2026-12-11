@@ -65,6 +65,7 @@ export const termSchema = z
   .strictObject({
     status,
     term: bilingual,
+    aliases: z.array(text).optional(),
     menuLabel: text.optional(),
     definition: bilingual.optional(),
     introducedIn: id,

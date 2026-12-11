@@ -814,6 +814,20 @@ details[open] > summary .disc::before {
   }
 }
 
+.chromaticity-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+@media (min-width: 75em) and (min-height: 40rem) {
+  .chromaticity-diagram {
+    --diagram-room: calc(100vh - var(--stage-top) - 2 * var(--surround-pad) - var(--s-4));
+    width: min(100%, calc(var(--diagram-room) * var(--diagram-ratio)));
+  }
+}
+
 /* A photograph fills its place's width; the canvas keeps the picture's proportions. */
 .photo-view {
   position: relative;

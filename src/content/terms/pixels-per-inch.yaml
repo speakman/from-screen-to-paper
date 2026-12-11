@@ -1,5 +1,6 @@
 status: ready
 term: { sv: bildpunkter per tum, en: pixels per inch }
+aliases: [ppi]
 definition:
   sv: Antalet bildpunkter som fördelas över en tum i utskriften. Förkortas ppi.
   en: The number of image pixels spread across one inch of the print. Abbreviated ppi.

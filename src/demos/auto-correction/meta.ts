@@ -7,6 +7,6 @@ export type AutoCorrectionParams = z.infer<typeof params>
 export default {
   kind: 'auto-correction',
   params,
-  messageKeys: ['toggle', 'illustration', 'photo.original', 'photo.corrected'],
+  messageKeys: ['toggle', 'illustration', 'photo.original', 'photo.corrected', 'result.on', 'result.off'],
   truthBasis: 'relative',
 } satisfies DemoMeta<AutoCorrectionParams>

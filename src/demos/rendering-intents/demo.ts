@@ -87,6 +87,7 @@ const demo: Demo<RenderingIntentsParams> = {
         intent = value
         env.interacted()
         redraw()
+        env.announce(env.t(`result.${value}`))
       },
     })
     controls.append(choice.el, assumed.el, lower.el, tooBright.el)

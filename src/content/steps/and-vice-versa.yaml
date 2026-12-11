@@ -11,8 +11,8 @@ notice:
   sv: Vissa färger ryms på blankt papper men inte i sRGB.
   en: Some colours fit on glossy paper but fall outside sRGB.
 body:
-  sv: Linjerna överlappar bara delvis. Här når det blanka papperet längre i delar av det gulgröna området. Kartan visar de färgerna med grå skraffering eftersom själva färgen faller utanför sRGB.
-  en: The outlines overlap only partly. Here, glossy paper reaches further in parts of the yellow-green area. The map shows those colours with grey hatching because the colour itself falls outside sRGB.
+  sv: Vid vissa ljusheter når blankt papper längre än sRGB i delar av det gulgröna området. När papperslinjen ligger utanför sRGB-linjen markerar kartan området med grå skraffering.
+  en: At some lightness levels, glossy paper reaches further than sRGB in parts of the yellow-green area. Where the paper outline extends beyond the sRGB outline, the map marks the area with grey hatching.
 more:
   sv: Papperets linje hör till kursens modell och sRGB-linjen hör till färgrymden. En verklig skärm eller utskrift kan nå andra färger. Du kan jämföra linjernas form utan att själva färgerna behöver gå att visa på din skärm.
   en: The paper outline belongs to the course model and the sRGB outline belongs to the colour space. A real screen or print may reach different colours. You can compare the shapes of the outlines even where your screen cannot show the colours themselves.
@@ -20,7 +20,7 @@ demo:
   kind: gamut-map
   params: { photo: flowers, paper: glossy, lightness: 65, highlight: paper-beyond-screen }
   messages:
-    diagram.alt: { sv: "Färgkarta med blankt papper, sRGB och grå skraffering där papperet når längre.", en: "Colour map with glossy paper, sRGB and grey hatching where paper reaches further." }
+    diagram.alt: { sv: "Färgkarta med heldragen linje för blankt papper och streckad linje för sRGB.", en: "Colour map with a solid outline for glossy paper and a dashed outline for sRGB." }
     photo.alt: { sv: Röda tulpaner på gröna stjälkar., en: Red tulips on green stems. }
     pick: { sv: Välj en färg i bilden, en: Pick a colour in the picture }
     lightness: { sv: Ljushet (L*), en: Lightness (L*) }
@@ -28,8 +28,10 @@ demo:
     darker: { sv: Minska ljusheten, en: Decrease lightness }
     paper: { sv: Heldragen — blankt papper, en: Solid — glossy paper }
     screen: { sv: Streckad — sRGB, en: Dashed — sRGB }
-    unshown: { sv: Skrafferat område kan inte visas här., en: The hatched area cannot be shown here. }
+    unshown: { sv: Skrafferingen visar färger på papperet som ligger utanför sRGB., en: The hatching marks paper colours beyond sRGB. }
+    unshown.none: { sv: Kartan visar inget område där papperet når utanför sRGB vid den här ljusheten., en: The map shows no paper colours beyond sRGB at this lightness. }
     no-paper: { sv: Papperet når inte vald ljushet., en: The paper cannot reach the selected lightness. }
+    slice.paper: { sv: Både papperet och sRGB har ett färgomfång vid den här ljusheten., en: The paper and sRGB both have a colour gamut at this lightness. }
     picked: { sv: Vald färg, en: Selected colour }
     picked.inside: { sv: Färgen ryms på papperet., en: The colour fits on the paper. }
     picked.outside: { sv: Pilen visar färgen som papperet kan återge., en: The arrow shows the colour the paper can reproduce. }
