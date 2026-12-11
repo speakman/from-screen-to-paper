@@ -165,6 +165,11 @@ test('nothing is announced when the step opens, with or without a stored result;
   expect(await said()).toBe(0)
 })
 
+test('the paper test shows no simulated print and keeps no room for the simulation label', async ({ page }) => {
+  await open(page)
+  await expect(page.locator('.work .simulation-label')).toHaveCSS('display', 'none')
+})
+
 test('the conditions are visible before any interaction, and the notice is not', async ({ page }) => {
   await open(page)
   await expect(controls(page).getByText(messages['conditions']!.sv)).toBeVisible()

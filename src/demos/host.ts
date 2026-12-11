@@ -151,7 +151,11 @@ function createEnv(parts: Parts, kind: string, messages: Messages, run: Run): De
       if (step && !step.hasAttribute('data-interacted')) step.setAttribute('data-interacted', '')
     },
     setSimulation(on) {
-      host.closest('.surround')?.toggleAttribute('data-simulated', on)
+      // From the first call on, the label's room is kept under the stage, so
+      // that nothing moves when the label shows.
+      const surround = host.closest('.surround')
+      surround?.setAttribute('data-simulation-room', '')
+      surround?.toggleAttribute('data-simulated', on)
     },
     announce(text) {
       live.textContent = text
@@ -178,6 +182,7 @@ async function start(host: HTMLElement, loaders: Record<string, Loader>, hostSig
       parts.controls.replaceChildren()
       parts.caption.replaceChildren()
       host.closest('.surround')?.removeAttribute('data-simulated')
+      host.closest('.surround')?.removeAttribute('data-simulation-room')
     }
     console.error(`Demonstration "${kind}" failed:`, error)
     host.querySelector('[data-demo-failed]')?.removeAttribute('hidden')

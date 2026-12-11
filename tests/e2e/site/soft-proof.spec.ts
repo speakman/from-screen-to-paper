@@ -71,6 +71,25 @@ test('shows one photograph on the surround, the screen first chosen, without the
   expect(errors).toEqual([])
 })
 
+for (const width of [320, 390]) {
+  test(`at ${width} px choosing the print does not move the panel, also with doubled text and wider glyphs, in both languages`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    for (const lang of ['sv', 'en'] as const) {
+      for (const style of ['', `html { font-size: 200% } ${widerGlyphs}`]) {
+        await open(page, `?lang=${lang}`)
+        if (style) await page.addStyleTag({ content: style })
+        // The panel's top in the page, whatever the window has scrolled to.
+        const top = () => controls(page).evaluate((el) => el.getBoundingClientRect().top + scrollY)
+        const before = await top()
+        await expect(label(page)).toBeHidden()
+        await choose(page, 'print')
+        await expect(label(page)).toBeVisible()
+        expect(await top(), `${lang}${style ? ', doubled and wider' : ''}`).toBeCloseTo(before, 0)
+      }
+    }
+  })
+}
+
 test('the panel holds the choice of screen and print, then the switch, then the notes', async ({ page }) => {
   await open(page)
   const group = controls(page).getByRole('radiogroup', { name: messages['view']!.sv })

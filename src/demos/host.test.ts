@@ -234,6 +234,21 @@ describe('<demo-host>', () => {
     expect(surround.hasAttribute('data-simulated')).toBe(false)
   })
 
+  it('keeps the simulation label room from its first setSimulation call, on or off, and gives it up on failure', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const env = await mountedEnv()
+    const surround = document.querySelector('.surround')!
+    expect(surround.hasAttribute('data-simulation-room')).toBe(false)
+    env.setSimulation(false)
+    expect(surround.hasAttribute('data-simulation-room')).toBe(true)
+    expect(surround.hasAttribute('data-simulated')).toBe(false)
+    env.setSimulation(true)
+    env.setSimulation(false)
+    expect(surround.hasAttribute('data-simulation-room')).toBe(true)
+    env.fail(new Error('gone'))
+    expect(surround.hasAttribute('data-simulation-room')).toBe(false)
+  })
+
   it('announces through one polite live region', async () => {
     const env = await mountedEnv()
     env.announce('first')

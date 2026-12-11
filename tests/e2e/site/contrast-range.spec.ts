@@ -104,6 +104,25 @@ test('the simulation label shows for both papers and not for the screen', async 
   }
 })
 
+for (const width of [320, 390]) {
+  test(`at ${width} px choosing a paper does not move the panel, also with doubled text and wider glyphs, in both languages`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    for (const lang of ['sv', 'en'] as const) {
+      for (const style of ['', `html { font-size: 200% } ${widerGlyphs}`]) {
+        await open(page, `?lang=${lang}`)
+        if (style) await page.addStyleTag({ content: style })
+        // The panel's top in the page, whatever the window has scrolled to.
+        const top = () => controls(page).evaluate((el) => el.getBoundingClientRect().top + scrollY)
+        const before = await top()
+        await expect(label(page)).toBeHidden()
+        await choose(page, 'glossy')
+        await expect(label(page)).toBeVisible()
+        expect(await top(), `${lang}${style ? ', doubled and wider' : ''}`).toBeCloseTo(before, 0)
+      }
+    }
+  })
+}
+
 test("choosing matte makes the wedge's darkest patch lighter than choosing glossy", async ({ page }) => {
   await open(page)
   await choose(page, 'glossy')

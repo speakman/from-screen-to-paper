@@ -329,7 +329,7 @@ export interface Demo<P> {
 | `store` | The page's `learnerStore()`. |
 | `asset(path)` | Base-prefixed path in `public/`, such as `env.asset('/photos/forest-path.jpg')`. |
 | `interacted()` | Sets `data-interacted` on the step's `article`; the notice line shows from then on. Call it on every user action. |
-| `setSimulation(on)` | Toggles `data-simulated` on the stage's `.surround`, which shows the label `simulation.label` under the stage. Call it with `true` exactly while a simulated print is on view. |
+| `setSimulation(on)` | Toggles `data-simulated` on the stage's `.surround`, which shows the label `simulation.label` under the stage. Call it with `true` exactly while a simulated print is on view. The first call, on or off, also sets `data-simulation-room`: from then on the label keeps its room under the stage while hidden (from sight and from assistive technology), so nothing moves when it shows. **A demonstration that can show a simulated print calls it during `mount`** (`false` for a view that starts unchanged); one that never does reserves nothing. |
 | `announce(text)` | Writes to the host's polite live region. Cleared on a language change, so nothing is left in the other language. A readout announces itself; do not announce what a readout already says. |
 | `signal` | Aborted when the host leaves the page or the demonstration fails. Check it in an asynchronous callback (`requestAnimationFrame`, a `then`). |
 
@@ -437,7 +437,9 @@ and a simulated view) used only by the fixture site.
 `--surround-pad` (at least 12 px) around what it holds, rounded corners, a
 soft shadow, no text and no control on it. The caption area under it is
 empty and takes no room until a demonstration fills it. The simulation label
-is a tab under the stage's lower left edge, shown by `.surround[data-simulated]`.
+is a tab under the stage's lower left edge, shown by `.surround[data-simulated]`;
+with `.surround[data-simulation-room]` it keeps its room while hidden
+(`visibility: hidden`).
 
 `src/layouts/Step.astro`, "do first, read second":
 
@@ -805,7 +807,9 @@ the print table under the reference light, then to linear screen sRGB at
    In `soft-proof` the first two show only with paper white simulated, since
    only then is the level the paper test's.
 3. `env.setSimulation(true)` exactly while a print is on view;
-   `setSimulation(false)` for the unchanged screen view.
+   `setSimulation(false)` for the unchanged screen view. Call it once in
+   `mount` for the starting view, so that the label's room is kept from the
+   start and choosing a print moves nothing.
 4. Each note's wording must be true in every state in which it shows (for
    example `soft-proof`'s `too-bright` says "lie beyond what the screen can
    show", true with paper white on and off).
@@ -908,7 +912,9 @@ From the specs of `room-light`, `contrast-range` and `soft-proof`:
       alt texts; caption labels if any; the photograph fetched once.
 - [ ] The control's range, step, start value and accessible name; stops or
       options in order; the first use reveals the notice.
-- [ ] The simulation label shows exactly while a print is on view.
+- [ ] The simulation label shows exactly while a print is on view; choosing
+      a print does not move the panel at 320 and 390 px, also with the root
+      font size doubled and `widerGlyphs`, in both languages.
 - [ ] Each note in each paper-test state (none stored, an ordinary match,
       brighter than the screen), with the assumed note's link reaching the
       paper test; `data-over-range` where the photograph can reach it.
