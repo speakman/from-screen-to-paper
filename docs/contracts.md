@@ -473,7 +473,11 @@ with `.surround[data-simulation-room]` it keeps its room while hidden
   element in it (top always; bottom where the bottom bar is sticky, except on
   the bottom bar's own controls) keeps the step's title after the skip link,
   and a control focused by Tab, clear of both bars, a demonstration's
-  controls included. It is not the page's `scroll-padding`: with that, Chromium and
+  controls included. The margins use the bars' heights as measured by the
+  step page's script (`--top-bar-height`, `--step-nav-height` on the root,
+  updated when a bar resizes; the tokens before it runs), since in large or
+  wide text the place in the top bar, and a long title in the bottom bar,
+  take more lines. It is not the page's `scroll-padding`: with that, Chromium and
   WebKit scroll the page when a control in the sticky top bar takes focus.
 - **From 64em** the map is a sidebar (300 px) and the step one column beside it.
 - **From 75em**, for a step with a stage (`.step.has-stage`): title and task

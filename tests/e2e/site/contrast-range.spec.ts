@@ -10,7 +10,7 @@ import { greyProblems } from '../fixture/colours'
 import { barFocusScrolls, focusUnderBars, minTarget, splitWords } from '../fixture/geometry'
 import { demoTexts, otherLanguageTexts } from '../fixture/languages'
 import { countLiveTexts } from '../fixture/live'
-import { overflowProblems, widerGlyphs } from '../fixture/overflow'
+import { overflowProblems, widerGlyphs, widestGlyphs } from '../fixture/overflow'
 import { pixelProblems } from '../fixture/pixels'
 
 type Bilingual = { sv: string; en: string }
@@ -116,7 +116,7 @@ for (const width of [320, 390]) {
   test(`at ${width} px choosing a paper does not move the panel, also with doubled text and wider glyphs, in both languages`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     for (const lang of ['sv', 'en'] as const) {
-      for (const style of ['', `html { font-size: 200% } ${widerGlyphs}`]) {
+      for (const style of ['', `html { font-size: 200% } ${widerGlyphs}`, `html { font-size: 200% } ${widestGlyphs}`]) {
         await open(page, `?lang=${lang}`)
         if (style) await page.addStyleTag({ content: style })
         // The panel's top in the page, whatever the window has scrolled to.
@@ -125,7 +125,7 @@ for (const width of [320, 390]) {
         await expect(label(page)).toBeHidden()
         await choose(page, 'glossy')
         await expect(label(page)).toBeVisible()
-        expect(await top(), `${lang}${style ? ', doubled and wider' : ''}`).toBeCloseTo(before, 0)
+        expect(await top(), `${lang}${style ? `, doubled, ${style.includes('0.16em') ? 'widest' : 'wider'}` : ''}`).toBeCloseTo(before, 0)
       }
     }
   })

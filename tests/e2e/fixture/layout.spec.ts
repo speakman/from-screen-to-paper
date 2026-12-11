@@ -456,6 +456,18 @@ for (const { width, height } of [
   })
 }
 
+test('at 320 × 700 with the root font size doubled and glyphs widened twice as much, no control focused by Tab lies under a sticky bar', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+  for (const id of ['one', 'contrast-range']) {
+    await page.goto(step(id))
+    await expect(controls(page).locator(':scope > *').first()).toBeAttached()
+    await page.addStyleTag({ content: `html { font-size: 200% } ${widestGlyphs}` })
+    await page.locator('details').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)))
+    expect(await focusUnderBars(page, key, browserName === 'firefox'), id).toEqual([])
+  }
+})
+
 for (const { width, height } of [
   { width: 390, height: 600 },
   { width: 1280, height: 720 },

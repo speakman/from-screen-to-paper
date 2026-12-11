@@ -225,6 +225,24 @@ const hasStage = stage !== ''
     }
   }
 
+  // The sticky bars as tall as they are (a place in large or wide text takes
+  // more lines than the tokens assume), for the scroll margins that keep a
+  // control reached by Tab clear of them.
+  const root = document.documentElement
+  const bars = { '--top-bar-height': '.top-bar', '--step-nav-height': '.step-nav' }
+  const measureBars = (): void => {
+    for (const [property, selector] of Object.entries(bars)) {
+      const bar = document.querySelector<HTMLElement>(selector)
+      if (bar) root.style.setProperty(property, `${bar.offsetHeight}px`)
+    }
+  }
+  measureBars()
+  const barObserver = new ResizeObserver(measureBars)
+  for (const selector of Object.values(bars)) {
+    const bar = document.querySelector(selector)
+    if (bar) barObserver.observe(bar)
+  }
+
   // ← and → go to the previous and next step, except where the keys move a control.
   // The event path also covers a control inside a shadow root.
   const KEEPS_ARROWS = [
@@ -259,7 +277,10 @@ const hasStage = stage !== ''
    * width: below 64em its row grows only when the place wraps beyond its 44 px
    * targets, which takes more than two lines of 15 px text. The bottom bar,
    * sticky below 64em on a window high enough, is a 56 px pill with 12 px
-   * above and below, and the safe area. Each keeps 12 px more as air.
+   * above and below, and the safe area. Those are the heights until the
+   * script below has measured the bars as they are (--top-bar-height,
+   * --step-nav-height): in large or wide text the place, and a long title in
+   * the bottom bar, take more lines. Each keeps 12 px more as air.
    *
    * The clearance is a scroll margin on the main column, the skip link's
    * target, and on every element in it, which holds every control of a step,
@@ -270,12 +291,12 @@ const hasStage = stage !== ''
    */
   main,
   main :global(*) {
-    scroll-margin-top: calc(var(--bar-height) + var(--s-3));
+    scroll-margin-top: calc(var(--top-bar-height, var(--bar-height)) + var(--s-3));
   }
 
   @media (max-width: 63.99em) and (min-height: 32rem) {
     main :global(*:not(.step-nav, .step-nav *)) {
-      scroll-margin-bottom: calc(var(--tap-l) + 3 * var(--s-3) + env(safe-area-inset-bottom));
+      scroll-margin-bottom: calc(var(--step-nav-height, calc(var(--tap-l) + 2 * var(--s-3) + env(safe-area-inset-bottom))) + var(--s-3));
     }
   }
 
