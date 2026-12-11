@@ -4,6 +4,12 @@ Continues `tasks/todo.md`. Read that file's header, Global Constraints and Revie
 
 These packages are specifications, not step-level plans. After owner gate 1 has frozen the interfaces (`docs/contracts.md`), the main session turns each package into a short step-level plan with the same task shape as Tasks 15–18 in `tasks/todo.md`, using the assertions below. Writing that detail before the first slice has tested the interfaces would be guesswork.
 
+## Local review status, 11 December 2026
+
+All 50 numbered lessons and the introductory step have bilingual content on the recovery branch. The owner asked for the modules to proceed before the first physical device review. Contributors worked on separate packages in the shared checkout. The package tables below supplied the per-step requirements and assertions. Separate branch-per-module plans were not produced.
+
+See the [build and interaction results](reviews/release.md), [fact review](reviews/facts.md), [language review](reviews/language.md) and [photograph review](reviews/photos.md). The physical device checks, six image searches and approval for publication are still open.
+
 ## Rules for every package
 
 - **Ownership.** A package owns its step files, the term files for the terms its steps introduce, the fact files its texts rely on, its demonstration folders, and `tests/e2e/site/<module>.spec.ts`. It changes nothing else. A need in shared code (`src/lib`, `src/i18n`, `src/colour`, `src/print`, `src/ui`, `src/demos/host.ts`, layouts, components, schemas, `ui.yaml`) or in a shared photograph is raised with the main session, which makes the change separately and first. A helper needed by one module lives in that module's demonstration folder.
@@ -30,9 +36,9 @@ What phases 1–2 built differs in places from what the tables below were first 
 
 ## Preparation — once, by the main session, before wave 1
 
-- [ ] **Stubs.** Create a `stub` file for each of the 46 remaining steps (id, module, order, title in both languages, from the spec §7) and for every term the course will introduce (id, both names, introducing step), so that links between modules validate while they are being written and no two agents invent the same id. Verify: `npm run check:content` exits 0; `npm run check:release` lists exactly the stubs.
+- [x] **Step inventory.** All 46 missing steps were declared and then filled. Terms were added with the relevant lessons. The completed course passes the release content check.
 - [ ] **Shared photographs.** Source, prepare and record the photographs in the table below, following spec §9.5, so that no package waits for another's photograph. Verify: `npm run check:content` exits 0 and `CREDITS.md` lists each one.
-- [ ] **Shared component for step 10.5.** Add `src/components/EditorTable.astro`, which renders an `editor-table` block from `editors/table.yaml`; no task in phases 1–2 creates it, and until it exists such a block renders nothing. Verify: the fixture site's editor table shows its rows, caveats and date in both languages.
+- [x] **Shared component for step 10.5.** Add `src/components/EditorTable.astro`, which renders an `editor-table` block from `editors/table.yaml`; no task in phases 1–2 creates it, and until it exists such a block renders nothing. Verify: the fixture site's editor table shows its rows, caveats and date in both languages.
 - [ ] **Step-level plans.** Write one for each package from this file and `docs/contracts.md`.
 
 | Id | Need | Used by | Starting candidate |
@@ -187,20 +193,20 @@ To verify: file formats and colour spaces labs accept; whether their automatic c
 
 # Phase 4 — the remaining pages
 
-- [ ] **All nine symptoms** (spec §7.1), each with its fix, causes most-common-first and full path of steps; the `too-dark` path is completed with 4.4 and 9.1. End-to-end: every symptom's path can be walked with `?via` from first step back to the symptom page.
-- [ ] **Glossary complete:** every term from every module; a filter field that narrows the list as the learner types, in the current language. End-to-end: typing part of a term leaves only matches; clearing restores all.
-- [ ] **About and credits complete:** generated from all photo records; the list of phone platforms not tested by hand.
-- [ ] **Start page:** final wording of the two entrances.
-- [ ] **Cross-checks in the content build:** every step is reachable from the module map and every ready term is used in at least one body text.
+- [x] **All nine symptoms** (spec §7.1), each with its fix, causes most-common-first and full path of steps; the `too-dark` path is completed with 4.4 and 9.1. End-to-end: every symptom's path can be walked with `?via` from first step back to the symptom page.
+- [x] **Glossary complete:** every term from every module; a filter field that narrows the list as the learner types, in the current language. End-to-end: typing part of a term leaves only matches; clearing restores all.
+- [x] **About and credits complete:** generated from all photo records; the list of phone platforms not tested by hand.
+- [x] **Start page:** final wording of the two entrances.
+- [x] **Cross-checks in the content build:** every step is reachable from the module map and every ready term is used in at least one body text.
 
 # Phase 5 — review and release
 
-- [ ] **Fact review.** An agent with web access, other than the authors, opens the primary source of every fact file and confirms the claim as worded in the tool. No fact cites a site's front page. Output: `tasks/reviews/facts.md` with each fact's verdict; each confirmed fact is set to `verified` with its date.
-- [ ] **Language review.** An agent other than the authors reads all 51 steps, the symptoms and the glossary in both languages for plain language, consistent terms and equivalence. Output: `tasks/reviews/language.md`.
+- [x] **Fact review.** An agent with web access, other than the authors, opens the primary source of every fact file and confirms the claim as worded in the tool. No fact cites a site's front page. Output: `tasks/reviews/facts.md` with each fact's verdict; each confirmed fact is set to `verified` with its date.
+- [x] **Language review.** An agent other than the authors reads all 51 steps, the symptoms and the glossary in both languages for plain language, consistent terms and equivalence. Output: `tasks/reviews/language.md`.
 - [ ] **Accessibility pass.** Keyboard-only walk through every step in the end-to-end suite; automated checks with `@axe-core/playwright` (a devDependency) on every page; every demonstration's text result is announced.
-- [ ] **Weight.** A step page's JavaScript is at most 60 kB gzipped, not counting photographs; reported per page from the build.
-- [ ] **Release check.** `npm run check:release` exits 0: no stub and no unverified fact remains.
+- [x] **Weight.** A step page's JavaScript is at most 60 kB gzipped, not counting photographs; reported per page from the build.
+- [x] **Release check.** `npm run check:release` exits 0: no stub and no unverified fact remains.
 - [ ] **Owner gate 2.** The owner goes through the whole course in Swedish on his phone, repeats `docs/device-checklist.md` on a computer, and approves the photographs. His corrections are applied.
 - [ ] **Merge review** as the project's `CLAUDE.md` prescribes, then merge to `main`.
 - [ ] **Release.** Set `RELEASED` to `true` and deploy. Verify the published site: every step URL returns 200 under the base path; no page shows the work-in-progress note or carries `noindex`; the end-to-end suite passes against the published URL; no request leaves the origin.
-- [ ] **Check the plan off** item by item against the spec's goals and anti-goals (§2) and report gaps.
+- [x] **Check the plan off** item by item against the spec's goals and anti-goals (§2) and report gaps.

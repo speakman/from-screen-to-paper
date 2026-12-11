@@ -810,7 +810,7 @@ for (const id of ['glossy', 'lustre', 'matte'] as const) {
 
 ### Task 12: Photographs
 
-**Status:** done — commits `397756b`, `5baa5f3`, `a067fd4`, `9377e6f`, `06da79e`; reviewed, approved after one fix round (the view was run in Chromium, Firefox and WebKit by the reviewer). As built, differing from the interface below: `createPhotoView` also takes `onDraw?(result: { overRange })`, called after every draw — the view sets no attribute itself, and a demonstration sets `data-over-range` on its stage from it. With `onPick` the caller must also give `pickLabel`; the picture is then one tab stop, where the arrow keys move a marker by 2 % of the picture and Enter or Space picks, and a tap picks and moves the marker. The file is fetched and decoded once per view. `tools/photos/test-blocks.ts` generates `tests/fixtures/public/photos/test-blocks.jpg` (white, mid-grey and black blocks), the photograph on which Tasks 16–18 assert pixels. The photograph is "Path and footbridge in Gullmarsskogen ravine" by W.carter (CC0); `sharp` 0.35.6 is a devDependency used only under `tools/`. Open before release: the reverse-image search of spec §9.5, which a person has to do.
+**Status:** done — commits `397756b`, `5baa5f3`, `a067fd4`, `9377e6f`, `06da79e`; reviewed, approved after one fix round (the view was run in Chromium, Firefox and WebKit by the reviewer). As built, differing from the interface below: `createPhotoView` also takes `onDraw?(result: { overRange })`, called after every draw — the view sets no attribute itself, and a demonstration sets `data-over-range` on its stage from it. With `onPick` the caller must also give `pickLabel`; the picture is then one tab stop, where the arrow keys move a marker by 2 % of the picture and Enter or Space picks, and a tap picks and moves the marker. The file is fetched and decoded once per view. `tools/photos/test-blocks.ts` generates `tests/fixtures/public/photos/test-blocks.jpg` (white, mid-grey and black blocks), the photograph on which Tasks 16–18 assert pixels. The photograph is "Path and footbridge in Gullmarsskogen ravine" by W.carter (CC0); `sharp` 0.35.6 is a devDependency used only under `tools/`. The forest photo record includes the TinEye check of 2026-12-08.
 
 **Files:**
 - Create: `tools/photos/prepare.ts`, `tools/photos/prepare.test.ts`, `src/ui/photo.ts`, `src/ui/photo.test.ts`, `src/content/photos/forest-path.yaml`, `public/photos/forest-path.jpg`
@@ -1173,7 +1173,7 @@ e2e: in the screen view the canvas equals the photograph's pixels; in the print 
 
 ### Task 19: Troubleshooting — "the print is too dark"
 
-**Status:** set aside by the owner on 2026-12-09: the course comes first. This task and phase 4's symptom pages follow the modules of phase 3. Until then the start page's second door says "Kommer"; it becomes a link by itself when the troubleshooting page exists. Tasks 20 and 21 are done without their troubleshooting parts.
+**Status:** implemented locally with all nine symptom pages. The original owner decision on 2026-12-09 deferred these paths until the course modules existed. The recovery verification follows each path through its linked steps. See [the course review](reviews/release.md).
 
 **Files:**
 - Create: `src/content/symptoms/too-dark.yaml`, `src/pages/troubleshooting/index.astro`, `src/pages/troubleshooting/[id].astro`, `src/components/ViaBanner.astro`, `tests/e2e/fixture/troubleshooting.spec.ts`, `tests/e2e/site/too-dark.spec.ts`
@@ -1212,13 +1212,15 @@ e2e: in the screen view the canvas equals the photograph's pixels; in the print 
 
 ### Task 21: Slice verification and owner gate 1
 
+**Recovery status, 2026-12-11.** The owner requested that module development proceed before the first device review. Physical review and publication approval remain open. The first slice and its previously deferred troubleshooting entry are now present. See the [complete-course verification](reviews/release.md).
+
 **Files:**
 - Create: `docs/device-checklist.md`, `docs/contracts.md`
 
 - [ ] **Step 1:** Run the full pipeline fresh and keep the output: `npm ci && npm run check:content && npm run check && npm test && npm run test:e2e`.
-- [ ] **Step 2:** Check this plan's phases 0–2 off item by item against the spec's §10 items 1–2 and list any gap.
-- [ ] **Step 3:** Write `docs/device-checklist.md`: for the owner's phone and computer — every control operated with a thumb; the paper test in a dim and in a bright room, with the result it gave and whether that result seemed right; language switched mid-adjustment; each term opened; whether any sentence on a page was untrue on that screen; the Swedish text read for tone.
-- [ ] **Step 4:** Write `docs/contracts.md`: the interfaces from Tasks 1–12 as they are in the code, as the single reference for the module agents.
+- [x] **Step 2:** Check this plan's phases 0–2 off item by item against the spec's §10 items 1–2 and list any gap.
+- [x] **Step 3:** Write `docs/device-checklist.md`: for the owner's phone and computer — every control operated with a thumb; the paper test in a dim and in a bright room, with the result it gave and whether that result seemed right; language switched mid-adjustment; each term opened; whether any sentence on a page was untrue on that screen; the Swedish text read for tone.
+- [x] **Step 4:** Write `docs/contracts.md`: the interfaces from Tasks 1–12 as they are in the code, as the single reference for the module agents.
 - [ ] **Step 5 — owner gate 1:** give the owner the address (the published site, or his own network if nothing is public) and the checklist. Record his corrections. Apply corrections to shared interfaces now, in one change, and update `docs/contracts.md`. After this the interfaces are frozen.
 - [ ] **Step 6:** Merge `foundation` into `main` through the merge review the project's `CLAUDE.md` prescribes.
 

@@ -38,7 +38,7 @@ a file's id is its name without `.yaml`.
 | `facts/<id>.yaml` | `factSchema` | `claim`, `value?`, `source` (URL, never a site's front page), `checkedOn?` (YYYY-MM-DD), `status` (`verified` needs `checkedOn`, or `to-verify`) |
 | `photos/<id>.yaml` | `photoSchema` | see section 6 |
 | `checklists/<id>.yaml` | `checklistSchema` | `groups: [{ id, title?, items: [bilingual, …] }]` |
-| `editors/table.yaml` | `editorsSchema` | the menu table; only this one file may exist in the folder. A step's `block: { kind: editor-table }` passes the schema and the check, but no page renders it yet (only `checklist` blocks are rendered) |
+| `editors/table.yaml` | `editorsSchema` | the menu table; only this one file may exist in the folder. `EditorTable.astro` renders its paths, caveats, date and list of tools without proofing |
 | `symptoms/<id>.yaml` | `symptomSchema` | not used by the course pages yet |
 | `ui.yaml` | `bilingual` per top-level key | interface strings shared by every page (section 3.2) |
 
@@ -65,7 +65,7 @@ demo:
   params: { photo: forest-path, paper: glossy }
   messages:                 # exactly the demonstration's messageKeys, no more, no fewer
     slider: { sv: …, en: … }
-block: { kind: checklist, ref: display-features }   # or { kind: editor-table }, which no page renders yet
+block: { kind: checklist, ref: display-features }   # or { kind: editor-table }
 download: { file: /downloads/x.jpg, label: { sv: …, en: … } }  # a path in public/
 introduces: [illuminance]   # term ids this step introduces
 facts: [srgb-transfer-function]  # fact ids its texts rely on
@@ -131,8 +131,9 @@ content has no `ui.yaml`, so its check leaves `ui.yaml` out. It checks:
   its `meta.ts` declares `kind` equal to the folder name;
 - every key a `demo.ts` gives `env.shared` as a string literal exists as
   `demo.<key>` in `ui.yaml` (checked where the content folder has its
-  `ui.yaml`, that is on the real content; a key built at run time is the
-  demonstration's own tests' to cover; unused `demo.*` keys are not reported).
+  `ui.yaml`, that is on the real content; the check scans literal calls in that file, including comments.
+  Calls through aliases, destructuring, variables or outside that file require
+  tests. Unused `demo.*` keys are not reported).
 
 It does not check that a key listed in `messageKeys` is ever passed to
 `env.t`: an unused one passes.
@@ -153,7 +154,7 @@ work-in-progress note and `noindex`, and the glossary leaves out stub terms.
 export function moduleNumber(module: Pick<ModuleEntry, 'part' | 'order'>): string
 export function orderedSteps(modules: ModuleEntry[], steps: StepEntry[]): StepRef[]
 export function neighbours(ordered: StepRef[], id: string): { previous?: StepRef; next?: StepRef }
-export function symptomPath(symptom: Pick<SymptomEntry, 'causes'>): string[]  // used by nothing yet
+export function symptomPath(symptom: Pick<SymptomEntry, 'causes'>): string[]
 ```
 
 Modules sort by `order`, steps by `order` within their module. A step's
@@ -488,9 +489,11 @@ with `.surround[data-simulation-room]` it keeps its room while hidden
   and a control focused by Tab, clear of both bars, a demonstration's
   controls included. The margins use the bars' heights as measured by the
   step page's script (`--top-bar-height`, `--step-nav-height` on the root,
-  updated when a bar resizes; the tokens before it runs), since in large or
+  updated when the viewport or a bar resizes; the tokens before it runs), since in large or
   wide text the place in the top bar, and a long title in the bottom bar,
-  take more lines. It is not the page's `scroll-padding`: with that, Chromium and
+  take more lines. If the sticky bars together exceed half the viewport height,
+  both scroll with the page and only the 12 px clearance remains. The glossary
+  measures its own sticky header. It is not the page's `scroll-padding`: with that, Chromium and
   WebKit scroll the page when a control in the sticky top bar takes focus.
 - **From 64em** the map is a sidebar (300 px) and the step one column beside it.
 - **From 75em**, for a step with a stage (`.step.has-stage`): title and task
@@ -518,7 +521,7 @@ host keeps and refreshes them; in a unit test, call the `create…` function.
 | `slider.ts` `createSlider(o: SliderOptions)` | `div.slider`: a row `−` button, `input[type=range]`, `+` button; optional `div.slider-stops` of buttons | `min, max, step, value, label, decrease, increase, format?, stops?: { value, label }[], onInput(v), onCommit?(v)`; `value` get/set (set does not report) | The input is named by `label`, `aria-valuetext` from `format`; the step buttons are named by `decrease`/`increase` (glyphs hidden); a stop has `aria-pressed`; values snap to `step` |
 | `segmented.ts` `createSegmented<T>(o)` | `div.segmented[role=radiogroup]` of buttons `[role=radio][data-option=<id>]` | `options: { id, label }[], value, label, onChange(id)`; `value` get/set; throws on an unknown id | Arrow keys move and wrap; only the chosen option is in the tab order |
 | `switch.ts` `createSwitch(o)` | `button.switch[role=switch]`: label, then track and knob | `label, value, onChange(on)`; `value` and `disabled` get/set; disabled keeps its state | `aria-checked`; Space/Enter as a button; the whole row is the target |
-| `readout.ts` `createReadout(label)` | `p.readout`: small label, optional large figure, `output` | `set(text, figure?)`, `announceChanges()` | The output is named by the label; the figure is `aria-hidden`; setting the same text again announces nothing. **Silent while the demonstration mounts**: the output, a live region by its role (`status`), starts as `aria-live="off"`; the host calls `announceChanges()` (which makes it `aria-live="polite"`) once `mount` has returned, so what a readout shows when the page loads is not announced, and every text set after that, the first included, is. A readout made with `createReadout` outside the host stays silent until `announceChanges()` is called |
+| `readout.ts` `createReadout(label)` | `p.readout`: small label, optional large figure, `output` | `set(text, figure?)`, `announceChanges()` | The output is named by the label; the figure is `aria-hidden`; setting the same text again announces nothing. **Silent while the demonstration mounts**: the output, a live region by its role (`status`), starts as `aria-live="off"`; the host calls `announceChanges()` (which makes it `aria-live="polite"`) once `mount` has returned. Set the initial text synchronously in `mount`. A later asynchronous update can be announced even during page load, so defer it until interaction if it should stay silent. A readout made with `createReadout` outside the host stays silent until `announceChanges()` is called |
 | `reset.ts` `createReset(label, onReset)` | `button.reset` with a circular arrow | — | Named by its label |
 | `button.ts` `createButton(label, onClick)` | `button.action`, full width | — | Named by its label |
 | `note.ts` `createNote(text, link?)` | `p.note` with an information ring; with `link: { href, label }` an `a.note-link` pill after the text | hide with `el.hidden` | The link is a full 44 px target |
@@ -701,7 +704,7 @@ export function levelFromPaperTest(
   a level not above 0 or an unknown adaptation.
 - `ASSUMED_LEVEL` (0.4) is an **assumption, not a fact** (an office desk's
   measured light, an assumed paper reflectance and an assumed screen white;
-  the fact `typical-screen-white` is still to verify). A view that uses it
+  the illustrative bright screen is documented in `typical-screen-white`). A view that uses it
   says so with a note and a link to the paper test.
 - `whiteFitLevel` is the largest level at which the paper's white fits the
   screen (about 0.92 for these papers under `lamp`, because their tint puts
@@ -984,7 +987,8 @@ that names a condition applies where it holds.
       text of the other language (`otherLanguageTexts`), also after an
       announcement; the step opened with `?lang=en` shows English.
 - [ ] Every control at least 44 px each way, all of them under the stage (none
-      on the surround), the picture-changing control first in the panel.
+      on the surround), the picture-changing control first in the panel. Compare
+      dimensions with `minTarget` to allow for subpixel rounding.
 - [ ] No label broken inside a word at 320, 390 and 1280 px in both languages
       (`splitWords`), also with `widerGlyphs`.
 - [ ] Only greys outside the stage at 390 and 1280 px (`greyProblems`;
@@ -1094,3 +1098,20 @@ the notes per paper-test state and the values kept across a language change
 8. Run `npm run check:content` after each content file (and the fixture's
    check, 1.4, after a fixture file), then the full chain.
    Look at the step in both languages on a phone width and at 1280 px.
+
+For a group of sliders, pass `visibleLabel: true` to each slider. Its translated
+name appears above the track and remains its accessible name.
+
+## 11. Course navigation and reference material
+
+The troubleshooting index lists symptom records in order. Each symptom page shows
+the fix first. Its walk follows the unique step IDs in cause order. A recognised
+`?via=` on a step selects the matching navigation, with a way back to the
+symptom and a link into ordinary course order. An unknown ID leaves ordinary
+navigation in place. The same step and its controls serve both routes.
+
+The glossary filters the current language’s term names and restores the list when
+the search is cleared. The editor-table block reads its dated paths and caveats
+from `editors/table.yaml`. The two red swatches in the “more” disclosure of
+`same-numbers` use sRGB and Display P3. The reference JPEG for the last step
+is prepared by `tools/photos/build-reference.ts` before the production build.

@@ -5,8 +5,7 @@ photo prints: how light and colour work, why a print can never look exactly
 like a glowing screen, and what to do so that prints from a photo lab hold no
 surprises.
 
-**Site:** <https://speakman.github.io/from-screen-to-paper/> — unfinished;
-it is published while it is being built.
+The [published preview](https://speakman.github.io/from-screen-to-paper/) shows the earlier course. The local review version includes all 51 steps and nine troubleshooting paths.
 
 - Design: [`docs/superpowers/specs/2026-12-08-screen-to-paper-design.md`](docs/superpowers/specs/2026-12-08-screen-to-paper-design.md)
 - Implementation plan: [`tasks/todo.md`](tasks/todo.md) and [`tasks/module-packages.md`](tasks/module-packages.md)
@@ -22,7 +21,9 @@ Node 24 (see `.nvmrc`).
 |---|---|
 | `npm ci` | Installs the dependencies from the lockfile |
 | `npm run dev` | Starts the development server |
-| `npm test` | Runs the unit tests |
+| `npm test -- --maxWorkers=1` | Runs the unit tests sequentially |
+| `npm run check:release` | Validates both languages, referenced content and the release status of steps, terms and facts |
+| `npm run check` | Checks Astro templates and TypeScript |
 | `npm run test:e2e` | Builds the site and the test fixture site, then runs the browser tests (install the browsers once with `npx playwright install`) |
 | `npm run build` | Checks the content, then builds the site into `dist/` |
 

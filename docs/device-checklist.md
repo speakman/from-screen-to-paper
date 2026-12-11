@@ -1,16 +1,18 @@
-# Device checklist — the first slice
+# Device checklist for the complete course
 
-About half an hour with the published site on a phone and on a computer.
-Tick what works, and write down anything that looks wrong, reads wrong or is
-hard to use. What you find in shared parts (controls, page layout, notes,
-languages) is corrected once, before the rest of the course is built on them.
+Use the local review build for this checklist. The published GitHub Pages site
+may still show the earlier preview. Allow time to read all eleven modules on
+the phone. The detailed hands-on checks below can be repeated on the computer.
 
-Address: <https://speakman.github.io/from-screen-to-paper/>
+## Complete-course review
 
-What is built: the start page, "Innan du börjar", steps 4.1 Papperstestet,
-4.2 Rummets ljus, 4.3 Kontrastomfång and 10.1 Skärmkorrektur, the glossary
-(Ordlista) and the about page (Om kursen). Every page says the course is still
-being written; that is expected.
+- [ ] Read the introductory step and all 50 numbered steps in Swedish on the phone.
+- [ ] Try each demonstration by touch, and repeat the controls with a keyboard on the computer. Note the step, device and browser for any blocked control.
+- [ ] Follow each of the nine troubleshooting paths, including the link back to its symptom. On one path, switch language partway through.
+- [ ] Filter the glossary in both languages and open a term from the results.
+- [ ] Inspect each of the seven photographs and its credit on the About page. Record any image or crop that needs changing.
+- [ ] Open the editor table, download the test-print JPEG and compare a physical print under the intended light.
+- [ ] Record the devices and any corrections below before approving publication.
 
 Before you start:
 
@@ -33,7 +35,7 @@ Fill in for each device:
 | Check | Phone | Computer |
 |---|:-:|:-:|
 | The photograph (forest path), its credit "Foto: W.carter, CC0-1.0" and the line under it show | [ ] | [ ] |
-| The two doors: "Förstå från grunden" with "Börja", and "Jag har ett problem med en utskrift" marked "Kommer" | [ ] | [ ] |
+| The two doors: "Förstå från grunden" with "Börja", and "Jag har ett problem med en utskrift" opening the symptom list | [ ] | [ ] |
 | "Börja" opens "Innan du börjar" | [ ] | [ ] |
 | After you have visited a step and come back, "Fortsätt där du var" names that step and leads to it | [ ] | [ ] |
 | The four points under "Så fungerar det" and the simulation statement with the label as a sample read well | [ ] | [ ] |
@@ -53,7 +55,7 @@ Notes:
 | The steps listed for your own system are where the list says, under those names | [ ] | [ ] |
 | "Mer om detta" opens in place | [ ] | [ ] |
 | The course map (the ≡ button on the phone, the sidebar on the computer) opens, lists the steps and closes | [ ] | [ ] |
-| "Nästa: Papperstestet" at the foot leads on | [ ] | [ ] |
+| The next-step link leads to "Ljusets våglängder" | [ ] | [ ] |
 
 Switch off what the list names before the next step, as a learner would.
 
@@ -78,6 +80,7 @@ slider "Ytans ljusstyrka" until the grey patch is as bright as the paper.
 | "−" (Mörkare) and "+" (Ljusare) each move it one step | [ ] | [ ] |
 | The button "Papperet är ljusare även vid full ljusstyrka" works; the result then says the paper is at least as bright as the screen's white | [ ] | [ ] |
 | The line of conditions under the result is clear | [ ] | [ ] |
+| With a screen reader on (VoiceOver, TalkBack, NVDA), the first result you take is read out; a stored result is not read out again when the page opens | [ ] | [ ] |
 | "Lägg märke till" appears after the first use, and is true for what you saw | [ ] | [ ] |
 | After a reload the stored result is still shown; a new match replaces it | [ ] | [ ] |
 | The term "luminans" opens its explanation (see section 8) | [ ] | [ ] |
@@ -168,7 +171,7 @@ Open each term where it stands in the text: luminans (4.1), belysningsstyrkan
 | The explanation opens on a tap or click, never on hover; a sheet at the bottom on the phone, beside the term on the computer | [ ] | [ ] |
 | It shows the Swedish and English term, the definition and "Införs i" with a link | [ ] | [ ] |
 | It closes with "Stäng", a tap outside, a second tap on the term, and (on the computer) Escape | [ ] | [ ] |
-| The glossary lists the five terms in alphabetical order for the language shown, each with its step | [ ] | [ ] |
+| The glossary lists all terms in alphabetical order for the language shown, each with its step | [ ] | [ ] |
 | `…/glossary/#black-point` opens the glossary at "svartpunkt" | [ ] | [ ] |
 
 Notes:
@@ -180,7 +183,7 @@ Notes:
 | Check | Phone | Computer |
 |---|:-:|:-:|
 | The sections read clearly: what this is, the simulation, privacy, the photographs, removing a picture | [ ] | [ ] |
-| The photograph's credit names its title, photographer and licence, and links to its source page | [ ] | [ ] |
+| Each photo credit names the title, photographer and licence, and links to the source page | [ ] | [ ] |
 | "Skriv ett ärende på GitHub" leads to the repository's issues | [ ] | [ ] |
 
 Notes:
@@ -193,6 +196,7 @@ Notes:
 |---|:-:|:-:|
 | Every button, slider, stop, choice, switch and link can be used with a thumb (phone) or by keyboard alone with a visible focus ring (computer) | [ ] | [ ] |
 | No control hides under the top bar or the bottom bar when reached | [ ] | [ ] |
+| With the text size raised in the browser or the system, controls reached by Tab still stay clear of the bars, and "Hoppa till innehållet" lands with the step's title in view | [ ] | [ ] |
 | Nothing is cut off or runs sideways off the screen | [ ] | [ ] |
 | The interface is grey throughout; colour appears only inside the pictures | [ ] | [ ] |
 | No sentence on any page is untrue on this screen, in this room (note which one if so) | [ ] | [ ] |
@@ -210,10 +214,18 @@ words that feel translated.
 |---|:-:|---|
 | Start page | [ ] | |
 | Innan du börjar | [ ] | |
-| 4.1 Papperstestet | [ ] | |
-| 4.2 Rummets ljus | [ ] | |
-| 4.3 Kontrastomfång | [ ] | |
-| 10.1 Skärmkorrektur | [ ] | |
+| 1. Ljus och färg | [ ] | |
+| 2. Skärmen | [ ] | |
+| 3. Papperet | [ ] | |
+| 4. Ljusstyrka | [ ] | |
+| 5. Vitt och belysning | [ ] | |
+| 6. Färgomfång | [ ] | |
+| 7. Färgrymder och profiler | [ ] | |
+| 8. Läs bilden | [ ] | |
+| 9. Din skärm | [ ] | |
+| 10. Förhandsvisa utskriften | [ ] | |
+| 11. Beställ och bedöm en provutskrift | [ ] | |
+| All nine troubleshooting paths | [ ] | |
 | Ordlista | [ ] | |
 | Om kursen | [ ] | |
 
@@ -260,6 +272,15 @@ Each was decided one way for now. Look, and keep it or change it.
 12. **"Innan du börjar" twice in the course map**: the start module and its
     one step have the same title. Keep?
 13. **The page behind an open term explanation is dimmed.** Keep?
+14. **An empty band under the picture in 4.3 and 10.1.** While Skärm is
+    chosen, the room for the simulation label is kept empty between the
+    picture and the panel (about 75 px on a narrow phone), so that the panel
+    does not jump when a print is chosen. Keep, or let the panel move?
+15. **The licence as an identifier.** The credits say "CC0-1.0", on the start
+    page and on Om kursen. Keep, or write it out?
+16. **"Inget samlas in."** The course itself collects nothing and sends
+    nothing. The web host that serves the pages keeps the request logs every
+    web host keeps. Is the sentence right as it stands, or should it say so?
 
 Other notes:
 
