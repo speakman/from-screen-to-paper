@@ -4,11 +4,11 @@ import { parse } from 'yaml'
 import type { Vec3 } from '../../colour/spaces'
 import { createStore, type PaperTest } from '../../lib/store'
 import { createNote } from '../../ui/note'
-import type { PixelMap } from '../../ui/photo'
+import type { Photo, PixelMap } from '../../ui/photo'
 import { createReadout } from '../../ui/readout'
 import { createSegmented } from '../../ui/segmented'
 import type { DemoEnv } from '../types'
-import contrastRange, { distinctSteps, wedgeLightness } from './demo'
+import contrastRange, { distinctSteps } from './demo'
 import meta from './meta'
 
 // The photo view, replaced by a stand-in that draws on demand: `load()` is the
@@ -23,35 +23,37 @@ interface FakeView {
 }
 const views: FakeView[] = []
 const wedgeMaps: (PixelMap | undefined)[] = []
-vi.mock('../../ui/photo', () => ({
-  loadViewPhotos: () => new Promise(() => {}),
-  drawPhoto(_ctx: unknown, _photo: unknown, map?: PixelMap) {
-    wedgeMaps.push(map)
-    return { overRange: false }
-  },
-  createPhotoView(options: FakeView['options']) {
-    let map = options.map
-    const draw = () => {
-      const out: Vec3 = [0, 0, 0]
-      map?.(1, 1, 1, out)
-      options.onDraw?.({ overRange: out.some((v) => v > 1 + 1e-6) })
-    }
-    const view: FakeView = { options, maps: [], alt: options.alt(), load: draw }
-    views.push(view)
-    return {
-      el: document.createElement('div'),
-      setMap(next: PixelMap | undefined, settled: boolean) {
-        expect(settled).toBe(true)
-        map = next
-        view.maps.push(next)
-        draw()
-      },
-      refresh() {
-        view.alt = options.alt()
-      },
-    }
-  },
-}))
+vi.mock('../../ui/photo', async (importOriginal) => {
+  const { drawPhoto } = await importOriginal<typeof import('../../ui/photo')>()
+  return {
+    drawPhoto(ctx: CanvasRenderingContext2D, photo: Photo, map?: PixelMap) {
+      wedgeMaps.push(map)
+      return drawPhoto(ctx, photo, map)
+    },
+    createPhotoView(options: FakeView['options']) {
+      let map = options.map
+      const draw = () => {
+        const out: Vec3 = [0, 0, 0]
+        map?.(1, 1, 1, out)
+        options.onDraw?.({ overRange: out.some((v) => v > 1 + 1e-6) })
+      }
+      const view: FakeView = { options, maps: [], alt: options.alt(), load: draw }
+      views.push(view)
+      return {
+        el: document.createElement('div'),
+        setMap(next: PixelMap | undefined, settled: boolean) {
+          expect(settled).toBe(true)
+          map = next
+          view.maps.push(next)
+          draw()
+        },
+        refresh() {
+          view.alt = options.alt()
+        },
+      }
+    },
+  }
+})
 
 type Messages = Record<string, { sv: string; en: string }>
 const messages = (parse(readFileSync('src/content/steps/contrast-range.yaml', 'utf8')) as { demo: { messages: Messages } }).demo.messages
@@ -65,9 +67,18 @@ function shared(key: string, vars?: Record<string, string | number>): string {
 /** The Swedish text the step shows under `key`: its own message, or for a note of a print view the shared text. */
 const sv = (key: string) => messages[key]?.sv ?? shared(`print.${key}`)
 
-// happy-dom has no 2D context; the wedge's drawing is recorded by the stand-in above.
+// The wedge uses the real photo renderer, with a byte buffer in place of a canvas.
 beforeEach(() => {
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({} as CanvasRenderingContext2D)
+  let drawn: ImageData
+  const context = {
+    createImageData: (width: number, height: number) => ({ width, height, data: new Uint8ClampedArray(width * height * 4) }),
+    putImageData: (image: ImageData) => { drawn = image },
+    getImageData: (x: number, y: number, width: number) => {
+      const start = (y * drawn.width + x) * 4
+      return { data: drawn.data.slice(start, start + width * 4) }
+    },
+  } as unknown as CanvasRenderingContext2D
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context)
 })
 afterEach(() => {
   vi.restoreAllMocks()
@@ -120,29 +131,10 @@ function mounted(paperTest?: PaperTest) {
 }
 
 describe('the wedge', () => {
-  it('has ten distinct steps on the screen, no more on glossy, fewer on matte, and a lighter black on matte', () => {
-    const s = distinctSteps(wedgeLightness('screen')),
-      g = distinctSteps(wedgeLightness('glossy')),
-      m = distinctSteps(wedgeLightness('matte'))
-    expect(s).toBe(10)
-    expect(g).toBeLessThanOrEqual(s)
-    expect(m).toBeLessThan(g)
-    expect(wedgeLightness('matte')[0]).toBeGreaterThan(wedgeLightness('glossy')[0]!) // matte black is lighter
-  })
-
   it('counts the neighbours whose lightness differs by at least one', () => {
     expect(distinctSteps([0, 0.5, 2, 2.2, 5])).toBe(2)
     expect(distinctSteps([3, 2, 0.5])).toBe(2)
     expect(distinctSteps([])).toBe(0)
-  })
-
-  it('has eleven greys, darkest first, and on the screen the lightness of black is zero', () => {
-    for (const view of ['screen', 'glossy', 'matte'] as const) {
-      const lightness = wedgeLightness(view)
-      expect(lightness, view).toHaveLength(11)
-      for (let i = 1; i < 11; i++) expect(lightness[i]!, `${view} ${i}`).toBeGreaterThan(lightness[i - 1]!)
-    }
-    expect(wedgeLightness('screen')[0]).toBe(0)
   })
 })
 
@@ -196,15 +188,22 @@ describe('the choice', () => {
   it('reads out the count of distinct steps for the view chosen, a different sentence for every view', () => {
     const demo = mounted()
     const texts: string[] = []
-    for (const view of ['screen', 'glossy', 'matte'] as const) {
+    // At level 0.4, these are the counts from the independently decoded
+    // canvas bytes, compared to screen white.
+    for (const [view, count] of [['screen', 10], ['glossy', 6], ['matte', 0]] as const) {
       if (view !== 'screen') demo.choose(view)
-      const count = distinctSteps(wedgeLightness(view))
       const text = demo.readout()!
-      expect(text, view).toContain(String(count))
+      expect(text, view).toMatch(new RegExp(` ${count} av 10\\.$`))
       expect(text, view).toContain(sv(`choice.${view}`))
       texts.push(text)
     }
     expect(new Set(texts).size).toBe(3)
+  })
+
+  it('updates the count for a brighter stored paper-test level', () => {
+    const demo = mounted({ level: 1, brighterThanScreen: false, takenAt: '' })
+    demo.choose('matte')
+    expect(demo.readout()).toMatch(/ 1 av 10\.$/)
   })
 })
 

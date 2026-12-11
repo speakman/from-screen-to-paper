@@ -15,7 +15,7 @@ const meta: DemoMeta<WhiteBalanceParams> = {
   params,
   messageKeys: [
     'temperature', 'lower', 'higher', 'kelvin', 'tint', 'less-tint', 'more-tint', 'tint-value',
-    'reference', 'pick', 'alt', 'result', 'rgb',
+    'reference', 'pick', 'alt', 'result', 'rgb', 'sample-out-of-range', 'sample-black',
   ],
   truthBasis: 'numeric',
 }

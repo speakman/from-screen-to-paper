@@ -8,14 +8,14 @@ task:
   sv: Välj skärm, blankt papper och matt papper i tur och ordning. Se på de mörkaste fälten i kilen under bilden.
   en: Choose screen, glossy paper and matte paper in turn. Watch the darkest patches of the wedge under the picture.
 notice:
-  sv: På matt papper blev de mörkaste fälten nästan samma grå, och svart blev mörkgrått. Där ryms färre skilda mörka toner än på skärmen.
-  en: On matte paper the darkest patches became almost the same grey, and black became dark grey. It holds fewer separate dark tones than the screen.
+  sv: På matt papper ligger de mörkaste fälten nära varandra och svart återges som mörkgrått. Där ryms färre skilda mörka toner än på skärmen.
+  en: On matte paper the darkest patches are close together and black appears dark grey. Matte paper holds fewer separate dark tones than the screen.
 body:
   sv: Även papperets mörkaste svärta kastar tillbaka lite ljus. En utskrift spänner därför från papperets svarta till dess vita, och det spannet är dess [[contrast-range|kontrastomfång]]. Bildfilens mörkaste toner trängs ihop nära papperets svarta, mest på matt papper, vars svarta är ljusast.
   en: Even the paper's darkest black reflects a little light. A print therefore spans from the paper's black to its white, and that span is its [[contrast-range|contrast range]]. The darkest tones of the file crowd together near the paper's black, most on matte paper, whose black is lightest.
 more:
-  sv: Kilen har elva gråtoner, från svart till en femtedel av filens högsta värde. Verktyget räknar de steg mellan grannfält som skiljer sig med minst en enhet i ljushet (L*). På papper mäts ljusheten mot vitt i samma ljus som utskriften, sedan filens svarta har lagts på papperets [[black-point|svartpunkt]], dess mörkaste ton. Utskriften visas med papperets vita i förhållande till skärmens vita enligt ditt papperstest, eller med ett antaget förhållande om inget test är sparat. Den kan därför också se mörkare ut än skärmen som helhet, men här gäller det den mörka änden. Simuleringen visar skillnaden mellan vyerna, inte exakt hur en verklig utskrift ser ut.
-  en: The wedge has eleven greys, from black to a fifth of the file's highest value. The tool counts the steps between neighbouring patches that differ by at least one unit of lightness (L*). On paper, lightness is measured against white in the same light as the print, after the file's black has been placed on the paper's [[black-point|black point]], its darkest tone. The print is shown with the paper's white relative to the screen's white as your paper test found them, or at an assumed ratio if no test is stored. It can therefore also look darker than the screen as a whole, but the subject here is the dark end. The simulation shows the difference between the views, not exactly how a real print looks.
+  sv: Kilen har elva gråtoner, från svart till en femtedel av filens högsta värde. Verktyget räknar grannfält i den visade kilen som skiljer sig med minst en enhet i ljushet (L*), mätt mot skärmens vita. I simuleringen hamnar filens svarta på papperets [[black-point|svartpunkt]], dess mörkaste ton. Papperets vita visas enligt ditt papperstest eller på en antagen nivå. Nivån kan påverka antalet steg i den visade kilen. Simuleringen visar ungefär hur papperen skiljer sig åt.
+  en: The wedge has eleven greys, from black to a fifth of the file's highest value. The tool counts neighbouring patches in the displayed wedge that differ by at least one lightness unit (L*), measured relative to screen white. In the simulation, the file's black maps to the paper's [[black-point|black point]], its darkest tone. The paper white is shown at your paper-test level or an assumed level. That level can affect the count for the displayed wedge. The simulation illustrates how the papers differ.
 demo:
   kind: contrast-range
   params: { photo: forest-path }
@@ -41,4 +41,4 @@ demo:
       sv: Samma fotografi som simulerad utskrift på matt papper.
       en: The same photograph as a simulated print on matte paper.
 introduces: [contrast-range, black-point]
-facts: [lab-paper-maximum-density, deep-matte-lab-paper-maximum-density]
+facts: [lab-paper-maximum-density, deep-matte-lab-paper-maximum-density, cielab-coordinates]

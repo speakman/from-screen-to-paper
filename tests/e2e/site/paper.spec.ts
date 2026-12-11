@@ -81,13 +81,19 @@ test('each cross-section layer is named, and keyboard and pointer selections sho
   await open(page, 'how-labs-print')
   const choices = controls(page).getByRole('radio')
   await expect(choices).toHaveCount(7)
-  const names = ['Gult lager', 'Magentalager', 'Cyanlager', 'Fotopappersbas', 'Bläck', 'Beläggning', 'Bläckstrålepappersbas']
+  const names = ['Cyanlager', 'Magentalager', 'Gult lager', 'Fotopappersbas', 'Bläck', 'Beläggning', 'Bläckstrålepappersbas']
   for (const [i, name] of names.entries()) {
     await expect(choices.nth(i)).toHaveAccessibleName(name)
     await expect(choices.nth(i)).toHaveAttribute('aria-checked', 'true')
     if (i < names.length - 1) await choices.nth(i).press('ArrowRight')
   }
   await expect(readout(page)).toContainText('ger bläckstråleutskriften stadga')
+  const photographic = canvas(page).first()
+  const photoBox = (await photographic.boundingBox())!
+  const topLayer = { position: { x: photoBox.width / 2, y: photoBox.height / 8 } }
+  await (hasTouch ? photographic.tap(topLayer) : photographic.click(topLayer))
+  await expect(choices.first()).toHaveAttribute('aria-checked', 'true')
+  await expect(readout(page)).toContainText('bildar cyanfärgämne')
   const inkjet = canvas(page).last()
   const box = await inkjet.boundingBox()
   const point = { position: { x: box!.width / 2, y: box!.height / 2 } }

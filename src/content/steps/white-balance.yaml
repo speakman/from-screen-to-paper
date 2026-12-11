@@ -6,16 +6,16 @@ task:
   sv: Dra temperaturen åt båda hållen. Tryck sedan på den grå referensrutan i bilden eller använd knappen under den.
   en: Move the temperature both ways. Then tap the grey reference patch in the image or use the button below.
 notice:
-  sv: Högre temperatur gjorde här bilden varmare. När du valde den grå rutan blev dess röda, gröna och blå värden nära varandra.
-  en: A higher temperature made this image warmer. Selecting the grey patch brought its red, green and blue values close together.
+  sv: När temperaturen höjs blir bilden varmare. Välj den grå referensrutan för att få dess röda, gröna och blå värden nära varandra.
+  en: Raising the temperature makes the image warmer. Select the grey reference patch to bring its red, green and blue values close together.
 body:
   sv: >-
     [[white-balance|Vitbalans]] kompenserar för ljusets färg. När du anger ett högre kelvintal tolkar verktyget ljuset som blåare och kompenserar åt ett varmare håll. Nyans justerar i en annan riktning, mellan grönt och magenta. En neutral referens i samma ljus hjälper dig att hitta rätt.
   en: >-
     [[white-balance|White balance]] compensates for the colour of the light. A higher kelvin value tells the tool the light was bluer, so it compensates towards warmer colours. Tint adjusts in a different direction, between green and magenta. A neutral reference under the same light helps you find the setting.
 more:
-  sv: Det här är en övning på en färdig bildfil. Verktyget omvandlar pixelvärdena till linjärt ljus innan det anpassar dem från den angivna belysningens vita till skärmens vita. Knappen väljer en grå provruta i den nedre raden. Du kan också peka i bilden, eller flytta markören med piltangenterna och välja med Enter.
-  en: This exercise uses a rendered image file. The tool converts the pixel values to linear light before adapting them from the stated light's white to the screen's white. The button selects a grey reference patch in the bottom row. You can also pick in the image, or move the marker with the arrow keys and select with Enter.
+  sv: Det här är en övning på en färdig bildfil. Verktyget omvandlar pixelvärdena till linjärt ljus innan det anpassar dem från den angivna belysningens vita till skärmens vita. Pipetten använder temperatur och nyans inom reglagens omfång. Knappen väljer en grå provruta i den nedre raden. Du kan också peka i bilden, eller flytta markören med piltangenterna och välja med Enter.
+  en: This exercise uses a rendered image file. The tool converts the pixel values to linear light before adapting them from the stated light's white to the screen's white. The picker uses temperature and tint within the sliders' range. The button selects a grey reference patch in the bottom row. You can also pick in the image, or move the marker with the arrow keys and select with Enter.
 practice:
   text:
     sv: Jämför med hur vitt papper kan skifta ton när lampan ändras.
@@ -46,3 +46,9 @@ demo:
       en: A colour chart photographed in warm evening light. The lower row contains neutral grey reference patches.
     result: { sv: Värden i den valda rutan, en: Values in the selected patch }
     rgb: { sv: "R {red}, G {green}, B {blue}", en: "R {red}, G {green}, B {blue}" }
+    sample-out-of-range:
+      sv: Reglagens omfång räcker inte för att göra den valda ytan neutral. Prova den grå referensrutan.
+      en: Making this sample neutral would require settings outside the sliders' range. Try the grey reference patch.
+    sample-black:
+      sv: Välj en ljusare neutral yta. Den svarta provpunkten saknar färginformation.
+      en: Choose a lighter neutral area. The black sample has no colour information.

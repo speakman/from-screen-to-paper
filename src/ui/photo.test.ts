@@ -381,6 +381,18 @@ describe('picking in the photograph view', () => {
     expect(onPick).toHaveBeenLastCalledWith(999, 499, encodedAt(999, 499))
   })
 
+  it('can position the marker on an exact full-file pixel and read it without sending a pick event', async () => {
+    const { view, onPick, marker, press } = await pickingView()
+    view.setMap(doubled, false)
+    expect(view.movePickerTo(700, 300)).toEqual(encodedAt(700, 300))
+    expect(onPick).not.toHaveBeenCalled()
+    expect(parseFloat(marker.style.left)).toBeCloseTo(70.05)
+    expect(parseFloat(marker.style.top)).toBeCloseTo(60.1)
+    expect(view.movePickerTo(1000, 300)).toBeUndefined()
+    press('Enter')
+    expect(onPick).toHaveBeenLastCalledWith(700, 300, encodedAt(700, 300))
+  })
+
   it('keeps the arrow keys and Space from scrolling the page', async () => {
     const { control } = await pickingView()
     for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' ']) {

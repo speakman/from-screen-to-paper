@@ -17,12 +17,16 @@ const whiteBalance: Demo<WhiteBalanceParams> = {
   mount({ stage, controls }, params, env) {
     const url = env.asset(`/photos/${params.photo}.jpg`)
     const photos = loadViewPhotos(url)
-    let reference = params.patch.rgb.map((v) => v / 255) as Vec3
-    let picked = reference
+    let picked = params.patch.rgb.map((v) => v / 255) as Vec3
     let map = displayMap(balanceMap(whiteAt(params.temperature, params.tint)))
+    let problem: 'sample-out-of-range' | 'sample-black' | undefined
     const result = env.readout(() => env.t('result'))
 
     const report = (): void => {
+      if (problem) {
+        result.set(env.t(problem))
+        return
+      }
       const channels: Vec3 = [0, 0, 0]
       map(...picked, channels)
       const [red, green, blue] = channels.map((value) => env.format(Math.round(srgbEncode(value) * 255)))
@@ -33,17 +37,17 @@ const whiteBalance: Demo<WhiteBalanceParams> = {
     env.signal.addEventListener('abort', cancelFrame, { once: true })
 
     const chooseSample = (sample: Vec3): void => {
-      const white = sampledWhite(sample)
-      if (!white) return
-      const settings = fitWhite(white)
       picked = sample
-      temperature.value = settings.temperature
-      tint.value = settings.tint
-      map = displayMap(balanceMap(white))
-      cancelFrame()
-      photo.setMap(map, true)
       env.interacted()
-      report()
+      const white = sampledWhite(sample)
+      const settings = white && fitWhite(white)
+      cancelFrame()
+      if (settings) {
+        temperature.value = settings.temperature
+        tint.value = settings.tint
+      }
+      problem = settings ? undefined : white ? 'sample-out-of-range' : 'sample-black'
+      apply(true)
     }
     const photo = env.keep(createPhotoView({
       url,
@@ -52,14 +56,16 @@ const whiteBalance: Demo<WhiteBalanceParams> = {
       failedText: () => env.shared('photo.failed'),
       map,
       pickLabel: () => env.t('pick'),
-      onPick: (_x, _y, sample) => chooseSample(sample),
+      onPick: (_x, _y, sample) => {
+        if (env.signal.aborted) return
+        try {
+          chooseSample(sample)
+        } catch (error) {
+          env.fail(error)
+        }
+      },
     }))
     stage.append(photo.el)
-    void photos.then(({ full }) => {
-      const index = 4 * (params.patch.y * full.width + params.patch.x)
-      if (params.patch.x >= full.width || params.patch.y >= full.height) return
-      reference = [full.encoded[index]! / 255, full.encoded[index + 1]! / 255, full.encoded[index + 2]! / 255]
-    }, () => { /* The photo view displays the failure. */ })
 
     const apply = (settled: boolean): void => {
       map = displayMap(balanceMap(whiteAt(temperature.value, tint.value)))
@@ -68,8 +74,16 @@ const whiteBalance: Demo<WhiteBalanceParams> = {
     }
     const onInput = (): void => {
       env.interacted()
+      problem = undefined
       cancelFrame()
-      frame = requestAnimationFrame(() => { if (!env.signal.aborted) apply(false) })
+      frame = requestAnimationFrame(() => {
+        if (env.signal.aborted) return
+        try {
+          apply(false)
+        } catch (error) {
+          env.fail(error)
+        }
+      })
     }
     const onCommit = (): void => {
       cancelFrame()
@@ -93,7 +107,19 @@ const whiteBalance: Demo<WhiteBalanceParams> = {
       format: (value) => env.t('tint-value', { value: env.format(value) }),
       onInput, onCommit,
     })
-    const referenceButton = env.button(() => env.t('reference'), () => chooseSample(reference))
+    const referenceButton = env.button(() => env.t('reference'), () => {
+      const reference = photo.movePickerTo(params.patch.x, params.patch.y)
+      if (reference) chooseSample(reference)
+    })
+    referenceButton.el.disabled = true
+    void photos.then(() => {
+      if (env.signal.aborted) return
+      const reference = photo.movePickerTo(params.patch.x, params.patch.y)
+      if (!reference) return
+      picked = reference
+      referenceButton.el.disabled = false
+      report()
+    }, () => { /* The photo view displays the failure. */ }).catch(env.fail)
     controls.append(temperature.el, tint.el, referenceButton.el, result.el)
     report()
     return { redraw: report }

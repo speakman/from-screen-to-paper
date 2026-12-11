@@ -38,4 +38,4 @@ demo:
     coverage: { sv: Andel av kartan, en: Share of the map }
     coverage.value: { sv: "{share} %", en: "{share}%" }
 introduces: [primaries, chromaticity-diagram]
-facts: [additive-colour-mixing, srgb-display-p3-primaries, analytic-colour-matching-functions, cone-sensitivities]
+facts: [additive-colour-mixing, srgb-display-p3-primaries, analytic-spectral-chromaticity, cone-sensitivities]

@@ -1,14 +1,13 @@
-import { cmf } from '../../colour/spectral'
 import { fromChromaticity, mul, XYZ_TO_SRGB, type Vec3 } from '../../colour/spaces'
 import { srgbEncode } from '../../colour/transfer'
-import { chromaticity, FIRST_NM, LAST_NM, nearestInPolygon, presets } from '../primaries-triangle/geometry'
+import { FIRST_NM, LAST_NM, nearestInPolygon, presets, spectralChromaticity } from '../primaries-triangle/geometry'
 import type { Demo } from '../types'
 import type { SpectrumBandParams } from './meta'
 import { startWavelength, wavelengthSlider, wavelengthText } from './wavelength'
 
 /** Nearest sRGB chromaticity in the x,y diagram, with its brightest channel at full scale. */
 export function spectrumRgb(nm: number): Vec3 {
-  const closest = nearestInPolygon(chromaticity(cmf(nm)), presets.srgb)
+  const closest = nearestInPolygon(spectralChromaticity(nm), presets.srgb)
   const linear = mul(XYZ_TO_SRGB, fromChromaticity(...closest))
   const peak = Math.max(...linear)
   return linear.map(value => Math.round(255 * srgbEncode(Math.max(0, value / peak)))) as Vec3

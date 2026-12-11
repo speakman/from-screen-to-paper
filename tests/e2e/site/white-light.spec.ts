@@ -67,13 +67,37 @@ test('the grey patch neutralises with the reference setting and after tapping it
   const [coldR, , coldB] = await patch()
   expect(coldB!).toBeGreaterThan(coldR!)
   const picker = page.locator('.photo-pick')
-  const box = await picker.boundingBox()
-  const point = { position: { x: 712.5 / 1600 * box!.width, y: 1238.5 / 1379 * box!.height } }
-  await (hasTouch ? picker.tap(point) : picker.click(point))
+  const pickAt = async (x: number, y: number) => {
+    const box = (await picker.boundingBox())!
+    const point = { position: { x: (x + 0.5) / 1600 * box.width, y: (y + 0.5) / 1379 * box.height } }
+    await (hasTouch ? picker.tap(point) : picker.click(point))
+  }
+  await pickAt(712, 1238)
   expect(spread(await patch())).toBeLessThanOrEqual(3)
-  await temp.press('End')
+  const greyAfterPick = await patch()
+  await temp.press('ArrowRight')
+  await temp.press('ArrowLeft')
+  expect(await patch()).toEqual(greyAfterPick)
+
+  const redPatch = () => pixel(photo, 715, 1120)
+  const redBeforePick = await redPatch()
+  const settings = await controls(page).getByRole('slider').evaluateAll(inputs => inputs.map(input => (input as HTMLInputElement).value))
+  await pickAt(715, 1120)
+  await expect(controls(page).locator('output')).toContainText('Reglagens omfång räcker inte')
+  expect(await controls(page).getByRole('slider').evaluateAll(inputs => inputs.map(input => (input as HTMLInputElement).value))).toEqual(settings)
+  expect(await redPatch()).toEqual(redBeforePick)
+  await temp.press('ArrowRight')
+  const redAfterNudge = await redPatch()
+  expect(Math.max(...redAfterNudge.map((value, i) => Math.abs(value - redBeforePick[i]!)))).toBeLessThanOrEqual(2)
+  await expect(controls(page).locator('output')).toContainText('R ')
   await controls(page).getByRole('button', { name: 'Använd den grå referensrutan' }).click()
   expect(spread(await patch())).toBeLessThanOrEqual(3)
+  const marker = await picker.locator('.photo-marker').evaluate(marker => {
+    const { left, top } = (marker as HTMLElement).style
+    return [parseFloat(left), parseFloat(top)]
+  })
+  expect(marker[0]).toBeCloseTo(712.5 / 1600 * 100)
+  expect(marker[1]).toBeCloseTo(1238.5 / 1379 * 100)
 })
 
 test('changing the red hue leaves the two lighting examples alone', async ({ page }) => {

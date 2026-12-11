@@ -3,7 +3,7 @@ import type { Demo } from '../types'
 import type { LabPrintParams } from './meta'
 
 const crossSections = [
-  { title: 'photo-paper', alt: 'photo.alt', layers: ['yellow', 'magenta', 'cyan', 'photo-base'] },
+  { title: 'photo-paper', alt: 'photo.alt', layers: ['cyan', 'magenta', 'yellow', 'photo-base'] },
   { title: 'inkjet-paper', alt: 'inkjet.alt', layers: ['ink', 'coating', 'inkjet-base'] },
 ] as const
 const fills = {
@@ -15,7 +15,7 @@ const rowHeight = 48
 
 const labPrint: Demo<LabPrintParams> = {
   mount({ stage, controls, caption }, _params, env) {
-    let selected: Layer = 'yellow'
+    let selected: Layer = crossSections[0].layers[0]
     const result = env.readout(() => env.t('result'))
     const frames = document.createElement('div')
     frames.className = 'frames'

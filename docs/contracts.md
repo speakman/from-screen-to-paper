@@ -560,7 +560,12 @@ export function createPhotoView(o: {
   onPick?(x: number, y: number, rgb: Vec3): void
   pickLabel?: Text
   failedText: Text
-}): { el: HTMLElement; setMap(map: PixelMap | undefined, settled: boolean): void; refresh(): void }
+}): {
+  el: HTMLElement
+  setMap(map: PixelMap | undefined, settled: boolean): void
+  movePickerTo(x: number, y: number): Vec3 | undefined
+  refresh(): void
+}
 ```
 
 - **`PixelMap`: encoded sRGB in (0..1), linear sRGB out**, which may leave
@@ -585,7 +590,10 @@ export function createPhotoView(o: {
 - With `onPick` (which requires `pickLabel`), a layer over the picture is one
   tab stop: a tap moves the marker there and picks; arrow keys move it by 2 %
   of the picture; Enter or Space picks. `onPick` receives the full file's
-  pixel: column, row and encoded values.
+  pixel: column, row and encoded values. `movePickerTo(x, y)` places the
+  marker at the centre of a full-file pixel and returns its encoded RGB
+  without calling `onPick`. Before the photo loads, without a picker, or
+  for coordinates outside the image, it returns `undefined`.
 - A failed load replaces the picture with `failedText()`, logs the error and
   ignores later maps; it does not stop the demonstration.
 - The canvas fills its container's width and keeps its proportions; it has
@@ -678,6 +686,9 @@ own; a new shared rule is a shared change.
 
 Lightness, chroma and hue from spectra are relative to the white of the light
 in use. Rendering is sRGB for everyone (the default canvas colour space).
+The contrast-range readout instead measures L* for the colours actually
+drawn in its canvas, relative to screen white. The paper-test level can
+change how many neighbouring patches differ by at least 1 L*.
 
 `src/colour/display.ts`, from a print under a lamp to the screen:
 
@@ -873,7 +884,7 @@ the print table under the reference light, then to linear screen sRGB at
 (happy-dom) for `src/{ui,demos,i18n}/**/*.test.ts`. `BASE_URL` is
 `/from-screen-to-paper/`. Put a demonstration's pure helpers in `demo.ts` (or
 beside it in its folder) as named exports and test them with the numbers of
-the step's assertions (`describeMatch`, `wedgeLightness`, `distinctSteps`,
+the step's assertions (`describeMatch`, `distinctSteps`,
 `proofView` are examples).
 
 Testing a mounted demonstration (see `soft-proof/demo.test.ts`,

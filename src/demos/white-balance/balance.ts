@@ -41,7 +41,7 @@ export function sampledWhite(sample: Vec3): Vec3 | undefined {
   return [xyz[0] / xyz[1], 1, xyz[2] / xyz[1]]
 }
 
-export function fitWhite([x, y, z]: Vec3): { temperature: number; tint: number } {
+export function fitWhite([x, y, z]: Vec3): { temperature: number; tint: number } | undefined {
   const sum = x + y + z
   const [u, v] = toUv(x / sum, y / sum)
   const distance = (temperature: number) => {
@@ -58,8 +58,10 @@ export function fitWhite([x, y, z]: Vec3): { temperature: number; tint: number }
   const temperature = Math.round((low + high) / 2)
   const [ut, vt] = locus(temperature)
   const [du, dv] = normal(temperature)
-  const tint = Math.round(((u - ut) * du + (v - vt) * dv) / tintStep)
-  return { temperature, tint: Math.min(MAX_TINT, Math.max(-MAX_TINT, tint)) }
+  const tint = Math.min(MAX_TINT, Math.max(-MAX_TINT, Math.round(((u - ut) * du + (v - vt) * dv) / tintStep)))
+  // Allow for rounding to the controls' precision, including the 1 K step.
+  const residual = Math.hypot(u - (ut + tint * tintStep * du), v - (vt + tint * tintStep * dv))
+  if (residual <= 0.6 * tintStep) return { temperature, tint }
 }
 
 /** Adapt in linear light. Leave display encoding and clipping to the caller. */

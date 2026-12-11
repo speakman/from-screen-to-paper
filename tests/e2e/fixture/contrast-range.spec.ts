@@ -125,10 +125,13 @@ test("the wedge's darkest patch is the picture's black in every view, and lighte
     darkest[id] = await patchColour(wedge(page), 0)
     expect(darkest[id], id).toEqual(await blockColour(photo(page), 2))
     // Darkest first: every patch is lighter than the one before it, or as light.
-    const patches = []
+    const patches: number[] = []
     for (let i = 0; i < 11; i++) patches.push(luminanceOf(await patchColour(wedge(page), i)))
     for (let i = 1; i < 11; i++) expect(patches[i]!, `${id} patch ${i}`).toBeGreaterThanOrEqual(patches[i - 1]!)
     expect(patches[10]!, id).toBeGreaterThan(patches[0]!)
+    const lightness = patches.map(y => y > (6 / 29) ** 3 ? 116 * Math.cbrt(y) - 16 : (29 / 3) ** 3 * y)
+    const count = lightness.slice(1).filter((value, i) => Math.abs(value - lightness[i]!) >= 1).length
+    await expect(controls(page).locator('output')).toHaveText(new RegExp(` ${count} av 10\\.$`))
   }
   expect(luminanceOf(darkest.matte!)).toBeGreaterThan(luminanceOf(darkest.glossy!))
 })

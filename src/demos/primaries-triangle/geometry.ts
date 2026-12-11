@@ -1,5 +1,4 @@
 import { P3_TO_XYZ, SRGB_TO_XYZ, type Mat3, type Vec3, type Xy } from '../../colour/spaces'
-import { cmf } from '../../colour/spectral'
 
 export function chromaticity([x, y, z]: Vec3): Xy {
   const total = x + y + z
@@ -31,9 +30,25 @@ function hullHalf(sorted: Xy[]): Xy[] {
 export const FIRST_NM = 380
 export const LAST_NM = 700
 
+/**
+ * CIE 1931 2° spectral chromaticity from Thomas Puls's analytic approximation
+ * (JCGT 14(1), 2025, chromaticity functions). The sigmoids approximate the
+ * normalised coordinates directly, including where the eye's sensitivity fades.
+ */
+export function spectralChromaticity(nm: number): Xy {
+  const sigmoid = (centre: number, slope: number) => 1 / (1 + Math.exp(slope * (centre - nm)))
+  const y = 0.015917 / 2
+    + 1.60616 * sigmoid(502.008, 0.0967029)
+    - 0.80058 * sigmoid(513.882, 0.0881333)
+    - 0.55039 * sigmoid(572.074, 0.0499662)
+  const z = 0.87853 * sigmoid(500.859, -0.1076130)
+    - 0.05693 * sigmoid(470.256, -0.0756868)
+  return [1 - y - z, y]
+}
+
 // Take the convex hull of sampled single wavelengths. The long nearly straight
 // edges close the gamut under mixing and smooth small kinks in the analytic fit.
-const samples = Array.from({ length: LAST_NM - FIRST_NM + 1 }, (_, i) => chromaticity(cmf(i + FIRST_NM)))
+const samples = Array.from({ length: LAST_NM - FIRST_NM + 1 }, (_, i) => spectralChromaticity(i + FIRST_NM))
   .sort(([x, y], [u, v]) => x - u || y - v)
 
 export const visibleOutline = [...hullHalf(samples), ...hullHalf(samples.toReversed())]

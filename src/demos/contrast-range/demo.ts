@@ -2,18 +2,15 @@
 // under it, shown as the screen shows them or as a print on glossy or matte
 // paper. One choice switches both at once, since both are drawn through the
 // same pixel map. A readout counts the steps of the wedge whose neighbours
-// differ by at least one unit of lightness: ten on the screen and on glossy,
-// whose darkest steps are only closer together, and far fewer on matte, whose
-// black is lightest.
+// differ by at least one unit of lightness, measured on the displayed colours.
 //
 // A print is shown at the level of the stored paper test, as in every print
 // view, so it is also darker than the screen as a whole. The notes of a print
 // view (an assumed level, a lower bound, beyond the screen) and the simulation
 // label show only while a paper is chosen. The chosen view is not stored.
-import { mul, SRGB_TO_XYZ, type Vec3 } from '../../colour/spaces'
+import { luminance } from '../../colour/spaces'
 import { xyzToLab } from '../../colour/lab'
 import { srgbDecode } from '../../colour/transfer'
-import { toneScaled } from '../../print/mapping'
 import type { PaperId } from '../../print/model'
 import { createPhotoView, drawPhoto, type Photo, type PixelMap } from '../../ui/photo'
 import { printMap, viewLevel } from '../print-view'
@@ -24,21 +21,6 @@ export type View = 'screen' | PaperId
 
 /** The wedge's greys, encoded: 0, 0.02 … 0.20, darkest first. */
 const WEDGE: readonly number[] = Array.from({ length: 11 }, (_, i) => i / 50)
-
-const SCREEN_WHITE: Vec3 = mul(SRGB_TO_XYZ, [1, 1, 1])
-
-/**
- * L* of each grey of the wedge: on the screen, the grey itself against the
- * screen's white; on a paper, the grey after tone scaling onto that paper,
- * against the white of the light the print is in.
- */
-export function wedgeLightness(view: View): number[] {
-  return WEDGE.map((v) => {
-    if (view !== 'screen') return toneScaled(view, v, v, v)[0]
-    const linear = srgbDecode(v)
-    return xyzToLab(mul(SRGB_TO_XYZ, [linear, linear, linear]), SCREEN_WHITE)[0]
-  })
-}
 
 /** How many neighbours in `lightness` differ by at least 1. */
 export function distinctSteps(lightness: number[]): number {
@@ -101,10 +83,17 @@ const contrastRange: Demo<ContrastRangeParams> = {
     const image = wedgeImage()
     wedge.width = image.width
     wedge.height = image.height
-    const drawWedge = (map: PixelMap | undefined): void => {
+    const drawWedge = (map: PixelMap | undefined): number[] => {
       const ctx = wedge.getContext('2d')
       if (!ctx) throw new Error('contrast-range: the browser gave no 2D context')
       drawPhoto(ctx, image, map)
+      const { data } = ctx.getImageData(0, Math.floor(image.height / 2), image.width, 1)
+      return WEDGE.map((_, patch) => {
+        const i = 4 * (patch * PATCH_WIDTH + Math.floor(PATCH_WIDTH / 2))
+        const y = luminance([srgbDecode(data[i]! / 255), srgbDecode(data[i + 1]! / 255), srgbDecode(data[i + 2]! / 255)])
+        // L* depends only on the ratio Y / Yn. Screen peak white has Yn = 1.
+        return xyzToLab([y, y, y], [1, 1, 1])[0]
+      })
     }
 
     const picture = document.createElement('div')
@@ -113,8 +102,8 @@ const contrastRange: Demo<ContrastRangeParams> = {
     stage.append(picture)
 
     const readout = env.readout(() => env.t('result'))
+    let count = 0
     const showCount = (): void => {
-      const count = distinctSteps(wedgeLightness(view))
       readout.set(
         env.t('steps-distinct', { view: env.t(`choice.${view}`), count, total: WEDGE.length - 1 }),
         env.format(count, 0),
@@ -137,7 +126,7 @@ const contrastRange: Demo<ContrastRangeParams> = {
       if (!map) overBefore = false
       photo.refresh()
       photo.setMap(map, true)
-      drawWedge(map)
+      count = distinctSteps(drawWedge(map))
       showCount()
       env.setSimulation(next !== 'screen')
     }

@@ -19,8 +19,8 @@ practice:
     en: The light falling on a print affects the colours you see.
   step: viewing-light
 more:
-  sv: Det finns inga skarpa gränser för vad som är synligt. Det beror bland annat på hur starkt ljuset är och vem som tittar. Färgprovet här visar skärmfärgen med närmast läge i ett färgdiagram för sRGB, uppdragen tills dess starkaste kanal når max. Provet visar alltså färgens ungefärliga ton.
-  en: Visibility has gradual limits that depend, among other things, on the intensity and the observer. The patch here uses the nearest colour position in an sRGB colour diagram, brightened until its strongest channel reaches maximum. It gives an approximate sense of the hue.
+  sv: Det finns inga skarpa gränser för vad som är synligt. Det beror bland annat på hur starkt ljuset är och vem som tittar. Färgprovet här visar skärmfärgen med närmast läge i ett färgdiagram för sRGB, uppdragen tills dess starkaste kanal når max. Med den approximationen visas den violetta änden som blå.
+  en: Visibility has gradual limits that depend, among other things, on the intensity and the observer. The patch here uses the nearest colour position in an sRGB colour diagram, brightened until its strongest channel reaches maximum. With this approximation, the violet end appears blue.
 demo:
   kind: spectrum-band
   messages:
@@ -33,4 +33,4 @@ demo:
       en: A band with shorter wavelengths on the left and longer ones on the right. A marker follows the slider and a patch shows the approximate colour.
     patch.label: { sv: Ungefärlig skärmfärg, en: Approximate screen colour }
 introduces: [wavelength, spectrum, nanometre]
-facts: [visible-wavelength-example, visible-radiation-limits, si-nano-prefix, analytic-colour-matching-functions, srgb-display-p3-primaries]
+facts: [visible-wavelength-example, visible-radiation-limits, si-nano-prefix, analytic-spectral-chromaticity, srgb-display-p3-primaries]

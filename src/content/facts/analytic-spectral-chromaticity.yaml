@@ -1,0 +1,6 @@
+claim:
+  sv: Thomas Puls approximerar den monokromatiska kromaticiteten för CIE 1931:s tvågradersobservatör direkt. Det ger mindre fel vid spektrumets ändar än att normalisera en anpassning till de absoluta färgmatchningsfunktionerna.
+  en: Thomas Puls approximates monochromatic chromaticity directly for the CIE 1931 two-degree observer. This reduces errors at the ends of the spectrum compared with normalising a fit to the absolute colour-matching functions.
+source: https://jcgt.org/published/0014/01/01/paper.pdf#page=12
+checkedOn: 2026-12-11
+status: verified

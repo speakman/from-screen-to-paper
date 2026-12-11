@@ -32,4 +32,4 @@ demo:
     position: { sv: Färgens plats i Lab, en: The colour's Lab position }
     position.value: { sv: "L* {l} · a* {a} · b* {b}", en: "L* {l} · a* {a} · b* {b}" }
 introduces: [colour-space]
-facts: [rgb-space-definitions, whitewall-profile-workflow, phone-display-p3-capture]
+facts: [rgb-space-definitions, analytic-spectral-chromaticity, whitewall-profile-workflow, phone-display-p3-capture]

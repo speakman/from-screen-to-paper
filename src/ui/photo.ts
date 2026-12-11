@@ -147,7 +147,8 @@ let count = 0
  * starting at the centre: a tap moves it there and picks, the arrow keys move
  * it by 2 % of the picture's width or height, and Enter or Space picks.
  * `onPick` receives the pixel of the full file under the point, its column and
- * row and its encoded values on 0..1.
+ * row and its encoded values on 0..1. `movePickerTo` takes full-file pixel
+ * coordinates and returns the sampled colour without firing `onPick`.
  *
  * With `photos` the view draws a photograph loaded once for several views
  * (`loadViewPhotos(url)`) instead of fetching `url` itself.
@@ -165,7 +166,12 @@ export function createPhotoView(o: {
   onPick?(x: number, y: number, rgb: Vec3): void
   pickLabel?: Text
   failedText: Text
-}): { el: HTMLElement; setMap(map: PixelMap | undefined, settled: boolean): void; refresh(): void } {
+}): {
+  el: HTMLElement
+  setMap(map: PixelMap | undefined, settled: boolean): void
+  movePickerTo(x: number, y: number): Vec3 | undefined
+  refresh(): void
+} {
   if (o.onPick && !o.pickLabel) throw new Error('createPhotoView: onPick needs a pickLabel')
   const el = document.createElement('div')
   el.className = 'photo-view'
@@ -197,12 +203,11 @@ export function createPhotoView(o: {
     o.onDraw?.({ overRange })
   }
 
-  let pickControl: HTMLElement | undefined
-  if (o.onPick) pickControl = createPicker(el, canvas, o.onPick, () => photos?.full)
+  const picker = o.onPick && createPicker(el, canvas, o.onPick, () => photos?.full)
 
   const refresh = (): void => {
     canvas.setAttribute('aria-label', o.alt())
-    if (pickControl) pickControl.setAttribute('aria-label', o.pickLabel!())
+    if (picker) picker.control.setAttribute('aria-label', o.pickLabel!())
     if (failed) failed.textContent = o.failedText()
   }
 
@@ -231,6 +236,7 @@ export function createPhotoView(o: {
       settled = isSettled
       draw()
     },
+    movePickerTo: (x, y) => picker?.movePickerTo(x, y),
     refresh,
   }
 }
@@ -245,7 +251,7 @@ function createPicker(
   canvas: HTMLCanvasElement,
   onPick: (x: number, y: number, rgb: Vec3) => void,
   full: () => Photo | undefined,
-): HTMLElement {
+) {
   const control = document.createElement('div')
   control.className = 'photo-pick'
   control.tabIndex = 0
@@ -264,13 +270,16 @@ function createPicker(
     marker.style.left = `${at.x * 100}%`
     marker.style.top = `${at.y * 100}%`
   }
+  const sample = ({ width, encoded }: Photo, x: number, y: number): Vec3 => {
+    const i = (y * width + x) * 4
+    return [encoded[i]! / 255, encoded[i + 1]! / 255, encoded[i + 2]! / 255]
+  }
   const pick = (): void => {
     const photo = full()
     if (!photo) return
     const x = Math.min(photo.width - 1, Math.floor(at.x * photo.width))
     const y = Math.min(photo.height - 1, Math.floor(at.y * photo.height))
-    const i = (y * photo.width + x) * 4
-    onPick(x, y, [photo.encoded[i]! / 255, photo.encoded[i + 1]! / 255, photo.encoded[i + 2]! / 255])
+    onPick(x, y, sample(photo, x, y))
   }
   moveTo(at.x, at.y)
 
@@ -298,5 +307,13 @@ function createPicker(
     }
     event.preventDefault()
   })
-  return control
+  return {
+    control,
+    movePickerTo(x: number, y: number): Vec3 | undefined {
+      const photo = full()
+      if (!photo || !Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= photo.width || y >= photo.height) return
+      moveTo((x + 0.5) / photo.width, (y + 0.5) / photo.height)
+      return sample(photo, x, y)
+    },
+  }
 }

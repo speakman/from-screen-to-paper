@@ -12,8 +12,8 @@ body:
   sv: Labbet kan exponera ljuskänsligt fotopapper och framkalla bilden eller använda en [[inkjet|bläckstråleskrivare]]. Bläckuppsättningen kan innehålla flera grå och färgade bläck. Bildfilen du lämnar kan ändå vara i RGB. Följ labbets anvisningar för filformat och färgrymd.
   en: A lab can expose light-sensitive photo paper and develop the image, or use an [[inkjet|inkjet printer]]. The ink set can include several grey and coloured inks. The image file you submit can still be RGB. Follow the lab's instructions for file format and colour space.
 more:
-  sv: Bilderna visar förenklade tvärsnitt. I ett ljuskänsligt fotopapper bildas cyan, magenta och gult i skilda lager efter exponering och framkallning. I en bläckstråleutskrift tas dropparna upp i papperets yta eller beläggning. Labbet omvandlar RGB-filen till det som maskinen behöver.
-  en: The pictures are simplified cross-sections. In light-sensitive photo paper, cyan, magenta and yellow form in separate layers after exposure and development. In an inkjet print, the paper surface or coating receives the droplets. The lab converts the RGB file into what its machine needs.
+  sv: Bilderna visar förenklade tvärsnitt. Exemplet på ljuskänsligt fotopapper följer Fujifilms Crystal Archive Album HD. Efter framkallning ligger färgämnena i ordningen cyan, magenta och gult, räknat från ytan. I en bläckstråleutskrift tas dropparna upp i papperets yta eller beläggning. Labbet omvandlar RGB-filen till det som maskinen behöver.
+  en: The pictures are simplified cross-sections. The light-sensitive photo paper example follows Fujifilm Crystal Archive Album HD. After development, the dye layers are cyan, magenta and yellow, in that order from the surface. In an inkjet print, the paper surface or coating receives the droplets. The lab converts the RGB file into what its machine needs.
 practice:
   text:
     sv: Ta reda på vilken färgrymd du ska välja i filen du lämnar.
@@ -26,7 +26,7 @@ demo:
   messages:
     photo-paper: { sv: Ljuskänsligt fotopapper, en: Light-sensitive photo paper }
     inkjet-paper: { sv: Bläckstråleutskrift, en: Inkjet print }
-    photo.alt: { sv: Tvärsnitt av tre färgämneslager ovanpå fotopapperets bas., en: Cross-section of three dye layers above the base of photographic paper. }
+    photo.alt: { sv: "Tvärsnitt av fotopapperet uppifrån: cyan, magenta, gult och pappersbas.", en: "Cross-section of the photo paper from top to bottom: cyan, magenta, yellow and the paper base." }
     inkjet.alt: { sv: Tvärsnitt av bläckdroppar i den belagda ytan på bläckstrålepapper., en: Cross-section of ink droplets in the coated surface of inkjet paper. }
     layers: { sv: Lager att undersöka, en: Layers to inspect }
     result: { sv: Valt lager, en: Selected layer }

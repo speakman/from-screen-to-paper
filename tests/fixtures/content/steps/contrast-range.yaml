@@ -4,7 +4,7 @@ order: 2
 # The real contrast-range demonstration on the test blocks, whose pixels are known.
 title: { sv: Kontrastomfång, en: Contrast range }
 task: { sv: 'Välj skärm, blankt papper och matt papper.', en: 'Choose screen, glossy paper and matte paper.' }
-notice: { sv: Svart blev ljusast på matt papper., en: Black came out lightest on matte paper. }
+notice: { sv: Svart återges ljusast på matt papper., en: Black appears lightest on matte paper. }
 body:
   sv: Tre fält i vitt, grått och svart på skärmen och som utskrift, med en stegkil under.
   en: Three blocks of white, grey and black on the screen and as a print, with a step wedge under them.
