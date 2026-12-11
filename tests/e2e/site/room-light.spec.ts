@@ -123,6 +123,50 @@ test('with a stored match, no assumption is noted; at eight times the light the 
   expect(await otherLanguageTexts(page, messages)).toEqual([])
 })
 
+test('with a stored match, the note beyond the screen does not change while the slider is dragged across +1.25 to +1.75, and is right after release', async ({ page }) => {
+  await storePaperTest(page, 0.4, false)
+  await open(page)
+  const stage = page.locator('demo-host .demo-stage')
+  // At +1.5 the full file has several pixels in a thousand beyond the screen; the 480 px copy has fewer than one.
+  await range(page).fill('1.5')
+  await expect(stage).toHaveAttribute('data-over-range', 'true')
+  await expect(note(page, 'too-bright')).toBeVisible()
+  const seen = await note(page, 'too-bright').evaluate(async (note: HTMLElement) => {
+    const input = document.querySelector<HTMLInputElement>('[data-demo-controls] input[type="range"]')!
+    const print = document.querySelectorAll<HTMLCanvasElement>('demo-host .photo-view canvas')[1]!
+    const stage = document.querySelector<HTMLElement>('demo-host .demo-stage')!
+    // Every value the note's `hidden` and the stage's `data-over-range` take, also between frames.
+    const records: MutationRecord[] = []
+    const observer = new MutationObserver((batch) => records.push(...batch))
+    observer.observe(note, { attributes: true, attributeOldValue: true, attributeFilter: ['hidden'] })
+    observer.observe(stage, { attributes: true, attributeOldValue: true, attributeFilter: ['data-over-range'] })
+    const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    const drawn: string[] = []
+    for (const value of ['1.25', '1.5', '1.75', '1.5', '1.25', '1.75']) {
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      await frame()
+      drawn.push(`${value} ${print.width} ${note.hidden ? 'hidden' : 'shown'} ${stage.dataset.overRange}`)
+    }
+    records.push(...observer.takeRecords())
+    observer.disconnect()
+    // A value set again unchanged is not a change.
+    const changes = [note, stage].flatMap((target) => {
+      const name = target === note ? 'hidden' : 'data-over-range'
+      const values = [...records.filter((record) => record.target === target).map((record) => record.oldValue), target.getAttribute(name)]
+      return values.slice(1).filter((value, i) => value !== values[i]).map((value) => `${name}: ${value}`)
+    })
+    return { drawn, changes }
+  })
+  expect(seen.drawn).toEqual(['1.25', '1.5', '1.75', '1.5', '1.25', '1.75'].map((value) => `${value} 480 shown true`))
+  expect(seen.changes).toEqual([])
+  // Released at +1.75: the full file's own report.
+  await range(page).dispatchEvent('change')
+  await expect.poll(() => page.locator('demo-host .photo-view canvas').nth(1).evaluate((c: HTMLCanvasElement) => c.width)).toBe(1600)
+  await expect(stage).toHaveAttribute('data-over-range', 'true')
+  await expect(note(page, 'too-bright')).toBeVisible()
+})
+
 test('with paper brighter than the screen, the lower bound is noted and at "Now" the print is not too bright', async ({ page }) => {
   await storePaperTest(page, 1, true)
   await open(page)

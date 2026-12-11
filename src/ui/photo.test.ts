@@ -189,12 +189,15 @@ describe('createPhotoView', () => {
     document.body.append(view.el)
     await vi.waitFor(() => expect(onDraw).toHaveBeenCalledTimes(1))
     expect(onDraw).toHaveBeenLastCalledWith({ overRange: false })
-    view.setMap(doubled, false)
+    view.setMap(doubled, true)
     expect(onDraw).toHaveBeenCalledTimes(2)
     expect(onDraw).toHaveBeenLastCalledWith({ overRange: true })
+    expect(put.at(-1)!.width).toBe(600)
+    view.setMap(doubled, false)
+    expect(onDraw).toHaveBeenCalledTimes(3)
     expect(put.at(-1)!.width).toBe(480)
     view.setMap(undefined, true)
-    expect(onDraw).toHaveBeenCalledTimes(3)
+    expect(onDraw).toHaveBeenCalledTimes(4)
     expect(onDraw).toHaveBeenLastCalledWith({ overRange: false })
     expect(put.at(-1)!.width).toBe(600)
     expect(view.el.querySelector('[data-over-range]')).toBeNull()
@@ -221,6 +224,52 @@ describe('createPhotoView', () => {
       expect(onDraw, 'full file again').toHaveBeenLastCalledWith({ overRange: reported })
       vi.restoreAllMocks()
     }
+  })
+
+  it("reports the full file's result during a drag although the copy's differs, and the copy's hatching follows the copy", async () => {
+    // The copy samples every 3⅓th column of the full file's 1600 (columns 0, 3, 6, 10, …).
+    // Bright specks in every column ending in 1 are a tenth of the full file and none of the copy;
+    // a bright first column is a sixteen-hundredth of the full file and a four-hundred-and-eightieth of the copy.
+    for (const [pixel, full, copy] of [
+      [(x: number) => (x % 10 === 1 ? 255 : 0), true, false],
+      [(x: number) => (x === 0 ? 255 : 0), false, true],
+    ] as const) {
+      const { put } = stubLoad(1600, 1000, (x) => {
+        const v = pixel(x)
+        return [v, v, v]
+      })
+      const onDraw = vi.fn()
+      const view = createPhotoView({ url: '/photos/p.jpg', alt: () => 'a', failedText: () => 'x', map: doubled, onDraw })
+      await vi.waitFor(() => expect(onDraw).toHaveBeenCalledTimes(1))
+      expect(onDraw, 'settled').toHaveBeenLastCalledWith({ overRange: full })
+      for (let i = 0; i < 3; i++) {
+        view.setMap(doubled, false)
+        expect(onDraw, 'during the drag').toHaveBeenLastCalledWith({ overRange: full })
+      }
+      const drawn = put.at(-1)!
+      expect(drawn.width).toBe(480)
+      // The copy's first pixel is beyond the screen only in the second picture, and hatched there.
+      expect(drawn.data[0], 'hatching of the copy').toBe(copy ? 26 : 0)
+      view.setMap(undefined, true)
+      expect(onDraw, 'settled on the screen').toHaveBeenLastCalledWith({ overRange: false })
+      view.setMap(doubled, false)
+      expect(onDraw, 'a drag after a settled draw within the screen').toHaveBeenLastCalledWith({ overRange: false })
+      view.setMap(doubled, true)
+      expect(onDraw, 'released').toHaveBeenLastCalledWith({ overRange: full })
+      vi.restoreAllMocks()
+    }
+  })
+
+  it('reports nothing beyond the screen during a drag that starts before any settled draw', async () => {
+    let resolve!: (photos: { drag: Photo; full: Photo }) => void
+    const photos = new Promise<{ drag: Photo; full: Photo }>((r) => (resolve = r))
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => fakeContext().ctx as never)
+    const onDraw = vi.fn()
+    const view = createPhotoView({ url: '/photos/p.jpg', photos, alt: () => 'a', failedText: () => 'x', onDraw })
+    view.setMap(doubled, false)
+    resolve({ drag: photoOf([255, 255, 255]), full: photoOf([255, 255, 255]) })
+    await vi.waitFor(() => expect(onDraw).toHaveBeenCalledTimes(1))
+    expect(onDraw).toHaveBeenLastCalledWith({ overRange: false })
   })
 
   it('calls onDraw not at all when the load fails', async () => {

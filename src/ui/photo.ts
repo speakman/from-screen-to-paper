@@ -136,8 +136,11 @@ let count = 0
 /**
  * A photograph on a canvas that fills its container's width. `setMap(map, false)`
  * draws the 480 px copy, for every event of a drag; `setMap(map, true)` draws
- * the full file, once the value is settled. `onDraw` receives the result of
- * every draw: the first after the load and one per `setMap`.
+ * the full file, once the value is settled. `onDraw` is called after every
+ * draw (the first after the load, then one per `setMap`) with the full file's
+ * report: a draw of the full file reports its own result, and a draw of the
+ * copy repeats what the last draw of the full file reported (nothing beyond
+ * the screen before there was one). The copy's hatching still follows the copy.
  *
  * With `onPick` (which needs `pickLabel`, the name of the picking control), a
  * layer over the picture is one tab stop. A marker shows the point to pick,
@@ -175,6 +178,10 @@ export function createPhotoView(o: {
   let settled = true
   let photos: ViewPhotos | undefined
   let failed: HTMLElement | undefined
+  // What the last draw of the full file reported. The copy drawn during a drag
+  // can differ from it (downscaling averages bright specks away), so a drag
+  // reports this instead, and nothing flickers while the slider moves.
+  let overRange = false
 
   const draw = (): void => {
     if (!photos || failed) return
@@ -186,7 +193,8 @@ export function createPhotoView(o: {
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('createPhotoView: the browser gave no 2D context')
     const result = drawPhoto(ctx, photo, map)
-    o.onDraw?.(result)
+    if (settled) overRange = result.overRange
+    o.onDraw?.({ overRange })
   }
 
   let pickControl: HTMLElement | undefined

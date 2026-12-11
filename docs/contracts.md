@@ -528,10 +528,13 @@ export function createPhotoView(o: {
   stripes, always. A draw reports `overRange: true` only when at least one
   pixel in `NOTICEABLE_BEYOND_ONE_IN` (1000) of those drawn is beyond: a note
   must point at something a learner can find. `onDraw` is called after every
-  draw (the first after loading, then one per `setMap`). The view sets no
-  attribute; the demonstration sets `stage.dataset.overRange` and shows its
-  `too-bright` note from it. On a 480 px copy the share can differ from the
-  full file's.
+  draw (the first after loading, then one per `setMap`) with **the full
+  file's report**: a settled draw reports its own result; a draw of the 480 px
+  copy (whose share can differ, since downscaling averages bright specks
+  away) repeats what the last settled draw reported, `false` before there was
+  one, so nothing flickers during a drag. The copy's hatching still follows
+  the copy. The view sets no attribute; the demonstration sets
+  `stage.dataset.overRange` and shows its `too-bright` note from it.
 - With `onPick` (which requires `pickLabel`), a layer over the picture is one
   tab stop: a tap moves the marker there and picks; arrow keys move it by 2 %
   of the picture; Enter or Space picks. `onPick` receives the full file's
