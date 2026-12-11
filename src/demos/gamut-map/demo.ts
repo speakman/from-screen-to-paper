@@ -1,0 +1,76 @@
+import { createPhotoView } from '../../ui/photo'
+import type { Demo } from '../types'
+import { locateColour, type PickedColour } from './geometry'
+import type { GamutMapParams } from './meta'
+import { createGamutPlot } from './plot'
+
+const demo: Demo<GamutMapParams> = {
+  mount({ stage, controls, caption }, params, env) {
+    const plot = createGamutPlot()
+    const highlight = params.highlight === 'paper-beyond-screen'
+    const pictures = document.createElement('div')
+    pictures.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center'
+    const column = () => {
+      const div = document.createElement('div')
+      div.style.cssText = 'flex:1 1 13rem;min-width:0;max-width:19rem'
+      pictures.append(div)
+      return div
+    }
+    column().append(plot.canvas)
+    stage.append(pictures)
+    let picked: PickedColour | undefined
+    let lightness = params.lightness
+    const paper = document.createElement('span')
+    const screen = document.createElement('span')
+    caption.append(paper, screen)
+    const unavailable = env.note(() => env.t('unshown'))
+    unavailable.el.hidden = !highlight
+    const noPaper = env.note(() => env.t('no-paper'))
+    const readout = env.readout(() => env.t('picked'))
+    readout.el.hidden = true
+
+    const redraw = () => {
+      plot.canvas.setAttribute('aria-label', env.t('diagram.alt'))
+      paper.textContent = env.t('paper')
+      screen.textContent = env.t('screen')
+      const hasPaper = plot.draw(lightness, params.paper, highlight, picked)
+      noPaper.el.hidden = hasPaper
+      stage.dataset.lightness = String(lightness)
+      readout.el.hidden = !picked
+      if (picked) readout.set(env.t(picked.destination ? 'picked.outside' : 'picked.inside'))
+    }
+
+    const slider = env.slider({
+      visibleLabel: true,
+      min: 5, max: 95, step: 1, value: lightness,
+      label: () => env.t('lightness'),
+      decrease: () => env.t('darker'),
+      increase: () => env.t('lighter'),
+      format: (v) => env.format(v, 0),
+      onInput(value) {
+        lightness = value
+        picked = undefined
+        env.interacted()
+        redraw()
+      },
+    })
+    const photo = env.keep(createPhotoView({
+      url: env.asset(`/photos/${params.photo}.jpg`),
+      alt: () => env.t('photo.alt'),
+      pickLabel: () => env.t('pick'),
+      failedText: () => env.shared('photo.failed'),
+      onPick(_x, _y, rgb) {
+        picked = locateColour(params.paper, rgb)
+        lightness = picked.source[0]
+        slider.value = lightness
+        env.interacted()
+        redraw()
+      },
+    }))
+    column().append(photo.el)
+    controls.append(slider.el, readout.el, unavailable.el, noPaper.el)
+    redraw()
+    return { redraw }
+  },
+}
+export default demo

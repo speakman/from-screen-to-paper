@@ -1,0 +1,77 @@
+import { P3_TO_XYZ, SRGB_TO_XYZ, type Mat3, type Vec3, type Xy } from '../../colour/spaces'
+import { cmf } from '../../colour/spectral'
+
+export function chromaticity([x, y, z]: Vec3): Xy {
+  const total = x + y + z
+  return [x / total, y / total]
+}
+
+function primaries(matrix: Mat3): Xy[] {
+  return [0, 1, 2].map(i => chromaticity([matrix[i]!, matrix[i + 3]!, matrix[i + 6]!]))
+}
+
+export const presets = {
+  srgb: primaries(SRGB_TO_XYZ),
+  p3: primaries(P3_TO_XYZ),
+}
+
+function cross(a: Xy, b: Xy, c: Xy): number {
+  return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+}
+
+function hullHalf(sorted: Xy[]): Xy[] {
+  const half: Xy[] = []
+  for (const point of sorted) {
+    while (half.length >= 2 && cross(half.at(-2)!, half.at(-1)!, point) <= 0) half.pop()
+    half.push(point)
+  }
+  return half.slice(0, -1)
+}
+
+export const FIRST_NM = 380
+export const LAST_NM = 700
+
+// Take the convex hull of sampled single wavelengths. The long nearly straight
+// edges close the gamut under mixing and smooth small kinks in the analytic fit.
+const samples = Array.from({ length: LAST_NM - FIRST_NM + 1 }, (_, i) => chromaticity(cmf(i + FIRST_NM)))
+  .sort(([x, y], [u, v]) => x - u || y - v)
+
+export const visibleOutline = [...hullHalf(samples), ...hullHalf(samples.toReversed())]
+
+function area(points: readonly Xy[]): number {
+  return Math.abs(points.reduce((sum, [x, y], i) => {
+    const [u, v] = points[(i + 1) % points.length]!
+    return sum + x * v - y * u
+  }, 0)) / 2
+}
+
+const visibleArea = area(visibleOutline)
+
+export function coverage(points: readonly Xy[]): number {
+  return 100 * area(points) / visibleArea
+}
+
+/** Closest point of a counterclockwise convex diagram, in its x,y coordinates. */
+export function nearestInPolygon(point: Xy, polygon: readonly Xy[]): Xy {
+  let nearest = point
+  let distance = Infinity
+  for (let i = 0; i < polygon.length; i++) {
+    const a = polygon[i]!
+    const b = polygon[(i + 1) % polygon.length]!
+    if (cross(a, b, point) >= 0) continue
+    const dx = b[0] - a[0]
+    const dy = b[1] - a[1]
+    const t = Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+    const projected: Xy = [a[0] + t * dx, a[1] + t * dy]
+    const squared = (point[0] - projected[0]) ** 2 + (point[1] - projected[1]) ** 2
+    if (squared < distance) {
+      nearest = projected
+      distance = squared
+    }
+  }
+  return nearest
+}
+
+export function clampToOutline(point: Xy): Xy {
+  return nearestInPolygon(point, visibleOutline)
+}

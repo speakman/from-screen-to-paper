@@ -20,11 +20,13 @@ describe('createSlider', () => {
 
   it('re-reads its label on refresh', () => {
     let name = 'A'
-    const r = createSlider({ min: 0, max: 1, step: 1, value: 0, label: () => name, ...names, onInput() {} })
+    const r = createSlider({ min: 0, max: 1, step: 1, value: 0, label: () => name, visibleLabel: true, ...names, onInput() {} })
     expect(r.el.querySelector('input')!.getAttribute('aria-label')).toBe('A')
+    expect(r.el.querySelector('.slider-name')!.textContent).toBe('A')
     name = 'B'
     r.refresh()
     expect(r.el.querySelector('input')!.getAttribute('aria-label')).toBe('B')
+    expect(r.el.querySelector('.slider-name')!.textContent).toBe('B')
   })
 
   it('is a native range input between a minus and a plus button', () => {

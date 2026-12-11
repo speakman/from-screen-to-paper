@@ -398,6 +398,12 @@ details[open] > summary .disc::before {
   margin: var(--s-2) 0;
 }
 
+.slider-name {
+  display: block;
+  margin-bottom: var(--s-2);
+  font-weight: 600;
+}
+
 .slider-row {
   display: grid;
   grid-template-columns: var(--tap-l) minmax(0, 1fr) var(--tap-l);

@@ -11,6 +11,8 @@ export interface SliderOptions {
   step: number
   value: number
   label: Text
+  /** Show the name above the track when the task needs the controls distinguished. */
+  visibleLabel?: boolean
   /** Names of the "−" and "+" buttons, such as "Darker" and "Lighter". */
   decrease: Text
   increase: Text
@@ -30,6 +32,12 @@ export function createSlider(o: SliderOptions): { el: HTMLElement; value: number
 
   const el = document.createElement('div')
   el.className = 'slider'
+  const name = o.visibleLabel ? document.createElement('span') : undefined
+  if (name) {
+    name.className = 'slider-name'
+    name.setAttribute('aria-hidden', 'true')
+    el.append(name)
+  }
   const row = document.createElement('div')
   row.className = 'slider-row'
 
@@ -94,7 +102,9 @@ export function createSlider(o: SliderOptions): { el: HTMLElement; value: number
   input.addEventListener('change', () => o.onCommit?.(value))
 
   const refresh = (): void => {
-    input.setAttribute('aria-label', o.label())
+    const label = o.label()
+    if (name) name.textContent = label
+    input.setAttribute('aria-label', label)
     down.setAttribute('aria-label', o.decrease())
     up.setAttribute('aria-label', o.increase())
     for (const { button, stop } of stops) button.textContent = stop.label()

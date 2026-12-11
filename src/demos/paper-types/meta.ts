@@ -1,0 +1,16 @@
+import { z } from 'astro/zod'
+import type { DemoMeta } from '../types'
+
+const params = z.strictObject({
+  photo: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  paper: z.enum(['glossy', 'lustre', 'matte']),
+  lightness: z.number().min(5).max(95),
+})
+export type PaperTypesParams = z.infer<typeof params>
+
+export default {
+  kind: 'paper-types',
+  params,
+  messageKeys: ['paper', 'paper.glossy', 'paper.lustre', 'paper.matte', 'photo.alt', 'map.alt', 'wedge.alt', 'diagram.caption', 'picture.caption'],
+  truthBasis: 'relative',
+} satisfies DemoMeta<PaperTypesParams>
