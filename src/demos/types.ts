@@ -13,7 +13,12 @@ import type { Text } from '../ui/text'
 /** What a demonstration's picture can be trusted for. */
 export type TruthBasis = 'real-world' | 'perceptual-live' | 'numeric' | 'relative'
 
-/** What a demonstration declares about itself; read by the content check and the step page. */
+/**
+ * What a demonstration declares about itself. The content check reads `kind`,
+ * `params` and `messageKeys`; the step page finds the demonstration by `kind`
+ * and parses the step's params with `params`. `truthBasis` is declared for
+ * every demonstration but read by nothing.
+ */
 export interface DemoMeta<P> {
   kind: string
   params: ZodType<P>

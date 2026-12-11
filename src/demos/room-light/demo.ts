@@ -28,8 +28,9 @@ const roomLight: Demo<RoomLightParams> = {
     const url = env.asset(`/photos/${params.photo}.jpg`)
     const failedText = () => env.t('photo.failed')
 
-    // Shown by the print's view whenever a draw goes beyond the screen, and
-    // said to screen readers when a settled draw first goes beyond it.
+    // Shown while the print's view reports it beyond the screen (at least one
+    // pixel in a thousand beyond it), and said to screen readers when a settled
+    // draw first reports it.
     const tooBright = env.note(() => env.t('too-bright'))
     tooBright.el.hidden = true
     let settled = true

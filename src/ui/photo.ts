@@ -2,8 +2,9 @@
 // default colour space (sRGB). While a control is dragged the view draws a copy
 // at most 480 px on its long edge; on release it draws the full file. Pixels a
 // map pushes above the screen's range are drawn clipped and hatched, and
-// reported when they are a share of the picture that can be seen. The view has no text of its own: its alt text and its failure
-// message come from the caller and are read again on every `refresh()`.
+// reported when they are a share of the picture that can be seen. The view has
+// no text of its own: its alt text and its failure message come from the
+// caller and are read again on every `refresh()`.
 import { SCREEN_MAX } from '../colour/display'
 import type { Vec3 } from '../colour/spaces'
 import { srgbEncode } from '../colour/transfer'

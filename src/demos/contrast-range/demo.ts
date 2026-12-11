@@ -75,8 +75,8 @@ const contrastRange: Demo<ContrastRangeParams> = {
     const url = env.asset(`/photos/${params.photo}.jpg`)
     let view: View = 'screen'
 
-    // Shown while a draw of the print goes beyond the screen, and said to
-    // screen readers when a draw first goes beyond it.
+    // Shown while the view reports the print beyond the screen (at least one
+    // pixel in a thousand beyond it), and said to screen readers when it first does.
     const tooBright = env.note(() => env.t('too-bright'))
     let overBefore = false
     const photo = env.keep(

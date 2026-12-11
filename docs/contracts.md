@@ -269,7 +269,7 @@ assistive technology. The end-to-end helpers `untaggedTexts` and
 /** What a demonstration's picture can be trusted for. */
 export type TruthBasis = 'real-world' | 'perceptual-live' | 'numeric' | 'relative'
 
-/** What a demonstration declares about itself; read by the content check and the step page. */
+/** What a demonstration declares about itself (which of its fields are read, and by what: in the file). */
 export interface DemoMeta<P> {
   kind: string
   params: ZodType<P>

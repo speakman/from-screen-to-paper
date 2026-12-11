@@ -10,8 +10,8 @@
 // The notes of a print view (an assumed level, a lower bound) show only while
 // the print is on view with the paper's white simulated, since only then is
 // the level the paper test's; the note that the print goes beyond the screen
-// shows whenever a draw does. The simulation label shows while the print is on
-// view. Neither the view nor the switch is stored.
+// shows while the view reports it (at least one pixel in a thousand beyond).
+// The simulation label shows while the print is on view. Neither the view nor the switch is stored.
 import type { View } from '../../colour/display'
 import type { PaperId } from '../../print/model'
 import type { PaperTest } from '../../lib/store'
@@ -46,8 +46,8 @@ const softProof: Demo<SoftProofParams> = {
     let choice: Choice = 'screen'
     let paperWhite = true
 
-    // Shown while a draw of the print goes beyond the screen, and said to
-    // screen readers when a draw first goes beyond it.
+    // Shown while the view reports the print beyond the screen (at least one
+    // pixel in a thousand beyond it), and said to screen readers when it first does.
     const tooBright = env.note(() => env.t('too-bright'))
     let overBefore = false
     const photo = env.keep(
