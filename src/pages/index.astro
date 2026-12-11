@@ -4,7 +4,7 @@
 // into the course; how it works; the simulation statement; and the contents,
 // every module open or marked as coming. A door, the photograph and each
 // module's state appear only for what this build holds.
-import { getCollection, getEntry } from 'astro:content'
+import { getCollection } from 'astro:content'
 import SiteFoot from '../components/SiteFoot.astro'
 import type { Bilingual } from '../content/schemas'
 import T from '../i18n/T.astro'
@@ -19,7 +19,8 @@ const steps = (await getCollection('steps')).map((entry) => ({ id: entry.id, ...
 const ordered = orderedSteps(modules, steps)
 const first = ordered[0]
 const ready = new Set(steps.filter((step) => step.status === 'ready').map((step) => step.id))
-const photo = (await getEntry('photos', 'forest-path'))?.data
+const [heroPhoto] = await getCollection('photos', ({ id }) => id === 'forest-path')
+const photo = heroPhoto?.data
 const released = isReleased(process.env.RELEASED)
 
 const t = async (...keys: string[]) => Promise.all(keys.map((key) => ui(key)))
