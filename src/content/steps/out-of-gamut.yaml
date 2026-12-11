@@ -23,6 +23,8 @@ demo:
     warning: { sv: Markera färger utanför papperets omfång, en: Mark colours outside the paper’s gamut }
     photo.alt: { sv: Röda tulpaner på gröna stjälkar., en: Red tulips on green stems. }
     photo.warning.alt: { sv: Tulpaner med skraffering över färger som ligger utanför det blanka papperets omfång., en: Tulips with hatching over colours outside the glossy paper’s gamut. }
-    marked: { sv: Gamutvarningen är på., en: The gamut warning is on. }
+    working: { sv: Beräknar vilka färger som behöver markeras., en: Checking which colours need to be marked. }
+    unmarked: { sv: Alla färger i bilden ryms på papperet., en: All colours in the picture fit on the paper. }
+    marked: { sv: Markeringarna sitter främst på tulpanernas röda kronblad. Där ryms färgen inte på det blanka papperet., en: Most marks fall on the red tulip petals. Those colours lie outside the glossy paper’s gamut. }
 introduces: [gamut, gamut-warning]
 facts: [print-screen-gamut-difference]

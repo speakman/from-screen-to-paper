@@ -10,6 +10,6 @@ export type OutOfGamutParams = z.infer<typeof params>
 export default {
   kind: 'out-of-gamut',
   params,
-  messageKeys: ['warning', 'photo.alt', 'photo.warning.alt', 'marked'],
+  messageKeys: ['warning', 'photo.alt', 'photo.warning.alt', 'working', 'marked', 'unmarked'],
   truthBasis: 'numeric',
 } satisfies DemoMeta<OutOfGamutParams>

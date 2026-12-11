@@ -1,6 +1,6 @@
-import { loadPhoto, type Photo } from '../../ui/photo'
+import { loadPhoto } from '../../ui/photo'
 import type { Demo } from '../types'
-import { hatchGamutWarning } from './mask'
+import type { hatchGamutWarning } from './mask'
 import type { OutOfGamutParams } from './meta'
 
 const demo: Demo<OutOfGamutParams> = {
@@ -11,44 +11,55 @@ const demo: Demo<OutOfGamutParams> = {
     stage.append(canvas)
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('Missing 2D context')
-    let photo: Photo | undefined
-    let warning = false
     let marked: ImageData | undefined
     let plain: ImageData | undefined
     let markedCount = 0
 
-    const redraw = () => {
-      canvas.setAttribute('aria-label', env.t(warning ? 'photo.warning.alt' : 'photo.alt'))
-      if (!photo || !plain) return
-      if (warning && !marked) {
-        const { pixels, marked: count } = hatchGamutWarning(photo, params.paper)
-        marked = ctx.createImageData(photo.width, photo.height)
-        marked.data.set(pixels)
-        markedCount = count
-      }
-      stage.dataset.markedPixels = String(warning ? markedCount : 0)
-      ctx.putImageData(warning ? marked! : plain, 0, 0)
-    }
     const toggle = env.toggle({
       label: () => env.t('warning'),
       value: false,
-      onChange(value) {
-        warning = value
+      onChange(on) {
         env.interacted()
         redraw()
-        if (value) env.announce(env.t('marked'))
+        env.announce(on ? resultText() : '')
       },
     })
-    controls.append(toggle.el)
+    const resultText = () => env.t(!marked ? 'working' : markedCount ? 'marked' : 'unmarked')
+    const result = env.note(resultText)
+    controls.append(toggle.el, result.el)
+
+    function redraw() {
+      const showMask = toggle.value && marked
+      result.el.hidden = !toggle.value
+      result.refresh()
+      canvas.setAttribute('aria-label', env.t(showMask && markedCount ? 'photo.warning.alt' : 'photo.alt'))
+      stage.dataset.markedPixels = String(showMask ? markedCount : 0)
+      const image = showMask || plain
+      if (image) ctx!.putImageData(image, 0, 0)
+    }
+
     redraw()
-    void loadPhoto(env.asset(`/photos/${params.photo}.jpg`), 560).then((loaded) => {
+    void loadPhoto(env.asset(`/photos/${params.photo}.jpg`), 560).then((photo) => {
       if (env.signal.aborted) return
-      photo = loaded
-      canvas.width = loaded.width
-      canvas.height = loaded.height
-      plain = ctx.createImageData(loaded.width, loaded.height)
-      plain.data.set(loaded.encoded)
+      canvas.width = photo.width
+      canvas.height = photo.height
+      plain = ctx.createImageData(photo.width, photo.height)
+      plain.data.set(photo.encoded)
       redraw()
+
+      const worker = new Worker(new URL('./mask.worker.ts', import.meta.url), { type: 'module' })
+      env.signal.addEventListener('abort', () => worker.terminate(), { once: true })
+      worker.onerror = (error) => env.fail(error)
+      worker.onmessage = ({ data }: MessageEvent<ReturnType<typeof hatchGamutWarning>>) => {
+        worker.terminate()
+        if (env.signal.aborted) return
+        marked = ctx.createImageData(photo.width, photo.height)
+        marked.data.set(data.pixels)
+        markedCount = data.marked
+        redraw()
+        if (toggle.value) env.announce(resultText())
+      }
+      worker.postMessage({ photo, paper: params.paper }, [photo.encoded.buffer as ArrayBuffer])
     }).catch(env.fail)
     return { redraw }
   },

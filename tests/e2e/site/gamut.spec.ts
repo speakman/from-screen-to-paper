@@ -30,6 +30,22 @@ test('the gamut warning hatches the blue block but leaves the grey block alone',
   expect(await pixel(canvas, 30, 0)).toEqual([128, 128, 128])
 })
 
+test('the tulip warning follows the latest choice while its mask is prepared', async ({ page }) => {
+  await page.goto('./step/out-of-gamut/?lang=sv')
+  const toggle = page.getByRole('switch')
+  await toggle.click()
+  await toggle.click()
+  await expect(stage(page)).toHaveAttribute('data-marked-pixels', '0')
+  await toggle.click()
+  await expect(page.locator('demo-host [aria-live="polite"]')).toContainText('kronblad')
+  await expect.poll(async () => Number(await stage(page).getAttribute('data-marked-pixels'))).toBeGreaterThan(0)
+  await page.locator('[data-set-lang=en]').click()
+  await expect(page.locator('[data-demo-controls] .note')).toContainText('red tulip petals')
+  await toggle.click()
+  await expect(stage(page)).toHaveAttribute('data-marked-pixels', '0')
+  await expect(page.locator('[data-demo-controls] .note')).toBeHidden()
+})
+
 test('picking an in-gamut colour removes the arrow from the colour map', async ({ page }) => {
   await blueAndGrey(page)
   await page.goto('./step/gamut-map/')
