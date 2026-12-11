@@ -62,8 +62,9 @@ export function otherLanguageTexts(page: Page, messages: Record<string, Bilingua
 /**
  * Every visible text node holding two or more letters in a row that has no
  * ancestor with `data-l` and is not inside the language switch, a
- * demonstration host or a controls area (whose texts the demonstrations set
- * per language): text written into a template instead of coming from content.
+ * demonstration host, a controls area or the caption under a stage (whose
+ * texts the demonstrations set in the language shown): text written into a
+ * template instead of coming from content.
  */
 export function untaggedTexts(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -74,7 +75,7 @@ export function untaggedTexts(page: Page): Promise<string[]> {
       if (!/\p{L}{2}/u.test(text)) continue
       const parent = node.parentElement
       if (!parent || !parent.checkVisibility()) continue
-      if (parent.closest('[data-l], [data-set-lang], demo-host, [data-demo-controls]')) continue
+      if (parent.closest('[data-l], [data-set-lang], demo-host, [data-demo-controls], [data-stage-caption]')) continue
       found.push(`${parent.outerHTML.slice(0, 60)}: "${text.trim()}"`)
     }
     return found

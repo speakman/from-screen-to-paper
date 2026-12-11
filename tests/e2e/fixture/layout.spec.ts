@@ -388,10 +388,12 @@ test('the work-in-progress note is shown exactly once on a ready step, on a stub
   }
 })
 
-test('every text on intro, one and two comes from content, in Swedish and in English', async ({ page }) => {
-  for (const id of ['intro', 'one', 'two']) {
+test('every text on intro, one, two and room-light comes from content, in Swedish and in English', async ({ page }) => {
+  // room-light has labels in the caption under its stage, which the demonstration sets in the language shown.
+  for (const id of ['intro', 'one', 'two', 'room-light']) {
     await page.goto(step(id))
-    if (id === 'one') await expect(range(page)).toHaveCount(1)
+    if (id === 'one' || id === 'room-light') await expect(range(page)).toHaveCount(1)
+    if (id === 'room-light') await expect(page.locator('[data-stage-caption] > *')).toHaveCount(2)
     expect(await untaggedTexts(page), `${id} in Swedish`).toEqual([])
     await langButton(page, 'en').click()
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
