@@ -292,8 +292,8 @@ describe('<demo-host>', () => {
       parts.controls.append(early.el, late.el)
       early.set('3 steg')
       // While mounting, neither is live.
-      expect(early.el.querySelector('output')!.hasAttribute('aria-live')).toBe(false)
-      expect(late.el.querySelector('output')!.hasAttribute('aria-live')).toBe(false)
+      expect(early.el.querySelector('output')!.getAttribute('aria-live')).toBe('off')
+      expect(late.el.querySelector('output')!.getAttribute('aria-live')).toBe('off')
       return record(parts, params, env)
     })
     page('fake')

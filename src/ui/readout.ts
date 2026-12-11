@@ -2,7 +2,8 @@
 // whenever it changes. A caller updates it when a value is committed, not on
 // every drag event: the range input already announces its own value. Setting
 // the text it already shows changes nothing, so a redraw is not announced again.
-// It is silent until `announceChanges()` makes its output a live region: the
+// An `<output>` is a live region by its role (status), so it starts marked
+// `aria-live="off"`. It is silent until `announceChanges()` makes it polite: the
 // host calls it once the demonstration has mounted, so that what a readout
 // shows when the page loads is not announced, and every text set after that,
 // the first included, is.
@@ -32,6 +33,7 @@ export function createReadout(label: Text): {
   shownFigure.hidden = true
   const output = document.createElement('output')
   output.setAttribute('aria-labelledby', name.id)
+  output.setAttribute('aria-live', 'off')
   el.append(name, ' ', shownFigure, output)
 
   const refresh = (): void => {

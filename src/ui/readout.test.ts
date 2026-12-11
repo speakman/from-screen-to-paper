@@ -43,13 +43,18 @@ describe('createReadout', () => {
     const take = recordWrites(r)
     r.set('42 %')
     take()
-    expect(value.hasAttribute('aria-live')).toBe(false)
+    // An output is a live region by its role (status); silent only when marked off.
+    expect(value.getAttribute('aria-live')).toBe('off')
     r.announceChanges()
     r.set('43 %')
     expect(take()).toEqual([
       ['42 %', false],
       ['43 %', true],
     ])
+  })
+
+  it('is marked silent from its creation, since an output is a live region by its role', () => {
+    expect(createReadout(() => 'Nivå').el.querySelector('output')!.getAttribute('aria-live')).toBe('off')
   })
 
   it('announces its very first text when it was told to announce before any', () => {
