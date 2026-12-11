@@ -448,7 +448,11 @@ is a tab under the stage's lower left edge, shown by `.surround[data-simulated]`
   notice (after first use), body, practice link, "more", checklist, download;
   the work-in-progress note; the bar of Previous and Next.
 - The bottom bar is sticky below 64em on a window at least 32rem high.
-  `scroll-padding` keeps a control focused by Tab clear of both bars.
+  A `scroll-margin` on every element of `main` (top always; bottom where the
+  bottom bar is sticky, except on the bottom bar's own controls) keeps a
+  control focused by Tab clear of both bars, a demonstration's controls
+  included. It is not the page's `scroll-padding`: with that, Chromium and
+  WebKit scroll the page when a control in the sticky top bar takes focus.
 - **From 64em** the map is a sidebar (300 px) and the step one column beside it.
 - **From 75em**, for a step with a stage (`.step.has-stage`): title and task
   across the top; the stage (`.work`) alone in the left column; the right
@@ -891,6 +895,7 @@ files). Compare bytes within 1.
 | `splitWords(page, selector)` (`geometry.ts`) | Every word inside the matched elements broken across lines although it had room. |
 | `focusUnderBars(page, key, wholly?)` (`geometry.ts`) | Tabs through the page (`'Alt+Tab'` in WebKit, `'Tab'` elsewhere) and returns each focused control covered by a sticky bar, reading a covered one again for up to 2 s. |
 | `countLiveTexts(page)` (`live.ts`) | Call before opening the page; returns a reader of how many texts were written into a live region while it was live (what a screen reader announces) since the page began to load. |
+| `barFocusScrolls(page, key)` (`geometry.ts`) | On a page scrolled part-way down, Tab and Shift+Tab into and through the top bar's controls; every move that scrolled the page (read once settled). |
 | `brokenInternalLinks(page, base)` (`links.ts`) | Every link inside the site that does not answer 200. |
 | `smallTargets(page)`, `startPageChecks()`, `ui`, `shown`, `langButton` (`start-checks.ts`) | Visible links and buttons under 44 × 44 px; the start page's checks run on both sites; the parsed `ui.yaml`. |
 

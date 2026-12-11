@@ -85,6 +85,59 @@ export function splitWords(page: Page, selector: string): Promise<string[]> {
 }
 
 /**
+ * On a page scrolled part-way down, moves focus with `key` (`'Tab'`, or
+ * `'Alt+Tab'` in WebKit) into and through every control of the sticky top
+ * bar, from the skip link, and back again with Shift, from the first control
+ * after the bar; returns every move that scrolled the page, with where it
+ * was and where it went. A position is read once it has stayed the same for a
+ * quarter of a second, since a browser may scroll a moment after the key
+ * press (WebKit on Linux does).
+ */
+export async function barFocusScrolls(page: Page, key: 'Tab' | 'Alt+Tab'): Promise<string[]> {
+  const y = await page.evaluate(() => {
+    scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) / 2))
+    return scrollY
+  })
+  if (y < 40) return [`the page scrolls only ${y} px`]
+  const settledY = async (): Promise<number> => {
+    let last: number | undefined
+    for (;;) {
+      await page.waitForTimeout(250)
+      const now = await page.evaluate(() => scrollY)
+      if (now === last) return now
+      last = now
+    }
+  }
+  const focused = () =>
+    page.evaluate(() => {
+      const element = document.activeElement
+      return { inBar: !!element?.closest('.top-bar'), name: element?.outerHTML.slice(0, 60) ?? '' }
+    })
+  const found: string[] = []
+  const move = async (keys: string): Promise<{ inBar: boolean; name: string }> => {
+    await page.keyboard.press(keys)
+    const now = await focused()
+    if (now.inBar) {
+      const after = await settledY()
+      if (after !== y) found.push(`${keys} to ${now.name}: ${y} → ${after}`)
+      await page.evaluate((y) => scrollTo(0, y), y)
+    }
+    return now
+  }
+
+  await page.evaluate(() => document.querySelector<HTMLElement>('.skip-link')!.focus({ preventScroll: true }))
+  let inBar = 0
+  while ((await move(key)).inBar) inBar++
+  if (inBar === 0) return ['no control of the top bar was reached by Tab']
+  // Focus is now on the first control after the bar; that move may scroll the page.
+  await page.evaluate((y) => scrollTo(0, y), y)
+  for (let i = 0; i < inBar; i++) {
+    if (!(await move(`Shift+${key}`)).inBar) return [...found, 'Shift+Tab left the top bar early']
+  }
+  return found
+}
+
+/**
  * Tabs through every control of a step from the top of the page and returns
  * each focused control that the sticky top bar or the sticky bottom bar
  * covers: in part, or with `wholly` only when it lies wholly under a bar.

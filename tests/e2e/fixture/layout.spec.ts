@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { greyProblems } from './colours'
 import { untaggedTexts } from './languages'
-import { focusUnderBars, minTarget, positionKeepsToTitle, sliderHidden } from './geometry'
+import { barFocusScrolls, focusUnderBars, minTarget, positionKeepsToTitle, sliderHidden } from './geometry'
 import { overflowProblems, widerGlyphs } from './overflow'
 import { pixelProblems } from './pixels'
 
@@ -423,6 +423,21 @@ for (const { width, height } of [
     // Firefox leaves a control that is already partly in view where it is; there only none may be wholly hidden.
     const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
     expect(await focusUnderBars(page, key, browserName === 'firefox')).toEqual([])
+  })
+}
+
+for (const { width, height } of [
+  { width: 390, height: 600 },
+  { width: 1280, height: 720 },
+]) {
+  test(`at ${width} × ${height} Tab and Shift+Tab to each control of the top bar leave a step scrolled part-way where it is`, async ({ page, browserName }) => {
+    await page.setViewportSize({ width, height })
+    const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+    for (const id of ['one', 'contrast-range']) {
+      await page.goto(step(id))
+      await expect(controls(page).locator(':scope > *').first()).toBeAttached()
+      expect(await barFocusScrolls(page, key), id).toEqual([])
+    }
   })
 }
 

@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { parse } from 'yaml'
 import { STORAGE_KEY } from '../../../src/lib/store'
 import { greyProblems } from '../fixture/colours'
-import { focusUnderBars, minTarget, splitWords } from '../fixture/geometry'
+import { barFocusScrolls, focusUnderBars, minTarget, splitWords } from '../fixture/geometry'
 import { otherLanguageTexts } from '../fixture/languages'
 import { countLiveTexts } from '../fixture/live'
 import { overflowProblems, widerGlyphs } from '../fixture/overflow'
@@ -329,6 +329,12 @@ for (const { width, height } of [
     expect(await focusUnderBars(page, key, browserName === 'firefox')).toEqual([])
   })
 }
+
+test('at 390 × 600 Tab and Shift+Tab to each control of the top bar leave the step scrolled part-way where it is', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 390, height: 600 })
+  await open(page)
+  expect(await barFocusScrolls(page, browserName === 'webkit' ? 'Alt+Tab' : 'Tab')).toEqual([])
+})
 
 for (const width of [320, 390]) {
   test(`no element is wider than its box at ${width} px with the root font size doubled and every glyph widened`, async ({ page }) => {
