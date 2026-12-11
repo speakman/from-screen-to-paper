@@ -1,0 +1,38 @@
+status: ready
+module: your-screen
+order: 2
+title:
+  sv: "Testa tonerna på din skärm"
+  en: "Test the tones on your screen"
+task:
+  sv: "Välj mörkt eller ljust fält. Läs rutorna radvis från övre vänstra hörnet. Tryck på den första du kan skilja från bakgrunden."
+  en: "Choose the dark or light field. Read across each row from the top left. Tap the first patch you can distinguish from the background."
+notice:
+  sv: "Ditt val gäller den här skärmen i just det här ljuset. Prova igen efter att ha skärmat av ett fönster."
+  en: "Your choice applies to this screen in this light. Try again after shielding a window."
+body:
+  sv: "Blänk från rummet kan dölja svaga skillnader. Om flera mörka rutor smälter ihop, skärma av ljuset innan du börjar ljusa upp bildens skuggor."
+  en: "Glare can hide small differences. If several dark patches merge, shield the screen from stray light before you start lifting shadows in your picture."
+more:
+  sv: "Den första rutan är identisk med bakgrunden. Varje följande ruta skiljer sig med fyra kodvärden från föregående. Resultatet beskriver den ruta du valde och ger inget mått på skärmens färgnoggrannhet."
+  en: "The first patch matches the background. Each successive patch lies four code values farther from the background. The result describes your choice and gives no measure of colour accuracy."
+practice:
+  step: shadows-in-print
+  text: { sv: "Se vilka skuggor som finns i själva filen.", en: "Check which shadows are in the file itself." }
+demo:
+  kind: tone-patches
+  params: {}
+  messages:
+    picture: { sv: "Tre rader med tre grå rutor, allt längre från bakgrundens ton.", en: "Three rows of three grey patches, progressively farther from the background tone." }
+    field: { sv: "Bakgrund", en: "Background" }
+    dark: { sv: "Mörkt", en: "Dark" }
+    light: { sv: "Ljust", en: "Light" }
+    result: { sv: "Ditt val", en: "Your choice" }
+    patch: { sv: "Välj ruta med reglaget", en: "Select a patch with the slider" }
+    previous: { sv: "Föregående ruta", en: "Previous patch" }
+    next: { sv: "Nästa ruta", en: "Next patch" }
+    value: { sv: "Gråvärde {n}", en: "Grey value {n}" }
+    same: { sv: "Ruta {n} har samma värde som fältet.", en: "Patch {n} has the same value as the field." }
+    near: { sv: "Du valde {n}, nära fältets ton.", en: "You chose {n}, close to the field tone." }
+    far: { sv: "Du valde {n}, längre från fältets ton. Prova om du ser fler rutor med mindre blänk.", en: "You chose {n}, farther from the field tone. Try reducing glare and see whether more patches appear." }
+facts: [monitor-room]

@@ -1,0 +1,10 @@
+status: ready
+term:
+  sv: bildpunkt
+  en: pixel
+definition:
+  sv: >-
+    Ett enskilt provvärde i en digital bild, eller en plats i rutnätet på en skärm.
+  en: >-
+    One sample in a digital image, or one location in the grid of a display.
+introducedIn: subpixels

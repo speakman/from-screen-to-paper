@@ -1,0 +1,22 @@
+order: 9
+title:
+  sv: "Mjuka övergångar har fått ränder"
+  en: "Smooth gradients show bands"
+fix:
+  sv: "Öppna originalet och den exporterade filen sida vid sida. Leta efter stegen i samma del av himlen vid samma förstoring."
+  en: "Open the original and exported file side by side. Look for steps in the same part of the sky at the same magnification."
+causes:
+  - title:
+      sv: "Exporten har brutit upp övergången"
+      en: "Export broke up the gradient"
+    check:
+      sv: "Jämför hög och låg JPEG-kvalitet utan att ändra redigeringen."
+      en: "Compare high and low JPEG quality with the same edits."
+    steps: [file-format]
+  - title:
+      sv: "Övergången har för få toner kvar"
+      en: "Too few tones remain"
+    check:
+      sv: "Granska den aktuella övergången före och efter en kraftig justering. Jämför även histogrammen."
+      en: "Inspect the gradient before and after a strong adjustment. Compare the histograms as well."
+    steps: [histogram]

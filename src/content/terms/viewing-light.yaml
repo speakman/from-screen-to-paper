@@ -1,0 +1,6 @@
+status: ready
+term: { sv: Betraktningsljus, en: Viewing light }
+definition:
+  sv: Ljuset som träffar något du tittar på, till exempel en utskrift. Det påverkar vilka färger och toner som når ögat.
+  en: The light falling on something you are looking at, such as a print. It affects the colours and tones that reach the eye.
+introducedIn: viewing-light

@@ -1,0 +1,33 @@
+status: ready
+module: preview
+order: 2
+title:
+  sv: Välj papper
+  en: Choose a paper
+task:
+  sv: Växla mellan blankt, halvblankt och matt. Jämför de mörka rutorna och färgkartans linjer.
+  en: Switch between glossy, lustre and matte. Compare the dark patches and the outlines on the colour map.
+notice:
+  sv: Matt papper får ljusare svart i modellen. Skillnaden märks mest i mörka och starka färger.
+  en: In the model, matte paper has a lighter black. The difference is clearest in dark and strong colours.
+body:
+  sv: Ytan påverkar vilka toner och färger en utskrift kan återge. Modellens tre papper har samma pappersvitt. Den matta ytan ger ljusare svart och når kortare i många mörka, starka färger. I ljusa toner är skillnaden mindre.
+  en: The surface affects which tones and colours a print can reproduce. The three papers in the model share the same paper white. The matte surface has a lighter black and reaches less far in many dark, strong colours. In light tones the difference is smaller.
+more:
+  sv: Bilden och den mörka stegkilen visar hur kursens tre pappersytor skiljer sig i samma ljus. Färgkartan visar ett snitt där den heldragna linjen är papperet och den streckade linjen är sRGB. Välj ett papper som passar det du vill få fram i bilden och bedöm en provutskrift i ljuset där den ska visas.
+  en: The picture and dark step wedge show how the course’s three surfaces differ under the same light. In the colour map, the solid outline is the paper and the dashed outline is sRGB. Choose a paper that suits what you want to show in the image and assess a test print in the light where it will be displayed.
+demo:
+  kind: paper-types
+  params: { photo: forest-path, paper: glossy, lightness: 55 }
+  messages:
+    paper: { sv: Pappersyta, en: Paper surface }
+    paper.glossy: { sv: Blank, en: Glossy }
+    paper.lustre: { sv: Halvblank, en: Lustre }
+    paper.matte: { sv: Matt, en: Matte }
+    photo.alt: { sv: Simulerad utskrift av en stig i skogen., en: Simulated print of a path through the woods. }
+    map.alt: { sv: Färgkarta med vald pappersyta som heldragen linje och sRGB som streckad linje., en: Colour map with a solid outline for the selected paper surface and a dashed outline for sRGB. }
+    wedge.alt: { sv: Stegkil av mörka gråtoner på det valda papperet., en: Step wedge of dark greys on the selected paper. }
+    diagram.caption: { sv: Papperets färgomfång, en: Paper gamut }
+    picture.caption: { sv: Utskrift och mörka toner, en: Print and dark tones }
+introduces: []
+facts: [lab-paper-maximum-density, deep-matte-lab-paper-maximum-density]

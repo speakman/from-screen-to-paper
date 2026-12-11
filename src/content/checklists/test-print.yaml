@@ -1,0 +1,15 @@
+groups:
+  - id: order
+    title: { sv: Vid beställningen, en: When ordering }
+    items:
+      - sv: Spara en kopia av filen du faktiskt skickade. Anteckna papper, storlek och val för automatisk korrigering.
+        en: Keep a copy of the exact file you sent. Note the paper, size and automatic correction setting.
+  - id: compare
+    title: { sv: När utskriften kommer, en: When the print arrives }
+    items:
+      - sv: Lägg utskriften i ljuset där den ska visas. Jämför först papperets vita och sedan hudtonerna med filen.
+        en: Place the print under its intended viewing light. Compare paper white first and then compare the skin tones with the file.
+      - sv: Följ den långa gråskalan. Anteckna var intilliggande rutor börjar flyta ihop i de mörka och ljusa raderna.
+        en: Follow the long grey scale. Note where neighbouring patches start to merge in the dark and light rows.
+      - sv: Jämför färgrutorna. Ändra en sak i taget vid nästa beställning och spara utskriften som referens.
+        en: Compare the colour patches. Change one thing at a time in your next order and keep the print as a reference.

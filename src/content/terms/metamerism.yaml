@@ -1,0 +1,10 @@
+status: ready
+term:
+  sv: metameri
+  en: metamerism
+definition:
+  sv: >-
+    När ljus med olika spektrum matchar i färg för samma betraktare under givna förhållanden.
+  en: >-
+    When lights with different spectra match in colour for the same observer under given conditions.
+introducedIn: metamers

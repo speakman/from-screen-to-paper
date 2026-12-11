@@ -1,7 +1,6 @@
 ---
 // Two pills in a sunk track, one per language. Each shows the language's own
-// name from 600 px and its short name below; its accessible name is always the
-// full name, from `aria-label`, and the shown words are hidden from assistive
+// name from 600 px and its short name below; its accessible name contains the full name and the abbreviation, from `aria-label`, and the shown words are hidden from assistive
 // technology. A language's name reads the same whatever language the page is
 // in, so both `data-label-*` of a button carry it. `aria-pressed` tells which
 // language is shown; the group's name follows the page language.
@@ -10,6 +9,7 @@ import { ui } from './ui'
 
 const label = await ui('lang.label')
 const name = await ui('lang.name')
+const accessible = await ui('lang.accessible')
 const short = await ui('lang.short')
 const langs: Lang[] = ['sv', 'en']
 ---
@@ -22,9 +22,9 @@ const langs: Lang[] = ['sv', 'en']
         data-set-lang={lang}
         lang={lang}
         aria-pressed={lang === 'sv' ? 'true' : 'false'}
-        aria-label={name[lang]}
-        data-label-sv={name[lang]}
-        data-label-en={name[lang]}
+        aria-label={accessible[lang]}
+        data-label-sv={accessible[lang]}
+        data-label-en={accessible[lang]}
       >
         <span class="full" aria-hidden="true">
           {name[lang]}

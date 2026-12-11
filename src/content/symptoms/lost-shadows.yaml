@@ -1,0 +1,22 @@
+order: 5
+title:
+  sv: "Detaljerna försvann i skuggorna"
+  en: "Detail disappeared from the shadows"
+fix:
+  sv: "Se om detaljerna finns i filen. Jämför sedan den mörka delen med ett korrektur för det valda papperet."
+  en: "Check whether the detail is present in the file. Compare the dark area with a proof for your chosen paper."
+causes:
+  - title:
+      sv: "Papperets svärta begränsar kontrasten"
+      en: "Paper black limits contrast"
+    check:
+      sv: "Jämför papperens mörkaste toner och kontrollera vad du kan urskilja på skärmen."
+      en: "Compare the darkest tones on the papers and check which ones you can distinguish on screen."
+    steps: [contrast-range, test-your-screen]
+  - title:
+      sv: "De viktiga tonerna ligger för nära varandra"
+      en: "Important tones are too close together"
+    check:
+      sv: "Lyft skuggorna i en kopia och följ detaljerna i korrekturet."
+      en: "Lift shadows in a copy and watch the detail in the proof."
+    steps: [shadows-in-print, adjust-for-print]

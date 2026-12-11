@@ -1,0 +1,50 @@
+status: ready
+module: preview
+order: 3
+title:
+  sv: Labbets profil
+  en: The lab’s profile
+task:
+  sv: Byt papper och se vilken profil som används i den markerade länken.
+  en: Change the paper and see which profile is used in the highlighted link.
+notice:
+  sv: Papperet hör ihop med profilen. När du väljer ett annat papper ändras profilnamnet.
+  en: The profile belongs to the paper. Its name changes when you choose a different paper.
+body:
+  sv: Labbets [[printer-profile|skrivarprofil]] beskriver en tryckprocess på ett visst papper. Välj den profilen i skärmkorrekturet. Spara filen med bildens egen färgprofil. Följ labbets anvisning om det ber om en annan profil.
+  en: The lab's [[printer-profile|printer profile]] describes a print process on a particular paper. Select that profile in the soft proof. Save the file with the image's own colour profile. Follow the lab's instructions if it requests another profile.
+practice:
+  text:
+    sv: Följ labbets anvisningar för färgrymden i filen du skickar.
+    en: Follow the lab's instructions for the colour space of the file you submit.
+  step: export-colour
+more:
+  sv: WhiteWall och Saal Digital tillhandahåller profiler för skärmkorrektur. Båda hänvisar till en RGB-färgrymd för filen som lämnas in. Kontrollera alltid instruktionen för den produkt du beställer.
+  en: WhiteWall and Saal Digital supply profiles for soft proofing. Both direct customers to use an RGB colour space for the submitted file. Check the instructions for the product you are ordering.
+demo:
+  kind: profile-chain
+  params: { highlight: lab, choosePaper: true }
+  messages:
+    diagram: { sv: Vägar för kamerans färger till filen och från filen till skärm eller papper, en: Paths from the camera to the file and from the file to the display or paper }
+    camera: { sv: Kamera, en: Camera }
+    file: { sv: Bildfil, en: Image file }
+    screen: { sv: Skärm, en: Display }
+    paper: { sv: Papper, en: Paper }
+    link: { sv: Länk i färgkedjan, en: Link in the colour chain }
+    link.camera: { sv: Kamerans bearbetning, en: Camera processing }
+    link.screen: { sv: Skärmprofil, en: Display profile }
+    link.lab: { sv: Labbets profil, en: Lab profile }
+    paper.choice: { sv: Välj papper, en: Choose paper }
+    paper.glossy: { sv: Blank, en: Glossy }
+    paper.lustre: { sv: Halvblank, en: Lustre }
+    paper.matte: { sv: Matt, en: Matte }
+    profile.glossy: { sv: Profil för blankt papper, en: Glossy paper profile }
+    profile.lustre: { sv: Profil för halvblankt papper, en: Lustre paper profile }
+    profile.matte: { sv: Profil för matt papper, en: Matte paper profile }
+    description: { sv: Länkens uppgift, en: What this link does }
+    description.camera: { sv: Kameran översätter sensorns mätningar till bildfilens färgrymd., en: The camera translates sensor measurements into the file's colour space. }
+    description.screen: { sv: Skärmprofilen hjälper programmet att återge filens färger med skärmens ljus., en: The display profile helps the software reproduce file colours with the light from the display. }
+    description.lab: { sv: Labbets profil beskriver hur tryckprocessen återger färg med ett visst papper., en: The lab profile describes how the print process reproduces colour on a particular paper. }
+    description.stock: { sv: "{profile}. Den här länken beskriver tryckprocessen tillsammans med det valda papperet.", en: "{profile}. This link describes the print process together with the selected paper." }
+introduces: [printer-profile]
+facts: [icc-colour-transforms, whitewall-profile-workflow, saal-soft-proof-profile]

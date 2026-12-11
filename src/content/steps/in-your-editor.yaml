@@ -1,0 +1,15 @@
+status: ready
+module: preview
+order: 5
+title: { sv: I ditt bildprogram, en: In your photo editor }
+task:
+  sv: Öppna ditt program i listan. Prova menyvägen på en bild och växla mellan skärmbilden och korrekturet.
+  en: Open your editor in the list. Try the menu path on a photo and switch between the screen image and the proof.
+body:
+  sv: Välj labbets profil för den kombination av skrivare och papper som du tänker beställa. Jämför särskilt ansikten och detaljer i skuggorna. Kontrollera sedan vilken färgrymd labbet vill ha i filen du skickar.
+  en: Choose the lab’s profile for the printer and paper you plan to order. Compare faces and shadow detail in particular. Then check which colour space the lab requests for the file you send.
+block: { kind: editor-table }
+practice:
+  step: test-print
+  text: { sv: Jämför ditt korrektur med en provutskrift., en: Compare your proof with a test print. }
+facts: [editor-lightroom-classic, editor-photoshop, editor-affinity, editor-dxo, editor-fujifilm]

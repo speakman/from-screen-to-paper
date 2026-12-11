@@ -1,0 +1,6 @@
+status: ready
+term: { sv: Optisk täthet, en: Optical density }
+definition:
+  sv: Logaritmiskt mått på hur mycket ljus en yta eller ett material dämpar. Högre täthet betyder mindre återkastat eller genomsläppt ljus.
+  en: A logarithmic measure of how much a surface or material attenuates light. Higher density means less reflected or transmitted light.
+introducedIn: black-is-not-black

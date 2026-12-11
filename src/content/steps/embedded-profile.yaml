@@ -1,0 +1,36 @@
+status: ready
+module: colour-spaces
+order: 3
+title:
+  sv: Den inbäddade profilen
+  en: The embedded profile
+task:
+  sv: Jämför Adobe RGB-filen med och utan profil. Se vilka färger som ändras och vilka tal som står kvar.
+  en: Compare the Adobe RGB file with and without its profile. See which colours change and which numbers stay the same.
+notice:
+  sv: Här blir bilden mattare när samma Adobe RGB-tal tolkas som sRGB.
+  en: This picture looks duller when its Adobe RGB numbers are interpreted as sRGB.
+body:
+  sv: En [[embedded-profile|inbäddad profil]] talar om hur filens färger ska tolkas. Det är ofta en [[icc-profile|ICC-profil]]. Om en läsare antar sRGB för en Adobe RGB-bild kan färgerna ändras medan filens RGB-tal står kvar.
+  en: An [[embedded-profile|embedded profile]] tells the reader how to interpret the file's colours. It is often an [[icc-profile|ICC profile]]. When a reader assumes sRGB for an Adobe RGB image, the colours can change while the file's RGB numbers stay the same.
+practice:
+  text:
+    sv: Bädda in rätt färgprofil när du sparar filen till labbet.
+    en: Embed the correct colour profile when saving the file for the lab.
+  step: export-colour
+more:
+  sv: Webben använder sRGB som standard för otaggade bilder. Vissa labb gör samma antagande, till exempel WhiteWall. Det tredje läget visar det omvända felet med en annan fil som har sRGB-tal. Talen i avläsningen kommer från bildens mitt, avrundade till heltal.
+  en: The web uses sRGB as the default for untagged images. Some labs make the same assumption, including WhiteWall. The third view shows the reverse mistake with a different file carrying sRGB numbers. The displayed numbers come from the middle of the image, rounded to integers.
+demo:
+  kind: embedded-profile
+  params: { photo: still-life }
+  messages:
+    photo.alt: { sv: "Ett stilleben. Bilden visar {state}.", en: "A still life. The image shows {state}." }
+    reading: { sv: Så läses filen, en: How the file is read }
+    mode.correct: { sv: Adobe RGB med profil, en: Adobe RGB with profile }
+    mode.missing: { sv: Adobe RGB läst som sRGB, en: Adobe RGB read as sRGB }
+    mode.wrong: { sv: Annan fil – sRGB läst som Adobe RGB, en: Different file – sRGB read as Adobe RGB }
+    numbers: { sv: Filens tal i bildens mitt, en: File numbers at the centre }
+    numbers.values: { sv: "R {r} · G {g} · B {b}", en: "R {r} · G {g} · B {b}" }
+introduces: [embedded-profile, icc-profile]
+facts: [embedded-icc-profiles, untagged-images-srgb, whitewall-profile-workflow]

@@ -1,0 +1,35 @@
+status: ready
+module: order
+order: 3
+title:
+  sv: Labbets automatiska korrigering
+  en: Automatic lab correction
+task:
+  sv: Slå på korrigeringen. Lägg märke till hur stämningen i den mörka bilden förändras.
+  en: Switch on correction. Notice how it changes the mood of the dark image.
+notice:
+  sv: Korrigeringen öppnar skuggorna och ändrar färgbalansen. Det påverkar känslan i bilden.
+  en: The correction opens up the shadows and shifts the colour balance. That changes the mood of the picture.
+body:
+  sv: >-
+    [[automatic-correction|Automatisk bildkorrigering]] kan vara påslagen från början när du beställer. Den kan hjälpa en obearbetad bild och samtidigt ändra en avsiktligt mörk återgivning. Kontrollera inställningen om du redan har behandlat bilden.
+  en: >-
+    [[automatic-correction|Automatic image correction]] can be enabled by default when you order. It may help an unedited image and can also change an intentionally dark rendering. Check the setting if you have already edited the picture.
+practice:
+  text:
+    sv: Kontrollera att provet och slutbeställningen använder samma inställning.
+    en: Check that the proof and final order use the same setting.
+  step: test-print
+more:
+  sv: Illustrationen sträcker ut ljusnivåerna mellan de låga och höga percentilerna och för kanalernas genomsnitt en bit närmare neutralt. Labb använder egna metoder. WhiteWalls optimering är på som standard och går att stänga av i beställningsverktyget. I Saal Digitals datorprogram går det även att välja att bildförbättring ska vara avstängd från början.
+  en: The illustration stretches light levels between the low and high percentiles and moves the average channel values partway toward neutral. Labs use their own methods. WhiteWall's optimization is on by default and can be disabled in the order tool. Saal Digital's desktop app also lets you disable enhancement by default.
+demo:
+  kind: auto-correction
+  params: { photo: forest-path }
+  messages:
+    toggle: { sv: Automatisk korrigering, en: Automatic correction }
+    illustration: { sv: Illustration av automatisk korrigering, en: Illustration of automatic correction }
+    photo.original: { sv: En avsiktligt mörk bild av en stig i skogen., en: An intentionally dark photograph of a path through woodland. }
+    photo.corrected: { sv: Samma skogsstig med korrigering av ljushet och färgbalans., en: The same woodland path with lightness and colour balance corrected. }
+introduces: [automatic-correction]
+facts: [whitewall-automatic-optimization, saal-default-enhancement]

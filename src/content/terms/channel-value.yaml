@@ -1,0 +1,10 @@
+status: ready
+term:
+  sv: kanalvärde
+  en: channel value
+definition:
+  sv: >-
+    Talet i en av bildens färgkanaler, till exempel den röda kanalen i RGB.
+  en: >-
+    The number in one of an image’s colour channels, such as the red channel in RGB.
+introducedIn: light-mixing

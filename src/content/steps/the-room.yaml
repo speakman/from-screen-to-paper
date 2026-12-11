@@ -1,0 +1,39 @@
+status: ready
+module: your-screen
+order: 4
+title:
+  sv: "Rummet runt skärmen"
+  en: "The room around the screen"
+task:
+  sv: "Ändra en sak i rummet i taget. Titta på fönstrets läge, ljuset på papperet och väggen bakom skärmen."
+  en: "Change one thing in the room at a time. Watch the window position, the light on the paper and the wall behind the display."
+notice:
+  sv: "Varje reglage ändrar en egen del av rummet. Även om filen är densamma kan jämförelsen med papperet förändras."
+  en: "Each control changes one part of the room. Even with the same file, the comparison with paper may change."
+body:
+  sv: "Håll rumsbelysningen jämn medan du redigerar. Undvik en ljus reflex i skärmen och ge utskriften eget ljus. En neutral vägg ger ögat en lugnare referens när du bedömer färgstick."
+  en: "Keep room lighting consistent while editing. Avoid bright reflections on the display and light the print itself. A neutral wall gives your eye a steadier reference when judging a colour cast."
+more:
+  sv: "Kontrollera sedan utskriften på väggen där den ska hänga, vid den tid på dagen då du oftast tittar på den."
+  en: "Then check the print on its intended wall at the time of day when you will usually view it."
+practice:
+  step: viewing-light
+  text: { sv: "Jämför lampor över samma tryckta färgrutor.", en: "Compare lamps over the same printed patches." }
+demo:
+  kind: room-toggles
+  params: {}
+  messages:
+    picture: { sv: "Skiss av ett rum med fönster, skärm, lampa och papper.", en: "Drawing of a room with a window, screen, lamp and paper." }
+    window: { sv: "Fönster", en: "Window" }
+    window.switch: { sv: "Fönster i en störande position", en: "Window in a distracting position" }
+    window.on: { sv: "Ljust fönster nära synfältet. Skärma av det och kontrollera reflexerna.", en: "Bright window near your line of sight. Shade it and check for glare." }
+    window.off: { sv: "Fönstret ligger åt sidan.", en: "The window is to one side." }
+    lamp: { sv: "Lampa", en: "Lamp" }
+    lamp.switch: { sv: "Varm lampa", en: "Warm lamp" }
+    lamp.on: { sv: "Lampan ger papperet en varmare ton.", en: "The lamp gives the paper a warmer tint." }
+    lamp.off: { sv: "Papperet ligger under ett neutralare ljus.", en: "The paper is under a more neutral light." }
+    wall: { sv: "Vägg", en: "Wall" }
+    wall.switch: { sv: "Färgad vägg", en: "Coloured wall" }
+    wall.on: { sv: "Väggen ger ett färgat synintryck runt bilden.", en: "The wall adds colour to the area around the picture." }
+    wall.off: { sv: "Väggen runt skärmen är neutral.", en: "The wall around the display is neutral." }
+facts: [monitor-room]

@@ -1,0 +1,43 @@
+status: ready
+module: white-light
+order: 5
+title: { sv: Ljuset på utskriften, en: Viewing light }
+task:
+  sv: Byt lampa och jämför de vita och blå rutorna. Växla sedan mellan utskrift bredvid skärmen och ensam i rummet.
+  en: Change the lamp and compare the white and blue patches. Then switch between viewing beside the screen and alone in the room.
+notice:
+  sv: Lampan ändrade färgfälten. Bredvid skärmen syntes lampans egen ton tydligare. Även med anpassad syn kan färgerna ändras.
+  en: The lamp changed the colour patches. Beside the screen, the lamp's tint was clearer. Colours can still change after vision adapts.
+body:
+  sv: Samma utskrift kan se olika ut under olika lampor. Ljuset som faller på den kallas [[viewing-light|betraktningsljus]]. Ensam i rummet kan synen ställa om sig efter lampan. Bredvid en skärm med egen vitpunkt är skillnaden lättare att se.
+  en: The same print can look different under different lamps. The light falling on it is called [[viewing-light|viewing light]]. In the room alone, vision can adjust to the lamp. The difference is easier to see beside a screen with its own white point.
+more:
+  sv: Rumsalternativet antar full anpassning. Synens anpassning till varmt ljus är i verkligheten inte alltid fullständig. Ljuset från optiska vitmedel ingår inte. LED-kurvan är ett räkneexempel utan uppmätt färgåtergivningsindex. Indexet Ra jämför hur en lampa återger provfärger med ett referensljus. Det går inte att läsa av bara från lampans kelvintal.
+  en: The room option assumes full adaptation. Vision's adaptation to warm light is sometimes incomplete. Light from optical brighteners is outside the model. The LED curve is an example with no measured colour rendering index. Ra compares how a lamp renders sample colours with a reference light. A kelvin rating alone cannot tell you that index.
+practice:
+  text:
+    sv: Bedöm provutskriften i det ljus där den ska visas.
+    en: Judge the test print in the light where it will be displayed.
+  step: test-print
+introduces: [viewing-light]
+facts: [incomplete-adaptation-to-warm-light, household-lamp-temperatures, paper-optical-brighteners, light-colour-rendering-index]
+demo:
+  kind: viewing-light
+  params: { paper: glossy }
+  messages:
+    lamp: { sv: Lampa, en: Lamp }
+    warm: { sv: "Varm 2 700 K", en: "Warm 2,700 K" }
+    neutral: { sv: "Neutral 4 000 K", en: "Neutral 4,000 K" }
+    reference: { sv: "Referens 5 000 K", en: "Reference 5,000 K" }
+    led: { sv: LED-exempel, en: LED example }
+    view: { sv: Betraktning, en: Viewing }
+    screen: { sv: Bredvid skärmen, en: Beside the screen }
+    room: { sv: Ensam i rummet, en: Alone in the room }
+    alt:
+      sv: Lampans spektrum ovanför åtta rutor. Första raden är pappersvitt, idealiskt vitt, grått och en hudlik ton. Andra raden är rött, grönt, blått och gult.
+      en: The lamp spectrum above eight patches. The first row is paper white, ideal white, grey and a skin-like tone. The second row is red, green, blue and yellow.
+    legend:
+      sv: "Överst lampans spektrum. Under det pappersvitt, idealiskt vitt, grått och hudton. Nederst rött, grönt, blått och gult."
+      en: "Lamp spectrum at the top. Below it, paper white, ideal white, grey and skin tone. Red, green, blue and yellow along the bottom."
+    result: { sv: Det blå fältet, en: The blue patch }
+    reading: { sv: "{lamp}. {view}. Det blå fältets färgstyrka i modellen är {chroma}.", en: "{lamp}. {view}. The modelled chroma of the blue patch is {chroma}." }

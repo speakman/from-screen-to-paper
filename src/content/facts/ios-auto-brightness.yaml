@@ -2,5 +2,5 @@ claim:
   sv: På iPhone slås Automatisk ljusstyrka på och av under Inställningar > Hjälpmedel > Skärm och textstorlek; den justerar ljusstyrkan efter omgivningsljuset.
   en: On iPhone, Auto-Brightness is turned on and off under Settings > Accessibility > Display & Text Size; it adjusts the brightness to the ambient light.
 source: https://support.apple.com/en-us/guide/iphone/iph60ba71065/ios
-checkedOn: 2026-12-08
+checkedOn: 2026-12-11
 status: verified

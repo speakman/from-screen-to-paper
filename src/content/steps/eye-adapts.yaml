@@ -1,0 +1,41 @@
+status: ready
+module: white-light
+order: 2
+title: { sv: Ögat vänjer sig, en: The eye adapts }
+task:
+  sv: Titta på punkten. Använd knappen tills rutan blir grå. Jämför sedan de grå rutorna på olika bakgrunder.
+  en: Look at the dot. Use the button to reveal the grey field. Then compare the grey patches on different surrounds.
+notice:
+  sv: Det grå kan dra åt blått efter den varma rutan. Två likadana grå rutor kan också se olika ut mot olika bakgrunder.
+  en: The grey can look bluish after the warm field. Two identical grey patches can also look different on different surrounds.
+body:
+  sv: Synen ställer om sig efter ljusets färg. Det kallas [[chromatic-adaptation|kromatisk adaptation]] och hjälper oss att känna igen till exempel vitt papper i olika ljus. Det kan ta en stund för synintrycket att ändras när ljuset byts.
+  en: Vision adjusts to the colour of the light. This is called [[chromatic-adaptation|chromatic adaptation]] and helps us recognise white paper, for example, under different lights. The appearance can take a little while to adjust after the light changes.
+more:
+  sv: Efterbilden uppstår i synen. Jämförelsen bredvid varandra handlar i stället om hur den omgivande färgen påverkar synintrycket just nu. Effekterna varierar mellan personer. Vid minskad rörelse kan du själv välja när det grå fältet visas.
+  en: The afterimage arises in your vision. The side-by-side comparison shows the influence of surrounding colour on how a patch looks right now. The effects vary between people. With reduced motion, you choose when the grey field appears.
+practice:
+  text:
+    sv: Se hur en utskrift visas när synen ställt om sig till lampans färg.
+    en: See how the print is shown when vision has adjusted to the colour of the lamp.
+  step: viewing-light
+introduces: [chromatic-adaptation]
+facts: [chromatic-afterimages, incomplete-adaptation-to-warm-light, colour-contrast-and-afterimages]
+demo:
+  kind: eye-adapts
+  params: { seconds: 20 }
+  messages:
+    choose: { sv: Välj försök, en: Choose an experiment }
+    afterimage: { sv: Efterbild, en: Afterimage }
+    compare: { sv: Jämför rutor, en: Compare patches }
+    start: { sv: Starta nedräkning, en: Start countdown }
+    grey: { sv: Visa grått, en: Show grey }
+    again: { sv: Visa det varma fältet igen, en: Show the warm field again }
+    stop: { sv: Avbryt nedräkningen, en: Stop the countdown }
+    remaining: { sv: "{seconds} s kvar. Fortsätt se på punkten.", en: "{seconds} s left. Keep looking at the dot." }
+    warm.alt: { sv: Varmt orange fält med en punkt i mitten., en: A warm orange field with a dot in the centre. }
+    grey.alt: { sv: Neutralgrått fält med samma punkt., en: A neutral grey field with the same dot. }
+    compare.alt: { sv: Lika grå rutor på en varm och en kall bakgrund., en: Identical grey patches on a warm and a cool surround. }
+    ready: { sv: Vila blicken på punkten., en: Rest your gaze on the dot. }
+    neutral: { sv: Fältet är nu neutralgrått., en: The field is now neutral grey. }
+    equal: { sv: De båda grå rutorna har samma färgvärden., en: Both grey patches have the same colour values. }

@@ -1,0 +1,35 @@
+status: ready
+module: colour-spaces
+order: 2
+title:
+  sv: Vad är en färgrymd?
+  en: What is a colour space?
+task:
+  sv: Växla färgrymd och följ punkten. Jämför också formerna på trianglarna.
+  en: Switch colour spaces and follow the dot. Compare the shapes of the triangles as well.
+notice:
+  sv: När färgrymden byts får samma RGB-tal en annan betydelse. Punkten flyttar sig till ett nytt läge inom den valda färgrymden.
+  en: Changing spaces changes the meaning of the RGB numbers. The dot moves within each space's boundary.
+body:
+  sv: En [[colour-space|färgrymd]] ger bildens tal en bestämd färg. Grundfärgerna, vitpunkten och kodningskurvan bestämmer tillsammans vilken färg som hör till varje kombination av RGB-tal.
+  en: A [[colour-space|colour space]] gives the image's numbers a defined colour. The primaries, white point and transfer curve together determine which colour corresponds to each set of RGB numbers.
+practice:
+  text:
+    sv: Kontrollera vilken färgrymd labbet vill ha innan du exporterar.
+    en: Check which colour space the lab wants before you export.
+  step: export-colour
+more:
+  sv: sRGB används som utgångspunkt för otaggade färger på webben. Adobe RGB (1998) och Display P3 når längre i delar av färgkartan. Adobe RGB kan vara ett val för labb som uttryckligen stöder det. En del mobilkameror kan spara bilder i Display P3.
+  en: The web uses sRGB as the default for untagged colours. Adobe RGB (1998) and Display P3 extend further in parts of the map. Adobe RGB can be an option for labs that explicitly support it. Some phone cameras can save photos in Display P3.
+demo:
+  kind: colour-space
+  messages:
+    diagram.alt: { sv: En karta med tre trianglar och en punkt för färgen i den valda färgrymden., en: A map with three triangles and a dot for the colour in the selected space. }
+    spaces: { sv: Färgrymd, en: Colour space }
+    space.srgb: { sv: sRGB, en: sRGB }
+    space.a98rgb: { sv: Adobe RGB, en: Adobe RGB }
+    space.p3: { sv: Display P3, en: Display P3 }
+    position: { sv: Färgens plats i Lab, en: The colour's Lab position }
+    position.value: { sv: "L* {l} · a* {a} · b* {b}", en: "L* {l} · a* {a} · b* {b}" }
+introduces: [colour-space]
+facts: [rgb-space-definitions, whitewall-profile-workflow, phone-display-p3-capture]

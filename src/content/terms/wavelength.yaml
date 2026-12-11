@@ -1,0 +1,10 @@
+status: ready
+term:
+  sv: våglängd
+  en: wavelength
+definition:
+  sv: >-
+    Avståndet mellan två vågtoppar. För synligt ljus anges det vanligen i nanometer (nm).
+  en: >-
+    The distance between successive peaks of a wave. For visible light it is usually given in nanometres (nm).
+introducedIn: spectrum

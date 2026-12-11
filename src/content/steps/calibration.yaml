@@ -1,0 +1,34 @@
+status: ready
+module: your-screen
+order: 3
+title:
+  sv: "Kalibrera och profilera"
+  en: "Calibrate and profile"
+task:
+  sv: "Välj kalibrera och sedan profilera. Följ vad mätaren gör i vartdera steget."
+  en: "Select calibrate and then profile. Follow what the measuring instrument does at each stage."
+notice:
+  sv: "Först ställs skärmen in. Sedan beskriver en profil hur den inställda skärmen återger färg."
+  en: "First the display is adjusted. A profile then describes how the adjusted display reproduces colour."
+body:
+  sv: "Vid [[calibration|kalibrering]] justeras skärmen mot valda mål, till exempel en vitpunkt. Vid [[profiling|profilering]] mäts resultatet. Ett färghanterat bildprogram använder profilen när det visar bilden på just den skärmen."
+  en: "During [[calibration|calibration]], the display is adjusted to chosen targets such as a white point. [[profiling|Profiling]] measures the result. A colour-managed editor uses the profile when displaying a picture on that screen."
+more:
+  sv: "Papperstestet hjälper dig jämföra ljusstyrka med ögat. En mätare behövs för att mäta hur skärmen visar färger. Skärmprofilen beskriver skärmen och stannar på din dator."
+  en: "The paper test lets you compare brightness by eye. An instrument measures how the display reproduces colours. The display profile describes your screen and stays on your computer."
+practice:
+  step: soft-proof
+  text: { sv: "Använd den profilerade skärmen när du granskar ett korrektur.", en: "Use the profiled display to view a proof." }
+demo:
+  kind: calibration-diagram
+  params: {}
+  messages:
+    picture: { sv: "En mätare hänger över en skärm som visar testytor.", en: "A measuring instrument hangs over a display showing test patches." }
+    result: { sv: "Vad som händer", en: "What happens" }
+    phase: { sv: "Arbetsmoment", en: "Stage" }
+    calibrate: { sv: "Kalibrera", en: "Calibrate" }
+    profile: { sv: "Profilera", en: "Profile" }
+    calibrate.result: { sv: "Mätaren hjälper till att ställa in vitpunkt, ljusstyrka och tonkurva.", en: "The instrument helps adjust the white point, brightness and tone curve." }
+    profile.result: { sv: "Programmet visar kända färgrutor och sparar skärmens uppmätta svar i en profil.", en: "The software displays known patches and records the measured display response in a profile." }
+facts: [monitor-calibration]
+introduces: [calibration, profiling]

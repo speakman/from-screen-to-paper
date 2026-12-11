@@ -1,0 +1,10 @@
+status: ready
+term:
+  sv: tappar
+  en: cones
+definition:
+  sv: >-
+    Ljuskänsliga celler i näthinnan som bidrar till färgseende. L-, M- och S-tapparna är känsligast för längre, mellanlånga respektive kortare våglängder.
+  en: >-
+    Light-sensitive cells in the retina that contribute to colour vision. L, M and S cones are most sensitive to longer, middle and shorter wavelengths, respectively.
+introducedIn: three-cones

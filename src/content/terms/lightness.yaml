@@ -1,0 +1,6 @@
+status: ready
+term: { sv: ljushet, en: lightness }
+definition:
+  sv: Hur ljus en färg är jämfört med en vit referens. I CIELAB anges ljushet med L*.
+  en: How light a colour is compared with a white reference. In CIELAB, L* expresses lightness.
+introducedIn: gamut-map

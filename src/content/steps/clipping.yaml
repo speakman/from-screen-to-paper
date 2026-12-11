@@ -1,0 +1,48 @@
+status: ready
+module: read-the-image
+order: 2
+title: { sv: När tonerna klipps, en: Clipping }
+task:
+  sv: Slå på varningen och dra upp exponeringen. Se var snön förlorar sina ljusa detaljer.
+  en: Turn on the warning and raise the exposure. Watch where the snow loses its light detail.
+notice:
+  sv: När flera ljusa toner nådde samma maxvärde försvann skillnaderna mellan dem. Varningen markerade de helt vita pixlarna.
+  en: When several light tones reached the same maximum, their differences disappeared. The warning marked the fully white pixels.
+body:
+  sv: >-
+    [[clipping|Klippning]] uppstår när värden pressas till skalans ändar. När alla kanaler ligger på maximum blir pixeln helt vit. Vid minimum blir den helt svart. Om flera toner pressas till samma värde går skillnaderna mellan dem förlorade i den versionen av bilden.
+  en: >-
+    [[clipping|Clipping]] happens when values are pushed to either end of the scale. With every channel at the maximum a pixel is fully white. At the minimum it is fully black. When several tones are pushed to the same value their differences are lost in that version of the image.
+more:
+  sv: Varningen i det här steget visar helsvarta pixlar med blått och helvita med rött, som i Lightroom Classic. En enskild färgkanal kan också klippas och ändra en färg även där bilden varken är svart eller vit. Det ingår inte i varningen här. En yta med helt vita bildvärden blir bart papper vid vanlig tonmappning till utskrift.
+  en: This warning shows fully black pixels in blue and fully white ones in red, as in Lightroom Classic. A single colour channel can also clip and shift a colour where the image is neither black nor white. This warning leaves such pixels unmarked. A patch with fully white image values becomes bare paper in ordinary tonal mapping for a print.
+practice:
+  text:
+    sv: Jämför klippta skuggor med mörka toner som finns kvar i filen men trängs ihop på papper.
+    en: Compare clipped shadows with dark tones that remain in the file but crowd together on paper.
+  step: shadows-in-print
+introduces: [clipping]
+facts: [adobe-histogram-and-clipping, srgb-transfer-function]
+demo:
+  kind: histogram
+  params: { photo: snow, warning: true }
+  messages:
+    photo.alt:
+      sv: En väg slingrar sig in mellan snötäckta bergssluttningar med mörka stenar och buskar.
+      en: A road winds between snowy mountain slopes dotted with dark rocks and shrubs.
+    photo.pick: { sv: Välj en punkt i bilden, en: Pick a point in the picture }
+    graph.alt: { sv: Histogram över bildens toner från mörkast till ljusast., en: Histogram of the image tones from darkest to lightest. }
+    graph.pick: { sv: Välj en ton i histogrammet, en: Select a tone in the histogram }
+    graph.scale: { sv: Mörka toner till vänster och ljusa till höger., en: Dark tones on the left and light tones on the right. }
+    graph.value: { sv: "Ton {level}", en: "Tone {level}" }
+    exposure: { sv: Exponering, en: Exposure }
+    less: { sv: Lägre exponering, en: Lower exposure }
+    more: { sv: Högre exponering, en: Higher exposure }
+    stops: { sv: "{value} exponeringssteg", en: "{value} stops of exposure" }
+    warning: { sv: Visa klippning, en: Show clipping }
+    warning.key: { sv: Blått markerar svartklippning och rött vitklippning., en: Blue marks clipped blacks and red marks clipped whites. }
+    result: { sv: Bildens toner, en: Image tones }
+    ready: { sv: Välj en ton för att se hur många pixlar den har., en: Select a tone to see how many pixels have it. }
+    selected: { sv: "Ton {level} har {count} pixlar.", en: "Tone {level} has {count} pixels." }
+    none-selected: { sv: Ingen ton vald., en: No tone selected. }
+    clips: { sv: "{blocked} helt svarta pixlar och {blown} helt vita pixlar.", en: "{blocked} fully black pixels and {blown} fully white pixels." }

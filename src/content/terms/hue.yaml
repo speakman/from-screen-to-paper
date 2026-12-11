@@ -1,0 +1,6 @@
+status: ready
+term: { sv: Kulörton, en: Hue }
+definition:
+  sv: Den del av ett färgintryck som skiljer till exempel rött från gult eller blått. I Lab kan kulörtonen beskrivas som en vinkel runt de neutrala färgerna.
+  en: The part of colour appearance that distinguishes red from yellow or blue, for example. In Lab, hue can be expressed as an angle around the neutral colours.
+introducedIn: two-kinds-of-warm

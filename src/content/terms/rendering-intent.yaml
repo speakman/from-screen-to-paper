@@ -1,0 +1,6 @@
+status: ready
+term: { sv: återgivningsmetod, en: rendering intent }
+definition:
+  sv: En regel för hur färger förs över mellan färgrymder, även när färgen i källan ligger utanför målets omfång.
+  en: A rule for translating colours between colour spaces, including when a source colour lies outside the destination gamut.
+introducedIn: rendering-intents

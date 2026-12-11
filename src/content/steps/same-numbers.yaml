@@ -1,0 +1,37 @@
+status: ready
+module: colour-spaces
+order: 1
+title:
+  sv: Samma tal, olika färger
+  en: Same numbers, different colours
+task:
+  sv: Välj var och en av de tänkta skärmarna. Se hur långt punkten flyttar sig trots att filens tal är desamma.
+  en: Select each model display. See how far the dot moves while the file numbers stay the same.
+notice:
+  sv: Samma RGB-tal får olika lägen på färgkartan. Punkternas lägen visar skillnaden.
+  en: The same RGB numbers land in different places on the map. The dots show the difference.
+body:
+  sv: Talen 200, 40, 40 ger mycket rött och mindre grönt och blått. Om skärmarna har olika grundfärger och tolkar talen direkt blir färgen olika. Kartan visar färgens läge för tre tänkta skärmar.
+  en: The numbers 200, 40, 40 give a lot of red and less green and blue. If the displays have different primaries and interpret the numbers directly, the resulting colour differs. The map shows where the colour lands for three model displays.
+practice:
+  text:
+    sv: Se till att labbet kan läsa vilken färg filens tal betyder.
+    en: Make sure the lab can tell which colour the file numbers describe.
+  step: embedded-profile
+more:
+  sv: De tre skärmarna i kartan följer definitionerna för sRGB, Adobe RGB och Display P3. Kartan visar färgaxlarna a* och b* i Lab. Proverna nedan ber webbläsaren visa två olika röda färger. Om en färg ligger utanför skärmens omfång kan webbläsaren ersätta den med en färg som skärmen kan visa.
+  en: The three model displays follow the definitions of sRGB, Adobe RGB and Display P3. The map shows the Lab colour axes a* and b*. The patches below ask the browser to display two different reds. If a colour falls outside the screen’s gamut, the browser may substitute a colour the screen can display.
+demo:
+  kind: same-numbers
+  params: { devices: [srgb, a98rgb, p3] }
+  messages:
+    diagram.alt: { sv: Tre närliggande punkter på färgkartan för samma RGB-tal. Vald skärm markeras med en fylld punkt., en: Three nearby dots on the colour map for the same RGB numbers. The selected display has a filled dot. }
+    axis.a: { sv: "a*", en: "a*" }
+    axis.b: { sv: "b*", en: "b*" }
+    devices: { sv: Tänkta skärmar, en: Model displays }
+    device.srgb: { sv: sRGB, en: sRGB }
+    device.a98rgb: { sv: Adobe RGB, en: Adobe RGB }
+    device.p3: { sv: Display P3, en: Display P3 }
+    position: { sv: Färgens plats i Lab, en: The colour's Lab position }
+    position.value: { sv: "L* {l} · a* {a} · b* {b}", en: "L* {l} · a* {a} · b* {b}" }
+facts: [rgb-space-definitions, cielab-coordinates, web-display-gamut-mapping]

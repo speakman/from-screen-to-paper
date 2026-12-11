@@ -1,0 +1,46 @@
+status: ready
+module: light
+order: 3
+title:
+  sv: Olika ljus, samma färg
+  en: Different light, the same colour
+task:
+  sv: Justera rött och grönt tills staplarna i blandningen når samma höjd som motsvarande staplar för det breda ljuset.
+  en: Adjust red and green until the bars for the mixture reach the same heights as those for the broad light.
+notice:
+  sv: De tre staplarna kan matcha även när kurvorna under dem har helt olika form.
+  en: All three bars can match even when the curves underneath have very different shapes.
+body:
+  sv: Det breda ljuset innehåller en sammanhängande blandning av våglängder. Ljuset bredvid bygger på smala band. De kan ändå ge samma signaler i ögats tappar och därmed se likadana ut. Det kallas [[metamerism|metameri]].
+  en: The broad light contains a continuous mixture of wavelengths. The light next to it comes from narrow bands. They can still produce the same cone signals and look alike. This is called [[metamerism|metamerism]].
+practice:
+  text:
+    sv: Två utskrifter som matchar under en lampa kan skilja sig under en annan.
+    en: Two prints that match under one lamp can look different under another.
+  step: viewing-light
+more:
+  sv: Det breda spektrumet är en jämn, klockformad kurva som ger ett gulaktigt ljus i modellen. Det andra ljuset har en smal topp för varje ljuskälla. Den blå källan ligger redan på rätt nivå. Kurvornas lodräta skala framhäver de svagare topparna. Procenttalen jämför varje tappsignal i blandningen med motsvarande signal för det breda ljuset.
+  en: The broad spectrum is a smooth, bell-shaped curve that makes a yellowish light in the model. The other light has a narrow peak for each source. The blue source is already set to the level needed for the match. The curves use a vertical scale that makes weaker peaks easier to see. The percentages compare each cone signal in the mixture with its counterpart for the broad light.
+demo:
+  kind: metamer-match
+  messages:
+    diagram.alt:
+      sv: Två diagram med staplar för tapparnas signaler ovanför kurvor för ljusets spektrum. Kurvorna visar ett brett ljus till vänster och smala toppar till höger.
+      en: Two diagrams with cone signal bars above spectral curves. The curves show a broad light on the left and narrow peaks on the right.
+    broad: { sv: Brett ljus, en: Broad light }
+    mixed: { sv: Blandat ljus, en: Mixed light }
+    red: { sv: Rött ljus, en: Red light }
+    red.decrease: { sv: Mindre rött ljus, en: Less red light }
+    red.increase: { sv: Mer rött ljus, en: More red light }
+    green: { sv: Grönt ljus, en: Green light }
+    green.decrease: { sv: Mindre grönt ljus, en: Less green light }
+    green.increase: { sv: Mer grönt ljus, en: More green light }
+    results: { sv: Blandningen jämfört med det breda ljuset, en: Mixture compared with the broad light }
+    results.values: { sv: "{state} · L {l} % · M {m} % · S {s} %", en: "{state} · L {l}% · M {m}% · S {s}%" }
+    matched: { sv: "✓ Matchar", en: "✓ Match" }
+    unmatched: { sv: Justera tills staplarna möts, en: Adjust until the bars align }
+    cone.l: { sv: L, en: L }
+    cone.m: { sv: M, en: M }
+    cone.s: { sv: S, en: S }
+introduces: [metamerism]
+facts: [metameric-match, metameric-match-illuminant, cone-sensitivities, analytic-colour-matching-functions]

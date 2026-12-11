@@ -1,0 +1,6 @@
+status: ready
+term: { sv: bandning, en: banding }
+definition:
+  sv: Synliga toner i band eller trappsteg där övergången skulle se jämn ut.
+  en: Visible bands or steps where the tonal transition would otherwise look smooth.
+introducedIn: file-format

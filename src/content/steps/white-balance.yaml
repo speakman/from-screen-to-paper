@@ -1,0 +1,48 @@
+status: ready
+module: white-light
+order: 3
+title: { sv: Vitbalans, en: White balance }
+task:
+  sv: Dra temperaturen åt båda hållen. Tryck sedan på den grå referensrutan i bilden eller använd knappen under den.
+  en: Move the temperature both ways. Then tap the grey reference patch in the image or use the button below.
+notice:
+  sv: Högre temperatur gjorde här bilden varmare. När du valde den grå rutan blev dess röda, gröna och blå värden nära varandra.
+  en: A higher temperature made this image warmer. Selecting the grey patch brought its red, green and blue values close together.
+body:
+  sv: >-
+    [[white-balance|Vitbalans]] kompenserar för ljusets färg. När du anger ett högre kelvintal tolkar verktyget ljuset som blåare och kompenserar åt ett varmare håll. Nyans justerar i en annan riktning, mellan grönt och magenta. En neutral referens i samma ljus hjälper dig att hitta rätt.
+  en: >-
+    [[white-balance|White balance]] compensates for the colour of the light. A higher kelvin value tells the tool the light was bluer, so it compensates towards warmer colours. Tint adjusts in a different direction, between green and magenta. A neutral reference under the same light helps you find the setting.
+more:
+  sv: Det här är en övning på en färdig bildfil. Verktyget omvandlar pixelvärdena till linjärt ljus innan det anpassar dem från den angivna belysningens vita till skärmens vita. Knappen väljer en grå provruta i den nedre raden. Du kan också peka i bilden, eller flytta markören med piltangenterna och välja med Enter.
+  en: This exercise uses a rendered image file. The tool converts the pixel values to linear light before adapting them from the stated light's white to the screen's white. The button selects a grey reference patch in the bottom row. You can also pick in the image, or move the marker with the arrow keys and select with Enter.
+practice:
+  text:
+    sv: Jämför med hur vitt papper kan skifta ton när lampan ändras.
+    en: Compare how white paper can change tint when the lamp changes.
+  step: viewing-light
+introduces: [white-balance]
+facts: [tint-and-colour-temperature, d65-chromaticity]
+demo:
+  kind: white-balance
+  params:
+    photo: chart-evening
+    temperature: 3260
+    tint: -16
+    patch: { x: 712, y: 1238, rgb: [159, 110, 95] }
+  messages:
+    temperature: { sv: Temperatur, en: Temperature }
+    lower: { sv: Lägre temperatur, en: Lower temperature }
+    higher: { sv: Högre temperatur, en: Higher temperature }
+    kelvin: { sv: "{value} K", en: "{value} K" }
+    tint: { sv: Nyans, en: Tint }
+    less-tint: { sv: Lägre nyansvärde, en: Lower tint }
+    more-tint: { sv: Högre nyansvärde, en: Higher tint }
+    tint-value: { sv: "Nyans {value}", en: "Tint {value}" }
+    reference: { sv: Använd den grå referensrutan, en: Use the grey reference patch }
+    pick: { sv: Välj en neutral yta i bilden, en: Pick a neutral area in the image }
+    alt:
+      sv: En färgkarta fotograferad i varmt kvällsljus. Neutrala grå provrutor finns i nedre raden.
+      en: A colour chart photographed in warm evening light. The lower row contains neutral grey reference patches.
+    result: { sv: Värden i den valda rutan, en: Values in the selected patch }
+    rgb: { sv: "R {red}, G {green}, B {blue}", en: "R {red}, G {green}, B {blue}" }

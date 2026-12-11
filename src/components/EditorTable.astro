@@ -1,0 +1,30 @@
+---
+import { getEntry } from 'astro:content'
+import T from '../i18n/T.astro'
+import { fill, ui } from '../i18n/ui'
+
+const table = await getEntry('editors', 'table')
+if (!table) throw new Error('Missing editors/table.yaml')
+const checked = fill(await ui('editors.checked'), { date: table.data.checked })
+const without = await ui('editors.without')
+---
+<section class="editor-table">
+  <p><T text={checked} /></p>
+  {table.data.editors.map(({ name, rows, caveats }) => (
+    <details>
+      <summary><T text={{ sv: name, en: name }} /><span aria-hidden="true" class="disc" /></summary>
+      <ul>
+        {rows.map(row => <li><T text={{ sv: row.sv ?? row.en, en: row.en }} /></li>)}
+        {caveats.map(text => <li><T text={text} /></li>)}
+      </ul>
+    </details>
+  ))}
+  {table.data.without.length > 0 && (
+    <div><h2><T text={without} /></h2><ul>{table.data.without.map(tool => <li><T text={{ sv: tool.name, en: tool.name }} /></li>)}</ul></div>
+  )}
+</section>
+<style>
+  .editor-table { display: grid; gap: var(--s-2); overflow-wrap: anywhere }
+  details ul { padding: 0 var(--s-5) var(--s-5) calc(var(--s-5) + 1em); margin: 0 }
+  li + li { margin-top: var(--s-2) }
+</style>

@@ -1,0 +1,22 @@
+order: 4
+title:
+  sv: "Hudtonerna ser fel ut"
+  en: "Skin tones look wrong"
+fix:
+  sv: "Jämför hudtonerna i originalet och exporten. Leta efter ett färgstick på en neutral yta i samma ljus som huden."
+  en: "Compare skin in the original and the exported file. Check a neutral area under the same light as the skin."
+causes:
+  - title:
+      sv: "Vitbalansen passar en annan belysning"
+      en: "White balance suits a different light"
+    check:
+      sv: "Ställ in vitbalansen med hjälp av den neutrala ytan och läs av bilden igen."
+      en: "Use the neutral area for white balance and sample the image again."
+    steps: [white-balance, eyedropper]
+  - title:
+      sv: "Beställningen ändrade färgen"
+      en: "Order settings changed the colour"
+    check:
+      sv: "Jämför en provutskrift med och utan labbets korrigering."
+      en: "Compare a test print with and without lab correction."
+    steps: [auto-correction]

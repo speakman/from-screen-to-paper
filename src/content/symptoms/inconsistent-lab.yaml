@@ -1,0 +1,22 @@
+order: 8
+title:
+  sv: "Jag får olika resultat från labbet"
+  en: "My lab prints look inconsistent"
+fix:
+  sv: "Kontrollera att samma sparade fil, papper och korrigering användes. Jämför utskrifterna sida vid sida i samma ljus."
+  en: "Check whether the same saved file, paper and correction settings were used. Compare the prints side by side under one light."
+causes:
+  - title:
+      sv: "Beställningarnas inställningar skiljer sig"
+      en: "The order settings differ"
+    check:
+      sv: "Kontrollera korrigeringen och att pappersnamnet är detsamma."
+      en: "Compare the correction settings and check that the paper names match."
+    steps: [auto-correction, lab-profile]
+  - title:
+      sv: "Bilderna är svåra att jämföra"
+      en: "The prints are hard to compare"
+    check:
+      sv: "Skicka med samma provbild vid nästa beställning."
+      en: "Include the same reference file in the next order."
+    steps: [test-print]

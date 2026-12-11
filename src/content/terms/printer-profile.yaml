@@ -1,0 +1,6 @@
+status: ready
+term: { sv: skrivarprofil, en: printer profile }
+definition:
+  sv: En färgprofil som beskriver hur en tryckprocess återger färg på ett bestämt papper.
+  en: A colour profile that describes how a print process reproduces colour on a particular paper.
+introducedIn: lab-profile

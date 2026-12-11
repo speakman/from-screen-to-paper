@@ -2,5 +2,5 @@ claim:
   sv: I Android ligger inställningarna för Nattljus bland skärminställningarna (Settings > Display > Night Light), och telefontillverkarna anpassar funktionen och dess inställningar till sina telefoner.
   en: In Android, Night Light is under Settings > Display > Night Light, and device manufacturers adapt the feature and its settings to their devices.
 source: https://source.android.com/docs/core/display/night-light
-checkedOn: 2026-12-08
+checkedOn: 2026-12-11
 status: verified

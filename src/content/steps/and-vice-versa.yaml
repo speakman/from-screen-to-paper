@@ -1,0 +1,37 @@
+status: ready
+module: gamut
+order: 3
+title:
+  sv: Färger som skärmen inte kan visa
+  en: Colours beyond the screen
+task:
+  sv: Flytta ljushetsreglaget och leta efter området där papperets linje når utanför sRGB.
+  en: Move the lightness slider and look for the area where the paper outline reaches beyond sRGB.
+notice:
+  sv: Vissa färger ryms på blankt papper men inte i sRGB.
+  en: Some colours fit on glossy paper but fall outside sRGB.
+body:
+  sv: Linjerna överlappar bara delvis. Här når det blanka papperet längre i delar av det gulgröna området. Kartan visar de färgerna med grå skraffering eftersom själva färgen faller utanför sRGB.
+  en: The outlines overlap only partly. Here, glossy paper reaches further in parts of the yellow-green area. The map shows those colours with grey hatching because the colour itself falls outside sRGB.
+more:
+  sv: Papperets linje hör till kursens modell och sRGB-linjen hör till färgrymden. En verklig skärm eller utskrift kan nå andra färger. Du kan jämföra linjernas form utan att själva färgerna behöver gå att visa på din skärm.
+  en: The paper outline belongs to the course model and the sRGB outline belongs to the colour space. A real screen or print may reach different colours. You can compare the shapes of the outlines even where your screen cannot show the colours themselves.
+demo:
+  kind: gamut-map
+  params: { photo: flowers, paper: glossy, lightness: 65, highlight: paper-beyond-screen }
+  messages:
+    diagram.alt: { sv: "Färgkarta med blankt papper, sRGB och grå skraffering där papperet når längre.", en: "Colour map with glossy paper, sRGB and grey hatching where paper reaches further." }
+    photo.alt: { sv: Röda tulpaner på gröna stjälkar., en: Red tulips on green stems. }
+    pick: { sv: Välj en färg i bilden, en: Pick a colour in the picture }
+    lightness: { sv: Ljushet (L*), en: Lightness (L*) }
+    lighter: { sv: Öka ljusheten, en: Increase lightness }
+    darker: { sv: Minska ljusheten, en: Decrease lightness }
+    paper: { sv: Heldragen — blankt papper, en: Solid — glossy paper }
+    screen: { sv: Streckad — sRGB, en: Dashed — sRGB }
+    unshown: { sv: Skrafferat område kan inte visas här., en: The hatched area cannot be shown here. }
+    no-paper: { sv: Papperet når inte vald ljushet., en: The paper cannot reach the selected lightness. }
+    picked: { sv: Vald färg, en: Selected colour }
+    picked.inside: { sv: Färgen ryms på papperet., en: The colour fits on the paper. }
+    picked.outside: { sv: Pilen visar färgen som papperet kan återge., en: The arrow shows the colour the paper can reproduce. }
+introduces: []
+facts: [cielab-coordinates, print-screen-gamut-difference]

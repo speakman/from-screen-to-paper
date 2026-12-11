@@ -1,0 +1,48 @@
+status: ready
+module: colour-spaces
+order: 4
+title:
+  sv: Färgens väg genom profilerna
+  en: The profile chain
+task:
+  sv: Välj var och en av kedjans länkar. Följ varifrån färgen kommer och vart den går.
+  en: Select each link in the chain. Follow where the colour comes from and where it goes.
+notice:
+  sv: Skärm och utskrift utgår från samma bildfil och använder olika profiler för att översätta dess färger.
+  en: Display and print start from the same image file and use different profiles to translate its colours.
+body:
+  sv: Kameran kan göra färdiga färger av sensorns mätningar. Sedan anger bildfilens profil hur talen ska tolkas. Skärmprofilen beskriver skärmen och skrivarprofilen beskriver tryckprocessen med det valda papperet.
+  en: The camera can turn sensor measurements into rendered colours. The image file's profile then tells the reader how to interpret the numbers. The display profile describes the screen, and the printer profile describes the print process with the selected paper.
+practice:
+  text:
+    sv: Se var labbets profil hör hemma när du förhandsgranskar.
+    en: See where the lab's profile fits when previewing a print.
+  step: lab-profile
+more:
+  sv: En profil ger översättningen till eller från en gemensam färgreferens. Därifrån kan bildens färger översättas till en annan enhets färgvärden inom det som enheten klarar att återge.
+  en: A profile provides a translation to or from a common colour reference. From there, the image colours can be translated to another device's colour values within what it can reproduce.
+demo:
+  kind: profile-chain
+  messages:
+    diagram: { sv: Vägar för kamerans färger till filen och från filen till skärm eller papper, en: Paths from the camera to the file and from the file to the display or paper }
+    camera: { sv: Kamera, en: Camera }
+    file: { sv: Bildfil, en: Image file }
+    screen: { sv: Skärm, en: Display }
+    paper: { sv: Papper, en: Paper }
+    link: { sv: Länk i färgkedjan, en: Link in the colour chain }
+    link.camera: { sv: Kamerans bearbetning, en: Camera processing }
+    link.screen: { sv: Skärmprofil, en: Display profile }
+    link.lab: { sv: Labbets profil, en: Lab profile }
+    paper.choice: { sv: Välj papper, en: Choose paper }
+    paper.glossy: { sv: Blank, en: Glossy }
+    paper.lustre: { sv: Halvblank, en: Lustre }
+    paper.matte: { sv: Matt, en: Matte }
+    profile.glossy: { sv: Profil för blankt papper, en: Glossy paper profile }
+    profile.lustre: { sv: Profil för halvblankt papper, en: Lustre paper profile }
+    profile.matte: { sv: Profil för matt papper, en: Matte paper profile }
+    description: { sv: Länkens uppgift, en: What this link does }
+    description.camera: { sv: Kameran översätter sensorns mätningar till bildfilens färgrymd., en: The camera translates sensor measurements into the file's colour space. }
+    description.screen: { sv: Skärmprofilen hjälper programmet att återge filens färger med skärmens ljus., en: The display profile helps the software reproduce file colours with the light from the display. }
+    description.lab: { sv: Labbets profil beskriver hur tryckprocessen återger färg med ett visst papper., en: The lab profile describes how the print process reproduces colour on a particular paper. }
+    description.stock: { sv: "{profile}. Den här länken beskriver tryckprocessen tillsammans med det valda papperet.", en: "{profile}. This link describes the print process together with the selected paper." }
+facts: [icc-colour-transforms, embedded-icc-profiles]

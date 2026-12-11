@@ -1,0 +1,10 @@
+status: ready
+term:
+  sv: RGB
+  en: RGB
+definition:
+  sv: >-
+    Ett sätt att beskriva en färg med tre komponenter som står för rött (R), grönt (G) och blått (B).
+  en: >-
+    A way to describe a colour with three components representing red (R), green (G) and blue (B).
+introducedIn: light-mixing

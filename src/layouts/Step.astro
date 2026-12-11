@@ -6,6 +6,8 @@
 // sidebar; from 75em title and task run across the top, the stage stands alone
 // at the left and stays in view, and the panel and the text form the column
 // beside it. A stub step shows only its title and a note.
+import ViaBanner from '../components/ViaBanner.astro'
+import EditorTable from '../components/EditorTable.astro'
 import Checklist from '../components/Checklist.astro'
 import ModuleMap from '../components/ModuleMap.astro'
 import More from '../components/More.astro'
@@ -177,8 +179,9 @@ const hasStage = stage !== ''
                     </a>
                   </div>
                 )}
-                {step.more && <More text={step.more} />}
+                {step.more && <More text={step.more} compareReds={step.demo?.kind === 'same-numbers'} />}
                 {step.block?.kind === 'checklist' && step.block.ref && <Checklist id={step.block.ref} />}
+                {step.block?.kind === 'editor-table' && <EditorTable />}
                 {step.download && (
                   <p>
                     <a class="download" href={asset(step.download.file)} download>
@@ -200,6 +203,7 @@ const hasStage = stage !== ''
         }
       </article>
 
+      <ViaBanner step={step.id} ordered={ordered} />
       <StepNav previous={previous} next={next} />
       {terms.length > 0 && <Term ids={terms} ordered={ordered} />}
     </main>
@@ -225,23 +229,28 @@ const hasStage = stage !== ''
     }
   }
 
-  // The sticky bars as tall as they are (a place in large or wide text takes
-  // more lines than the tokens assume), for the scroll margins that keep a
-  // control reached by Tab clear of them.
+  // Measure the clearance for keyboard focus at the current text size. If
+  // the sticky bars would take more than half the window, let them both
+  // scroll with the page so controls can still be reached.
   const root = document.documentElement
-  const bars = { '--top-bar-height': '.top-bar', '--step-nav-height': '.step-nav' }
-  const measureBars = (): void => {
-    for (const [property, selector] of Object.entries(bars)) {
-      const bar = document.querySelector<HTMLElement>(selector)
-      if (bar) root.style.setProperty(property, `${bar.offsetHeight}px`)
-    }
+  const topBar = document.querySelector<HTMLElement>('.top-bar')
+  const stepNav = document.querySelector<HTMLElement>('.step-nav')
+  const placeBars = (): void => {
+    const top = topBar?.offsetHeight ?? 0
+    // Read the media query's intended position even when the sticky position is overridden.
+    const bottom =
+      stepNav && getComputedStyle(stepNav).getPropertyValue('--step-nav-position').trim() === 'sticky'
+        ? stepNav.offsetHeight
+        : 0
+    const unstuck = top + bottom > innerHeight / 2
+    root.toggleAttribute('data-bars-unstuck', unstuck)
+    root.style.setProperty('--top-bar-height', `${unstuck ? 0 : top}px`)
+    root.style.setProperty('--step-nav-height', `${unstuck ? 0 : bottom}px`)
   }
-  measureBars()
-  const barObserver = new ResizeObserver(measureBars)
-  for (const selector of Object.values(bars)) {
-    const bar = document.querySelector(selector)
-    if (bar) barObserver.observe(bar)
-  }
+  placeBars()
+  const barObserver = new ResizeObserver(placeBars)
+  for (const bar of [topBar, stepNav]) if (bar) barObserver.observe(bar)
+  addEventListener('resize', placeBars)
 
   // ← and → go to the previous and next step, except where the keys move a control.
   // The event path also covers a control inside a shadow root.
@@ -313,6 +322,11 @@ const hasStage = stage !== ''
     z-index: 2;
     background: var(--wall);
     box-shadow: 0 1px 0 var(--line);
+  }
+
+  /* The measured bars can scroll with the page on short windows. */
+  :global(html[data-bars-unstuck]) .top-bar {
+    position: static;
   }
 
   .bar-row {

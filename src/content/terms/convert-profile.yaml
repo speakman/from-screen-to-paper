@@ -1,0 +1,6 @@
+status: ready
+term: { sv: konvertera till en profil, en: convert to a profile }
+definition:
+  sv: Räkna om bildens värden så att färgerna så långt det går behåller sitt utseende i den nya färgrymden.
+  en: Recalculate image values so the colours keep their appearance as far as the destination space allows.
+introducedIn: export-colour

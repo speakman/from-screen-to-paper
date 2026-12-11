@@ -1,0 +1,43 @@
+status: ready
+module: read-the-image
+order: 4
+title: { sv: Läs av en färg, en: Sample a colour }
+task:
+  sv: Välj en punkt på en hand och en i bakgrunden. Jämför de tre kanalernas värden.
+  en: Pick a point on a hand and a point in the background. Compare the three channel values.
+notice:
+  sv: På handen kan ett kanalvärde vara högre än de andra. När alla tre värden är lika är pixeln neutral i sRGB.
+  en: On the hand one channel can be higher than the others. When all three are equal the pixel is neutral in sRGB.
+body:
+  sv: En [[eyedropper|färgpipett]] läser färgkanalernas värden från bilden. Den kan visa om en yta som du väntar dig är grå faktiskt är neutral enligt filen. Hud har många färger. Ett enstaka kanalvärde kan inte säga hur hud ska se ut.
+  en: An [[eyedropper|eyedropper]] reads the colour-channel values from an image. It can show whether a patch you expect to be grey is neutral in the file. Skin has many colours. One channel value cannot tell you what skin should look like.
+more:
+  sv: Siffrorna här är kodade sRGB-värden på skalan 0–255. Läs dem för att jämföra punkter i samma bild. Du kan flytta markören med piltangenterna och läsa av med Enter eller mellanslag.
+  en: These numbers are encoded sRGB values on the 0–255 scale. Use them to compare points in the same picture. Move the marker with the arrow keys and sample it with Enter or Space.
+practice:
+  text:
+    sv: Använd en neutral ruta som referens när du ställer vitbalansen.
+    en: Use a neutral patch as a reference when setting white balance.
+  step: white-balance
+introduces: [eyedropper]
+facts: [d65-chromaticity, srgb-transfer-function]
+demo:
+  kind: eyedropper
+  params: { photo: hands }
+  messages:
+    alt:
+      sv: Två händer med utsträckta fingrar sida vid sida mot en svart bakgrund.
+      en: Two hands with fingers outstretched lie side by side against a black background.
+    pick: { sv: Läs en färg från bilden, en: Sample a colour from the picture }
+    result: { sv: Färgpipett, en: Eyedropper }
+    ready: { sv: Välj en punkt i bilden., en: Choose a point in the picture. }
+    reading:
+      sv: "R {red}, G {green}, B {blue}. {dominant}"
+      en: "R {red}, G {green}, B {blue}. {dominant}"
+    neutral: { sv: Lika kanalvärden, en: Equal channel values }
+    red: { sv: Rött har högst värde, en: Red is highest }
+    green: { sv: Grönt har högst värde, en: Green is highest }
+    blue: { sv: Blått har högst värde, en: Blue is highest }
+    red-green: { sv: Rött och grönt delar högsta värdet, en: Red and green share the highest value }
+    red-blue: { sv: Rött och blått delar högsta värdet, en: Red and blue share the highest value }
+    green-blue: { sv: Grönt och blått delar högsta värdet, en: Green and blue share the highest value }

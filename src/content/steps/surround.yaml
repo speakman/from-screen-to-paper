@@ -1,0 +1,38 @@
+status: ready
+module: brightness
+order: 4
+title: { sv: Bakgrunden runt bilden, en: The surround }
+task:
+  sv: Växla mellan svart, grå och vit bakgrund och titta på samma del av bilden varje gång.
+  en: Switch between black, grey and white surrounds. Watch the same part of the photograph each time.
+notice:
+  sv: Bilden kan se ljusare ut på den mörka bakgrunden trots att bildens pixlar är desamma.
+  en: The photograph can look lighter on the darker surround even though its pixels stay the same.
+body:
+  sv: När en yta omges av mörkare toner kan den upplevas ljusare. När den omges av ljusare toner kan den upplevas mörkare. Det kallas [[simultaneous-contrast|simultankontrast]]. Det spelar roll när du redigerar en bild mot mörk bakgrund och sedan hänger utskriften på en ljus vägg.
+  en: A patch can look lighter among darker tones and darker among lighter tones. This is called [[simultaneous-contrast|simultaneous contrast]]. It matters when you edit a picture against a dark background and then hang the print on a light wall.
+more:
+  sv: I ett försök med stillastående grå rutor motsvarade skillnaden i synintryck i genomsnitt ungefär 6 cd/m² på en skärm vars medelluminans var omkring 50 cd/m². Storleken beror på bilden och bakgrunden. Det är ingen korrigering att lägga in i bildfilen.
+  en: In one experiment with stationary grey patches, the average perceptual difference corresponded to about 6 cd/m² on a display with a mean luminance of about 50 cd/m². Its size depends on the image and the surround. It gives you no correction to apply to the image file.
+practice:
+  text:
+    sv: Jämför omgivningens effekt med vad ljuset faktiskt gör med en utskrift.
+    en: Compare this effect with what the room light physically does to a print.
+  step: room-light
+introduces: [simultaneous-contrast]
+facts: [static-surround-lightness-induction]
+demo:
+  kind: surround
+  params: { photo: forest-path }
+  messages:
+    alt:
+      sv: En stig genom skuggig skog i en ravin, med granar, ormbunkar och en liten träbro.
+      en: A path through shaded woodland in a ravine, with spruces, ferns and a small wooden footbridge.
+    surround: { sv: Bakgrund, en: Surround }
+    black: { sv: Svart, en: Black }
+    grey: { sv: Grå, en: Grey }
+    white: { sv: Vit, en: White }
+    result: { sv: Bilden, en: Photograph }
+    unchanged:
+      sv: "{surround} bakgrund. Bildens pixlar är oförändrade."
+      en: "{surround} surround. The photograph's pixels are unchanged."

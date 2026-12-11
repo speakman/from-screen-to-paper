@@ -9,3 +9,4 @@ body:
 download:
   file: /downloads/reference.txt
   label: { sv: Ladda ner referensfilen, en: Download the reference file }
+block: { kind: editor-table }

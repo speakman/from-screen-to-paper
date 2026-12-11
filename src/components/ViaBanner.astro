@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content'
+import type { StepRef } from '../lib/course'
+import { symptomPath } from '../lib/course'
+import T from '../i18n/T.astro'
+import { fill, ui } from '../i18n/ui'
+import { href } from '../lib/url'
+interface Props { step: string; ordered: StepRef[] }
+const { step, ordered } = Astro.props
+const titles = new Map(ordered.map(ref => [ref.id, ref.title]))
+const walk = await ui('trouble.position')
+const back = await ui('trouble.back')
+const leave = await ui('trouble.leave')
+const list = await ui('trouble.list')
+const previous = await ui('nav.previous')
+const nextTo = await ui('nav.next-to')
+const routes = (await getCollection('symptoms')).flatMap(({ id, data }) => {
+  const path = symptomPath(data)
+  const i = path.indexOf(step)
+  if (i < 0) return []
+  const page = href(`/troubleshooting/${id}/`)
+  const to = (s?: string) => s ? href(`/step/${s}/`) + '?via=' + id : page
+  const next = path[i + 1]
+  return [{ id, page, position: fill(walk, { title: data.title, n: i + 1, total: path.length }),
+    prev: to(path[i - 1]), next: to(next), nextLabel: next ? fill(nextTo, { title: titles.get(next)! }) : back }]
+})
+---
+{routes.map(route => (
+  <template data-via={route.id}>
+    <span data-route-title><T text={route.position} /></span>
+    <div data-route-links>
+      <a href={route.page}><T text={back} /></a>
+      <a href={href('/troubleshooting/')}><T text={list} /></a>
+      <a href={href(`/step/${step}/`)}><T text={leave} /></a>
+    </div>
+    <a data-route-prev rel="prev" href={route.prev} class="previous"><span class="chevron" aria-hidden="true" /><T text={previous} /></a>
+    <a data-route-next rel="next" href={route.next} class="next"><T text={route.nextLabel} /><span class="chevron" aria-hidden="true" /></a>
+  </template>
+))}
+<script>
+  import { keepLinkLanguage } from '../i18n/link-language'
+  const params = new URLSearchParams(location.search)
+  const selected = [...document.querySelectorAll<HTMLTemplateElement>('template[data-via]')]
+    .find(template => template.dataset.via === params.get('via'))
+  if (selected) {
+    const content = selected.content.cloneNode(true) as DocumentFragment
+    const links = content.querySelector<HTMLElement>('[data-route-links]')!
+    document.querySelector('.place')?.replaceChildren(content.querySelector('[data-route-title]')!)
+    document.querySelector('.head')?.append(links)
+    const nav = document.querySelector('.step-nav')
+    nav?.replaceChildren(content.querySelector('[data-route-prev]')!, content.querySelector('[data-route-next]')!)
+    keepLinkLanguage([...links.querySelectorAll('a'), ...nav?.querySelectorAll('a') ?? []])
+  }
+</script>
+<style>
+  [data-route-links] { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin-top: var(--s-2); }
+  [data-route-links] a { display: inline-flex; align-items: center; min-height: var(--tap); }
+</style>

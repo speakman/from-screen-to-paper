@@ -1,0 +1,47 @@
+status: ready
+module: screen
+order: 3
+title:
+  sv: Samma tal vid olika ljusstyrka
+  en: Same numbers, different brightness
+task:
+  sv: Sänk skärmens ljusstyrka i modellen. Följ både färgerna och talen under bilden.
+  en: Lower the display brightness in the model. Watch both the colours and the numbers underneath.
+notice:
+  sv: Färgerna blir mörkare. Filens kanalvärden är desamma.
+  en: The colours become darker. The file's channel values stay the same.
+body:
+  sv: Filens kanalvärden anger hur mycket av varje grundfärg skärmen ska ge i förhållande till sitt max. Samma tal kan därför ge olika mycket ljus när skärmens ljusstyrka ändras.
+  en: The file's channel values tell the display how much of each primary to use relative to its maximum. The same numbers can therefore produce different amounts of light when the display brightness changes.
+practice:
+  text:
+    sv: Jämför skärmens vita med ditt papper innan du bedömer hur ljus bilden är.
+    en: Compare the display's white with your paper before judging how bright the image is.
+  step: paper-test
+more:
+  sv: Här skalar reglaget allt ljus i bilden lika mycket. Filens kodade tal avkodas först till linjärt ljus, så att en halvering i modellen innebär hälften så mycket ljus för varje kanal.
+  en: Here the slider scales all the light in the image by the same factor. The file's encoded values are first decoded to linear light, so halving the brightness in the model gives half as much light from every channel.
+demo:
+  kind: light-mixing
+  params: { brightness: true }
+  messages:
+    diagram.alt:
+      sv: Tre överlappande ljuscirklar vars ljusnivå ändras tillsammans.
+      en: Three overlapping circles of light whose light levels change together.
+    no-light: { sv: Inget ljus, en: No light }
+    channels: { sv: Filens kanalvärden, en: File channel values }
+    channels.values: { sv: "R {r} · G {g} · B {b}", en: "R {r} · G {g} · B {b}" }
+    red: { sv: Rött (R), en: Red (R) }
+    red.decrease: { sv: Mindre rött, en: Less red }
+    red.increase: { sv: Mer rött, en: More red }
+    green: { sv: Grönt (G), en: Green (G) }
+    green.decrease: { sv: Mindre grönt, en: Less green }
+    green.increase: { sv: Mer grönt, en: More green }
+    blue: { sv: Blått (B), en: Blue (B) }
+    blue.decrease: { sv: Mindre blått, en: Less blue }
+    blue.increase: { sv: Mer blått, en: More blue }
+    brightness: { sv: Skärmens ljusstyrka, en: Screen brightness }
+    brightness.decrease: { sv: Sänk ljusstyrkan, en: Lower brightness }
+    brightness.increase: { sv: Höj ljusstyrkan, en: Raise brightness }
+    brightness.value: { sv: "{share} %", en: "{share}%" }
+facts: [srgb-transfer-function]

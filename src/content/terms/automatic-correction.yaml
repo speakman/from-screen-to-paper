@@ -1,0 +1,6 @@
+status: ready
+term: { sv: automatisk bildkorrigering, en: automatic image correction }
+definition:
+  sv: Bildbehandling som sker enligt ett programs bedömning, till exempel en justering av exponering eller färgbalans.
+  en: Image processing based on an application’s assessment, such as an adjustment of exposure or colour balance.
+introducedIn: auto-correction

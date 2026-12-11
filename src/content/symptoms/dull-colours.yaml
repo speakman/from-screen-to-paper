@@ -1,0 +1,29 @@
+order: 2
+title:
+  sv: "Färgerna blev matta"
+  en: "My colours came out dull"
+fix:
+  sv: "Jämför originalet med den exporterade filen. Jämför sedan exporten med ett skärmkorrektur för papperet du beställde. Se i vilket steg färgerna förändras."
+  en: "Compare the original with the exported file. Then compare the export with a soft proof for the paper you ordered. See at which stage the colours change."
+causes:
+  - title:
+      sv: "Papperet når inte en mättad färg"
+      en: "A saturated colour is beyond the paper"
+    check:
+      sv: "Slå på varningen och undersök var den färgen hamnar på kartan."
+      en: "Turn on the warning and locate the colour on the map."
+    steps: [out-of-gamut, gamut-map]
+  - title:
+      sv: "Filen tolkas i en annan färgrymd"
+      en: "The file is interpreted in another colour space"
+    check:
+      sv: "Kontrollera att rätt profil följde med vid exporten."
+      en: "Check that the intended profile was embedded on export."
+    steps: [embedded-profile, export-colour]
+  - title:
+      sv: "Pappersytan påverkar kontrasten"
+      en: "The paper surface changes contrast"
+    check:
+      sv: "Jämför samma skuggor på flera papper."
+      en: "Compare the same shadows on different papers."
+    steps: [paper-types]

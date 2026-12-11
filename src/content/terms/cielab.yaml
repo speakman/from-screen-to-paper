@@ -1,0 +1,6 @@
+status: ready
+term: { sv: CIELAB, en: CIELAB }
+definition:
+  sv: Ett sätt att beskriva färg med tre koordinater, L* för ljushet samt a* och b* för färgens läge vid den ljusheten.
+  en: A way to describe colour with three coordinates, L* for lightness and a* and b* for the colour's position at that lightness.
+introducedIn: gamut-map

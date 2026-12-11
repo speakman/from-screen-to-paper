@@ -1,0 +1,6 @@
+status: ready
+term: { sv: kroma, en: chroma }
+definition:
+  sv: Ett mått på färgstyrkan. I CIELAB är kroma avståndet från neutralt grått i ett snitt med samma ljushet.
+  en: A measure of colour strength. In CIELAB, chroma is the distance from neutral grey in a slice of equal lightness.
+introducedIn: gamut-map

@@ -36,6 +36,7 @@ const intro = await ui('glossary.intro')
 const menuLabel = await ui('term.menu-label')
 const introducedLabel = await ui('term.introduced-in')
 const stubNote = await ui('glossary.stub')
+const noMatches = await ui('glossary.no-matches')
 const pageTitle = { sv: `${title.sv} · ${siteName.sv}`, en: `${title.en} · ${siteName.en}` }
 const langs = ['sv', 'en'] as const
 const other = { sv: 'en', en: 'sv' } as const
@@ -45,6 +46,11 @@ const other = { sv: 'en', en: 'sv' } as const
   <main id="main" class="glossary" tabindex="-1">
     <h1><T text={title} /></h1>
     <p class="intro"><T text={intro} /></p>
+    <div data-filter-box hidden>
+      <label for="term-filter"><T text={await ui('glossary.filter')} /></label>
+      <input id="term-filter" type="search" />
+      <p data-no-matches data-text-sv={noMatches.sv} data-text-en={noMatches.en} class="visually-hidden" role="status" aria-live="polite"></p>
+    </div>
     <ul class="glossary-terms" data-glossary>
       {
         terms.map((term) => (
@@ -113,6 +119,24 @@ const other = { sv: 'en', en: 'sv' } as const
     list.append(...items)
   }
 
+  const filter = document.querySelector<HTMLInputElement>('#term-filter')
+  const empty = document.querySelector<HTMLElement>('[data-no-matches]')
+  function filterTerms(lang: Lang): void {
+    if (!filter || !list || !empty) return
+    const key = lang === 'en' ? 'sortEn' : 'sortSv'
+    const query = filter.value.trim().toLocaleLowerCase(lang)
+    let matches = 0
+    for (const item of list.querySelectorAll('li')) {
+      item.hidden = !(item.dataset[key] ?? '').toLocaleLowerCase(lang).includes(query)
+      if (!item.hidden) matches++
+    }
+    const message = matches === 0 ? empty.getAttribute(`data-text-${lang}`) ?? '' : ''
+    empty.classList.toggle('visually-hidden', !message)
+    if (empty.textContent !== message) empty.textContent = message
+  }
+  document.querySelector('[data-filter-box]')?.removeAttribute('hidden')
+  filter?.addEventListener('input', () => { filterTerms(getLang()); notePlace() })
+
   // A term reached by its anchor stops under the sticky bar, however many lines the bar takes.
   function clearHeader(): void {
     if (header) document.documentElement.style.setProperty('--header-height', `${header.offsetHeight}px`)
@@ -171,7 +195,8 @@ const other = { sv: 'en', en: 'sv' } as const
   onLangChange((lang) => {
     const kept = place
     sortTerms(lang)
-    if (!kept) {
+    filterTerms(lang)
+    if (!kept || kept.item.hidden) {
       notePlace()
       return
     }
@@ -193,6 +218,10 @@ const other = { sv: 'en', en: 'sv' } as const
     scroll-margin-top: calc(var(--header-height, 5rem) + var(--s-4));
   }
 
+  [data-filter-box] { margin: 0 0 var(--s-5); max-width: 32rem }
+  label { display: block; font-weight: 650; margin-bottom: var(--s-2) }
+  input { width: 100%; min-height: var(--tap); padding: var(--s-2) var(--s-4); font: inherit; background: var(--paper); color: var(--ink); border: 1px solid var(--ink-3); border-radius: var(--r-pill) }
+  .glossary-terms > [hidden] { display: none }
   .glossary {
     width: 100%;
     max-width: var(--page-width);

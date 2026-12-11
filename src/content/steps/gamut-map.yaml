@@ -1,0 +1,37 @@
+status: ready
+module: gamut
+order: 2
+title:
+  sv: En karta över färgerna
+  en: A map of colours
+task:
+  sv: Ändra ljusheten och jämför linjerna. Tryck sedan på en färg i bilden.
+  en: Change the lightness and compare the outlines. Then pick a colour in the picture.
+notice:
+  sv: Färgomfånget krymper nära vitt och svart. En pil visar vart en vald färg flyttas i utskriften.
+  en: The gamut shrinks near white and black. An arrow shows where a selected colour moves in the print.
+body:
+  sv: Kartan visar ett snitt av [[cielab|CIELAB]] vid en viss [[lightness|ljushet]]. [[chroma|Kroma]] är färgens styrka och ökar ut från mitten. Riktningen anger [[hue|kulörton]], till exempel från grönt mot gult. Linjerna visar hur långt sRGB och det blanka papperet når i varje riktning.
+  en: The map shows a slice of [[cielab|CIELAB]] at one [[lightness|lightness]]. [[chroma|Chroma]] is colour strength and increases away from the centre. The direction gives the [[hue|hue]], for example from green towards yellow. The outlines show how far sRGB and glossy paper reach in each direction.
+more:
+  sv: När du väljer en färg visar kartan den i det snitt där den hamnar efter anpassning till papperets tonomfång. Om den ligger utanför papperslinjen visar pilen den färg modellen ger vid relativ kolorimetrisk återgivning. Pilen följer kulörtonen mot papperets neutrala axel.
+  en: When you pick a colour, the map shows it in the slice where it lands after adaptation to the paper’s tonal range. If it lies outside the paper outline, the arrow shows the colour the model gives with relative colorimetric rendering. The arrow follows the hue towards the paper’s neutral axis.
+demo:
+  kind: gamut-map
+  params: { photo: flowers, paper: glossy, lightness: 50 }
+  messages:
+    diagram.alt: { sv: Färgkarta med heldragen linje för blankt papper och streckad linje för sRGB., en: Colour map with a solid outline for glossy paper and a dashed outline for sRGB. }
+    photo.alt: { sv: Röda tulpaner på gröna stjälkar., en: Red tulips on green stems. }
+    pick: { sv: Välj en färg i bilden, en: Pick a colour in the picture }
+    lightness: { sv: Ljushet (L*), en: Lightness (L*) }
+    lighter: { sv: Öka ljusheten, en: Increase lightness }
+    darker: { sv: Minska ljusheten, en: Decrease lightness }
+    paper: { sv: Heldragen — blankt papper, en: Solid — glossy paper }
+    screen: { sv: Streckad — sRGB, en: Dashed — sRGB }
+    unshown: { sv: Skrafferat område kan inte visas i sRGB., en: The hatched area cannot be shown in sRGB. }
+    no-paper: { sv: Papperet når inte vald ljushet., en: The paper cannot reach the selected lightness. }
+    picked: { sv: Vald färg, en: Selected colour }
+    picked.inside: { sv: Färgen ryms på papperet., en: The colour fits on the paper. }
+    picked.outside: { sv: Pilen visar färgen som papperet kan återge., en: The arrow shows the colour the paper can reproduce. }
+introduces: [cielab, lightness, chroma]
+facts: [cielab-coordinates, photoshop-rendering-intents]

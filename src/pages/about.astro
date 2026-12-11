@@ -20,6 +20,7 @@ const credit = await ui('start.photo.credit')
 const sections = await Promise.all(
   [
     ['about.what.title', 'about.what.text'],
+    ['about.devices.title', 'about.devices.text'],
     ['start.simulation.title', 'about.simulation.text'],
     ['start.how.private.title', 'about.private.text'],
   ].map(async ([heading, text]) => ({ heading: await ui(heading!), text: await ui(text!) })),

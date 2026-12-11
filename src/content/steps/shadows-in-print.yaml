@@ -1,0 +1,38 @@
+status: ready
+module: read-the-image
+order: 3
+title: { sv: Skuggdetaljer på papper, en: Shadow detail on paper }
+task:
+  sv: Lyft skuggorna och se hur många bildpunkter som lämnar den markerade delen av histogrammet.
+  en: Lift the shadows and watch how many pixels leave the shaded part of the histogram.
+notice:
+  sv: När skuggorna lyftes flyttade mörka toner bort från den del av skalan där matt papper har svårt att skilja dem åt.
+  en: Lifting the shadows moved dark tones away from the part of the scale where matte paper has little room to separate them.
+body:
+  sv: Mörka toner kan vara åtskilda på skärmen men hamna nära papperets [[black-point|svartpunkt]] i en utskrift. Det skuggade området visar vilka gråtoner som ligger nära den svarta änden för matt papper i modellen. Om de innehåller viktiga detaljer kan du prova att lyfta skuggorna i en utskriftskopia.
+  en: Dark tones can look distinct on screen but land near the paper's [[black-point|black point]] in a print. The shaded band shows which greys come close to modelled matte paper black. If they contain important detail, you can try lifting the shadows in a copy for print.
+more:
+  sv: Verktyget avgränsar bandet med ett valt avstånd i L* från modellens svartpunkt. Det är en jämförelse mellan gråtoner. En verklig utskrift påverkas även av belysningen och den valda pappersytan. Räkna inte varje pixel i bandet som en förlorad detalj.
+  en: The tool defines the band using a chosen L* distance from the modelled black point. It is a comparison of greys. Real prints also depend on the viewing light and the selected paper finish. A pixel in the band need not be a lost detail.
+practice:
+  text:
+    sv: Jämför pappersytorna med en kil med mörka toner.
+    en: Compare paper finishes with a wedge of dark tones.
+  step: contrast-range
+facts: [deep-matte-lab-paper-maximum-density]
+demo:
+  kind: shadows-in-print
+  params: { photo: forest-path, paper: matte, limit: 3 }
+  messages:
+    photo.alt:
+      sv: En stig genom skuggig skog i en ravin, med granar, ormbunkar och en liten träbro.
+      en: A path through shaded woodland in a ravine, with spruces, ferns and a small wooden footbridge.
+    graph.alt: { sv: Ett histogram med ett markerat band vid de mörkaste tonerna., en: A histogram with a shaded band at the darkest tones. }
+    band: { sv: Gråtoner nära svärtan på matt papper är markerade., en: Greys close to matte paper black are marked. }
+    lift: { sv: Lyft skuggorna, en: Lift shadows }
+    less: { sv: Lyft skuggorna mindre, en: Lift shadows less }
+    more: { sv: Lyft skuggorna mer, en: Lift shadows more }
+    value: { sv: "{amount} % av maximalt skugglyft", en: "{amount}% of the maximum shadow lift" }
+    result: { sv: Mörka toner nära papperets svärta, en: Dark tones near the paper black }
+    limit: { sv: "Gråtonerna 0–{last} ligger inom {threshold} L* från svartpunkten i modellen.", en: "Greys 0–{last} are within {threshold} L* of the modelled black point." }
+    share: { sv: "{percent} % av pixlarna hamnar i tonerna 0–{last}, nära svart i modellen, inom {threshold} L*.", en: "{percent}% of pixels fall in tones 0–{last}, within {threshold} L* of modelled black." }

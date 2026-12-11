@@ -1,0 +1,29 @@
+status: ready
+module: gamut
+order: 4
+title:
+  sv: Återgivningsmetoder
+  en: Rendering intents
+task:
+  sv: Växla återgivningsmetod. Titta på de starkaste färgerna i den nedre remsan.
+  en: Switch rendering intent. Look at the strongest colours in the lower strip.
+notice:
+  sv: Perceptuell återgivning bevarar övergången i modellen genom att tona ned starka färger.
+  en: In the model, perceptual rendering preserves the gradient by softening strong colours.
+body:
+  sv: En [[rendering-intent|återgivningsmetod]] styr hur färgerna förs över till papperet. Med relativ kolorimetrisk återgivning blir färger utanför gränsen samma färg i remsan. Perceptuell återgivning trycker ihop färgerna gradvis så att fler steg skiljer sig åt. [[black-point-compensation|Svartpunktskompensation]] anpassar de mörka tonerna.
+  en: A [[rendering-intent|rendering intent]] guides how colours move to paper. With relative colorimetric rendering, colours beyond the boundary become the same colour in the strip. Perceptual rendering compresses the colours gradually so that more steps remain distinct. [[black-point-compensation|Black point compensation]] adapts the dark tones.
+more:
+  sv: Det här är två sätt att återge samma remsa i kursens modell. I Photoshop kallas alternativen bland annat Perceptuell och Relativa färgvärden. Valet påverkar färgernas omfång. Svartpunktskompensation tar hand om den mörka änden av tonomfånget. Den lägger källans svart vid utskriftens svart och anpassar de mörka tonerna efter det.
+  en: These are two ways to reproduce the same strip in the course model. In Photoshop the options include Perceptual and Relative Colorimetric. The choice affects the colour gamut. Black point compensation handles the dark end of the tonal range. It maps the source black to the print black and adapts the dark tones accordingly.
+demo:
+  kind: rendering-intents
+  params: { paper: glossy, lightness: 45, hue: 300 }
+  messages:
+    intent: { sv: Återgivningsmetod, en: Rendering intent }
+    intent.relative: { sv: Relativ kolorimetrisk, en: Relative colorimetric }
+    intent.perceptual: { sv: Perceptuell, en: Perceptual }
+    screen: { sv: På skärmen, en: On screen }
+    print: { sv: På blankt papper, en: On glossy paper }
+introduces: [rendering-intent, black-point-compensation]
+facts: [photoshop-rendering-intents]

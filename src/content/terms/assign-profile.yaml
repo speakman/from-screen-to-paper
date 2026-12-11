@@ -1,0 +1,6 @@
+status: ready
+term: { sv: tilldela en profil, en: assign a profile }
+definition:
+  sv: Ange en färgrymd för filens befintliga värden. Värdena står kvar, men deras betydelse kan ändras.
+  en: Specify a colour space for the file’s existing values. The numbers stay the same while their meaning can change.
+introducedIn: export-colour

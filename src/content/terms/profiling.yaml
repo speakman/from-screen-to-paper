@@ -1,0 +1,4 @@
+status: ready
+term: { sv: "profilering", en: "profiling" }
+definition: { sv: "Att mäta hur en enhet återger färger och beskriva svaret i en profil.", en: "Measuring how a device reproduces colour and describing its response in a profile." }
+introducedIn: calibration

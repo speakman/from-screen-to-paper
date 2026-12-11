@@ -1,0 +1,43 @@
+status: ready
+module: screen
+order: 1
+title:
+  sv: Inuti en bildpunkt
+  en: Inside a pixel
+task:
+  sv: Zooma in steg för steg. Se vad som händer med varje färgruta vid den största förstoringen.
+  en: Zoom in one level at a time. See what happens to each coloured square at the highest magnification.
+notice:
+  sv: Varje färgruta delas upp i röda, gröna och blå staplar med olika ljusnivåer.
+  en: Each coloured square separates into red, green and blue bars with different light levels.
+body:
+  sv: På en skärm med vanliga RGB-ränder har varje [[pixel|bildpunkt]] en röd, en grön och en blå [[subpixel|delpixel]]. På normalt avstånd ser vi deras sammanlagda ljus som en färg. Den största förstoringen visar principen med ritade staplar.
+  en: On a conventional RGB stripe display, each [[pixel|pixel]] has a red, a green and a blue [[subpixel|subpixel]]. At a normal distance their combined light appears as one colour. At the highest magnification, drawn bars show how the subpixels work.
+practice:
+  text:
+    sv: På papper byggs bilden upp på andra sätt.
+    en: Prints build up the image in different ways.
+  step: how-labs-print
+more:
+  sv: Skärmar kan ha olika fysiska mönster. På vissa skärmar finns till exempel även en vit delpixel. Här står varje stapels färgstyrka för motsvarande kanal i fotografiet.
+  en: Displays can have different physical layouts. Some displays also have a white subpixel, for example. Here, the strength of the colour in each bar represents its corresponding channel in the photograph.
+demo:
+  kind: subpixel-zoom
+  params: { photo: flowers }
+  messages:
+    photo.alt:
+      sv: Röda tulpaner på gröna stjälkar, med en gul och rosa tulpan i förgrunden.
+      en: Red tulips on green stems, with a yellow and pink tulip in the foreground.
+    pixel.alt:
+      sv: En förstorad del av blombilden. Bildpunkterna syns som rutor.
+      en: A magnified part of the flower photograph. Individual pixels are visible as squares.
+    subpixel.alt:
+      sv: Förstorade bildpunkter uppdelade i grupper med en röd, en grön och en blå stapel.
+      en: Magnified pixels split into groups with one red, one green and one blue bar.
+    zoom: { sv: Förstoring, en: Zoom level }
+    zoom.full: { sv: Hel bild, en: Full image }
+    zoom.crop: { sv: Utsnitt, en: Close-up }
+    zoom.pixel: { sv: Bildpunkter, en: Pixels }
+    zoom.subpixel: { sv: Delpixlar, en: Subpixels }
+introduces: [pixel, subpixel]
+facts: [rgb-subpixel-layout]

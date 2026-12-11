@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import T from '../../i18n/T.astro'
+import { ui } from '../../i18n/ui'
+import { symptomPath } from '../../lib/course'
+import { href } from '../../lib/url'
+import '../../ui/troubleshooting.css'
+export async function getStaticPaths() {
+  const symptoms = await getCollection('symptoms')
+  const steps = await getCollection('steps')
+  const titles = Object.fromEntries(steps.map(({ id, data }) => [id, data.title]))
+  return symptoms.map(({ id, data }) => ({ params: { id }, props: { symptom: data, titles } }))
+}
+const { symptom, titles } = Astro.props
+const stepLink = (id: string) => href(`/step/${id}/`) + '?via=' + Astro.params.id
+const path = symptomPath(symptom)
+---
+<Base title={symptom.title}>
+  <main id="main" class="troubleshooting" tabindex="-1">
+    <h1><T text={symptom.title} /></h1>
+    <p class="fix"><T text={symptom.fix} /></p>
+    <a class="walk" href={stepLink(path[0]!)}><T text={await ui('trouble.walk')} /><span class="chevron" aria-hidden="true" /></a>
+    <h2><T text={await ui('trouble.causes')} /></h2>
+    <p><T text={await ui('trouble.rank')} /></p>
+    <ol class="causes">
+      {symptom.causes.map(cause => (
+        <li><h3><T text={cause.title} /></h3><p><T text={cause.check} /></p>
+          <ul>{cause.steps.map(id => <li><a href={stepLink(id)}><T text={titles[id]!} /></a></li>)}</ul>
+        </li>
+      ))}
+    </ol>
+    <a href={href('/troubleshooting/')}><T text={await ui('trouble.list')} /></a>
+  </main>
+</Base>
+<script>
+  import { keepLinkLanguage } from '../../i18n/link-language'
+  keepLinkLanguage([...document.querySelectorAll<HTMLAnchorElement>('.troubleshooting a')])
+</script>

@@ -1,0 +1,10 @@
+status: ready
+term:
+  sv: kromaticitetsdiagram
+  en: chromaticity diagram
+definition:
+  sv: >-
+    Karta över färgers kromaticitet, alltså egenskaperna som anger kulörton och mättnad oberoende av hur mycket ljus färgen ger.
+  en: >-
+    A map of chromaticity, the properties that describe hue and saturation independently of how much light the colour gives.
+introducedIn: almost-all

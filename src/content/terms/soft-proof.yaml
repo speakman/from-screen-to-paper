@@ -1,6 +1,6 @@
 status: ready
 term: { sv: skärmkorrektur, en: soft proofing }
 definition:
-  sv: En simulering på skärmen av hur en bild blir i tryck på ett visst papper, beräknad med en profil för skrivaren och papperet.
-  en: A simulation on the screen of how a picture will print on a given paper, computed with a profile for the printer and the paper.
+  sv: En förhandsvisning på skärmen som med en profil för skrivaren och papperet uppskattar hur bilden blir i tryck.
+  en: An on-screen preview that uses a printer and paper profile to estimate how the picture will print.
 introducedIn: soft-proof

@@ -1,0 +1,6 @@
+status: ready
+term: { sv: JPEG, en: JPEG }
+definition:
+  sv: Bildformat med komprimering som kan kasta bort en del av bildinformationen för att minska filstorleken.
+  en: An image format with compression that can discard some image information to reduce the file size.
+introducedIn: file-format

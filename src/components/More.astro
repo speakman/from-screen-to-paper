@@ -8,9 +8,10 @@ import { renderRich } from '../lib/rich'
 
 interface Props {
   text: Bilingual
+  compareReds?: boolean
 }
 
-const { text } = Astro.props
+const { text, compareReds } = Astro.props
 const label = await ui('more.label')
 const html = { sv: renderRich(text.sv, 'sv'), en: renderRich(text.en, 'en') }
 ---
@@ -18,9 +19,20 @@ const html = { sv: renderRich(text.sv, 'sv'), en: renderRich(text.en, 'en') }
 <details class="more">
   <summary><T text={label} /><span class="disc" aria-hidden="true"></span></summary>
   <T as="div" text={html} rich />
+  {compareReds && <div class="red-samples">
+    <figure><div class="srgb" aria-hidden="true" /><figcaption><T text={await ui('more.red-srgb')} /></figcaption></figure>
+    <figure><div class="p3" aria-hidden="true" /><figcaption><T text={await ui('more.red-p3')} /></figcaption></figure>
+  </div>}
 </details>
 
 <style>
+  .red-samples { display: flex; gap: var(--s-4); padding: 0 var(--s-5) var(--s-5) }
+  figure { flex: 1; margin: 0; min-width: 0 }
+  figure div { height: 3rem }
+  .srgb, .p3 { background: rgb(255 0 0) }
+  .p3 { background: color(display-p3 1 0 0) }
+  figcaption { margin-top: var(--s-1); font-size: var(--t-s) }
+
   .more > :global([data-l]) {
     padding: 0 var(--s-5) var(--s-5);
     font-size: var(--t-s);

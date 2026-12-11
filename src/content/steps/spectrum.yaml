@@ -1,0 +1,36 @@
+status: ready
+module: light
+order: 1
+title:
+  sv: Ljusets våglängder
+  en: Wavelengths of light
+task:
+  sv: Dra reglaget över bandet och följ markören. Var väntar du dig att den blå färgen ligger?
+  en: Move the slider across the band and follow the marker. Where do you expect to find blue?
+notice:
+  sv: Blått ligger vid kortare våglängder än rött. Markören visar var i bandet våglängden ligger.
+  en: Blue sits at shorter wavelengths than red. The marker shows where the wavelength lies on the band.
+body:
+  sv: Ljus kan innehålla flera [[wavelength|våglängder]] samtidigt. Ett [[spectrum|spektrum]] visar hur mycket ljus som finns vid varje våglängd. Bandet här visar ungefär 380–700 [[nanometre|nanometer]], från den violetta till den röda änden av det synliga området.
+  en: Light can contain several [[wavelength|wavelengths]] at once. A [[spectrum|spectrum]] shows how much light is present at each wavelength. The band here spans roughly 380–700 [[nanometre|nanometres]], from the violet to the red end of the visible range.
+practice:
+  text:
+    sv: Ljuset som faller på en utskrift påverkar vilka färger du ser.
+    en: The light falling on a print affects the colours you see.
+  step: viewing-light
+more:
+  sv: Det finns inga skarpa gränser för vad som är synligt. Det beror bland annat på hur starkt ljuset är och vem som tittar. Färgprovet här visar skärmfärgen med närmast läge i ett färgdiagram för sRGB, uppdragen tills dess starkaste kanal når max. Provet visar alltså färgens ungefärliga ton.
+  en: Visibility has gradual limits that depend, among other things, on the intensity and the observer. The patch here uses the nearest colour position in an sRGB colour diagram, brightened until its strongest channel reaches maximum. It gives an approximate sense of the hue.
+demo:
+  kind: spectrum-band
+  messages:
+    wavelength: { sv: Våglängd, en: Wavelength }
+    wavelength.decrease: { sv: Kortare våglängd, en: Shorter wavelength }
+    wavelength.increase: { sv: Längre våglängd, en: Longer wavelength }
+    wavelength.value: { sv: "{nm} nm", en: "{nm} nm" }
+    diagram.alt:
+      sv: Ett band med kortare våglängder till vänster och längre till höger. En markör följer reglaget och färgprovet visar den ungefärliga färgen.
+      en: A band with shorter wavelengths on the left and longer ones on the right. A marker follows the slider and a patch shows the approximate colour.
+    patch.label: { sv: Ungefärlig skärmfärg, en: Approximate screen colour }
+introduces: [wavelength, spectrum, nanometre]
+facts: [visible-wavelength-example, visible-radiation-limits, si-nano-prefix, analytic-colour-matching-functions, srgb-display-p3-primaries]

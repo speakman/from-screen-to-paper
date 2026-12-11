@@ -1,0 +1,10 @@
+status: ready
+term:
+  sv: nanometer
+  en: nanometre
+definition:
+  sv: >-
+    En längdenhet som motsvarar en miljarddels meter. Förkortas nm.
+  en: >-
+    A unit of length equal to one billionth of a metre, abbreviated nm.
+introducedIn: spectrum

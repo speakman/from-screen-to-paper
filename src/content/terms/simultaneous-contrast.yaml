@@ -1,0 +1,6 @@
+status: ready
+term: { sv: Simultankontrast, en: Simultaneous contrast }
+definition:
+  sv: En yta kan upplevas ljusare mot en mörk bakgrund och mörkare mot en ljus bakgrund. Det kan ske även när ytan själv ger ifrån sig lika mycket ljus.
+  en: A patch can appear lighter against a dark surround and darker against a light surround. This can happen even when the light coming from the patch stays the same.
+introducedIn: surround

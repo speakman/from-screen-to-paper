@@ -1,0 +1,10 @@
+status: ready
+term:
+  sv: additiv färgblandning
+  en: additive colour mixing
+definition:
+  sv: >-
+    När ljus från flera källor läggs samman. Det sammanlagda ljuset kan ge en annan färgupplevelse än varje källa för sig.
+  en: >-
+    Combining the light from multiple sources. The combined light can give a different colour sensation from each source alone.
+introducedIn: light-mixing

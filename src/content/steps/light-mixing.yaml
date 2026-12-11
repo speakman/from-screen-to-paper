@@ -1,0 +1,47 @@
+status: ready
+module: screen
+order: 2
+title:
+  sv: Blanda ljus
+  en: Mixing light
+task:
+  sv: Lägg till grönt till det röda. Förutsäg vilken färg överlappningen får om du också lägger till blått.
+  en: Add green to the red. Predict what colour the overlap will become when you add blue as well.
+notice:
+  sv: Rött och grönt ger gult i överlappningen. Med alla tre på max blir mitten vit.
+  en: Red and green make yellow where they overlap. With all three at maximum, the centre is white.
+body:
+  sv: Skärmen blandar rött, grönt och blått ljus, [[rgb|RGB]]. Varje [[channel-value|kanalvärde]] styr en del av blandningen. Där ljusen möts läggs de ihop och mer ljus når ögat. Det kallas [[additive-mixing|additiv färgblandning]].
+  en: The screen mixes red, green and blue light, or [[rgb|RGB]]. Each [[channel-value|channel value]] controls one part of the mixture. Where the lights overlap, they add together and more light reaches the eye. This is called [[additive-mixing|additive colour mixing]].
+practice:
+  text:
+    sv: Jämför hur färgämnen på papper påverkar ljuset.
+    en: Compare how dyes on paper affect the light.
+  step: dye-filters
+more:
+  sv: Reglagen visar kodade kanalvärden. När du ökar en kanal höjer du mängden ljus från den grundfärgen. Sambandet mellan tal och mängd ljus går att undersöka i steget om tonkurvan.
+  en: The sliders show encoded channel values. Increasing a channel raises the amount of light from that primary. The tone curve step lets you explore the relation between the number and the amount of light.
+demo:
+  kind: light-mixing
+  messages:
+    diagram.alt:
+      sv: Tre överlappande ljuscirklar. Rött till vänster, grönt till höger och blått längst ner.
+      en: Three overlapping circles of light. Red is on the left, green on the right, and blue at the bottom.
+    no-light: { sv: Inget ljus, en: No light }
+    channels: { sv: Filens kanalvärden, en: File channel values }
+    channels.values: { sv: "R {r} · G {g} · B {b}", en: "R {r} · G {g} · B {b}" }
+    red: { sv: Rött (R), en: Red (R) }
+    red.decrease: { sv: Mindre rött, en: Less red }
+    red.increase: { sv: Mer rött, en: More red }
+    green: { sv: Grönt (G), en: Green (G) }
+    green.decrease: { sv: Mindre grönt, en: Less green }
+    green.increase: { sv: Mer grönt, en: More green }
+    blue: { sv: Blått (B), en: Blue (B) }
+    blue.decrease: { sv: Mindre blått, en: Less blue }
+    blue.increase: { sv: Mer blått, en: More blue }
+    brightness: { sv: Skärmens ljusstyrka, en: Screen brightness }
+    brightness.decrease: { sv: Sänk ljusstyrkan, en: Lower brightness }
+    brightness.increase: { sv: Höj ljusstyrkan, en: Raise brightness }
+    brightness.value: { sv: "{share} %", en: "{share}%" }
+introduces: [rgb, channel-value, additive-mixing]
+facts: [additive-colour-mixing, srgb-display-p3-primaries, srgb-transfer-function]

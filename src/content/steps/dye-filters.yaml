@@ -1,0 +1,40 @@
+status: ready
+module: paper
+order: 2
+title: { sv: Färgämnen filtrerar ljuset, en: Dyes filter light }
+task:
+  sv: Öka cyan. Jämför ändarna av spektrumet under färgämnena och ändra sedan magenta och gult.
+  en: Increase cyan. Compare the ends of the spectrum below the dyes, then adjust magenta and yellow.
+notice:
+  sv: Cyan tog bort mycket av det röda ljuset och lät mer av det blå vara kvar. De andra färgämnena tar bort andra delar.
+  en: Cyan removed much of the red light and left more of the blue. The other dyes remove other parts of the light.
+body:
+  sv: Färgämnen absorberar ljus. Cyan tar främst bort rött, magenta grönt och gult blått. Det ljus som återstår kan kastas tillbaka till ögat. Att skapa färg genom att ta bort delar av ljuset kallas [[subtractive-mixing|subtraktiv färgblandning]].
+  en: Dyes absorb light. Cyan mainly removes red, magenta green, and yellow blue. The remaining light can be reflected back to your eye. Making colour by removing parts of the light is called [[subtractive-mixing|subtractive mixing]].
+more:
+  sv: Spektrumen har samma höjdskala. Kortare våglängder, där det blå finns, ligger till vänster. Längre våglängder, där det röda finns, ligger till höger. Staplarna mellan spektrumen visar mängden av varje färgämne. Procenttalen anger hur mycket av lampans ljus vid två utvalda våglängder som kommer tillbaka i modellen.
+  en: Both spectra use the same height scale. Shorter wavelengths, where blue lies, are on the left. Longer wavelengths, where red lies, are on the right. The bars between the spectra show the amounts of the dyes. The percentages give the modelled share of lamp light reflected at two selected wavelengths.
+practice:
+  text:
+    sv: Lägg på mer färgämne och undersök gränsen för papperets mörkaste ton.
+    en: Add more dye and explore the limit of paper's darkest tone.
+  step: black-is-not-black
+introduces: [subtractive-mixing]
+facts: [cyan-magenta-yellow-absorption, deep-matte-lab-paper-maximum-density]
+demo:
+  kind: dye-filters
+  params: { paper: matte }
+  messages:
+    cyan: { sv: Cyan, en: Cyan }
+    magenta: { sv: Magenta, en: Magenta }
+    yellow: { sv: Gult, en: Yellow }
+    decrease: { sv: "Mindre {dye}", en: "Less {dye}" }
+    increase: { sv: "Mer {dye}", en: "More {dye}" }
+    percent: { sv: "{value} %", en: "{value}%" }
+    diagram:
+      sv: Lampans spektrum överst, färgämnenas mängder i mitten, det återkastade spektrumet och dess färg underst.
+      en: The lamp spectrum at the top, the dye amounts in the middle, and the reflected spectrum and its colour below.
+    incoming: { sv: Lampans ljus överst, en: Lamp light above }
+    remaining: { sv: Återkastat ljus underst, en: Reflected light below }
+    result: { sv: Andel ljus som kommer tillbaka, en: Share of light reflected }
+    reflection: { sv: "Blått vid 450 nm: {blue} %. Rött vid 640 nm: {red} %.", en: "Blue at 450 nm: {blue}%. Red at 640 nm: {red}%." }

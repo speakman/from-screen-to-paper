@@ -1,0 +1,35 @@
+status: ready
+module: white-light
+order: 1
+title: { sv: Färgtemperatur i kelvin, en: Colour temperature in kelvin }
+task:
+  sv: Dra reglaget från den varma änden till den kalla. Se hur det vita papperets ton ändras.
+  en: Move the slider from the warm end to the cool end. Watch how the tint of the white sheet changes.
+notice:
+  sv: Lägre tal gav ett varmare, gulare ljus. Högre tal gav ett kallare, blåare ljus.
+  en: Lower numbers gave a warmer, yellower light. Higher numbers gave a cooler, bluer light.
+body:
+  sv: Vitt ljus kan ha olika [[colour-temperature|färgtemperatur]], angiven i kelvin. Varmvita lampor säljs till exempel med 2 700 K. En blåvit lampa avsedd att efterlikna dagsljus kan vara märkt 6 500 K. Papperet här visas i förhållande till vitpunkten i sRGB.
+  en: White light can have different [[colour-temperature|colour temperatures]], given in kelvin. Warm-white bulbs are sold at 2,700 K, for example. A bluish-white lamp intended to mimic daylight can be marked 6,500 K. The sheet here is shown relative to the sRGB white point.
+more:
+  sv: Färgkoordinaterna visar ljusets ton oberoende av dess ljusstyrka. Modellen följer en ideal varm strålare vid låga tal och modellerat dagsljus vid högre tal. Två verkliga lampor med samma tal kan ändå se olika ut och återge färger olika.
+  en: The colour coordinates describe the tint of the light independently of brightness. The model follows an ideal hot radiator at low numbers and modelled daylight at higher numbers. Two real lamps with the same number can still look different and render colours differently.
+practice:
+  text:
+    sv: Se vad ljusets färg gör med färgfälten på en utskrift.
+    en: See what the colour of the light does to the patches on a print.
+  step: viewing-light
+introduces: [colour-temperature]
+facts: [planckian-locus, daylight-locus, d65-chromaticity, household-lamp-temperatures, tint-and-colour-temperature]
+demo:
+  kind: kelvin
+  messages:
+    temperature: { sv: Färgtemperatur, en: Colour temperature }
+    lower: { sv: Lägre färgtemperatur, en: Lower colour temperature }
+    higher: { sv: Högre färgtemperatur, en: Higher colour temperature }
+    value: { sv: "{kelvin} K", en: "{kelvin} K" }
+    alt: { sv: Ett vitt papper tonat av ljusets valda färgtemperatur., en: A white sheet tinted by the selected light colour temperature. }
+    result: { sv: Ljusets färg, en: Colour of the light }
+    reading:
+      sv: "Vid {kelvin} K ligger ljusets färg vid x {x} och y {y}."
+      en: "At {kelvin} K the light's colour is at x {x} and y {y}."

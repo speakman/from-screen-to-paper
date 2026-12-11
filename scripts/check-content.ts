@@ -275,6 +275,13 @@ export async function checkContent(o: {
             add(file, 'demo.params.photo', `"${photo}.jpg" is not in the public folder's photos/`)
           }
         }
+        for (const [param, value] of Object.entries(step.demo.params)) {
+          if (value && typeof value === 'object' && 'fact' in value && typeof value.fact === 'string') {
+            if (!step.facts.includes(value.fact)) {
+              add(file, `demo.params.${param}.fact`, `"${value.fact}" must also be listed in the step's facts`)
+            }
+          }
+        }
         for (const key of meta.messageKeys) {
           if (!(key in step.demo.messages)) add(file, `demo.messages.${key}`, `the demonstration "${meta.kind}" needs this message`)
         }
@@ -314,6 +321,9 @@ export async function checkContent(o: {
     else byPosition.set(position, file)
   }
 
+  const usedInBody = Object.fromEntries(LANGS.map(lang => [
+    lang, new Set(steps.flatMap(({ data }) => data.status === 'ready' && data.body ? termIds(data.body[lang]) : [])),
+  ]))
   for (const { id, file, data: term } of terms) {
     const introducers = steps.filter((step) => step.data.introduces.includes(id)).map((step) => step.id)
     if (!stepIds.has(term.introducedIn)) {
@@ -324,6 +334,11 @@ export async function checkContent(o: {
       add(file, 'introducedIn', 'no step introduces this term')
     } else if (introducers.length === 1 && introducers[0] !== term.introducedIn) {
       add(file, 'introducedIn', `introduced by step "${introducers[0]}", not "${term.introducedIn}"`)
+    }
+    if (term.status === 'ready' && introducers.length === 1 && introducers[0] === term.introducedIn) {
+      for (const lang of LANGS) {
+        if (!usedInBody[lang]!.has(id)) add(file, 'term', 'no ready step links this term in its body', lang)
+      }
     }
     if (release && term.status === 'stub') add(file, 'status', 'a release has no stub terms')
   }
@@ -371,7 +386,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     contentDir: join(root, process.env.CONTENT_ROOT ?? 'src/content'),
     demosDir: join(root, 'src/demos'),
     publicDir: join(root, process.env.PUBLIC_DIR ?? 'public'),
-    release: process.argv.includes('--release'),
+    release: process.argv.includes('--release') || process.env.RELEASED === 'true',
   })
   for (const problem of problems) console.log(format(problem))
   process.exitCode = problems.length > 0 ? 1 : 0

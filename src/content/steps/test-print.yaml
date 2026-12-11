@@ -1,0 +1,14 @@
+status: ready
+module: order
+order: 5
+title: { sv: Gör en provutskrift, en: Make a test print }
+task:
+  sv: Ladda ner provbilden. Beställ den på samma papper som du tänker använda för ditt fotografi.
+  en: Download the test image. Order it on the same paper you plan to use for your photograph.
+body:
+  sv: Provbilden innehåller händer, en gråskala, en mörk och en ljus stegserie samt färgrutor. Använd samma fil igen nästa gång. Då kan du jämföra två beställningar på väggen även om du har bytt skärm sedan sist.
+  en: The test image contains hands, a grey scale, dark and light step wedges, and colour patches. Use the same file next time. You can then compare two orders on the wall even if you have changed displays.
+block: { kind: checklist, ref: test-print }
+download:
+  file: /downloads/test-print.jpg
+  label: { sv: Ladda ner provbilden (JPEG), en: Download the test image (JPEG) }

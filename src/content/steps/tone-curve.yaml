@@ -1,0 +1,36 @@
+status: ready
+module: screen
+order: 4
+title:
+  sv: Tonkurvan
+  en: The tone curve
+task:
+  sv: Ställ reglaget ungefär mitt på gråskalan. Flytta det sedan tills stapeln visar hälften av maxljuset.
+  en: Set the slider near the middle of the grey ramp. Then move it until the bar shows half the maximum light.
+notice:
+  sv: Vid ungefär halva kodvärdet visar stapeln ungefär en femtedel av maxljuset.
+  en: At about half the code value, the bar shows roughly one fifth of the maximum light.
+body:
+  sv: sRGB använder en [[tone-curve|tonkurva]] som översätter filens kodade tal till linjärt ljus. Värdet 128 motsvarar ungefär 22 % av ljuset vid värdet 255. För att få ungefär hälften av maxljuset behövs värdet 188.
+  en: sRGB uses a [[tone-curve|tone curve]] to translate the file's encoded values into linear light. A value of 128 gives about 22% of the light at 255. A value of 188 gives about half the maximum light.
+practice:
+  text:
+    sv: Titta på hur små steg i skuggorna blir när ett papper närmar sig sitt svartaste.
+    en: See how small the steps between shadow tones get near the paper's darkest black.
+  step: shadows-in-print
+more:
+  sv: Linjärt ljus betyder att dubbla värdet ger dubbelt så mycket ljus i modellen. Den kodade skalan fungerar annorlunda. Tonkurvan är nära svart en rät linje och böjer sedan uppåt, så att samma steg i filen ger allt större steg i ljus när värdet stiger.
+  en: Linear light means that doubling a value doubles the amount of light in the model. The encoded scale works differently. The tone curve is straight close to black and then bends upward, so an equal step in the file gives a larger step in light as the value rises.
+demo:
+  kind: tone-curve
+  messages:
+    diagram.alt:
+      sv: Gråskala med en markör för filens tal och en stapel för motsvarande andel av maxljuset.
+      en: A grey ramp with a marker for the file value and a bar for its share of the maximum light.
+    code: { sv: Kodat värde, en: Encoded value }
+    code.decrease: { sv: Sänk värdet, en: Lower the value }
+    code.increase: { sv: Höj värdet, en: Raise the value }
+    light: { sv: Andel av maxljuset, en: Share of maximum light }
+    light.value: { sv: "{code} ger {share} %", en: "{code} gives {share}%" }
+introduces: [tone-curve]
+facts: [srgb-transfer-function]

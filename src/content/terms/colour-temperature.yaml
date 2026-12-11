@@ -1,0 +1,6 @@
+status: ready
+term: { sv: Färgtemperatur, en: Colour temperature }
+definition:
+  sv: En beskrivning av ljusets färg i kelvin. För många lampor anges den temperatur hos en ideal strålare vars ljus ligger närmast lampans färg.
+  en: A description of a light's colour in kelvin. For many lamps it is the temperature of the ideal radiator with the closest light colour.
+introducedIn: kelvin

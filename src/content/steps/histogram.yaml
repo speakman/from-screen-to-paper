@@ -1,0 +1,46 @@
+status: ready
+module: read-the-image
+order: 1
+title: { sv: Läs histogrammet, en: Read the histogram }
+task:
+  sv: Ändra exponeringen. Tryck sedan på en ton i diagrammet eller en punkt i bilden och se vad som markeras.
+  en: Change the exposure. Then tap a tone in the graph or a point in the picture and see what is marked.
+notice:
+  sv: Högre exponering flyttade fler bildpunkter åt höger. Markeringen kopplar diagrammets värden till platser i bilden.
+  en: Higher exposure moved more pixels to the right. The marker connects tones in the graph to places in the image.
+body:
+  sv: Ett [[histogram|histogram]] räknar pixlar efter ton. Mörka toner ligger till vänster och ljusa till höger. En hög stapel betyder att många pixlar har den tonen. Diagrammet räknas från bildens värden och förändras inte om du ändrar skärmens ljusstyrka.
+  en: A [[histogram|histogram]] counts pixels by tone. Dark tones lie on the left and light tones on the right. A tall bar means many pixels have that tone. The graph comes from the image values and stays the same if you change the screen brightness.
+more:
+  sv: Diagrammet här visar bildens beräknade luminans, kodad som gråtoner. Ditt bildprogram kan också visa separata histogram för rött, grönt och blått. Ett steg högre exponering dubblar ljuset i modellen innan det kodas om. Värden som då hamnar över det högsta möjliga värdet klipps.
+  en: This graph shows calculated image luminance encoded as grey levels. Your editor may also show separate histograms for red, green and blue. One stop of additional exposure doubles the light in the model before encoding. Any resulting value above the maximum is clipped.
+practice:
+  text:
+    sv: Se vad som händer när ljusa eller mörka toner når diagrammets kanter.
+    en: See what happens when highlights or shadows reach an edge of the graph.
+  step: clipping
+introduces: [histogram]
+facts: [adobe-histogram-and-clipping, srgb-transfer-function]
+demo:
+  kind: histogram
+  params: { photo: snow }
+  messages:
+    photo.alt:
+      sv: En väg slingrar sig in mellan snötäckta bergssluttningar med mörka stenar och buskar.
+      en: A road winds between snowy mountain slopes dotted with dark rocks and shrubs.
+    photo.pick: { sv: Välj en punkt i bilden, en: Pick a point in the picture }
+    graph.alt: { sv: Histogram över bildens toner från mörkast till ljusast., en: Histogram of the image tones from darkest to lightest. }
+    graph.pick: { sv: Välj en ton i histogrammet, en: Select a tone in the histogram }
+    graph.scale: { sv: Mörka toner till vänster och ljusa till höger., en: Dark tones on the left and light tones on the right. }
+    graph.value: { sv: "Ton {level}", en: "Tone {level}" }
+    exposure: { sv: Exponering, en: Exposure }
+    less: { sv: Lägre exponering, en: Lower exposure }
+    more: { sv: Högre exponering, en: Higher exposure }
+    stops: { sv: "{value} exponeringssteg", en: "{value} stops of exposure" }
+    warning: { sv: Visa klippning, en: Show clipping }
+    warning.key: { sv: Blått markerar svartklippning och rött vitklippning., en: Blue marks clipped blacks and red marks clipped whites. }
+    result: { sv: Bildens toner, en: Image tones }
+    ready: { sv: Välj en ton för att se hur många pixlar den har., en: Select a tone to see how many pixels have it. }
+    selected: { sv: "Ton {level} har {count} pixlar.", en: "Tone {level} has {count} pixels." }
+    none-selected: { sv: Ingen ton vald., en: No tone selected. }
+    clips: { sv: "{blocked} helt svarta pixlar och {blown} helt vita pixlar.", en: "{blocked} fully black pixels and {blown} fully white pixels." }

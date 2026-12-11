@@ -1,0 +1,41 @@
+status: ready
+module: light
+order: 4
+title:
+  sv: Vad tre grundfärger kan visa
+  en: What three primaries can show
+task:
+  sv: Prova den breda skärmen. Flytta sedan ett hörn i taget och försök täcka mer av kartan.
+  en: Try the wide-gamut display. Then move one corner at a time and see how much of the map you can cover.
+notice:
+  sv: Triangeln byter form när du flyttar hörnen. Den böjda kanten lämnar alltid en del av kartan utanför.
+  en: Moving the corners changes the triangle. The curved boundary always leaves part of the map outside.
+body:
+  sv: När ljus från tre [[primaries|grundfärger]] blandas hamnar färgerna inom triangeln som hörnen bildar. Det synliga området har en böjd ytterkant i ett [[chromaticity-diagram|kromaticitetsdiagram]]. För att nå utanför triangeln behövs andra eller fler grundfärger.
+  en: Mixing the light of three [[primaries|primaries]] makes colours inside the triangle formed by those primaries. The visible range has a curved boundary in a [[chromaticity-diagram|chromaticity diagram]]. Reaching beyond the triangle requires different or additional primaries.
+practice:
+  text:
+    sv: Skärmen och papperet har var sin gräns för vilka färger de kan återge.
+    en: A screen and a paper each have limits to the colours they can reproduce.
+  step: gamut-map
+more:
+  sv: Triangeln visar vad som går att blanda om man bortser från hur mycket ljus varje färg ger. Procenttalet gäller yta i just det här diagrammet. Välj ett hörn och tryck på en plats i kartan, dra i hörnet eller använd piltangenterna när kartan har fokus.
+  en: The triangle shows what can be mixed when we set aside how much light each colour gives. The percentage is an area in this particular diagram. Choose a corner and tap a position on the map, drag the corner, or use the arrow keys with the map focused.
+demo:
+  kind: primaries-triangle
+  messages:
+    diagram.alt:
+      sv: Karta över den synliga färgens ytterkant med en triangel inuti. Använd piltangenterna för att flytta det valda hörnet.
+      en: A map of the visible colour boundary with a triangle inside. Use the arrow keys to move the selected corner.
+    presets: { sv: Välj grundfärger, en: Choose primaries }
+    preset.srgb: { sv: Vanlig skärm (sRGB), en: Standard display (sRGB) }
+    preset.p3: { sv: Bred skärm (P3), en: Wide-gamut display (P3) }
+    preset.custom: { sv: Egna hörn, en: Custom corners }
+    corner: { sv: Välj hörn, en: Choose a corner }
+    corner.first: { sv: Hörn 1, en: Corner 1 }
+    corner.second: { sv: Hörn 2, en: Corner 2 }
+    corner.third: { sv: Hörn 3, en: Corner 3 }
+    coverage: { sv: Andel av kartan, en: Share of the map }
+    coverage.value: { sv: "{share} %", en: "{share}%" }
+introduces: [primaries, chromaticity-diagram]
+facts: [additive-colour-mixing, srgb-display-p3-primaries, analytic-colour-matching-functions, cone-sensitivities]

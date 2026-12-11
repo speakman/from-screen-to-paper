@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import T from '../../i18n/T.astro'
+import { ui } from '../../i18n/ui'
+import { href } from '../../lib/url'
+import '../../ui/troubleshooting.css'
+const title = await ui('nav.troubleshooting')
+const symptoms = (await getCollection('symptoms')).sort((a, b) => a.data.order - b.data.order)
+---
+<Base title={title}>
+  <main id="main" class="troubleshooting" tabindex="-1">
+    <h1><T text={title} /></h1>
+    <p><T text={await ui('trouble.choose')} /></p>
+    <ul class="symptoms">
+      {symptoms.map(({ id, data }) => <li><a href={href(`/troubleshooting/${id}/`)}><T text={data.title} /><span class="chevron" aria-hidden="true" /></a></li>)}
+    </ul>
+    <a href={href('/')}><T text={await ui('nav.start')} /></a>
+  </main>
+</Base>
+<script>
+  import { keepLinkLanguage } from '../../i18n/link-language'
+  keepLinkLanguage([...document.querySelectorAll<HTMLAnchorElement>('.troubleshooting a')])
+</script>

@@ -1,0 +1,10 @@
+status: ready
+term:
+  sv: spektrum
+  en: spectrum
+definition:
+  sv: >-
+    En beskrivning av hur ljusets effekt fördelar sig över olika våglängder.
+  en: >-
+    A description of how the power of light is distributed across wavelengths.
+introducedIn: spectrum

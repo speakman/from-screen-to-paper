@@ -1,0 +1,6 @@
+status: ready
+term: { sv: bitdjup, en: bit depth }
+definition:
+  sv: Antalet bitar som används för att beskriva ett bildvärde. Fler bitar ger fler möjliga värden.
+  en: The number of bits used to represent an image value. More bits allow more possible values.
+introducedIn: file-format

@@ -1,0 +1,6 @@
+status: ready
+term: { sv: svartpunktskompensation, en: black point compensation }
+definition:
+  sv: En anpassning som för över källans svart till utskriftens svart och anpassar de mörka tonerna däremellan.
+  en: An adjustment that maps the source black to the print black and adapts the dark tones in between.
+introducedIn: rendering-intents

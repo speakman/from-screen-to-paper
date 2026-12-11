@@ -1,0 +1,4 @@
+status: ready
+term: { sv: "kalibrering", en: "calibration" }
+definition: { sv: "Att ställa in en skärm mot bestämda mål med hjälp av mätning.", en: "Adjusting a display to specified targets using measurements." }
+introducedIn: calibration

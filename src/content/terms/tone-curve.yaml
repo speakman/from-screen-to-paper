@@ -1,0 +1,10 @@
+status: ready
+term:
+  sv: tonkurva
+  en: tone curve
+definition:
+  sv: >-
+    En kurva som visar hur indata blir utdata. I det här steget visar den hur ett kodat värde i sRGB motsvarar en andel av det maximala ljuset.
+  en: >-
+    A curve that relates input to output. In this step it shows how an encoded sRGB value corresponds to a share of the maximum light.
+introducedIn: tone-curve

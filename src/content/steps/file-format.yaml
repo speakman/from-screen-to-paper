@@ -1,0 +1,36 @@
+status: ready
+module: order
+order: 1
+title:
+  sv: Filformat och JPEG-kvalitet
+  en: File format and JPEG quality
+task:
+  sv: Dra ned kvaliteten. Leta efter block eller brutna övergångar i den förstorade himlen.
+  en: Lower the quality. Look for blocks or broken transitions in the magnified sky.
+notice:
+  sv: När kvaliteten sjunker kan jämna övergångar bli grövre. Läs av skillnaden mot det ursprungliga utsnittet.
+  en: Smooth transitions can become coarser at lower quality. Read the difference from the original crop.
+body:
+  sv: En [[jpeg|JPEG-fil]] i hög kvalitet kan räcka för utskrift när labbet tar emot formatet. Lägre kvalitet kan ge block i jämna ytor. Ett lågt [[bit-depth|bitdjup]] kan ge en annan typ av [[banding|bandning]] vid kraftig redigering. Kontrollera om labbet även tar emot [[tiff|TIFF]].
+  en: A high-quality [[jpeg|JPEG]] can be enough for a print when the lab accepts it. Lower quality can produce blocks in smooth areas. Low [[bit-depth|bit depth]] can cause a different kind of [[banding|banding]] under heavy editing. Check whether the lab also accepts [[tiff|TIFF]].
+practice:
+  text:
+    sv: Kontrollera filen med en liten provutskrift innan du beställer stort.
+    en: Check the file with a small test print before ordering a large one.
+  step: test-print
+more:
+  sv: Reglaget sparar om utsnittet som JPEG direkt i webbläsaren. Måttet jämför kanalvärden före och efter och kan skilja sig mellan webbläsare. Vid kraftig redigering av en bild med 8 bitar per kanal kan ett begränsat antal tonvärden i stället spridas över ett större område. Det kan ge rena trappsteg även när du sparar med hög kvalitet. Ett högre bitdjup under redigeringen minskar den risken. WhiteWall tar till exempel emot JPEG och TIFF för fotografiska utskrifter.
+  en: The slider re-encodes the crop as JPEG inside the browser. The measure compares channel values before and after and can vary by browser. When extensively adjusting an image with 8 bits per channel, a limited number of tone values can spread across a wider range. This can leave clean steps even if you save at high quality. Editing at a higher bit depth reduces that risk. WhiteWall, for example, accepts JPEG and TIFF for photographic prints.
+demo:
+  kind: jpeg-quality
+  params: { photo: sky }
+  messages:
+    diagram.alt: { sv: Förstorat utsnitt av en kvällshimmel som sparas om med vald JPEG-kvalitet., en: Magnified crop of an evening sky re-encoded at the selected JPEG quality. }
+    quality: { sv: JPEG-kvalitet, en: JPEG quality }
+    quality.decrease: { sv: Sänk kvaliteten, en: Lower quality }
+    quality.increase: { sv: Höj kvaliteten, en: Raise quality }
+    quality.value: { sv: "JPEG-kvalitet {quality} %", en: "JPEG quality {quality}%" }
+    difference: { sv: Skillnad mot utsnittet, en: Difference from the crop }
+    difference.value: { sv: "{error} i genomsnitt per kanal", en: "{error} on average per channel" }
+introduces: [jpeg, tiff, bit-depth, banding]
+facts: [jpeg-quality-artifacts, bit-depth-posterisation, tiff-lossless-compression, embedded-icc-profiles, whitewall-file-formats]

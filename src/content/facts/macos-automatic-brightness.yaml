@@ -2,5 +2,5 @@ claim:
   sv: På en Mac som kan känna av omgivningsljus finns i Systeminställningar > Bildskärmar alternativet Justera ljusstyrka automatiskt, på vissa bildskärmar kallat Kompensation för omgivningsljus, som justerar skärmens ljusstyrka efter ljuset i omgivningen.
   en: On a Mac with ambient light sensing, System Settings > Displays has the option Automatically adjust brightness, called Ambient light compensation on some displays, which adjusts the display brightness to the ambient light.
 source: https://support.apple.com/en-us/guide/mac-help/mh40768/mac
-checkedOn: 2026-12-08
+checkedOn: 2026-12-11
 status: verified

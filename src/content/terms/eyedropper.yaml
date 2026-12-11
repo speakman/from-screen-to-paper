@@ -1,0 +1,6 @@
+status: ready
+term: { sv: Färgpipett, en: Eyedropper }
+definition:
+  sv: Ett verktyg som läser eller väljer färgen vid en punkt i en bild. Det kan till exempel visa pixelns röda, gröna och blå värden.
+  en: A tool that reads or selects the colour at a point in an image. It can show the pixel's red, green and blue values, for example.
+introducedIn: eyedropper

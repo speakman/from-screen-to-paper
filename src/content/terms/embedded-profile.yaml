@@ -1,0 +1,6 @@
+status: ready
+term: { sv: inbäddad profil, en: embedded profile }
+definition:
+  sv: En färgprofil som ligger i själva bildfilen och talar om hur dess värden ska tolkas.
+  en: A colour profile stored within the image file that tells the reader how to interpret its values.
+introducedIn: embedded-profile

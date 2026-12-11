@@ -28,6 +28,9 @@ lang.name:
   sv: Svenska
   en: English
 # Each language's short name, on the switch where the full name has no room.
+lang.accessible:
+  sv: Svenska, SV
+  en: English, EN
 lang.short:
   sv: SV
   en: EN
@@ -75,8 +78,8 @@ stub.note:
   sv: Det här steget är inte skrivet än.
   en: This step has not been written yet.
 work-in-progress.note:
-  sv: Kursen skrivs fortfarande; vissa steg saknar text.
-  en: The course is still being written; some steps have no text yet.
+  sv: Det här är en förhandsversion av kursen.
+  en: This is a preview of the course.
 # The link to the next step; {title} is the next step's title.
 nav.next-to:
   sv: "Nästa: {title}"
@@ -112,7 +115,7 @@ term.introduced-in:
 # In a term's explanation: the term as English software menus name it.
 term.menu-label:
   sv: I engelska menyer
-  en: In menus
+  en: In English menus
 # The heading of a part of the course in the map; {letter} is the part's letter.
 part.label:
   sv: Del {letter}
@@ -132,11 +135,11 @@ start.kicker:
   sv: En kurs om färg på skärm och i fotoutskrifter
   en: A course about colour on screens and in photo prints
 start.promise:
-  sv: En utskrift kan aldrig se ut exakt som en lysande skärm. Men du kan lära dig att förutse hur den blir.
-  en: A print can never look exactly like a glowing screen. But you can learn to foresee how it will turn out.
+  sv: Skärm och papper återger färg och ljus på olika sätt. Du kan lära dig att förutse hur utskriften blir.
+  en: Screens and paper reproduce colour and light differently. You can learn to predict how your print will turn out.
 start.audience:
   sv: För dig som fotograferar och skickar filer till ett fotolabb, och har fått tillbaka bilder som blev mörkare än på skärmen.
-  en: For people who photograph and send files to a photo lab, and whose prints have come back darker than they looked on screen.
+  en: For photographers who order from a photo lab and have found their prints darker than the picture on screen.
 start.photo.caption:
   sv: Så ser bilden ut på din skärm, i skärmens eget ljus.
   en: This is how the picture looks on your screen, lit by the screen itself.
@@ -152,10 +155,6 @@ start.learn.go:
 start.problem.text:
   sv: Utgå från det du ser i utskriften, till exempel att den blev för mörk, och hitta orsaken.
   en: Start from what you see in the print, for example that it came out too dark, and find the cause.
-start.problem.coming:
-  sv: Felsökningen byggs nu.
-  en: Troubleshooting is being built.
-# A module or an entrance that is not there yet.
 state.coming:
   sv: Kommer
   en: Coming
@@ -252,3 +251,52 @@ about.removal.text:
 about.removal.link:
   sv: Skriv ett ärende på GitHub
   en: Open an issue on GitHub
+
+editors.checked:
+  sv: 'Menyvägar kontrollerade {date}'
+  en: 'Menu paths checked {date}'
+editors.without:
+  sv: Program utan skärmkorrektur
+  en: Editors without soft proofing
+glossary.filter:
+  sv: Sök bland termerna
+  en: Search terms
+glossary.no-matches:
+  sv: Ingen term matchar sökningen.
+  en: No terms match your search.
+trouble.choose:
+  sv: Välj det som stämmer bäst med din bild.
+  en: Choose the description that best fits your picture.
+trouble.causes:
+  sv: Vanliga orsaker
+  en: Common causes
+trouble.rank:
+  sv: Börja överst. Ordningen är en bedömning av vad som oftast är värt att kontrollera först.
+  en: Start at the top. The order reflects our judgement of what usually helps to check first.
+trouble.walk:
+  sv: Visa stegen
+  en: Follow the steps
+trouble.back:
+  sv: Tillbaka till problemet
+  en: Back to the problem
+trouble.list:
+  sv: Alla problem
+  en: All problems
+trouble.position:
+  sv: 'Felsökning · {title} · {n} av {total}'
+  en: 'Troubleshooting · {title} · {n} of {total}'
+trouble.leave:
+  sv: Fortsätt i kursordning härifrån
+  en: Continue in course order from here
+more.red-srgb:
+  sv: Rött i sRGB
+  en: sRGB red
+more.red-p3:
+  sv: Rött i Display P3
+  en: Display P3 red
+about.devices.title:
+  sv: Provade enheter
+  en: Device checks
+about.devices.text:
+  sv: En manuell genomgång av hela kursen på iPhone och Android återstår.
+  en: A manual check of the full course on iPhone and Android is pending.

@@ -1,0 +1,6 @@
+status: ready
+term: { sv: TIFF, en: TIFF }
+definition:
+  sv: Bildformat som kan spara en bild utan att förlora bilddata och kan bära en inbäddad färgprofil.
+  en: An image format that can save an image without losing data and can carry an embedded colour profile.
+introducedIn: file-format

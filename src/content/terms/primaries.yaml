@@ -1,0 +1,10 @@
+status: ready
+term:
+  sv: grundfärger
+  en: primaries
+definition:
+  sv: >-
+    De färger som ett system blandar för att skapa andra färger. En vanlig bildskärm blandar rött, grönt och blått ljus.
+  en: >-
+    The colours a system mixes to produce other colours. A conventional display mixes red, green and blue light.
+introducedIn: almost-all

@@ -1,0 +1,6 @@
+status: ready
+term: { sv: gamutvarning, en: gamut warning }
+definition:
+  sv: En markering som visar var en färg ligger utanför omfånget för en viss utskrift eller färgrymd.
+  en: A marker showing where a colour falls outside the gamut of a particular print or colour space.
+introducedIn: out-of-gamut

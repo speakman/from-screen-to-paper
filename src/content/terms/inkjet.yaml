@@ -1,0 +1,6 @@
+status: ready
+term: { sv: Bläckstråleskrivare, en: Inkjet printer }
+definition:
+  sv: En skrivare som placerar små droppar bläck på papperets yta för att bygga upp bilden.
+  en: A printer that builds an image by depositing small drops of ink on the surface of the paper.
+introducedIn: how-labs-print

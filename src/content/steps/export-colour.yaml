@@ -1,0 +1,47 @@
+status: ready
+module: order
+order: 2
+title:
+  sv: Färgrymd vid export
+  en: Choose an export colour space
+task:
+  sv: Välj vad labbet ber om och var bilden kommer ifrån. Jämför bilderna när filen tolkas på olika sätt.
+  en: Select the lab's instructions and where the image came from. Compare the examples with different file interpretations.
+notice:
+  sv: En profil ger läsaren rätt ledtråd. Om läsaren gissar sRGB för en annan färgrymd kan färgerna ändras.
+  en: A profile gives the reader the right information. If the reader assumes sRGB for another space, colours can change.
+body:
+  sv: Följ labbets instruktion. Om den saknas, välj sRGB med inbäddad profil. Att [[convert-profile|konvertera till en profil]] räknar om värdena för att bevara bildens utseende där det går. Att [[assign-profile|tilldela en profil]] ger befintliga värden en ny betydelse.
+  en: Follow the lab's instructions. If none are available, choose sRGB with an embedded profile. [[convert-profile|Converting to a profile]] recalculates the numbers to preserve appearance where possible. [[assign-profile|Assigning a profile]] gives the existing numbers a new meaning.
+practice:
+  text:
+    sv: Beställ en liten provutskrift för att kontrollera hela kedjan.
+    en: Order a small test print to check the complete chain.
+  step: test-print
+more:
+  sv: En mobilbild kan komma från kameran i Display P3. Välj konvertering till den färgrymd labbet efterfrågar och bädda in den nya profilen. Använd tilldelning när du vet vilken färgrymd talen redan tillhör och profilen saknas eller är fel. En förhandsgranskningsprofil från labbet används i skärmkorrekturet.
+  en: A photo can come straight from a phone camera in Display P3. Convert it to the colour space requested by the lab and embed the new profile. Use assignment when you know which space the numbers already belong to and the profile is missing or incorrect. A lab proofing profile belongs in the soft proof.
+demo:
+  kind: export-decision
+  params: { photo: still-life }
+  messages:
+    lab: { sv: Vad anger labbet?, en: What does the lab specify? }
+    lab.srgb: { sv: sRGB, en: sRGB }
+    lab.adobe: { sv: Adobe RGB, en: Adobe RGB }
+    lab.unspecified: { sv: Inget, en: Unspecified }
+    source: { sv: Direkt från en mobil?, en: Straight from a phone? }
+    source.camera: { sv: Nej, en: No }
+    source.phone: { sv: Ja, en: Yes }
+    answer: { sv: Så sparar du filen, en: How to save the file }
+    answer.srgb.camera: { sv: Konvertera till sRGB och bädda in sRGB-profilen., en: Convert to sRGB and embed the sRGB profile. }
+    answer.srgb.phone: { sv: Kontrollera mobilbildens profil. Konvertera från till exempel Display P3 till sRGB och bädda in sRGB., en: Check the phone image's profile. Convert from a space such as Display P3 to sRGB and embed sRGB. }
+    answer.adobe.camera: { sv: Konvertera till Adobe RGB och bädda in Adobe RGB-profilen., en: Convert to Adobe RGB and embed the Adobe RGB profile. }
+    answer.adobe.phone: { sv: Läs mobilbilden med dess profil. Konvertera till Adobe RGB och bädda in Adobe RGB-profilen., en: Read the phone image with its profile. Convert to Adobe RGB and embed the Adobe RGB profile. }
+    answer.unspecified.camera: { sv: Använd sRGB med inbäddad profil om labbet saknar instruktion., en: Use sRGB with an embedded profile when the lab gives no instructions. }
+    answer.unspecified.phone: { sv: Kontrollera mobilbildens profil. Utan instruktion från labbet väljer du sRGB och bäddar in sRGB-profilen., en: Check the phone image's profile. When the lab gives no instructions use sRGB and embed the sRGB profile. }
+    photo.alt: { sv: "Stilleben ({state}).", en: "Still life ({state})." }
+    photo.correct: { sv: Lästs med rätt profil, en: Read with the correct profile }
+    photo.assumed: { sv: Tolkas som sRGB, en: Interpreted as sRGB }
+    photo.assumed-p3: { sv: Display P3 tolkas som sRGB, en: Display P3 interpreted as sRGB }
+introduces: [convert-profile, assign-profile]
+facts: [whitewall-profile-workflow, saal-soft-proof-profile, phone-display-p3-capture, icc-colour-transforms, embedded-icc-profiles, photoshop-profile-assignment-conversion]

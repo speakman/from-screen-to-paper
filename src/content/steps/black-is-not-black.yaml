@@ -1,0 +1,34 @@
+status: ready
+module: paper
+order: 4
+title: { sv: Hur mörkt är svart?, en: How dark is black? }
+task:
+  sv: Lägg till färgämne tills det inte går att lägga till mer. Läs hur mycket ljus ytan kastar tillbaka.
+  en: Add dye until no more can be added. Read how much light the patch still reflects.
+notice:
+  sv: Ytan blev mörkare. Även vid full mängd färgämne kom en liten andel av ljuset tillbaka.
+  en: The patch grew darker. Even with the full amount of dye, it reflected a little of the light.
+body:
+  sv: En utskrift har en gräns för hur mörk den kan bli. [[optical-density|Optisk täthet]] anger hur starkt ljuset dämpas och stiger när andelen återkastat ljus sjunker. Även papperets mörkaste ton kastar tillbaka lite ljus.
+  en: There is a limit to how dark a print can get. [[optical-density|Optical density]] describes how strongly light is reduced. It rises as the reflected share falls. Even the darkest tone on paper reflects a little light.
+more:
+  sv: Verktyget visar tätheten som minus tiologaritmen av den återkastade andelen, beräknad med modellens luminans. Det är en förenklad jämförelse. Uppmätta tätheter för fotopapper beror också på hur mätningen gjordes.
+  en: The tool shows density as minus the base-ten logarithm of the reflected fraction, using the model's luminance. This is a simplified comparison. Measured densities for photo papers also depend on how the measurement was made.
+practice:
+  text:
+    sv: Se vad papperets svärta gör med skillnaderna mellan bildens mörkaste toner.
+    en: See what paper black does to the differences between the darkest tones.
+  step: contrast-range
+introduces: [optical-density]
+facts: [reflection-density, lab-paper-maximum-density]
+demo:
+  kind: black-is-not-black
+  params: { paper: glossy, layers: 5 }
+  messages:
+    add: { sv: Lägg på färgämne, en: Add dye }
+    result: { sv: Återkastat ljus, en: Reflected light }
+    reading:
+      sv: "{layers} av {total} steg. Reflekterar cirka {percent} % av ljuset. Täthet {density}."
+      en: "{layers} of {total} steps. Reflects about {percent}% of the light. Density {density}."
+    figure: { sv: "≈{percent} %", en: "≈{percent}%" }
+    diagram: { sv: En simulerad yta på blankt fotopapper med den valda mängden färgämne., en: A simulated glossy photo paper patch with the chosen amount of dye. }

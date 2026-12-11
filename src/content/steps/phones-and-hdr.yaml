@@ -1,0 +1,38 @@
+status: ready
+module: your-screen
+order: 5
+title:
+  sv: "Mobilskärmar och HDR"
+  en: "Phones and HDR"
+task:
+  sv: "Välj en stapel. Jämför papperets vita med den bärbara skärmen, telefonens vita och en HDR-högdager."
+  en: "Select a bar. Compare paper white with a laptop screen, phone white and an HDR highlight."
+notice:
+  sv: "En högdager på en HDR-skärm kan lysa starkare än övrigt vitt. Papperets ljusaste ton bestäms av papperet och ljuset på det."
+  en: "A highlight on an HDR display can shine more brightly than ordinary white. The brightest print tone depends on the paper and its lighting."
+body:
+  sv: "[[hdr|HDR]] kan återge högdagrar över skärmens vanliga vita. Staplarnas längd visar exempel på [[luminance|luminans]]. När du förbereder en utskrift, granska också hur högdagrarna återges i den version du skickar till labbet."
+  en: "[[hdr|HDR]] can reproduce highlights above ordinary display white. Bar length shows example [[luminance|luminance]] values. When preparing a print, check how the highlights appear in the version you send to the lab."
+more:
+  sv: "Pappersexemplet antar 100 lux och 80 procents diffus reflektion. Datorns stapel avser en uppmätt bärbar dator vid full ljusstyrka. Telefonens två staplar använder tillverkarens specifikation för iPhone 15. Kurvan och ljusstyrkan hos din egen skärm kan vara annorlunda."
+  en: "The paper example assumes 100 lux and 80 percent diffuse reflectance. The laptop bar represents one measured laptop at full brightness. The two phone bars use the manufacturer’s iPhone 15 specifications. Your own display may have a different tone curve and brightness."
+practice:
+  step: soft-proof
+  text: { sv: "Jämför skärmbilden med papperets vita.", en: "Compare the screen image with paper white." }
+demo:
+  kind: brightness-bars
+  params: { print: { value: 25, fact: paper-luminance-example }, laptop: { value: 333, fact: typical-screen-white }, phone: { value: 1000, fact: phone-hdr-luminance }, hdr: { value: 1600, fact: phone-hdr-luminance } }
+  messages:
+    source: { sv: "Välj ljusnivå", en: "Choose a light level" }
+    result: { sv: "Exemplets luminans", en: "Example luminance" }
+    picture: { sv: "Fyra vågräta staplar på samma skala. Längden anger luminansen.", en: "Four horizontal bars on the same scale. Length indicates luminance." }
+    print: { sv: "Utskrift", en: "Print" }
+    laptop: { sv: "Dator", en: "Laptop" }
+    phone: { sv: "Mobil", en: "Phone" }
+    hdr: { sv: "HDR-topp", en: "HDR peak" }
+    print.result: { sv: "Papper i rumsbelysning, ungefär {n} cd/m² i räkneexemplet.", en: "Paper under room light, about {n} cd/m² in this example." }
+    laptop.result: { sv: "En uppmätt bärbar skärm vid full ljusstyrka, cirka {n} cd/m².", en: "One measured laptop at full brightness, about {n} cd/m²." }
+    phone.result: { sv: "Skärmens vita vid vanlig maximal ljusstyrka, cirka {n} cd/m² på exempeltelefonen.", en: "Display white at typical maximum brightness, about {n} cd/m² on the example phone." }
+    hdr.result: { sv: "Telefonens angivna HDR-topp är cirka {n} cd/m².", en: "The phone’s specified peak HDR brightness is about {n} cd/m²." }
+facts: [paper-luminance-example, typical-screen-white, phone-hdr-luminance, hdr-headroom]
+introduces: [hdr]

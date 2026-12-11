@@ -1,0 +1,4 @@
+status: ready
+term: { sv: "högt dynamiskt omfång", en: "high dynamic range" }
+definition: { sv: "I visning av bilder innebär HDR att även toner ljusare än referensvitt kan återges.", en: "In image display, HDR allows reproduction of tones brighter than reference white." }
+introducedIn: phones-and-hdr

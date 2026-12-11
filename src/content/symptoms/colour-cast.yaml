@@ -1,0 +1,29 @@
+order: 3
+title:
+  sv: "Hela utskriften har ett färgstick"
+  en: "My print has a colour cast"
+fix:
+  sv: "Börja med att flytta utskriften till en annan belysning. Kontrollera sedan en yta som du vet var neutral i motivet."
+  en: "Move the print into different light first. Then check an area you know was neutral in the scene."
+causes:
+  - title:
+      sv: "Belysningen färgar papperet"
+      en: "The lighting colours the paper"
+    check:
+      sv: "Jämför samma utskrift under två lampor och kontrollera skärmens automatiska inställningar."
+      en: "Compare the same print under two lamps and check automatic display settings."
+    steps: [viewing-light, brightness-for-print]
+  - title:
+      sv: "Färgsticket finns i filen"
+      en: "The cast is in the file"
+    check:
+      sv: "Läs av en känd neutral yta och prova att justera vitbalansen."
+      en: "Sample a known neutral area and try adjusting white balance."
+    steps: [eyedropper, white-balance]
+  - title:
+      sv: "Labbet har justerat bilden"
+      en: "The lab adjusted the image"
+    check:
+      sv: "Kontrollera vilken automatisk korrigering som valdes i beställningen."
+      en: "Check which automatic correction was selected for the order."
+    steps: [auto-correction]

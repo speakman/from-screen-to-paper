@@ -1,0 +1,6 @@
+status: ready
+term: { sv: färgrymd, en: colour space }
+definition:
+  sv: Ett system som kopplar färgvärden till bestämda färger.
+  en: A system that gives colour values a defined colour.
+introducedIn: colour-space

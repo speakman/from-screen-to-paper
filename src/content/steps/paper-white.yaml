@@ -1,0 +1,46 @@
+status: ready
+module: paper
+order: 3
+title: { sv: Papperets vita, en: Paper white }
+task:
+  sv: Byt papper när reglaget står längst till vänster. Lägg sedan till färgämne och jämför fälten.
+  en: Switch papers with the slider at its left end. Then add dye and compare the patches.
+notice:
+  sv: Utan färgämne var högdagern lika ljus som papperet. Mer färgämne gjorde den mörkare.
+  en: With no dye, the highlight was as bright as the paper. More dye made it darker.
+body:
+  sv: Den ljusaste tonen i en vanlig fotoutskrift är det bara papperet. Dess ton blir bildens [[paper-white|pappersvita]]. På ett varmt papper får även utskriftens ljusaste partier papperets varma ton. Färgämnen kan minska ljuset som kommer tillbaka.
+  en: The brightest tone in an ordinary photo print is the bare paper. Its tint becomes the image's [[paper-white|paper white]]. On warm paper, even the lightest areas of the print take on the paper's warm tint. Dyes can reduce the light it reflects.
+more:
+  sv: Papperen här är räkneexempel med olika egen färg, visade under samma ljus. Vissa verkliga papper har optiska vitmedel. De fluorescerar, vilket betyder att de kan ge ifrån sig synligt ljus när de träffas av ultraviolett ljus. Det kan påverka hur vitt papperet ser ut och ingår inte i modellen.
+  en: The papers here are examples with different base tints, shown under the same light. Some real papers contain optical brighteners. They fluoresce, which means they can give off visible light when ultraviolet light strikes them. This can affect how white the paper looks and is outside the model.
+practice:
+  text:
+    sv: Jämför papperets vita med skärmens vita i skärmkorrekturet.
+    en: Compare paper white with screen white in the soft proof.
+  step: soft-proof
+introduces: [paper-white]
+facts: [paper-optical-brighteners]
+demo:
+  kind: paper-white
+  params:
+    cool: { level: 0.9, tilt: -0.035, blueLift: 0.04 }
+    neutral: { level: 0.88, tilt: 0, blueLift: 0 }
+    warm: { level: 0.84, tilt: 0.095, blueLift: 0 }
+  messages:
+    paper: { sv: Papperets ton, en: Paper tint }
+    cool: { sv: Svalt, en: Cool }
+    neutral: { sv: Neutralt, en: Neutral }
+    warm: { sv: Varmt, en: Warm }
+    dye: { sv: Färgämne i högdagern, en: Dye in the highlight }
+    less: { sv: Mindre färgämne, en: Less dye }
+    more: { sv: Mer färgämne, en: More dye }
+    value: { sv: "{amount} % färgämne", en: "{amount}% dye" }
+    bare: { sv: Bart papper, en: Bare paper }
+    highlight: { sv: Högdager, en: Highlight }
+    bare.alt: { sv: Ett fält av det valda papperet utan färgämne., en: A patch of the selected paper with no dye. }
+    highlight.alt: { sv: Samma papper med den valda mängden färgämne., en: The same paper with the selected amount of dye. }
+    result: { sv: Högdagerns ljus, en: Light from the highlight }
+    reading:
+      sv: "{tint} papper. Högdagern kastar tillbaka {ratio} % så mycket ljus som det bara papperet."
+      en: "{tint} paper. The highlight reflects {ratio}% as much light as the bare paper."

@@ -1,0 +1,22 @@
+order: 6
+title:
+  sv: "Ljusa ytor blev bara vitt papper"
+  en: "Bright areas came out as blank paper"
+fix:
+  sv: "Kontrollera i filen om den ljusa ytan har flera toner kvar. Titta sedan på papperets vita i den belysning där bilden ska hänga."
+  en: "Check whether the bright area still has distinct tones in the file. Then examine paper white under the intended viewing light."
+causes:
+  - title:
+      sv: "Högdagrarna är klippta"
+      en: "Highlights are clipped"
+    check:
+      sv: "Sänk exponeringen i råfilen om du har den. Se om fler toner blir synliga i de ljusa ytorna."
+      en: "Lower exposure in the raw file if you have it. See whether more tones become visible in the bright areas."
+    steps: [clipping]
+  - title:
+      sv: "Detaljerna ligger nära papperets vita"
+      en: "Detail is close to paper white"
+    check:
+      sv: "Jämför en ljus ton med bart papper."
+      en: "Compare a light tone with bare paper."
+    steps: [paper-white]

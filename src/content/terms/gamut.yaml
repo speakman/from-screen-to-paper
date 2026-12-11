@@ -1,0 +1,6 @@
+status: ready
+term: { sv: färgomfång, en: gamut }
+definition:
+  sv: Alla färger som ett medium eller en apparat kan återge under givna förhållanden.
+  en: All colours a medium or a device can reproduce under given conditions.
+introducedIn: out-of-gamut

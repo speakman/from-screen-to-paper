@@ -1,0 +1,22 @@
+order: 7
+title:
+  sv: "Bilden ser olika ut på mobilen och datorn"
+  en: "The picture looks different on my phone and computer"
+fix:
+  sv: "Jämför samma exporterade fil på båda enheterna. Stäng av automatiska skärmlägen och se på bilden i samma ljus."
+  en: "Compare the same exported file on both devices. Turn off automatic display modes and use the same viewing light."
+causes:
+  - title:
+      sv: "Skärmarna lyser olika starkt"
+      en: "The screens have different brightness"
+    check:
+      sv: "Se hur ljuset förändras trots samma RGB-tal."
+      en: "Watch how brightness changes while the RGB numbers stay fixed."
+    steps: [numbers-not-brightness]
+  - title:
+      sv: "Bilden tolkas eller visas på olika sätt"
+      en: "The picture is interpreted or displayed differently"
+    check:
+      sv: "Kontrollera filens profil och om den visas i HDR."
+      en: "Check the file profile and whether it is displayed in HDR."
+    steps: [same-numbers, phones-and-hdr]

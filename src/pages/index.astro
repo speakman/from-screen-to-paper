@@ -19,8 +19,6 @@ const steps = (await getCollection('steps')).map((entry) => ({ id: entry.id, ...
 const ordered = orderedSteps(modules, steps)
 const first = ordered[0]
 const ready = new Set(steps.filter((step) => step.status === 'ready').map((step) => step.id))
-// The troubleshooting door is a link once the troubleshooting page exists in this folder.
-const hasTroubleshooting = Object.keys(import.meta.glob('./troubleshooting/index.astro')).length > 0
 const photo = (await getEntry('photos', 'forest-path'))?.data
 const released = isReleased(process.env.RELEASED)
 
@@ -34,11 +32,10 @@ const [siteName, kicker, promise, audience, wipNote, resume] = await t(
   'start.continue',
 )
 const [courseKicker, learn, learnText, learnGo] = await t('nav.course', 'start.learn', 'start.learn.text', 'start.learn.go')
-const [problemKicker, problem, problemText, problemComing, coming] = await t(
+const [problemKicker, problem, problemText, coming] = await t(
   'nav.troubleshooting',
   'start.problem',
   'start.problem.text',
-  'start.problem.coming',
   'state.coming',
 )
 const [howTitle, simulationTitle, simulationText, simulationLabel, courseTitle] = await t(
@@ -149,43 +146,27 @@ const parts = (
     <div class="doors">
       {
         first && (
-          <a class="door door-course" href={href(`/step/${first.id}/`)} aria-labelledby="course-door-title course-door-go">
+          <a class="door door-course" href={href(`/step/${first.id}/`)}>
             <span class="kicker"><T text={courseKicker} /></span>
             <div class="door-body">
-              <h2 id="course-door-title"><T text={learn} /></h2>
+              <h2><T text={learn} /></h2>
               <p><T text={learnText} /></p>
             </div>
             <span class="go">
-              <span id="course-door-go"><T text={learnGo} /></span>
+              <span><T text={learnGo} /></span>
               <span class="round" aria-hidden="true"><span class="chevron"></span></span>
             </span>
           </a>
         )
       }
-      {
-        hasTroubleshooting ? (
-          <a class="door door-problem" href={href('/troubleshooting/')}>
-            <span class="kicker"><T text={problemKicker} /></span>
-            <div class="door-body">
-              <h2><T text={problem} /></h2>
-              <p><T text={problemText} /></p>
-            </div>
-            <span class="round" aria-hidden="true"><span class="chevron"></span></span>
-          </a>
-        ) : (
-          <div class="door door-problem door-coming">
-            <span class="kicker"><T text={problemKicker} /></span>
-            <div class="door-body">
-              <h2><T text={problem} /></h2>
-              <p><T text={problemText} /></p>
-            </div>
-            <p class="coming-line">
-              <span class="chip"><T text={coming} /></span>
-              <T text={problemComing} />
-            </p>
-          </div>
-        )
-      }
+      <a class="door door-problem" href={href('/troubleshooting/')}>
+        <span class="kicker"><T text={problemKicker} /></span>
+        <div class="door-body">
+          <h2><T text={problem} /></h2>
+          <p><T text={problemText} /></p>
+        </div>
+        <span class="round" aria-hidden="true"><span class="chevron"></span></span>
+      </a>
     </div>
 
     <section class="how" aria-labelledby="how-title">
@@ -571,18 +552,6 @@ const parts = (
     background: var(--paper);
     border: 0;
     box-shadow: var(--shadow-soft);
-  }
-
-  .door-coming h2 {
-    color: var(--ink-3);
-  }
-
-  .coming-line {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2) var(--s-3);
-    align-items: center;
-    margin: 0;
   }
 
   .section-title {

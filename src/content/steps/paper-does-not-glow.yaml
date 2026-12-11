@@ -1,0 +1,39 @@
+status: ready
+module: paper
+order: 1
+title: { sv: Papperet behöver ljus, en: Paper needs light }
+task:
+  sv: Dra ned lampans ljus ända till noll. Se vad som händer med bilden på skärmen och bilden på papperet.
+  en: Turn the lamp all the way down. Watch what happens to the picture on the screen and the picture on paper.
+notice:
+  sv: Utskriften blev svart när lampan slocknade. Skärmbilden ändrades inte.
+  en: The print went black when the lamp turned off. The screen picture stayed the same.
+body:
+  sv: En bild på papper behöver ljus som faller på den. [[reflectance|Reflektansen]] är den andel av ljuset som ytan kastar tillbaka. När samma lampa lyser svagare får papperet mindre ljus att kasta tillbaka. Skärmen i bilden fortsätter att lysa med samma inställning.
+  en: A picture on paper needs light to fall on it. [[reflectance|Reflectance]] is the share of light the surface sends back. When the same lamp dims, the paper has less light to reflect. The screen in the illustration keeps shining at the same setting.
+more:
+  sv: Här ändras bara mängden ljus, med oförändrad färg och riktning. Modellen räknar i ljus innan bilden kodas för skärmen. I ett verkligt rum kan även andra lampor, fönster och blänk påverka vad du ser.
+  en: Here only the amount of light changes. Its colour and direction stay the same. The model calculates in light before encoding the image for the screen. In a real room, other lamps, windows and glare can also affect what you see.
+practice:
+  text:
+    sv: Se hur samma ändring påverkar en simulerad fotoutskrift.
+    en: See how the same change affects a simulated photo print.
+  step: room-light
+introduces: [reflectance]
+facts: [illumination-and-reflection]
+demo:
+  kind: paper-does-not-glow
+  params: { paper: glossy }
+  messages:
+    lamp: { sv: Lampans ljus, en: Lamp light }
+    less: { sv: Mindre ljus, en: Less light }
+    more: { sv: Mer ljus, en: More light }
+    off: { sv: Av, en: Off }
+    quarter: { sv: 25 %, en: 25% }
+    full: { sv: 100 %, en: 100% }
+    screen: { sv: Skärm, en: Screen }
+    print: { sv: Utskrift, en: Print }
+    screen.alt: { sv: En tecknad bergsbild som lyser lika mycket hela tiden., en: A drawn mountain scene that stays at the same brightness. }
+    print.alt: { sv: Samma bergsbild på papper under lampan., en: The same mountain scene on paper under the lamp. }
+    result: { sv: Lampans ljus, en: Lamp light }
+    level: { sv: "{percent} % av ljuset vid full styrka.", en: "{percent}% of the light at full power." }

@@ -1,0 +1,36 @@
+status: ready
+module: white-light
+order: 4
+title: { sv: Två sätt att tala om värme, en: Two meanings of warm }
+task:
+  sv: Gör den röda rutan varmare och sedan kallare. Jämför med de två fasta exemplen på papper i olika ljus.
+  en: Make the red patch warmer and then cooler. Compare it with the fixed examples of paper under different lights.
+notice:
+  sv: Den röda tonen vred sig mellan blåaktigt och orangeaktigt. Papperet till höger visade i stället två färger på ljus.
+  en: The red hue swung between bluish and orangish. The paper on the right showed two colours of light.
+body:
+  sv: En varmare röd ton drar åt orange. En kallare röd drar åt blått. Det gäller färgens [[hue|kulörton]]. När vi kallar ljuset från en lampa varmt talar vi i stället om [[colour-temperature|färgtemperatur]]. Ett varmare vitt ljus har ett lägre kelvintal.
+  en: A warmer red tends towards orange. A cooler red tends towards blue. This describes the colour's [[hue|hue]]. When we call a lamp warm, we mean its [[colour-temperature|colour temperature]]. Warmer white light has a lower kelvin value.
+more:
+  sv: Reglaget vrider det röda fältets kulörton i färgrymden Lab och håller dess ljushet och färgstyrka oförändrade i modellen. På papperet till höger ser du två exempel från färgtemperatursteget.
+  en: The slider rotates the red patch's hue in Lab and keeps its modelled lightness and chroma fixed. The paper on the right shows two examples from the colour-temperature step.
+practice:
+  text:
+    sv: Prova hur lampans färg påverkar flera färger i samma utskrift.
+    en: Try changing how one lamp illuminates several colours in the same print.
+  step: viewing-light
+introduces: [hue]
+facts: [household-lamp-temperatures, daylight-locus, planckian-locus]
+demo:
+  kind: two-kinds-of-warm
+  messages:
+    red.alt: { sv: En röd ruta med den valda kulörtonen., en: A red patch at the selected hue. }
+    paper.alt: { sv: Papper i ett varmare vitt ljus överst och ett kallare vitt ljus underst., en: Paper in a warmer white light above and a cooler white light below. }
+    hue: { sv: Röd kulörton, en: Red hue }
+    cooler: { sv: Kallare röd, en: Cooler red }
+    warmer: { sv: Varmare röd, en: Warmer red }
+    shift: { sv: "{value}° från starttonen", en: "{value}° from the starting hue" }
+    red: { sv: Den röda färgen, en: The red colour }
+    lamps: { sv: "Papper i 3 000 K och 8 000 K", en: "Paper in 3,000 K and 8,000 K" }
+    result: { sv: Kulörton i modellen, en: Hue in the model }
+    reading: { sv: "{hue}° med samma ljushet och färgstyrka.", en: "{hue}° at the same lightness and chroma." }

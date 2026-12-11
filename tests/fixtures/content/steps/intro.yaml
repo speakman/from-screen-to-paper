@@ -3,5 +3,7 @@ module: start
 order: 0
 title: { sv: Inledning, en: Introduction }
 task: { sv: Gå igenom listan., en: Go through the list. }
-body: { sv: Stäng av automatisk ljusstyrka., en: Switch off automatic brightness. }
+body:
+  sv: 'Stäng av automatisk ljusstyrka. Läs om [[zone|zon]], [[age|ålder]], [[change|ändring]] och [[island|ö]].'
+  en: 'Switch off automatic brightness. Read about [[zone|zone]], [[age|age]], [[change|change]] and [[island|island]].'
 block: { kind: checklist, ref: display-settings }

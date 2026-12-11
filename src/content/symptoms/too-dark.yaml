@@ -1,0 +1,29 @@
+order: 1
+title:
+  sv: "Utskriften blev mycket mörkare än skärmbilden"
+  en: "My print is much darker than my screen"
+fix:
+  sv: "Håll ett vitt papper bredvid skärmen i ljuset där utskriften ska ses. Jämför deras ljusstyrka innan du ändrar bildfilen."
+  en: "Hold white paper beside the screen in the light where you will view the print. Compare their brightness before changing the file."
+causes:
+  - title:
+      sv: "Skärmen är ljusare än papperet"
+      en: "The screen is brighter than the paper"
+    check:
+      sv: "Gör papperstestet och prova sedan mer ljus på utskriften."
+      en: "Try the paper test, then put more light on the print."
+    steps: [paper-test, room-light]
+  - title:
+      sv: "Skuggorna flyter ihop"
+      en: "Shadows merge"
+    check:
+      sv: "Jämför de mörka stegen på blankt och matt papper. Byt sedan bakgrund runt skärmbilden."
+      en: "Compare the dark steps on glossy and matte paper, then change the screen surround."
+    steps: [contrast-range, surround]
+  - title:
+      sv: "Bilden redigerades för en annan ljusstyrka"
+      en: "The editing brightness was different"
+    check:
+      sv: "Matcha skärmen mot papperet och se vilka skuggor som finns kvar i korrekturet."
+      en: "Match the screen to the paper and check which shadows remain distinct in the proof."
+    steps: [brightness-for-print, soft-proof]

@@ -2,5 +2,5 @@ claim:
   sv: Night Shift ställer om skärmens färger mot den varmare delen av färgspektrumet; på en Mac finns dess inställningar under Systeminställningar > Bildskärmar > Night Shift, med alternativen Schema, som slår på Night Shift automatiskt vid vissa tidpunkter, och Slå på tills imorgon.
   en: Night Shift shifts the display's colours to the warmer end of the colour spectrum; on a Mac its settings are under System Settings > Displays > Night Shift, with the options Schedule, which turns Night Shift on automatically at certain times, and Turn on until tomorrow.
 source: https://support.apple.com/en-us/guide/mac-help/mchl9d976e85/mac
-checkedOn: 2026-12-08
+checkedOn: 2026-12-11
 status: verified

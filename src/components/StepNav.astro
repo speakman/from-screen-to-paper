@@ -55,14 +55,20 @@ const nextLabel = next && fill(nextTo, { title: next.title })
    */
   @media (max-width: 63.99em) and (min-height: 32rem) {
     .step-nav {
-      position: sticky;
+      --step-nav-position: sticky;
+      position: var(--step-nav-position);
       bottom: 0;
       z-index: 1;
+    }
+
+    /* When both bars take too much of the window, this bar ends the page. */
+    :global(html[data-bars-unstuck]) .step-nav {
+      position: static;
     }
   }
 
   /* Pills: Previous quiet, Next the primary one. A long title wraps inside its pill. */
-  a {
+  .step-nav :global(a) {
     display: inline-flex;
     gap: var(--s-2);
     align-items: center;
@@ -76,7 +82,7 @@ const nextLabel = next && fill(nextTo, { title: next.title })
   }
 
   /* At most half the bar, so that Next always keeps room for its disc and some of its title. */
-  .previous {
+  .step-nav :global(.previous) {
     flex: none;
     max-width: 50%;
     padding-left: var(--s-4);
@@ -84,7 +90,7 @@ const nextLabel = next && fill(nextTo, { title: next.title })
     background: var(--hollow);
   }
 
-  .next {
+  .step-nav :global(.next) {
     margin-left: auto;
     padding-right: var(--s-4);
     color: var(--on-ink);
@@ -92,7 +98,7 @@ const nextLabel = next && fill(nextTo, { title: next.title })
   }
 
   /* The shared chevron points right; Previous turns it to point left. */
-  .previous .chevron {
+  .step-nav :global(.previous .chevron) {
     transform: rotate(-135deg);
   }
 
@@ -103,17 +109,17 @@ const nextLabel = next && fill(nextTo, { title: next.title })
       padding-left: var(--s-3);
     }
 
-    a {
+    .step-nav :global(a) {
       padding-right: var(--s-4);
       padding-left: var(--s-4);
       font-size: var(--t-s);
     }
 
-    .previous {
+    .step-nav :global(.previous) {
       padding-left: var(--s-3);
     }
 
-    .next {
+    .step-nav :global(.next) {
       padding-right: var(--s-3);
     }
   }
