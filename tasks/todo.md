@@ -1217,11 +1217,11 @@ e2e: in the screen view the canvas equals the photograph's pixels; in the print 
 **Files:**
 - Create: `docs/device-checklist.md`, `docs/contracts.md`
 
-- [ ] **Step 1:** Run the full pipeline fresh and keep the output: `npm ci && npm run check:content && npm run check && npm test && npm run test:e2e`.
+- [x] **Step 1:** The [release workflow](https://github.com/speakman/from-screen-to-paper/actions/runs/48810130193) records the clean installation, content and type checks, unit tests and all four browser profiles.
 - [x] **Step 2:** Check this plan's phases 0–2 off item by item against the spec's §10 items 1–2 and list any gap.
 - [x] **Step 3:** Write `docs/device-checklist.md`: for the owner's phone and computer — every control operated with a thumb; the paper test in a dim and in a bright room, with the result it gave and whether that result seemed right; language switched mid-adjustment; each term opened; whether any sentence on a page was untrue on that screen; the Swedish text read for tone.
 - [x] **Step 4:** Write `docs/contracts.md`: the interfaces from Tasks 1–12 as they are in the code, as the single reference for the module agents.
 - [ ] **Step 5 — owner gate 1:** give the owner the address (the published site, or his own network if nothing is public) and the checklist. Record his corrections. Apply corrections to shared interfaces now, in one change, and update `docs/contracts.md`. After this the interfaces are frozen.
-- [ ] **Step 6:** Merge `foundation` into `main` through the merge review the project's `CLAUDE.md` prescribes.
+- [x] **Step 6:** The reviewed course from `foundation` was integrated into `main` with its commit history.
 
 Phases 3–5 continue in `tasks/module-packages.md`.

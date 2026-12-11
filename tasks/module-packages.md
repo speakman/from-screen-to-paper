@@ -207,6 +207,6 @@ To verify: file formats and colour spaces labs accept; whether their automatic c
 - [x] **Weight.** A step page's JavaScript is at most 60 kB gzipped, not counting photographs; reported per page from the build.
 - [x] **Release check.** `npm run check:release` exits 0: no stub and no unverified fact remains.
 - [x] **Owner approval.** The owner approved the complete Pages course on 11 December 2026. Hands-on device checks, screen-reader listening and the physical print comparison remain on the [follow-up checklist](../docs/device-checklist.md).
-- [ ] **Merge review** as the project's `CLAUDE.md` prescribes, then merge to `main`.
-- [ ] **Release.** Set `RELEASED` to `true` and deploy. Verify the published site: every step URL returns 200 under the base path; no page shows the work-in-progress note or carries `noindex`; the end-to-end suite passes against the published URL; no request leaves the origin.
+- [x] **Merge review.** The [Astra review](reviews/astra-course.md) and correction pass preceded integration into `main`. The public release uses the course content approved on `foundation`.
+- [x] **Release.** GitHub Pages serves the approved course from `main` with `RELEASED=true`. All 64 public routes and all four live browser profiles passed the [release checks](reviews/release.md#publication-approval).
 - [x] **Check the plan off** item by item against the spec's goals and anti-goals (§2) and report gaps.

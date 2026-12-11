@@ -4,6 +4,10 @@
 
 On 11 December 2026 the owner approved the complete course for GitHub Pages after reviewing the public preview at `adf1d70`. The [preview workflow](https://github.com/speakman/from-screen-to-paper/actions/runs/48767852751) passed on all four browser profiles. Physical device checks, listening with a screen reader and comparing a physical print remain on the [follow-up checklist](../../docs/device-checklist.md).
 
+GitHub Pages deployed commit `e821c19` from `main` with `RELEASED=true`. All 64 public pages returned HTTP 200 with the expected content and no preview notice or indexing restriction. The seven photographs, test print and 83 JavaScript and CSS resources matched the release build. [Published course](https://speakman.github.io/from-screen-to-paper/) · [Release workflow](https://github.com/speakman/from-screen-to-paper/actions/runs/48810130193)
+
+All 12 jobs in the release workflow passed. Against the public Pages URL, 1,489 browser tests passed across Chromium, Firefox, desktop WebKit and mobile WebKit. Chromium ran the keyboard walk on every lesson and the accessibility and same-origin request checks on all 64 pages.
+
 ## Final local candidate
 
 The complete Astra correction pass was integrated on `foundation` at `bfc9e81`. The [Astra report](astra-course.md#omprov-efter-rättningarna) records the findings, their independent retests and a mobile screenshot. The [photo review](photos.md) records visual-search comparisons and licensing evidence for all seven photographs.
