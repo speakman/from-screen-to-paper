@@ -108,7 +108,9 @@ problem as `file: field [lang]: message` and exits 1 on any. It checks:
 - per step: known `module`; word limits; `practice.step` exists; for `demo`:
   the kind exists, `params` pass the demonstration's `meta.params` schema,
   every key of `meta.messageKeys` is in `messages` and every key of
-  `messages` is in `meta.messageKeys`; a checklist block names an existing
+  `messages` is in `meta.messageKeys`; a `photo` param (in any
+  demonstration's parsed params) names a record in `photos/` and its
+  `<photo>.jpg` is in the public folder's `photos/`; a checklist block names an existing
   checklist; an editor-table block needs `editors/table.yaml`; a `download`
   file exists in the public folder; `introduces` and `facts` ids exist;
 - no two steps share `module` and `order`;
@@ -119,9 +121,6 @@ problem as `file: field [lang]: message` and exits 1 on any. It checks:
   has a record;
 - every folder under `src/demos/` is kebab-case starting with a letter, and
   its `meta.ts` declares `kind` equal to the folder name.
-
-It does **not** check that a demonstration's `photo` param names an existing
-photograph; a wrong name fails only at run time (the picture's failure text).
 
 `npm run check:release` adds: no `stub` step, no `stub` term, no `to-verify`
 fact. A build with the variable `RELEASED=true` (`isReleased()` in

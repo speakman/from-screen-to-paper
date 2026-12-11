@@ -1,0 +1,13 @@
+file: p.jpg
+width: 1200
+height: 800
+alt: { sv: En bild., en: A picture. }
+title: Picture
+creator: Someone
+sourcePage: https://example.org/files/picture
+licence: CC0-1.0
+licenceEvidence: The source page states CC0 1.0.
+checkedOn: 2026-12-08
+people: none
+trademarks: none
+modifications: none

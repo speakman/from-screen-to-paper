@@ -193,6 +193,7 @@ export async function checkContent(o: {
   const termIdSet = ids('terms')
   const factIds = ids('facts')
   const checklistIds = ids('checklists')
+  const photoIds = ids('photos')
 
   const ui: Entry<unknown>[] = []
   if (existsSync(join(contentDir, 'ui.yaml'))) {
@@ -236,6 +237,14 @@ export async function checkContent(o: {
         for (const issue of params.success ? [] : params.error.issues) {
           const name = issue.path.join('.')
           add(file, 'demo.params', `${name ? `${name}: ` : ''}${issue.message}`)
+        }
+        // A demonstration loads its photograph as /photos/<photo>.jpg.
+        const photo = params.success ? (params.data as { photo?: unknown }).photo : undefined
+        if (typeof photo === 'string') {
+          if (!photoIds.has(photo)) add(file, 'demo.params.photo', `no photo record "${photo}" in photos/`)
+          else if (!existsSync(join(publicDir, 'photos', `${photo}.jpg`))) {
+            add(file, 'demo.params.photo', `"${photo}.jpg" is not in the public folder's photos/`)
+          }
         }
         for (const key of meta.messageKeys) {
           if (!(key in step.demo.messages)) add(file, `demo.messages.${key}`, `the demonstration "${meta.kind}" needs this message`)

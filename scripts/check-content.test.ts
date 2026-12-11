@@ -107,6 +107,20 @@ describe('checkContent finds exactly one problem per broken rule', () => {
     expect(problems[0]!.message).toContain('room-lamp')
   })
 
+  it('a photo param that names no photo record', async () => {
+    const dir = join(import.meta.dirname, 'fixtures', 'unknown-photo')
+    const problems = await checkContent({ contentDir: dir, demosDir: join(dir, 'demos'), publicDir: join(dir, 'public'), release: false })
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toMatchObject({ file: 'steps/a.yaml', field: 'demo.params.photo' })
+    expect(problems[0]!.message).toContain('forest-pth')
+  })
+
+  it('a photo param whose record has no file in the public folder, reported for the step and for the record', async () => {
+    const dir = join(import.meta.dirname, 'fixtures', 'photo-param-without-file')
+    const problems = await checkContent({ contentDir: dir, demosDir: join(dir, 'demos'), publicDir: join(dir, 'public'), release: false })
+    expect(problems.map((problem) => `${problem.file}|${problem.field}`).sort()).toEqual(['photos/p.yaml|file', 'steps/a.yaml|demo.params.photo'])
+  })
+
   it('a stub step in a release', async () => {
     expect(await only('release-with-stub', true)).toMatchObject({ file: 'steps/a.yaml', field: 'status' })
     expect(await check('release-with-stub', false)).toEqual([])
