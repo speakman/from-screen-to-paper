@@ -475,7 +475,7 @@ host keeps and refreshes them; in a unit test, call the `create…` function.
 | `slider.ts` `createSlider(o: SliderOptions)` | `div.slider`: a row `−` button, `input[type=range]`, `+` button; optional `div.slider-stops` of buttons | `min, max, step, value, label, decrease, increase, format?, stops?: { value, label }[], onInput(v), onCommit?(v)`; `value` get/set (set does not report) | The input is named by `label`, `aria-valuetext` from `format`; the step buttons are named by `decrease`/`increase` (glyphs hidden); a stop has `aria-pressed`; values snap to `step` |
 | `segmented.ts` `createSegmented<T>(o)` | `div.segmented[role=radiogroup]` of buttons `[role=radio][data-option=<id>]` | `options: { id, label }[], value, label, onChange(id)`; `value` get/set; throws on an unknown id | Arrow keys move and wrap; only the chosen option is in the tab order |
 | `switch.ts` `createSwitch(o)` | `button.switch[role=switch]`: label, then track and knob | `label, value, onChange(on)`; `value` and `disabled` get/set; disabled keeps its state | `aria-checked`; Space/Enter as a button; the whole row is the target |
-| `readout.ts` `createReadout(label)` | `p.readout`: small label, optional large figure, `output[aria-live=polite]` | `set(text, figure?)` | The output is named by the label and announced politely; the figure is `aria-hidden`; setting the same text again announces nothing |
+| `readout.ts` `createReadout(label)` | `p.readout`: small label, optional large figure, `output[aria-live=polite]` | `set(text, figure?)` | The output is named by the label and announced politely; the figure is `aria-hidden`; setting the same text again announces nothing; **the first text it is given is not announced** (the output becomes live only once it holds it), so a readout with nothing to say at first is given `''` (the paper test does) |
 | `reset.ts` `createReset(label, onReset)` | `button.reset` with a circular arrow | — | Named by its label |
 | `button.ts` `createButton(label, onClick)` | `button.action`, full width | — | Named by its label |
 | `note.ts` `createNote(text, link?)` | `p.note` with an information ring; with `link: { href, label }` an `a.note-link` pill after the text | hide with `el.hidden` | The link is a full 44 px target |
@@ -887,6 +887,7 @@ files). Compare bytes within 1.
 | `positionKeepsToTitle(page)` (`geometry.ts`) | Whether the top bar's position stays on the line of the module title's last word. |
 | `splitWords(page, selector)` (`geometry.ts`) | Every word inside the matched elements broken across lines although it had room. |
 | `focusUnderBars(page, key, wholly?)` (`geometry.ts`) | Tabs through the page (`'Alt+Tab'` in WebKit, `'Tab'` elsewhere) and returns each focused control covered by a sticky bar, reading a covered one again for up to 2 s. |
+| `countLiveTexts(page)` (`live.ts`) | Call before opening the page; returns a reader of how many texts were written into a live region while it was live (what a screen reader announces) since the page began to load. |
 | `brokenInternalLinks(page, base)` (`links.ts`) | Every link inside the site that does not answer 200. |
 | `smallTargets(page)`, `startPageChecks()`, `ui`, `shown`, `langButton` (`start-checks.ts`) | Visible links and buttons under 44 × 44 px; the start page's checks run on both sites; the parsed `ui.yaml`. |
 
@@ -903,6 +904,8 @@ From the specs of `room-light`, `contrast-range` and `soft-proof`:
 - [ ] Each note in each paper-test state (none stored, an ordinary match,
       brighter than the screen), with the assumed note's link reaching the
       paper test; `data-over-range` where the photograph can reach it.
+- [ ] Nothing is announced when the step opens, with or without a stored
+      paper test (`countLiveTexts`); a readout's later change is.
 - [ ] The step it follows (or practises) links to it.
 - [ ] A language switch mid-adjustment keeps focus and value and leaves no
       text of the other language (`otherLanguageTexts`), also after an

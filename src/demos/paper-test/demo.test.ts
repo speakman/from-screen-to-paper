@@ -209,6 +209,15 @@ describe('the paper test', () => {
     expect(fills.at(-1)).toBe(`rgb(${Math.round(0.66 * 255)} ${Math.round(0.66 * 255)} ${Math.round(0.66 * 255)})`)
   })
 
+  it('without a stored result, has its readout live before the first result, so that the first result taken is announced', () => {
+    const { controls, input, result } = harness()
+    // A readout does not announce the first text it is given; the paper test gives it an empty one at the start.
+    expect(controls.querySelector('output')!.getAttribute('aria-live')).toBe('polite')
+    expect(result()).toBe('')
+    dragTo(input, 0.66)
+    expect(result()).toBe(text('sv', 'result.times', { times: 3 }))
+  })
+
   it('a drag after the button for brighter paper stores an ordinary match again', () => {
     const { input, store, brighter, result } = harness()
     brighter().click()

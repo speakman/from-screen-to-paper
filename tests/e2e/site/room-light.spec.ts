@@ -8,6 +8,7 @@ import { STORAGE_KEY } from '../../../src/lib/store'
 import { greyProblems } from '../fixture/colours'
 import { focusUnderBars, minTarget, sliderHidden, splitWords } from '../fixture/geometry'
 import { otherLanguageTexts } from '../fixture/languages'
+import { countLiveTexts } from '../fixture/live'
 import { overflowProblems, widerGlyphs } from '../fixture/overflow'
 import { pixelProblems } from '../fixture/pixels'
 
@@ -71,6 +72,15 @@ test('shows the photograph twice, fetched once, labelled screen and print under 
   await expect(label(page)).toContainText(ui['simulation.label']!.sv)
   expect(errors).toEqual([])
 })
+
+for (const stored of [undefined, { level: 0.4, brighter: false }, { level: 1, brighter: true }]) {
+  test(`nothing is announced when the step opens, ${stored ? (stored.brighter ? 'with paper brighter than the screen' : `with a stored level of ${stored.level}`) : 'without a paper test'}`, async ({ page }) => {
+    if (stored) await storePaperTest(page, stored.level, stored.brighter)
+    const said = await countLiveTexts(page)
+    await open(page)
+    expect(await said()).toBe(0)
+  })
+}
 
 test('the slider runs from −2 to +3 stops in quarters, starting at now, with its six labelled stops', async ({ page }) => {
   await open(page)

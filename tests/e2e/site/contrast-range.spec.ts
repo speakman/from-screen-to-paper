@@ -9,6 +9,7 @@ import { STORAGE_KEY } from '../../../src/lib/store'
 import { greyProblems } from '../fixture/colours'
 import { focusUnderBars, minTarget, splitWords } from '../fixture/geometry'
 import { otherLanguageTexts } from '../fixture/languages'
+import { countLiveTexts } from '../fixture/live'
 import { overflowProblems, widerGlyphs } from '../fixture/overflow'
 import { pixelProblems } from '../fixture/pixels'
 
@@ -128,6 +129,15 @@ test('the readout names the view and gives its count, a new sentence for every c
   expect(texts[0]).toMatch(/ 10 av 10\.$/)
   expect(Number(/(\d+) av 10\.$/.exec(texts[2]!)![1])).toBeLessThan(10)
   await expect(page.locator('article .notice')).toBeVisible()
+})
+
+test('the count is not announced when the step opens; the count of a newly chosen view is', async ({ page }) => {
+  const said = await countLiveTexts(page)
+  await open(page)
+  await expect(readout(page)).not.toHaveText('')
+  expect(await said()).toBe(0)
+  await choose(page, 'matte')
+  await expect.poll(said).toBe(1)
 })
 
 test('without a stored paper test a paper notes the assumed level with a link to the paper test; the screen does not', async ({ page }) => {

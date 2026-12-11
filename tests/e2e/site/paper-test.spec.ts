@@ -4,6 +4,7 @@ import { parse } from 'yaml'
 import { greyProblems } from '../fixture/colours'
 import { focusUnderBars, minTarget, positionKeepsToTitle, sliderHidden } from '../fixture/geometry'
 import { otherLanguageTexts } from '../fixture/languages'
+import { countLiveTexts } from '../fixture/live'
 import { overflowProblems, widerGlyphs } from '../fixture/overflow'
 import { pixelProblems } from '../fixture/pixels'
 
@@ -148,6 +149,21 @@ for (const { width, fontSize } of [
     expect(box.width, `longest word ${longest} px`).toBeGreaterThanOrEqual(longest)
   })
 }
+
+test('nothing is announced when the step opens, with or without a stored result; the first result taken is', async ({ page }) => {
+  const said = await countLiveTexts(page)
+  await open(page)
+  await expect(result(page)).toBeHidden()
+  expect(await said()).toBe(0)
+  await brighter(page).click()
+  await expect(result(page)).toHaveText(text('result.screen-dimmer', 'sv'))
+  await expect.poll(said).toBe(1)
+  // Opened again, the stored result is shown at once and not said.
+  await page.reload()
+  await expect(range(page)).toHaveCount(1)
+  await expect(result(page)).toHaveText(text('result.screen-dimmer', 'sv'))
+  expect(await said()).toBe(0)
+})
 
 test('the conditions are visible before any interaction, and the notice is not', async ({ page }) => {
   await open(page)

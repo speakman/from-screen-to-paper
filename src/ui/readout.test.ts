@@ -20,6 +20,43 @@ describe('createReadout', () => {
     expect(value.textContent).toBe('42 %')
   })
 
+  it('does not announce the first text it is given, and announces every later change', () => {
+    const r = createReadout(() => 'Nivå')
+    document.body.append(r.el)
+    const value = r.el.querySelector('output')!
+    // Each text written into the output, with whether the output was live when it was written.
+    const written: [string, boolean][] = []
+    const observer = new MutationObserver(() => {})
+    observer.observe(value, { childList: true, attributes: true, attributeFilter: ['aria-live'] })
+    const take = () => {
+      for (const record of observer.takeRecords()) {
+        if (record.type === 'childList' && record.addedNodes.length > 0) written.push([value.textContent ?? '', liveBefore])
+        if (record.type === 'attributes') liveBefore = value.getAttribute('aria-live') === 'polite'
+      }
+    }
+    let liveBefore = value.getAttribute('aria-live') === 'polite'
+    r.set('42 %')
+    take()
+    r.set('43 %')
+    take()
+    observer.disconnect()
+    r.el.remove()
+    expect(written).toEqual([
+      ['42 %', false],
+      ['43 %', true],
+    ])
+    expect(value.getAttribute('aria-live')).toBe('polite')
+  })
+
+  it('announces the first non-empty text after an empty first one', () => {
+    const r = createReadout(() => 'Nivå')
+    const value = r.el.querySelector('output')!
+    r.set('')
+    expect(value.getAttribute('aria-live')).toBe('polite')
+    r.set('42 %')
+    expect(value.textContent).toBe('42 %')
+  })
+
   it('leaves the value alone when it is set to the text it already shows, so that it is not announced again', () => {
     const r = createReadout(() => 'Nivå')
     r.set('42 %')
