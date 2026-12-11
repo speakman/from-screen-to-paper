@@ -30,6 +30,9 @@ demo:
     mode.correct: { sv: Adobe RGB med profil, en: Adobe RGB with profile }
     mode.missing: { sv: Adobe RGB läst som sRGB, en: Adobe RGB read as sRGB }
     mode.wrong: { sv: Annan fil – sRGB läst som Adobe RGB, en: Different file – sRGB read as Adobe RGB }
+    effect.correct: { sv: Bilden visas med färgerna som Adobe RGB-filen beskriver., en: The picture shows the colours described by the Adobe RGB file. }
+    effect.missing: { sv: Färgerna blir mattare fast filens RGB-tal är desamma., en: The colours look duller even though the file’s RGB numbers stay the same. }
+    effect.wrong: { sv: När sRGB-bilden tolkas som Adobe RGB blir färgerna starkare., en: Reading the sRGB picture as Adobe RGB makes its colours more vivid. }
     numbers: { sv: Filens tal i bildens mitt, en: File numbers at the centre }
     numbers.values: { sv: "R {r} · G {g} · B {b}", en: "R {r} · G {g} · B {b}" }
 introduces: [embedded-profile, icc-profile]

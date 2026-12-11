@@ -32,6 +32,7 @@ test('Adobe RGB with or without the tag retains the same file numbers', async ({
   const correct = await rendered()
   await page.getByRole('radio', { name: 'Adobe RGB read as sRGB', exact: true }).click()
   await expect(readout(page)).toHaveText(values!)
+  await expect(page.locator('demo-host [aria-live="polite"]')).toContainText('colours look duller')
   expect(await rendered()).not.toBe(correct)
 })
 

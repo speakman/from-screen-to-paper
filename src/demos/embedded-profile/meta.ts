@@ -7,6 +7,6 @@ export type EmbeddedProfileParams = z.infer<typeof params>
 export default {
   kind: 'embedded-profile',
   params,
-  messageKeys: ['photo.alt', 'reading', 'mode.correct', 'mode.missing', 'mode.wrong', 'numbers', 'numbers.values'],
+  messageKeys: ['photo.alt', 'reading', 'mode.correct', 'mode.missing', 'mode.wrong', 'effect.correct', 'effect.missing', 'effect.wrong', 'numbers', 'numbers.values'],
   truthBasis: 'relative',
 } satisfies DemoMeta<EmbeddedProfileParams>

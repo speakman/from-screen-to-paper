@@ -40,9 +40,10 @@ const demo: Demo<EmbeddedProfileParams> = {
       selected = mode
       view.setMap(profileMap(mode), true)
       redraw()
+      env.announce(env.t(`effect.${mode}`))
     }
     function redraw(): void {
-      label.textContent = env.t(`mode.${selected}`)
+      label.textContent = env.t(`effect.${selected}`)
       view.refresh()
       if (!sample) return
       const [r, g, b] = fileChannels(sample, selected).map(v => env.format(v * 255, 0))
