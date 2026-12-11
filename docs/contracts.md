@@ -923,7 +923,7 @@ files). Compare bytes within 1.
 | `splitWords(page, selector)` (`geometry.ts`) | Every word inside the matched elements broken across lines although it had room. |
 | `focusUnderBars(page, key, wholly?)` (`geometry.ts`) | Tabs through the page (`'Alt+Tab'` in WebKit, `'Tab'` elsewhere) and returns each focused control covered by a sticky bar, reading a covered one again for up to 2 s. |
 | `countLiveTexts(page)` (`live.ts`) | Call before opening the page; returns a reader of how many texts were written into a live region while it was live (what a screen reader announces) since the page began to load. |
-| `barFocusScrolls(page, key)` (`geometry.ts`) | On a page scrolled part-way down, Tab and Shift+Tab into and through the top bar's controls; every move that scrolled the page (read once settled). |
+| `barFocusScrolls(page, key)` (`geometry.ts`) | On a page scrolled part-way down, Tab and Shift+Tab into and through the controls of each sticky bar (the top bar, and the bottom bar where it is sticky); every move that scrolled the page (read once settled). |
 | `brokenInternalLinks(page, base)` (`links.ts`) | Every link inside the site that does not answer 200. |
 | `smallTargets(page)`, `startPageChecks()`, `ui`, `shown`, `langButton` (`start-checks.ts`) | Visible links and buttons under 44 × 44 px; the start page's checks run on both sites; the parsed `ui.yaml`. |
 

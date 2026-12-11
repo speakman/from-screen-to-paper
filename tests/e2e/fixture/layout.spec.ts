@@ -430,7 +430,7 @@ for (const { width, height } of [
   { width: 390, height: 600 },
   { width: 1280, height: 720 },
 ]) {
-  test(`at ${width} × ${height} Tab and Shift+Tab to each control of the top bar leave a step scrolled part-way where it is`, async ({ page, browserName }) => {
+  test(`at ${width} × ${height} Tab and Shift+Tab to each control of a sticky bar leave a step scrolled part-way where it is`, async ({ page, browserName }) => {
     await page.setViewportSize({ width, height })
     const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
     for (const id of ['one', 'contrast-range']) {

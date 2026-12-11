@@ -357,7 +357,7 @@ for (const { width, height } of [
   })
 }
 
-test('at 390 × 600 Tab and Shift+Tab to each control of the top bar leave the step scrolled part-way where it is', async ({ page, browserName }) => {
+test('at 390 × 600 Tab and Shift+Tab to each control of a sticky bar leave the step scrolled part-way where it is', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 390, height: 600 })
   await open(page)
   expect(await barFocusScrolls(page, browserName === 'webkit' ? 'Alt+Tab' : 'Tab')).toEqual([])
