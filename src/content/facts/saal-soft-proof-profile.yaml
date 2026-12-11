@@ -1,6 +1,6 @@
 claim:
-  sv: Saal Digital tillhandahåller ICC-profiler för skärmkorrektur och instruerar kunder att välja en RGB-färgrymd i exporten av beställningsfilen.
-  en: Saal Digital supplies ICC profiles for soft proofing and instructs customers to select an RGB colour space when exporting the order file.
+  sv: Saal Digital beskriver hur ICC-profilerna installeras i Windows och macOS, hur de väljs i Lightroom Classic och Photoshop och hur beställningsfilen exporteras i en RGB-färgrymd.
+  en: Saal Digital explains how to install its ICC profiles on Windows and macOS, how to select them in Lightroom Classic and Photoshop, and how to export the order file in an RGB colour space.
 source: https://www.saal-digital.com/service/professional-zone/soft-proof-in-lightroom-photoshop-and-other-programs/
 checkedOn: 2026-12-11
 status: verified

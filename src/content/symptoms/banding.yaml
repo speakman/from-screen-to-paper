@@ -10,13 +10,20 @@ causes:
       sv: "Exporten har brutit upp övergången"
       en: "Export broke up the gradient"
     check:
-      sv: "Jämför hög och låg JPEG-kvalitet utan att ändra redigeringen."
-      en: "Compare high and low JPEG quality with the same edits."
+      sv: "Om ränderna bara finns i exporten, exportera om från den rena originalfilen med hög JPEG-kvalitet och granska samma område igen."
+      en: "If the bands appear only in the export, export again from the clean original at high JPEG quality and inspect the same area again."
     steps: [file-format]
   - title:
       sv: "Övergången har för få toner kvar"
       en: "Too few tones remain"
     check:
-      sv: "Granska den aktuella övergången före och efter en kraftig justering. Jämför även histogrammen."
-      en: "Inspect the gradient before and after a strong adjustment. Compare the histograms as well."
+      sv: "Om ränderna redan finns i den redigerade originalfilen, gå tillbaka till en tidigare version med en jämn övergång. Gör en mildare justering och granska området igen."
+      en: "If the bands already appear in the edited original, go back to an earlier version with a smooth gradient. Make a gentler adjustment and inspect the same area again."
     steps: [histogram]
+  - title:
+      sv: "Ränderna syns bara på papper"
+      en: "Bands appear only in the print"
+    check:
+      sv: "Om den skickade filen ser jämn ut, kontakta labbet med beställningsnumret och den exakta filen. Visa var på provutskriften ränderna syns."
+      en: "If the submitted file looks smooth, contact the lab with the order number and exact file. Show where the bands appear on the test print."
+    steps: [test-print]

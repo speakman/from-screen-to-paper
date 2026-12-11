@@ -47,3 +47,26 @@ test('6000 pixels over 60 cm gives 254 ppi, below the close-viewing target', asy
   await page.getByRole('slider', { name: 'Long edge of the print' }).fill('60')
   await expect(readout(page)).toHaveText('254 ppi · Below the 300 ppi target')
 })
+
+
+for (const lang of ['sv', 'en'] as const) {
+  test(`the lab profile leads to the same downloadable reference in the editor and test print in ${lang}`, async ({ page }) => {
+    await page.goto(`./step/lab-profile/?lang=${lang}`)
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await page.locator('article .practice a').click()
+    await expect(page).toHaveURL(/\/step\/in-your-editor\//)
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    const editorDownload = page.locator('article .download')
+    const file = '/from-screen-to-paper/downloads/test-print.jpg'
+    await expect(editorDownload).toHaveAttribute('href', file)
+    await expect(editorDownload).toHaveAttribute('download', '')
+    const response = await page.request.get(file)
+    expect(response.ok()).toBe(true)
+    expect(response.headers()['content-type']).toContain('image/jpeg')
+
+    await page.locator('article .practice a').click()
+    await expect(page).toHaveURL(/\/step\/test-print\//)
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await expect(page.locator('article .download')).toHaveAttribute('href', file)
+  })
+}

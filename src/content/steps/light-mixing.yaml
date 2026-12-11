@@ -5,11 +5,11 @@ title:
   sv: Blanda ljus
   en: Mixing light
 task:
-  sv: Lägg till grönt till det röda. Förutsäg vilken färg överlappningen får om du också lägger till blått.
-  en: Add green to the red. Predict what colour the overlap will become when you add blue as well.
+  sv: Öka grönt till max med rött kvar på max. Förutsäg vad som händer i mitten när du också ökar blått till max.
+  en: Keep red at maximum and raise green to maximum. Predict what happens in the centre when you also raise blue to maximum.
 notice:
-  sv: Rött och grönt ger gult i överlappningen. Med alla tre på max blir mitten vit.
-  en: Red and green make yellow where they overlap. With all three at maximum, the centre is white.
+  sv: Med rött på max går överlappningen från rött mot gult när du ökar grönt. Med alla tre på max blir mitten vit.
+  en: With red at maximum, the overlap moves from red towards yellow as you add green. With all three at maximum, the centre is white.
 body:
   sv: Skärmen blandar rött, grönt och blått ljus, [[rgb|RGB]]. Varje [[channel-value|kanalvärde]] styr en del av blandningen. Där ljusen möts läggs de ihop och mer ljus når ögat. Det kallas [[additive-mixing|additiv färgblandning]].
   en: The screen mixes red, green and blue light, or [[rgb|RGB]]. Each [[channel-value|channel value]] controls one part of the mixture. Where the lights overlap, they add together and more light reaches the eye. This is called [[additive-mixing|additive colour mixing]].

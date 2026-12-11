@@ -11,16 +11,16 @@ notice:
   sv: Papperet hör ihop med profilen. När du väljer ett annat papper ändras profilnamnet.
   en: The profile belongs to the paper. Its name changes when you choose a different paper.
 body:
-  sv: Labbets [[printer-profile|skrivarprofil]] beskriver en tryckprocess på ett visst papper. Välj den profilen i skärmkorrekturet. Spara filen med bildens egen färgprofil. Följ labbets anvisning om det ber om en annan profil.
-  en: The lab's [[printer-profile|printer profile]] describes a print process on a particular paper. Select that profile in the soft proof. Save the file with the image's own colour profile. Follow the lab's instructions if it requests another profile.
+  sv: Labbets [[printer-profile|skrivarprofil]] beskriver en tryckprocess på ett visst papper. Välj först produkt och papper. Hämta deras ICC-profil från labbets produkt- eller färghanteringssida. Anteckna vad labbet anger om återgivningsmetod och simulering av pappersvitt. Välj profilen i skärmkorrekturet och följ labbets separata färgrymdskrav för beställningsfilen.
+  en: The lab’s [[printer-profile|printer profile]] describes a print process on a particular paper. Choose the product and paper first. Download their ICC profile from the lab’s product or colour management page. Note its settings for rendering intent and paper white simulation. Select the profile for proofing and follow the lab’s separate colour space requirements for the order file.
 practice:
   text:
-    sv: Följ labbets anvisningar för färgrymden i filen du skickar.
-    en: Follow the lab's instructions for the colour space of the file you submit.
-  step: export-colour
+    sv: Installera labbets profil och prova den på filen som ska till labbet.
+    en: Install the lab’s profile and try it with the file you plan to send.
+  step: in-your-editor
 more:
-  sv: WhiteWall och Saal Digital tillhandahåller profiler för skärmkorrektur. Båda hänvisar till en RGB-färgrymd för filen som lämnas in. Kontrollera alltid instruktionen för den produkt du beställer.
-  en: WhiteWall and Saal Digital supply profiles for soft proofing. Both direct customers to use an RGB colour space for the submitted file. Check the instructions for the product you are ordering.
+  sv: Öppna till exempel Saal Digitals sida Skärmkorrektur och ICC-profil. Leta upp produkten under ICC-profiler och välj din pappersyta. På sidan för ytan finns nedladdningen och inställningarna. För fotoutskrift på Fujifilm Crystal Archive DP II Professional Glossy anger Saal relativ kolorimetri, svartpunktskompensation och simulering av pappersfärg. Lämna Bevara RGB-värden avmarkerat i Photoshop. Det gäller den kombinationen. Läs vad ditt labb anger för din produkt och yta. Hos Saal används labbprofilen för skärmkorrekturet och beställningsfilen sparas i en RGB-färgrymd.
+  en: As an example, open Saal Digital’s Softproof and ICC profile page. Find the product under ICC profiles and choose your paper surface. The surface page gives the download and settings. For photo prints on Fujifilm Crystal Archive DP II Professional Glossy, Saal specifies relative colorimetric intent, black point compensation and paper colour simulation. Leave Preserve RGB Numbers off in Photoshop. These settings apply to that combination. Check what your own lab specifies for your product and surface. For Saal, use the lab profile for proofing and keep the order file in an RGB colour space.
 demo:
   kind: profile-chain
   params: { highlight: lab, choosePaper: true }
@@ -47,4 +47,4 @@ demo:
     description.lab: { sv: Labbets profil beskriver hur tryckprocessen återger färg med ett visst papper., en: The lab profile describes how the print process reproduces colour on a particular paper. }
     description.stock: { sv: "{profile}. Den här länken beskriver tryckprocessen tillsammans med det valda papperet.", en: "{profile}. This link describes the print process together with the selected paper." }
 introduces: [printer-profile]
-facts: [icc-colour-transforms, whitewall-profile-workflow, saal-soft-proof-profile]
+facts: [icc-colour-transforms, saal-profile-downloads, saal-glossy-proof-settings, saal-soft-proof-profile]

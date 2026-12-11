@@ -6,8 +6,8 @@ task:
   sv: Dra ned lampans ljus ända till noll. Se vad som händer med bilden på skärmen och bilden på papperet.
   en: Turn the lamp all the way down. Watch what happens to the picture on the screen and the picture on paper.
 notice:
-  sv: Utskriften blev svart när lampan slocknade. Skärmbilden ändrades inte.
-  en: The print went black when the lamp turned off. The screen picture stayed the same.
+  sv: Utskriften blir mörkare när lampan dimmas och svart först vid noll. Skärmbilden behåller sin ljusstyrka.
+  en: The print darkens as the lamp dims and turns black at zero. The screen picture keeps its brightness.
 body:
   sv: En bild på papper behöver ljus som faller på den. [[reflectance|Reflektansen]] är den andel av ljuset som ytan kastar tillbaka. När samma lampa lyser svagare får papperet mindre ljus att kasta tillbaka. Skärmen i bilden fortsätter att lysa med samma inställning.
   en: A picture on paper needs light to fall on it. [[reflectance|Reflectance]] is the share of light the surface sends back. When the same lamp dims, the paper has less light to reflect. The screen in the illustration keeps shining at the same setting.

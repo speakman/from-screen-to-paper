@@ -3,11 +3,11 @@ module: order
 order: 5
 title: { sv: Gör en provutskrift, en: Make a test print }
 task:
-  sv: Ladda ner provbilden. Beställ den på samma papper som du tänker använda för ditt fotografi.
-  en: Download the test image. Order it on the same paper you plan to use for your photograph.
+  sv: Beställ en liten utskrift av filen du förhandsgranskade. Välj samma labb, produkt och papper som du tänker använda till slutbilden.
+  en: Order a small print of the file you previewed. Use the same lab, product and paper you plan to use for the final print.
 body:
-  sv: Provbilden innehåller händer, en gråskala, en mörk och en ljus stegserie samt färgrutor. Använd samma fil igen nästa gång. Då kan du jämföra två beställningar på väggen även om du har bytt skärm sedan sist.
-  en: The test image contains hands, a grey scale, dark and light step wedges, and colour patches. Use the same file next time. You can then compare two orders on the wall even if you have changed displays.
+  sv: Använd kursens provbild eller din egen färdiga beställningsfil. Kursens provbild har händer, färgrutor och stegserier för ljusa och mörka toner. Saknar du skärmkorrektur, jämför den exakta beställningsfilen på skärmen med den lilla utskriften. Spara filen och utskriften för att jämföra med nästa beställning.
+  en: Use the course test image or your own finished order file. The course image has hands, colour patches and step wedges for light and dark tones. Without a soft proof, compare the exact order file on screen with the small print. Keep the file and print for comparison with the next order.
 block: { kind: checklist, ref: test-print }
 download:
   file: /downloads/test-print.jpg
