@@ -74,11 +74,11 @@ const siteName = await ui('site.name')
     </script>
     <script>
       import { applyLang, getLang } from '../i18n/lang'
-      import { keepLinkLanguage } from '../i18n/link-language'
+      import { keepLinkContext } from '../i18n/link-language'
 
       // The head script chose the language; this sets what depends on it, such as labels.
       applyLang(getLang())
-      keepLinkLanguage()
+      keepLinkContext()
 
       // Moves focus to the main content (`<main id="main" tabindex="-1">` on every page),
       // which a fragment link alone does not do in every browser.

@@ -11,7 +11,7 @@ const toPixel = (a: number, b: number): Ab => [SIZE / 2 + a * SCALE, SIZE / 2 - 
 export function createGamutPlot() {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = SIZE
-  canvas.style.cssText = 'display:block;width:100%;height:auto'
+  canvas.className = 'lab-slice'
   canvas.setAttribute('role', 'img')
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Missing 2D context')

@@ -28,7 +28,7 @@ demo:
     map.alt: { sv: Färgkarta med vald pappersyta som heldragen linje och sRGB som streckad linje., en: Colour map with a solid outline for the selected paper surface and a dashed outline for sRGB. }
     wedge.alt: { sv: Stegkil av mörka gråtoner på det valda papperet., en: Step wedge of dark greys on the selected paper. }
     diagram.caption: { sv: Papperets färgomfång, en: Paper gamut }
-    picture.caption: { sv: Utskrift och mörka toner, en: Print and dark tones }
+    picture.caption: { sv: Simulerad utskrift och mörka toner, en: Simulated print and dark tones }
     result.glossy: { sv: "På blankt papper i modellen blir skuggorna djupast. Färgkartan visar ett bredare omfång i många riktningar än för matt papper.", en: "In the model, glossy paper gives the deepest shadows. Its colour outline extends further than matte in many directions." }
     result.lustre: { sv: "På halvblankt papper ligger de mörkaste tonerna mellan blankt och matt. Färgkartan ligger nära den för blankt papper.", en: "On lustre paper, the darkest tones sit between glossy and matte. Its colour outline is close to glossy." }
     result.matte: { sv: "På matt papper blir de mörkaste tonerna ljusare. Färgkartan visar ett snävare omfång i många riktningar.", en: "On matte paper, the darkest tones are lighter. The colour outline sits further in across many hues." }

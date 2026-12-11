@@ -8,17 +8,22 @@ const demo: Demo<GamutMapParams> = {
   mount({ stage, controls, caption }, params, env) {
     const plot = createGamutPlot()
     const highlight = params.highlight === 'paper-beyond-screen'
-    const pictures = document.createElement('div')
-    pictures.className = 'frames'
-    pictures.append(plot.canvas)
-    stage.append(pictures)
+    stage.append(plot.canvas)
     let picked: PickedColour | undefined
     let lightness = params.lightness
     let sliceResult: string
     let lastAnnouncement: string | undefined
+    const legend = document.createElement('div')
+    legend.className = 'slice-legend'
     const paper = document.createElement('span')
     const screen = document.createElement('span')
-    caption.append(paper, screen)
+    legend.append(paper, screen)
+    caption.append(legend)
+    const sample = document.createElement('figure')
+    sample.className = 'slice-sample'
+    const sampleLabel = document.createElement('figcaption')
+    const sampleFrame = document.createElement('div')
+    sampleFrame.className = 'slice-sample-frame'
     const unavailable = env.note(() => env.t('unshown'))
     const available = env.note(() => env.t('unshown.none'))
     const noPaper = env.note(() => env.t('no-paper'))
@@ -29,6 +34,7 @@ const demo: Demo<GamutMapParams> = {
       plot.canvas.setAttribute('aria-label', env.t('diagram.alt'))
       paper.textContent = env.t('paper')
       screen.textContent = env.t('screen')
+      sampleLabel.textContent = env.t('pick')
       const { hasPaper, hasHatching } = plot.draw(lightness, params.paper, highlight, picked)
       unavailable.el.hidden = !hasHatching
       available.el.hidden = !highlight || !hasPaper || hasHatching
@@ -75,8 +81,9 @@ const demo: Demo<GamutMapParams> = {
         redraw()
       },
     }))
-    pictures.append(photo.el)
-    controls.append(slider.el, readout.el, unavailable.el, available.el, noPaper.el)
+    sampleFrame.append(photo.el)
+    sample.append(sampleLabel, sampleFrame)
+    controls.append(slider.el, readout.el, unavailable.el, available.el, noPaper.el, sample)
     redraw()
     return { redraw }
   },

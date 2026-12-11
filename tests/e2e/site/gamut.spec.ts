@@ -49,10 +49,10 @@ test('the tulip warning follows the latest choice while its mask is prepared', a
 test('picking an in-gamut colour removes the arrow from the colour map', async ({ page }) => {
   await blueAndGrey(page)
   await page.goto('./step/gamut-map/')
-  const photograph = stage(page).locator('.photo-view canvas')
+  const photograph = page.locator('article .photo-view canvas')
   const plot = stage(page).locator('canvas[data-arrow]')
   await expect(photograph).toHaveAttribute('width', '60')
-  const picker = stage(page).getByRole('application')
+  const picker = page.getByRole('application')
   const bounds = await picker.boundingBox()
   if (!bounds) throw new Error('Photo picker has no bounds')
   await picker.click({ position: { x: bounds.width / 4, y: bounds.height / 2 } })

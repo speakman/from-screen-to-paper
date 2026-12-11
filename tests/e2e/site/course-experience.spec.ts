@@ -28,6 +28,29 @@ test('a practice link to another lesson on the same troubleshooting route contin
   await expect(page).toHaveURL(/\/troubleshooting\/too-dark\/\?lang=en$/)
 })
 
+
+for (const lang of ['', '&lang=en']) {
+  test(`links continue a valid troubleshooting route${lang && ' opened with a shared language'}`, async ({ page }) => {
+    await page.goto(`./step/room-light/?via=too-dark${lang}`)
+    const hrefOf = /\/step\/paper-test\/\?/
+    const noteLink = page.locator('[data-demo-controls] a').first()
+    const sidebarLink = page.locator('#module-map [data-step-ref="paper-test"] a')
+    for (const link of [noteLink, sidebarLink]) {
+      await expect(link).toHaveAttribute('href', hrefOf)
+      await expect.poll(async () => new URL((await link.getAttribute('href'))!, page.url()).searchParams.get('via')).toBe('too-dark')
+    }
+    const offRoute = page.locator('#module-map [data-step-ref="subpixels"] a')
+    const leaveRoute = page.locator('[data-route-links] a').last()
+    for (const link of [offRoute, leaveRoute]) {
+      expect(new URL((await link.getAttribute('href'))!, page.url()).searchParams.has('via')).toBe(false)
+    }
+    await noteLink.click()
+    expect(new URL(page.url()).searchParams.get('via')).toBe('too-dark')
+    expect(new URL(page.url()).searchParams.get('lang')).toBe(lang ? 'en' : null)
+    await expect(page.locator('.place [data-route-title]')).toBeVisible()
+  })
+}
+
 for (const [step, control] of [
   ['gamut-map', '[role="slider"], input[type="range"]'],
   ['and-vice-versa', '[role="slider"], input[type="range"]'],
@@ -39,15 +62,43 @@ for (const [step, control] of [
     const plot = page.locator('canvas[data-hatched-pixels]')
     const input = page.locator('[data-demo-controls]').locator(control).first()
     await expect(input).toBeVisible()
-    await input.evaluate(el => el.scrollIntoView({ block: 'center' }))
+    await plot.evaluate(el => el.scrollIntoView({ block: 'start' }))
     const chart = (await plot.boundingBox())!
     const controls = (await input.boundingBox())!
     const top = (await page.locator('.top-bar').boundingBox())!
     const bottom = (await page.locator('.step-nav').boundingBox())!
-    expect(chart.y).toBeGreaterThanOrEqual(top.y + top.height)
+    expect(chart.width).toBeGreaterThanOrEqual(250)
+    expect(chart.y).toBeGreaterThanOrEqual(top.y + top.height - 1)
+    expect(chart.y + chart.height).toBeLessThan(controls.y)
     expect(controls.y + controls.height).toBeLessThanOrEqual(bottom.y)
+    if (step === 'paper-types') {
+      const wedge = (await page.locator('canvas.wedge').boundingBox())!
+      expect(wedge.y + wedge.height).toBeLessThanOrEqual(bottom.y)
+    } else {
+      const legend = page.locator('[data-stage-caption]')
+      await expect(legend).toContainText('Heldragen')
+      await expect(legend).toContainText('Streckad')
+      const legendBox = (await legend.boundingBox())!
+      const picture = (await page.getByRole('application').boundingBox())!
+      expect(legendBox.y).toBeGreaterThan(chart.y + chart.height)
+      expect(legendBox.y + legendBox.height).toBeLessThan(controls.y)
+      expect(picture.y).toBeGreaterThan(controls.y + controls.height)
+    }
   })
 }
+
+test('the simulated paper sample keeps its grey surround at 320 px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto('./step/paper-types/?lang=en')
+  const sample = page.locator('.slice-sample')
+  const frame = sample.locator('.slice-sample-frame')
+  await expect(frame).toHaveCSS('padding-left', '12px')
+  await expect(frame).toHaveCSS('background-color', 'rgb(119, 119, 119)')
+  await expect(sample.locator('figcaption')).toContainText('Simulated print')
+  const { x, width } = (await frame.boundingBox())!
+  expect(x).toBeGreaterThanOrEqual(0)
+  expect(x + width).toBeLessThanOrEqual(320)
+})
 
 test('the 6.3 explanation follows the presence of hatching', async ({ page }) => {
   const messages = demoTexts('src/content/steps/and-vice-versa.yaml')
@@ -83,8 +134,18 @@ for (const step of ['almost-all', 'colour-space']) {
     await page.goto(`./step/${step}/?lang=en`)
     const canvas = page.locator('demo-host canvas')
     await expect(canvas).toBeVisible()
-    await page.locator('article .text').evaluate(el => el.scrollIntoView({ block: 'start' }))
-    await expect(canvas).toBeInViewport({ ratio: 1 })
+    const work = page.locator('.work')
+    const pinnedTop = await work.evaluate(el => {
+      const top = Number.parseFloat(getComputedStyle(el).top)
+      const enter = scrollY + el.getBoundingClientRect().top - top
+      scrollTo(0, Math.ceil(enter) + 32)
+      return top
+    })
+    await expect.poll(() => work.evaluate(el => el.getBoundingClientRect().top)).toBeCloseTo(pinnedTop, 0)
+    const chart = (await canvas.boundingBox())!
+    const header = (await page.locator('.top-bar').boundingBox())!
+    expect(chart.y).toBeGreaterThanOrEqual(header.y + header.height)
+    expect(chart.y + chart.height).toBeLessThanOrEqual(720)
   })
 }
 

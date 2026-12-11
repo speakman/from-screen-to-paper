@@ -125,10 +125,15 @@ const other = { sv: 'en', en: 'sv' } as const
     if (!filter || !list || !empty) return
     const key = lang === 'en' ? 'sortEn' : 'sortSv'
     const query = filter.value.trim().toLocaleLowerCase(lang)
+    const terms = [...list.querySelectorAll('li')].map(item => ({
+      item,
+      name: (item.dataset[key] ?? '').toLocaleLowerCase(lang),
+      aliases: item.dataset.aliases?.toLocaleLowerCase(lang).split('\n') ?? [],
+    }))
+    const exactAlias = terms.some(term => term.aliases.includes(query))
     let matches = 0
-    for (const item of list.querySelectorAll('li')) {
-      const names = [item.dataset[key] ?? '', ...(item.dataset.aliases?.split('\n') ?? [])]
-      item.hidden = !names.some(name => name.toLocaleLowerCase(lang).includes(query))
+    for (const { item, name, aliases } of terms) {
+      item.hidden = exactAlias ? !aliases.includes(query) : ![name, ...aliases].some(text => text.includes(query))
       if (!item.hidden) matches++
     }
     const message = matches === 0 ? empty.getAttribute(`data-text-${lang}`) ?? '' : ''

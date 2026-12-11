@@ -17,8 +17,10 @@ const demo: Demo<PaperTypesParams> = {
     const stored = env.store.get().paperTest
     const plot = createGamutPlot()
     const diagramLabel = document.createElement('span')
-    const pictureLabel = document.createElement('span')
-    caption.append(pictureLabel, diagramLabel)
+    caption.append(diagramLabel)
+    const sample = document.createElement('figure')
+    sample.className = 'slice-sample'
+    const pictureLabel = document.createElement('figcaption')
     const wedge = document.createElement('canvas')
     wedge.width = WIDTH
     wedge.height = HEIGHT
@@ -38,13 +40,11 @@ const demo: Demo<PaperTypesParams> = {
         tooBright.el.hidden = !overRange
       },
     }))
-    const comparison = document.createElement('div')
-    comparison.className = 'frames'
     const picture = document.createElement('div')
-    picture.className = 'photo-and-wedge'
-    picture.append(photo.el, wedge)
-    comparison.append(picture, plot.canvas)
-    stage.append(comparison)
+    picture.className = 'slice-sample-frame photo-and-wedge'
+    picture.append(wedge, photo.el)
+    sample.append(pictureLabel, picture)
+    stage.append(plot.canvas)
 
     const redraw = () => {
       wedge.setAttribute('aria-label', env.t('wedge.alt'))
@@ -74,7 +74,7 @@ const demo: Demo<PaperTypesParams> = {
         env.announce(env.t(`result.${id}`))
       },
     })
-    controls.append(choice.el, assumed.el, lower.el, tooBright.el)
+    controls.append(choice.el, sample, assumed.el, lower.el, tooBright.el)
     env.setSimulation(true)
     show()
     redraw()

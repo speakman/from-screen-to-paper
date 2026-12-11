@@ -814,6 +814,37 @@ details[open] > summary .disc::before {
   }
 }
 
+.lab-slice {
+  display: block;
+  width: min(100%, 22rem);
+  height: auto;
+  margin-inline: auto;
+}
+
+.slice-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-1) var(--s-4);
+}
+
+.slice-sample {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+  width: min(100%, 16rem);
+  align-self: center;
+  font-size: var(--t-s);
+  text-align: center;
+}
+
+.slice-sample-frame {
+  width: 100%;
+  padding: var(--surround-pad);
+  background: var(--surround);
+  border-radius: var(--r-m);
+}
+
 .chromaticity-diagram {
   display: block;
   width: 100%;

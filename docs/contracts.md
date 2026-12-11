@@ -1120,10 +1120,12 @@ The troubleshooting index lists symptom records in order. Each symptom page show
 the fix first. Its walk follows the unique step IDs in cause order. A recognised
 `?via=` on a step selects the matching navigation, with a way back to the
 symptom and a link into ordinary course order. An unknown ID leaves ordinary
-navigation in place. The same step and its controls serve both routes.
+navigation in place. The same step and its controls serve both routes. Links to other lessons on
+the active route retain its ID unless they explicitly leave the route.
 
-The glossary filters the current language’s term names and shared aliases. It
-restores the list when the search is cleared. The editor-table block reads its dated paths and caveats
+The glossary filters the current language’s term names and shared aliases. An
+exact alias takes precedence over substring matches. Clearing the search restores
+the full list. The editor-table block reads its dated paths and caveats
 from `editors/table.yaml`. The two red swatches in the “more” disclosure of
 `same-numbers` use sRGB and Display P3. The reference JPEG for the last step
 is prepared by `tools/photos/build-reference.ts` before the production build.

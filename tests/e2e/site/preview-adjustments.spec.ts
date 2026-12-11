@@ -7,7 +7,7 @@ const controls = (page: Page) => page.locator('[data-demo-controls]')
 test('paper choice changes the shape and lifts the darkest wedge patch on matte', async ({ page }) => {
   await page.goto('./step/paper-types/')
   await expect(stage(page)).toHaveAttribute('data-paper', 'glossy')
-  const wedge = stage(page).locator('canvas.wedge')
+  const wedge = page.locator('article canvas.wedge')
   const darkest = () => wedge.evaluate((canvas: HTMLCanvasElement) =>
     Array.from(canvas.getContext('2d')!.getImageData(10, 10, 1, 1).data.slice(0, 3)))
   const plot = stage(page).locator('canvas[data-hatched-pixels]')
