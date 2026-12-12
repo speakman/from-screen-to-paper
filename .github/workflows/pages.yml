@@ -83,8 +83,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    # An unset variable falls back to the value `astro.config.ts` uses when
-    # the variable is absent; RELEASED unset means a work-in-progress build.
+    # Only an explicit release can replace the public course on main.
     env:
       SITE_URL: ${{ vars.SITE_URL || 'http://localhost:4321' }}
       BASE_PATH: ${{ vars.BASE_PATH || '/' }}
@@ -100,6 +99,12 @@ jobs:
           node-version: 24
           build-cmd: test "$RELEASED" = true && npm run check:release && npm run build
           cache: false
+      # Serve the output that was just packaged. Deployment waits for the
+      # status, indexing, origin, keyboard and accessibility checks on it.
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --project=chromium tests/e2e/site/accessibility.spec.ts
+        env:
+          PLAYWRIGHT_ARTIFACT: "true"
 
   # Publishes the artifact that `build` uploaded in this run; it runs only
   # when `build` has run and succeeded.

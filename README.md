@@ -26,6 +26,7 @@ Node 24 (see `.nvmrc`).
 | `npm run check:release` | Validates both languages, referenced content and the release status of steps, terms and facts |
 | `npm run check` | Checks Astro templates and TypeScript |
 | `npm run test:e2e` | Builds the site and the test fixture site, then runs the browser tests (install the browsers once with `npx playwright install`) |
+| `npm run photos:reference` | Regenerates the tracked test print after changes to its source photograph or layout |
 | `npm run build` | Checks the content, then builds the site into `dist/` |
 
 ## Licence

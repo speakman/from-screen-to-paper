@@ -38,7 +38,7 @@ function stepNumber(id: string): string {
 }
 
 const base = '/from-screen-to-paper/'
-const live = Boolean(process.env.PLAYWRIGHT_SITE_URL)
+const released = Boolean(process.env.PLAYWRIGHT_SITE_URL) || process.env.RELEASED === 'true'
 const issues = 'https://github.com/speakman/from-screen-to-paper/issues'
 const pages = [
   { name: 'the glossary', path: './glossary/', title: 'nav.glossary' },
@@ -291,7 +291,7 @@ for (const { name, path, title } of pages) {
       const siteName = ui['site.name']!
       await expect(page).toHaveTitle(`${ui[title]!.sv} · ${siteName.sv}`)
       await expect(page.locator('h1')).toHaveText(ui[title]!.sv, { useInnerText: true })
-      if (!live) {
+      if (!released) {
         const note = page.getByText(ui['work-in-progress.note']!.sv)
         await expect(note).toHaveCount(1)
         await expect(note).toBeVisible()

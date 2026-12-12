@@ -5,6 +5,8 @@ const basePath = '/from-screen-to-paper/'
 const liveURL = process.env.PLAYWRIGHT_SITE_URL
 const liveSite = liveURL ? new URL(liveURL.endsWith('/') ? liveURL : `${liveURL}/`) : undefined
 
+// Only the job checking the packaged Pages build omits local fixtures.
+const releaseBuild = process.env.PLAYWRIGHT_ARTIFACT === 'true'
 const servers = {
   site: { port: 4321, env: { BASE_PATH: basePath } },
   fixture: {
@@ -63,7 +65,7 @@ export default defineConfig({
       testDir: 'tests/e2e/site',
       use: { ...use, baseURL: liveSite?.href ?? `http://localhost:${servers.site.port}${basePath}` },
     },
-    ...(liveSite ? [] : [{
+    ...(liveSite || releaseBuild ? [] : [{
       name: `${name}-fixture`,
       testDir: 'tests/e2e/fixture',
       use: { ...use, baseURL: `http://localhost:${servers.fixture.port}${basePath}` },
@@ -73,7 +75,7 @@ export default defineConfig({
   // can stop it, and lets two of them run side by side: without it Astro allows
   // one preview server per project and moves it to the background when it
   // detects a coding agent.
-  webServer: liveSite ? undefined : Object.values(servers).map(({ port, env }) => ({
+  webServer: liveSite ? undefined : (releaseBuild ? [servers.site] : Object.values(servers)).map(({ port, env }) => ({
     command: `npx astro preview --port ${port} --ignore-lock`,
     url: `http://localhost:${port}${basePath}`,
     env,

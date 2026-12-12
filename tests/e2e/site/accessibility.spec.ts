@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 import type Axe from 'axe-core'
 
 const modules = createRequire(import.meta.url)
-const live = Boolean(process.env.PLAYWRIGHT_SITE_URL)
+const released = Boolean(process.env.PLAYWRIGHT_SITE_URL) || process.env.RELEASED === 'true'
 const ids = (dir: string) => readdirSync(dir).filter(name => name.endsWith('.yaml')).map(name => name.slice(0, -5))
 const routes = [
   './', './glossary/', './about/', './troubleshooting/',
@@ -24,7 +24,7 @@ for (const path of routes) {
     const response = await page.goto(path)
     expect(response?.status()).toBe(200)
     expect(page.url()).toBe(url.href)
-    if (live) await expect(page.locator('.wip-note, meta[name="robots"][content*="noindex" i]')).toHaveCount(0)
+    if (released) await expect(page.locator('.wip-note, meta[name="robots"][content*="noindex" i]')).toHaveCount(0)
     if (await page.locator('demo-host').count()) {
       await expect(page.locator('[data-demo-controls] > *').first()).toBeVisible()
     }
