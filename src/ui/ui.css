@@ -584,6 +584,10 @@ details[open] > summary .disc::before {
   white-space: nowrap;
 }
 
+.readout-unit {
+  white-space: nowrap;
+}
+
 .readout output {
   min-width: 0;
   flex: 1 1 10em;

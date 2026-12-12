@@ -2,6 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { createReadout } from './readout'
 
 describe('createReadout', () => {
+  it('keeps a luminance unit together without changing or repeating the announcement', () => {
+    const r = createReadout(() => 'Luminans')
+    const take = recordWrites(r)
+    const text = 'Ungefär 25 cd/m² i räkneexemplet.'
+    r.announceChanges()
+    r.set(text)
+    r.set(text)
+    expect(r.el.querySelector('.readout-unit')?.textContent).toBe('cd/m²')
+    expect(take()).toEqual([[text, true]])
+  })
+
   it('shows its label and the value, which it announces politely once told to', () => {
     let name = 'Nivå'
     const r = createReadout(() => name)

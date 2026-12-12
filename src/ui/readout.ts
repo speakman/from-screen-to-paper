@@ -15,6 +15,22 @@ import type { Text } from './text'
 
 let count = 0
 
+// Browsers may break a unit at the slash. Keep short compound units intact
+// without adding characters to the text read by assistive technology.
+function reading(text: string): string | HTMLElement {
+  const parts = text.split(/(?<!\S)(\p{L}{1,3}\/\p{L}{1,3}[²³]?[.,]?)(?=\s|$)/u)
+  if (parts.length === 1) return text
+  const sentence = document.createElement('span')
+  parts.forEach((part, index) => {
+    if (index % 2 === 0) return sentence.append(part)
+    const unit = document.createElement('span')
+    unit.className = 'readout-unit'
+    unit.textContent = part
+    sentence.append(unit)
+  })
+  return sentence
+}
+
 export function createReadout(label: Text): {
   el: HTMLElement
   set(text: string, figure?: string): void
@@ -46,7 +62,7 @@ export function createReadout(label: Text): {
     set(text: string, figure?: string) {
       shownFigure.hidden = figure === undefined
       shownFigure.textContent = figure ?? ''
-      if (output.textContent !== text) output.textContent = text
+      if (output.textContent !== text) output.replaceChildren(reading(text))
     },
     refresh,
     announceChanges() {
