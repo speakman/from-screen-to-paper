@@ -1,6 +1,6 @@
 claim:
   sv: ICC-profiler beskriver färgomvandlingar mellan enheter eller färgkodningar och en gemensam referensrymd. En skrivarprofil beskriver skrivaren tillsammans med det aktuella utskriftsmediet.
   en: ICC profiles describe transforms from devices or colour encodings to a common reference space. A printer profile describes the printer together with the output medium in use.
-source: https://www.color.org/iccprofile/
-checkedOn: 2026-12-11
+source: https://archive.color.org/files/icc-book1.pdf#page=14
+checkedOn: 2026-12-12
 status: verified

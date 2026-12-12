@@ -1,6 +1,6 @@
 claim:
-  sv: En bildskärm och en skrivare kan ha olika färgomfång. Förhandsvisning i Lightroom Classic kan ta hänsyn till färger som skrivaren inte kan återge, och utskriften kan också innehålla färger som bildskärmen inte kan visa.
-  en: A screen and a printer can have different gamuts. Lightroom Classic soft proofing can account for colours the printer cannot reproduce, and a print can also contain colours the screen cannot display.
-source: https://helpx.adobe.com/se/lightroom-classic/desktop/process-and-develop-photos/develop-module-options.html
-checkedOn: 2026-12-11
+  sv: En bildskärm och en skrivare kan ha olika färgomfång. Förhandsvisning med rätt skrivarprofil tar hänsyn till färger som skrivaren inte kan återge. Utskriften kan också innehålla färger som bildskärmen inte kan visa.
+  en: A screen and a printer can have different gamuts. Soft proofing with the appropriate printer profile accounts for colours the printer cannot reproduce. The print can also contain colours the screen cannot display.
+source: https://helpx.adobe.com/archive/photoshop/photoshop-cs5-5-troubleshooting.pdf#page=58
+checkedOn: 2026-12-12
 status: verified

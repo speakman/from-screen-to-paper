@@ -1,7 +1,7 @@
 claim:
-  sv: En av de 57 bärbara datorer som Leccese m.fl. testade i ett laboratorium nådde 333 cd/m² på ett vitt fält i testmönstret vid full ljusstyrka. Kursens antagande på cirka 330 cd/m² är ett räkneexempel för en ljus skärm.
-  en: One of the 57 laptops that Leccese et al. tested in a laboratory reached 333 cd/m² on a white patch of the test pattern at full brightness. The course’s assumption of about 330 cd/m² is an illustrative value for a bright screen.
+  sv: Leccese m.fl. mätte 333 cd/m² på ett vitt fält i testmönstret vid full ljusstyrka på en av 57 bärbara datorer i studien. Kursens antagande på cirka 330 cd/m² är ett räkneexempel för en ljus skärm.
+  en: Leccese et al. measured 333 cd/m² on one white patch of the test pattern at full brightness on one of 57 laptops in the study. The course’s assumption of about 330 cd/m² is an illustrative value for a bright screen.
 value: '333 cd/m² (Table 2, laptop 3, white target, 100% brightness)'
 source: https://iris.uniroma1.it/retrieve/e383532c-d793-15e8-e053-a505fe0a3de9/Leccese_Laptop%20displays%20performance_2021.pdf#page=5
-checkedOn: 2026-12-11
+checkedOn: 2026-12-12
 status: verified

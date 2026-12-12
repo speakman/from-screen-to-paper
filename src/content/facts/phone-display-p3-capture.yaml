@@ -1,6 +1,6 @@
 claim:
   sv: Apples kamera-API kan spara foton med bred färginformation när kameran använder P3 D65 och utdataformatet stöder bred färg.
   en: Apple's camera API can save photos with wide-colour information when the camera uses P3 D65 and the output format supports wide colour.
-source: https://developer.apple.com/documentation/avfoundation/avcapturephotooutput
-checkedOn: 2026-12-11
+source: https://developer.apple.com/documentation/avfoundation/avcapturephotooutput?language=objc
+checkedOn: 2026-12-12
 status: verified

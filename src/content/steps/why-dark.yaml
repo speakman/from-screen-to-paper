@@ -12,8 +12,8 @@ body:
   sv: En hög ljusstyrka på skärmen kan få dig att redigera bilden för mörkt. I svagt rumsljus blir hela utskriften mörkare. På ett matt fotopapper kan [[black-point|svartpunkten]] ligga högre, så skuggorna ligger närmare varandra. Flera av orsakerna kan verka samtidigt.
   en: A bright screen may lead you to edit the image too dark. In a dim room the whole print grows darker. On matte photo paper the [[black-point|black point]] can be higher, leaving less separation between shadows. These causes can act together.
 more:
-  sv: Staplarna delar en skala där ett större värde betyder mer ljus. Läget där allt är av är ett räkneexempel med lika ändpunkter. Även stegen när du slår på en orsak är valda för att visa riktningen tydligt. Verktyget har ingen mätning av din skärm, ditt rum eller ditt papper.
-  en: The bars share a scale where a higher value means more light. With everything off, the example starts at equal endpoints. The size of each change is chosen to make its direction clear. The tool has no measurement of your screen, room or paper.
+  sv: Staplarna delar en modellskala där högre procent betyder mer ljus. Med alla reglage av börjar de med samma ändpunkter. Värdena och hur mycket de ändras är valda för att visa åt vilket håll varje orsak verkar.
+  en: The bars share a model scale where a higher percentage means more light. With all switches off, the bars start at equal endpoints. The values and the size of each change are chosen to show the direction of each effect.
 practice:
   text:
     sv: Börja med papperstestet om din utskrift ser för mörk ut.
@@ -23,11 +23,11 @@ facts: [typical-screen-white, office-desk-illuminance, lab-paper-maximum-density
 demo:
   kind: why-dark
   params:
-    baseDark: { value: 0.01, fact: lab-paper-maximum-density }
-    baseLight: { value: 0.6, fact: office-desk-illuminance }
-    screenFactor: { value: 1.5, fact: typical-screen-white }
-    roomFactor: { value: 0.5, fact: office-desk-illuminance }
-    matteDark: { value: 0.03, fact: deep-matte-lab-paper-maximum-density }
+    baseDark: 0.01
+    baseLight: 0.6
+    screenFactor: 1.5
+    roomFactor: 0.5
+    matteDark: 0.03
   messages:
     bright: { sv: Ljusare skärm, en: Brighter screen }
     dim: { sv: Svagare rumsljus, en: Dimmer room light }
@@ -37,7 +37,7 @@ demo:
     matte.link: { sv: Jämför kontrastomfång, en: Compare contrast ranges }
     screen: { sv: Skärm, en: Screen }
     print: { sv: Utskrift, en: Print }
-    result: { sv: Mörkast till ljusast, en: Darkest to lightest }
+    result: { sv: Mörkast till ljusast på modellens skala, en: Darkest to lightest on the model scale }
     ends:
-      sv: "Skärm: {screenLow}–{screenHigh} %. Utskrift: {printLow}–{printHigh} %."
-      en: "Screen: {screenLow}–{screenHigh}%. Print: {printLow}–{printHigh}%."
+      sv: "Skärm från cirka {screenLow} till {screenHigh} %. Utskrift från cirka {printLow} till {printHigh} %."
+      en: "Screen from about {screenLow} to {screenHigh}%. Print from about {printLow} to {printHigh}%."

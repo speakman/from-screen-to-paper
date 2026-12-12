@@ -2,5 +2,5 @@ claim:
   sv: Ett högre bitdjup ger fler tillgängliga värden och minskar risken för synliga steg i tonövergångar när bilden redigeras kraftigt.
   en: Higher bit depth gives more available values and reduces the risk of visible steps in tonal gradients under extensive editing.
 source: https://helpx.adobe.com/photoshop/desktop/adjust-color/color-modes/bit-depth-in-photoshop.html
-checkedOn: 2026-12-11
+checkedOn: 2026-12-12
 status: verified

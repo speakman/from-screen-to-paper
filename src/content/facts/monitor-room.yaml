@@ -1,4 +1,4 @@
-claim: { sv: "Rumsbelysning, reflexer och färgade ytor runt skärmen påverkar bedömningen av bild och utskrift.", en: "Room light, reflections and colours surrounding the screen affect the evaluation of images and prints." }
+claim: { sv: "Rumsbelysning och färgade ytor runt skärmen påverkar bedömningen av bild och utskrift.", en: "Room light and colours surrounding the screen affect the evaluation of images and prints." }
 source: https://www.eizo.com/library/management/matching/environment/step1.html/
-checkedOn: 2026-12-11
+checkedOn: 2026-12-12
 status: verified

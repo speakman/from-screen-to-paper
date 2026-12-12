@@ -3,8 +3,8 @@ editors:
   - name: Adobe Lightroom Classic
     rows:
       - function: soft-proof
-        en: Develop → toolbar → Soft Proofing → Profile
-        sv: Framkalla → verktygsfältet → Korrektur på skärmen → Profil
+        en: "Enable Soft Proofing in the Develop toolbar. Then choose Profile in the Soft Proofing panel."
+        sv: "Markera Korrektur på skärmen i verktygsfältet i modulen Framkalla. Välj sedan Profil i panelen Korrektur på skärmen."
     caveats:
       - sv: Simulera papper och bläck är tillgängligt för vissa profiler. Skapa en korrekturkopia om du vill spara särskilda justeringar för utskriften.
         en: Simulate Paper & Ink is available for some profiles. Create a proof copy to keep separate adjustments for the print.
@@ -15,14 +15,14 @@ editors:
         sv: Visa → Korrekturinställningar → Anpassa
       - function: soft-proof
         en: View → Proof Colors
-        sv: Visa → Provtrycksfärger
+        sv: Visa → Korrekturfärger
     caveats:
       - sv: Välj profilen för rätt papper och skrivare. Alternativet Simulera pappersfärg kräver att profilen stöder det.
         en: Choose the profile for the paper and printer. Simulate Paper Color requires a profile that supports it.
   - name: Affinity
     rows:
       - function: soft-proof
-        en: Adjustments → Soft Proof
+        en: Add a Soft Proof adjustment layer.
     caveats:
       - sv: Dölj korrekturlagret före export. Ett synligt lager lägger korrekturets färgförändring i den sparade bilden.
         en: Hide the proof adjustment before exporting. A visible layer applies the proof’s colour change to the saved image.

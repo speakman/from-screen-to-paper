@@ -2,5 +2,5 @@ claim:
   sv: Adobe beskriver histogrammet i Lightroom Classic som ett antal pixlar per nivå och visar helt svartklippta områden i blått och helt vitklippta områden i rött.
   en: Adobe describes the Lightroom Classic histogram as a count of pixels at each level and shows fully clipped blacks in blue and fully clipped whites in red.
 source: https://helpx.adobe.com/lightroom-classic/desktop/process-and-develop-photos/image-tone-color.html
-checkedOn: 2026-12-11
+checkedOn: 2026-12-12
 status: verified

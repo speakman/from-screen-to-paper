@@ -1,6 +1,6 @@
 claim:
   sv: CIE:s allmänna färgåtergivningsindex Ra bygger på jämförelse mellan färgprov belysta av testljuset och av ett referensljus.
   en: The CIE general colour rendering index Ra compares test-colour samples under the test light and a reference light.
-source: https://cie.co.at/publications/method-measuring-and-specifying-colour-rendering-properties-light-sources
-checkedOn: 2026-12-11
+source: https://files.cie.co.at/CIE%20PS%20002_2025%20CIE%20Position%20Statement%20-%20Colour%20Quality%20Metrics-2nd%20ed.pdf#page=3
+checkedOn: 2026-12-12
 status: verified

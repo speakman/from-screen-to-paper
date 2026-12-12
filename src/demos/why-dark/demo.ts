@@ -8,14 +8,6 @@ const views = ['screen', 'print'] as const
 
 const whyDark: Demo<WhyDarkParams> = {
   mount({ stage, controls, caption }, params, env) {
-    const { baseDark, baseLight, screenFactor, roomFactor, matteDark } = params
-    const values = {
-      baseDark: baseDark.value,
-      baseLight: baseLight.value,
-      screenFactor: screenFactor.value,
-      roomFactor: roomFactor.value,
-      matteDark: matteDark.value,
-    }
     const selected: RangeSwitches = { bright: false, dim: false, matte: false }
     const chart = document.createElement('div')
     chart.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:clamp(10rem,40vw,17rem);'
@@ -37,7 +29,7 @@ const whyDark: Demo<WhyDarkParams> = {
 
     const readout = env.readout(() => env.t('result'))
     const redraw = (): void => {
-      const ranges = rangeEnds(values, selected)
+      const ranges = rangeEnds(params, selected)
       for (const { view, bar, label } of columns) {
         const [low, high] = ranges[view]
         bar.style.bottom = `${100 * low}%`
