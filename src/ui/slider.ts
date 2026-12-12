@@ -78,6 +78,9 @@ export function createSlider(o: SliderOptions): { el: HTMLElement; value: number
 
   let value = snap(o.value)
   let pendingCommit = false
+  let pointer: PointerEvent | undefined
+  let touching = false
+  let commitTimer: ReturnType<typeof setTimeout> | undefined
 
   const show = (): void => {
     input.value = String(value)
@@ -103,13 +106,69 @@ export function createSlider(o: SliderOptions): { el: HTMLElement; value: number
     o.onCommit?.(value)
   }
 
+  const held = (): boolean => touching || pointer !== undefined
+  const clearCommitTimer = (): void => {
+    clearTimeout(commitTimer)
+    commitTimer = undefined
+  }
+  const finishWhenReleased = (): void => {
+    if (!held()) finish()
+  }
+  const scheduleCommit = (): void => {
+    if (held() || commitTimer !== undefined) return
+    commitTimer = setTimeout(() => {
+      commitTimer = undefined
+      if (held()) return
+      // The native value can settle after release on a touch device.
+      change(Number(input.value), false)
+      finish()
+    }, 0)
+  }
+  const discardCommit = (): void => {
+    clearCommitTimer()
+    pendingCommit = false
+  }
+  const clearPointer = (): void => {
+    pointer = undefined
+    window.removeEventListener('pointerup', endPointer, true)
+    window.removeEventListener('pointercancel', endPointer, true)
+  }
+  const endPointer = (event: PointerEvent): void => {
+    if (event.pointerId !== pointer?.pointerId) return
+    clearPointer()
+    if (touching) return
+    if (event.type === 'pointercancel') discardCommit()
+    else scheduleCommit()
+  }
+
   down.addEventListener('click', () => change(value - o.step, true))
   up.addEventListener('click', () => change(value + o.step, true))
   for (const { button, stop } of stops) button.addEventListener('click', () => change(stop.value, true))
-  input.addEventListener('input', () => change(Number(input.value), false))
-  input.addEventListener('change', finish)
-  // WebKit can deliver a touch tap as input + click without a change event.
-  input.addEventListener('click', finish)
+  input.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || pointer !== undefined) return
+    pointer = event
+    window.addEventListener('pointerup', endPointer, true)
+    window.addEventListener('pointercancel', endPointer, true)
+  })
+  // Some WebKit touch interactions omit change and click. Keep tracking the
+  // touch even if the browser cancels its corresponding pointer sequence.
+  input.addEventListener('touchstart', () => { touching = true }, { passive: true })
+  input.addEventListener('touchend', (event) => {
+    touching = event.targetTouches.length > 0
+    if (!touching && pointer?.pointerType === 'touch') clearPointer()
+    scheduleCommit()
+  })
+  input.addEventListener('touchcancel', (event) => {
+    touching = event.targetTouches.length > 0
+    if (!touching && pointer?.pointerType === 'touch') clearPointer()
+    discardCommit()
+  })
+  input.addEventListener('input', (event) => {
+    change(Number(input.value), false)
+    if (event.isTrusted && pendingCommit) scheduleCommit()
+  })
+  input.addEventListener('change', finishWhenReleased)
+  input.addEventListener('click', finishWhenReleased)
 
   const refresh = (): void => {
     const label = o.label()
@@ -129,7 +188,7 @@ export function createSlider(o: SliderOptions): { el: HTMLElement; value: number
     },
     /** Sets the value without reporting it, for example on reset. */
     set value(next: number) {
-      pendingCommit = false
+      discardCommit()
       value = snap(next)
       show()
     },

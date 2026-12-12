@@ -542,8 +542,9 @@ Rules for using them:
 
 - For a group of sliders, pass `visibleLabel: true` to each slider. Its
   translated name appears above the track and remains its accessible name.
-- A click also commits a pending range change when a touch tap omits
-  the native change event. A subsequent change cannot commit it twice.
+- A range tap may omit the native change and click events. On release the
+  slider checks the settled value and commits any pending change once.
+  A later event for the same value does not repeat the announcement.
 - A slider reports every drag event through `onInput` and a release, a step
   button, a stop or a key through `onCommit` (keys report both). Update a
   readout on commit, not on every input; the range input announces its own

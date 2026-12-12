@@ -83,6 +83,73 @@ describe('createSlider', () => {
     expect(commits).toEqual([5])
   })
 
+  const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+  const rangeWithCommits = () => {
+    const commits: number[] = []
+    const slider = createSlider({
+      min: 0, max: 10, step: 1, value: 0, label: () => 'L', ...names,
+      onInput() {}, onCommit: (v) => commits.push(v),
+    })
+    return { slider, input: slider.el.querySelector('input')!, commits }
+  }
+  const nativeInput = (input: HTMLInputElement, value: string) => {
+    input.value = value
+    input.dispatchEvent(Object.defineProperty(new Event('input'), 'isTrusted', { value: true }))
+  }
+
+  it('commits a touch release with no change or click, including a late final input', async () => {
+    const { input, commits } = rangeWithCommits()
+    input.dispatchEvent(new TouchEvent('touchstart'))
+    nativeInput(input, '3')
+    input.dispatchEvent(new Event('change'))
+    await settle()
+    expect(commits).toEqual([])
+
+    input.dispatchEvent(new TouchEvent('touchend'))
+    nativeInput(input, '5')
+    await settle()
+    input.dispatchEvent(new Event('change'))
+    input.click()
+    expect(commits).toEqual([5])
+  })
+
+  it('commits an input-only native tap even if the release fallback already ran', async () => {
+    const { input, commits } = rangeWithCommits()
+    input.dispatchEvent(new TouchEvent('touchstart'))
+    input.dispatchEvent(new TouchEvent('touchend'))
+    await settle()
+    expect(commits).toEqual([])
+
+    nativeInput(input, '5')
+    await settle()
+    expect(commits).toEqual([5])
+  })
+
+  it('commits a pointer drag on release outside the range', async () => {
+    const { input, commits } = rangeWithCommits()
+    input.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1 }))
+    nativeInput(input, '5')
+    await settle()
+    expect(commits).toEqual([])
+
+    window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1 }))
+    await settle()
+    expect(commits).toEqual([5])
+  })
+
+  it('discards pending commits on cancellation and reset', async () => {
+    const { slider, input, commits } = rangeWithCommits()
+    input.dispatchEvent(new TouchEvent('touchstart'))
+    nativeInput(input, '3')
+    input.dispatchEvent(new TouchEvent('touchcancel'))
+    input.dispatchEvent(new Event('change'))
+    nativeInput(input, '5')
+    slider.value = 0
+    await settle()
+    input.dispatchEvent(new Event('change'))
+    expect(commits).toEqual([])
+  })
+
   it('formats the value for assistive technology and follows the language on refresh', () => {
     let unit = 'procent'
     const s = createSlider({
