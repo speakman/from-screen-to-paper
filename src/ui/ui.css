@@ -861,6 +861,17 @@ details[open] > summary .disc::before {
   justify-self: center;
 }
 
+/* Keep the plot, shadow steps and paper selector together on a phone. */
+@media (width < 75em) {
+  .paper-comparison > .lab-slice {
+    width: min(100%, clamp(250px, 29svh, 22rem));
+  }
+
+  .paper-comparison > .photo-and-wedge {
+    width: min(100%, clamp(156px, 20svh, 22rem));
+  }
+}
+
 @media (min-width: 75em) {
   .paper-comparison {
     grid-template-columns: repeat(2, minmax(0, 1fr));

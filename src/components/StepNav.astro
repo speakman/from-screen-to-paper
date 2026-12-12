@@ -102,6 +102,23 @@ const nextLabel = next && fill(nextTo, { title: next.title })
     transform: rotate(-135deg);
   }
 
+  /* At large text sizes, give each destination its own line. */
+  @container lesson (width < 18rem) {
+    .step-nav {
+      flex-wrap: wrap;
+    }
+
+    .step-nav :global(.previous),
+    .step-nav :global(.next) {
+      flex: 1 0 100%;
+      max-width: 100%;
+    }
+
+    .step-nav :global(.next) {
+      justify-content: space-between;
+    }
+  }
+
   @media (max-width: 599.98px) {
     .step-nav {
       gap: var(--s-2);

@@ -18,9 +18,10 @@ practice:
     sv: Se till att labbet kan läsa vilken färg filens tal betyder.
     en: Make sure the lab can tell which colour the file numbers describe.
   step: embedded-profile
+moreSamples: wide-gamut-reds
 more:
-  sv: De tre skärmarna i kartan följer definitionerna för sRGB, Adobe RGB och Display P3. Kartan visar färgaxlarna a* och b* i Lab. De röda rutorna nedan använder det starkaste röda i sRGB respektive Display P3. Om P3-rutan ser starkare röd ut tyder det på att din skärm och webbläsare tillsammans kan visa rött utanför sRGB. Om rutorna ser lika ut kan det bero på skärmen eller på hur webbläsaren återger färgerna.
-  en: The three model displays follow the definitions of sRGB, Adobe RGB and Display P3. The map shows the Lab colour axes a* and b*. The patches below use the strongest red in sRGB and Display P3 respectively. If the P3 patch looks more vivid, your display and browser may be able to show reds beyond sRGB. If the patches look alike, this may be due to the display or to how the browser renders the colours.
+  sv: De tre skärmarna i kartan följer definitionerna för sRGB, Adobe RGB och Display P3. Kartan visar färgaxlarna a* och b* i Lab. De röda rutorna nedan använder det starkaste röda i sRGB respektive Display P3. P3-rutan kan se rödare ut på en skärm med större färgomfång. Webbläsaren kan också anpassa den röda färgen till skärmen. Därför räcker det inte att jämföra rutorna för att avgöra vilka färger skärmen kan visa.
+  en: The three model displays follow the definitions of sRGB, Adobe RGB and Display P3. The map shows the Lab colour axes a* and b*. The patches below use the strongest red in sRGB and Display P3 respectively. The P3 patch may look more vivid on a wide-gamut display. The browser can also map that red into the colours the display can show. Comparing the patches alone cannot tell you the gamut of the display.
 demo:
   kind: same-numbers
   params: { devices: [srgb, a98rgb, p3] }

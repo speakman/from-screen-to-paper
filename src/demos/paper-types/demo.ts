@@ -21,7 +21,7 @@ const demo: Demo<PaperTypesParams> = {
     const plot = createGamutPlot()
     const pictureLabel = document.createElement('span')
     const diagramLabel = document.createElement('span')
-    caption.append(pictureLabel, diagramLabel)
+    caption.append(diagramLabel, pictureLabel)
     const wedge = document.createElement('canvas')
     wedge.width = WIDTH
     wedge.height = HEIGHT
@@ -45,14 +45,14 @@ const demo: Demo<PaperTypesParams> = {
     }))
     const picture = document.createElement('div')
     picture.className = 'photo-and-wedge'
-    picture.append(wedge, photo.el)
+    picture.append(photo.el, wedge)
     const comparison = document.createElement('div')
     comparison.className = 'paper-comparison'
-    comparison.append(picture, plot.canvas)
+    comparison.append(plot.canvas, picture)
     stage.append(comparison)
 
     const redraw = () => {
-      wedge.setAttribute('aria-label', env.t('wedge.alt'))
+      wedge.setAttribute('aria-label', env.t(view === 'screen' ? 'wedge.screen.alt' : 'wedge.alt'))
       plot.canvas.setAttribute('aria-label', env.t('map.alt'))
       pictureLabel.textContent = env.t(view === 'screen' ? 'paper.screen' : 'picture.caption')
       diagramLabel.textContent = env.t('diagram.caption')

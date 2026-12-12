@@ -179,7 +179,7 @@ const hasStage = stage !== ''
                     </a>
                   </div>
                 )}
-                {step.more && <More text={step.more} compareReds={step.demo?.kind === 'same-numbers'} />}
+                {step.more && <More text={step.more} compareReds={step.moreSamples === 'wide-gamut-reds'} />}
                 {step.block?.kind === 'checklist' && step.block.ref && <Checklist id={step.block.ref} />}
                 {step.block?.kind === 'editor-table' && <EditorTable />}
                 {step.download && (
@@ -252,6 +252,24 @@ const hasStage = stage !== ''
   for (const bar of [topBar, stepNav]) if (bar) barObserver.observe(bar)
   addEventListener('resize', placeBars)
 
+  // Firefox may leave a partially visible keyboard target behind a sticky bar.
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return
+    requestAnimationFrame(() => {
+      const target = document.activeElement
+      if (!(target instanceof HTMLElement) || !target.closest('main') || target.closest('.step-nav')) return
+      if (root.hasAttribute('data-bars-unstuck')) return
+      const bounds = target.getBoundingClientRect()
+      const top = topBar?.getBoundingClientRect().bottom ?? 0
+      const bottom = stepNav && getComputedStyle(stepNav).position === 'sticky'
+        ? stepNav.getBoundingClientRect().top
+        : innerHeight
+      if (bounds.height <= bottom - top && (bounds.top < top || bounds.bottom > bottom)) {
+        target.scrollIntoView({ block: 'center', inline: 'nearest' })
+      }
+    })
+  })
+
   // ← and → go to the previous and next step, except where the keys move a control.
   // The event path also covers a control inside a shadow root.
   const KEEPS_ARROWS = [
@@ -317,6 +335,7 @@ const hasStage = stage !== ''
   }
 
   .top-bar {
+    container: header / inline-size;
     position: sticky;
     top: 0;
     z-index: 2;
@@ -364,8 +383,20 @@ const hasStage = stage !== ''
     font-weight: 700;
   }
 
-  /* No nowrap: the no-break spaces keep it to the title's last word, and on a place too narrow for the two it may still break rather than stick out. */
+  @container header (width < 18rem) {
+    .bar-row {
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .place {
+      order: 1;
+      flex-basis: 100%;
+    }
+  }
+
   .position {
+    white-space: nowrap;
     color: var(--ink-3);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
@@ -406,6 +437,7 @@ const hasStage = stage !== ''
   }
 
   main {
+    container: lesson / inline-size;
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -547,6 +579,8 @@ const hasStage = stage !== ''
   }
 
   .number {
+    flex: none;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 

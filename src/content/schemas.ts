@@ -40,6 +40,7 @@ export const stepSchema = z
     body: bilingual.optional(),
     practice: z.strictObject({ text: bilingual, step: id }).optional(),
     more: bilingual.optional(),
+    moreSamples: z.literal('wide-gamut-reds').optional(),
     demo: z
       .strictObject({
         kind: id,
@@ -56,6 +57,9 @@ export const stepSchema = z
     facts: z.array(id).default([]),
   })
   .superRefine((step, ctx) => {
+    if (step.moreSamples && !step.more) {
+      ctx.addIssue({ code: 'custom', path: ['moreSamples'], message: 'samples require a more section' })
+    }
     if (step.status === 'ready' && !step.body) {
       ctx.addIssue({ code: 'custom', path: ['body'], message: 'a ready step needs a body' })
     }

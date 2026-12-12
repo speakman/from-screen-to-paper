@@ -24,7 +24,7 @@ facts: [photo-paper-dye-layers, inkjet-ink-set, lab-rgb-file-preparation]
 demo:
   kind: how-labs-print
   messages:
-    photo-paper: { sv: Ljuskänsligt fotopapper, en: Light-sensitive photo paper }
+    photo-paper: { sv: Ljuskänsligt fotopapper, en: Light‑sensitive photo paper }
     inkjet-paper: { sv: Bläckstråleutskrift, en: Inkjet print }
     photo.alt: { sv: "Tvärsnitt av fotopapperet uppifrån: cyan, magenta, gult och pappersbas.", en: "Cross-section of the photo paper from top to bottom: cyan, magenta, yellow and the paper base." }
     inkjet.alt: { sv: Tvärsnitt av bläckdroppar i den belagda ytan på bläckstrålepapper., en: Cross-section of ink droplets in the coated surface of inkjet paper. }
@@ -37,9 +37,9 @@ demo:
     ink: { sv: Bläck, en: Ink }
     coating: { sv: Beläggning, en: Coating }
     inkjet-base: { sv: Bläckstrålepappersbas, en: Inkjet paper base }
-    yellow.detail: { sv: Det blåkänsliga lagret bildar gult färgämne när det framkallas., en: The blue-sensitive layer forms yellow dye during development. }
-    magenta.detail: { sv: Det grönkänsliga lagret bildar magentafärgämne när det framkallas., en: The green-sensitive layer forms magenta dye during development. }
-    cyan.detail: { sv: Det rödkänsliga lagret bildar cyanfärgämne när det framkallas., en: The red-sensitive layer forms cyan dye during development. }
+    yellow.detail: { sv: Det blåkänsliga lagret bildar gult färgämne när det framkallas., en: The blue‑sensitive layer forms yellow dye during development. }
+    magenta.detail: { sv: Det grönkänsliga lagret bildar magentafärgämne när det framkallas., en: The green‑sensitive layer forms magenta dye during development. }
+    cyan.detail: { sv: Det rödkänsliga lagret bildar cyanfärgämne när det framkallas., en: The red‑sensitive layer forms cyan dye during development. }
     photo-base.detail: { sv: Fotopapperets bas bär de ljuskänsliga lagren., en: The photographic paper base carries the light‑sensitive layers. }
     ink.detail: { sv: Skrivhuvudet lägger små bläckdroppar där bildens färg ska vara., en: The printhead deposits tiny drops of ink where the image needs colour. }
     coating.detail: { sv: Beläggningen tar emot bläcket på papperets yta., en: The coating receives the ink at the surface of the paper. }

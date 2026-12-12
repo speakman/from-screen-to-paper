@@ -194,6 +194,11 @@ const other = { sv: 'en', en: 'sv' } as const
   })
 
   sortTerms(getLang())
+  filterTerms(getLang())
+  addEventListener('pageshow', () => {
+    filterTerms(getLang())
+    notePlace()
+  })
   // The window may have scrolled to an addressed term before the list was in the order shown.
   document.querySelector(':target')?.scrollIntoView()
   notePlace()
