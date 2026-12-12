@@ -253,22 +253,35 @@ const hasStage = stage !== ''
   addEventListener('resize', placeBars)
 
   // Firefox may leave a partially visible keyboard target behind a sticky bar.
+  const revealTabTarget = (): void => {
+    const target = document.activeElement
+    if (!(target instanceof HTMLElement) || !target.closest('main') || target.closest('.step-nav')) return
+    if (root.hasAttribute('data-bars-unstuck')) return
+    const bounds = target.getBoundingClientRect()
+    const top = topBar?.getBoundingClientRect().bottom ?? 0
+    const bottom = stepNav && getComputedStyle(stepNav).position === 'sticky'
+      ? stepNav.getBoundingClientRect().top
+      : innerHeight
+    if (bounds.height <= bottom - top && (bounds.top < top || bounds.bottom > bottom)) {
+      target.scrollIntoView({ block: 'center', inline: 'nearest' })
+    }
+  }
+  let tabFrame = 0
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Tab') return
-    requestAnimationFrame(() => {
-      const target = document.activeElement
-      if (!(target instanceof HTMLElement) || !target.closest('main') || target.closest('.step-nav')) return
-      if (root.hasAttribute('data-bars-unstuck')) return
-      const bounds = target.getBoundingClientRect()
-      const top = topBar?.getBoundingClientRect().bottom ?? 0
-      const bottom = stepNav && getComputedStyle(stepNav).position === 'sticky'
-        ? stepNav.getBoundingClientRect().top
-        : innerHeight
-      if (bounds.height <= bottom - top && (bounds.top < top || bounds.bottom > bottom)) {
-        target.scrollIntoView({ block: 'center', inline: 'nearest' })
-      }
+    if (event.key !== 'Tab' || event.defaultPrevented) return
+    cancelAnimationFrame(tabFrame)
+    tabFrame = requestAnimationFrame(() => {
+      tabFrame = 0
+      revealTabTarget()
     })
   })
+  // Release ends this Tab movement before later scrolls can change its geometry.
+  document.addEventListener('keyup', (event) => {
+    if (event.key !== 'Tab' || !tabFrame) return
+    cancelAnimationFrame(tabFrame)
+    tabFrame = 0
+    revealTabTarget()
+  }, { capture: true })
 
   // ← and → go to the previous and next step, except where the keys move a control.
   // The event path also covers a control inside a shadow root.
@@ -383,7 +396,7 @@ const hasStage = stage !== ''
     font-weight: 700;
   }
 
-  @container header (width < 18rem) {
+  @container header (width < 22rem) {
     .bar-row {
       flex-wrap: wrap;
       justify-content: space-between;
