@@ -13,7 +13,7 @@ const dyes = ['cyan', 'magenta', 'yellow'] as const
 const fills = ['#047f92', '#b63e86', '#e3b82f']
 const index = (nm: number) => (nm - GRID_START) / GRID_STEP
 const samples = [450, 640] as const
-const colours = illuminant.map((_, i) => `rgb(${spectrumRgb(GRID_START + i * GRID_STEP).join(',')})`)
+const colours = Array.from(illuminant, (_, i) => `rgb(${spectrumRgb(GRID_START + i * GRID_STEP).join(',')})`)
 
 /** Two row-aligned spectra with the same scale, separated by the dye layers. */
 function plot(ctx: CanvasRenderingContext2D, spectrum: Spectrum, max: number, floor: number, label: (nm: number) => string): void {
