@@ -1,7 +1,7 @@
-import { bradford, WHITE_D50, WHITE_D65 } from '../../colour/adapt'
-import { xyzToLab } from '../../colour/lab'
-import { A98_TO_XYZ, mul, P3_TO_XYZ, SRGB_TO_XYZ, type Vec3 } from '../../colour/spaces'
-import { a98Decode, srgbDecode } from '../../colour/transfer'
+import { bradford, WHITE_D50, WHITE_D65 } from '../colour/adapt'
+import { xyzToLab } from '../colour/lab'
+import { A98_TO_XYZ, mul, P3_TO_XYZ, SRGB_TO_XYZ, type Vec3 } from '../colour/spaces'
+import { a98Decode, srgbDecode } from '../colour/transfer'
 
 export const spaces = ['srgb', 'a98rgb', 'p3'] as const
 export type Space = typeof spaces[number]

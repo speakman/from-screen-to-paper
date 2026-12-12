@@ -1,8 +1,8 @@
 import { createPhotoView } from '../../ui/photo'
 import type { Demo } from '../types'
-import { locateColour, type PickedColour } from './geometry'
+import { locateColour, type PickedColour } from '../../print/gamut-slice'
 import type { GamutMapParams } from './meta'
-import { createGamutPlot } from './plot'
+import { createGamutPlot } from '../../ui/gamut-plot'
 
 const demo: Demo<GamutMapParams> = {
   mount({ stage, controls, caption }, params, env) {
@@ -67,6 +67,7 @@ const demo: Demo<GamutMapParams> = {
       },
     })
     const photo = env.keep(createPhotoView({
+      onError: env.fail,
       url: env.asset(`/photos/${params.photo}.jpg`),
       alt: () => env.t('photo.alt'),
       pickLabel: () => env.t('pick'),

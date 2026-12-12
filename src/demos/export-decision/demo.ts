@@ -1,7 +1,7 @@
 import { mul, SRGB_TO_XYZ, XYZ_TO_P3 } from '../../colour/spaces'
 import { srgbDecode } from '../../colour/transfer'
 import { createPhotoView, loadViewPhotos, type PixelMap } from '../../ui/photo'
-import { profileMap } from '../embedded-profile/profiles'
+import { profileMap } from '../profile-maps'
 import type { Demo } from '../types'
 import type { ExportDecisionParams } from './meta'
 
@@ -32,6 +32,7 @@ const demo: Demo<ExportDecisionParams> = {
     caption.append(...labels)
     const assumed = () => source === 'phone' && lab !== 'adobe' ? 'photo.assumed-p3' : 'photo.assumed'
     const views = ['photo.correct', assumed].map(key => env.keep(createPhotoView({
+      onError: env.fail,
       url,
       photos,
       alt: () => env.t('photo.alt', { state: env.t(typeof key === 'string' ? key : key()) }),

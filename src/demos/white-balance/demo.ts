@@ -50,6 +50,7 @@ const whiteBalance: Demo<WhiteBalanceParams> = {
       apply(true)
     }
     const photo = env.keep(createPhotoView({
+      onError: env.fail,
       url,
       photos,
       alt: () => env.t('alt'),

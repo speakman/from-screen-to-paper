@@ -1,8 +1,8 @@
 import type { Xy } from '../../colour/spaces'
-import { chromaticity, visibleOutline } from '../primaries-triangle/geometry'
+import { chromaticity, visibleOutline } from '../../ui/chromaticity'
 import type { Demo } from '../types'
 import type { ColourSpaceParams } from './meta'
-import { matrices, spaceLab, spaces, spaceXyz } from './values'
+import { matrices, spaceLab, spaces, spaceXyz } from '../space-values'
 
 const domains = spaces.map(space => ({
   space,

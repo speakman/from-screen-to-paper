@@ -8,5 +8,5 @@ export default {
   kind: 'tone-patches',
   truthBasis: 'real-world',
   params,
-  messageKeys: ['picture', 'field', 'dark', 'light', 'result', 'patch', 'previous', 'next', 'value', 'same', 'near', 'far'],
+  messageKeys: ['picture', 'field', 'dark', 'light', 'result', 'patch', 'previous', 'next', 'value', 'unselected', 'same', 'near', 'far'],
 } satisfies DemoMeta<Params>

@@ -8,6 +8,6 @@ const meta: DemoMeta<KelvinParams> = {
   kind: 'kelvin',
   params,
   messageKeys: ['temperature', 'lower', 'higher', 'value', 'alt', 'result', 'reading'],
-  truthBasis: 'numeric',
+  truthBasis: 'relative',
 }
 export default meta

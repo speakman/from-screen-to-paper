@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { reachBeyond } from '../../print/gamut'
-import { gamutOutline, locateColour, mapPixel } from './geometry'
+import { gamutOutline, locateColour, mapPixel } from '../../print/gamut-slice'
 
 test('the reference chart contracts near white and glossy paper falls inside sRGB in blue-violet', () => {
   for (const gamut of ['srgb', 'glossy'] as const) {

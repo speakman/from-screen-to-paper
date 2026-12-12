@@ -7,7 +7,7 @@ export type DyeFiltersParams = z.infer<typeof params>
 const meta: DemoMeta<DyeFiltersParams> = {
   kind: 'dye-filters',
   params,
-  messageKeys: ['cyan', 'magenta', 'yellow', 'decrease', 'increase', 'percent', 'diagram', 'incoming', 'remaining', 'result', 'reflection'],
+  messageKeys: ['cyan', 'magenta', 'yellow', 'decrease', 'increase', 'percent', 'diagram', 'incoming', 'remaining', 'result', 'reflection', 'axis.value'],
   truthBasis: 'numeric',
 }
 export default meta

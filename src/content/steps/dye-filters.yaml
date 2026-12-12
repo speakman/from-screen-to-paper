@@ -37,4 +37,5 @@ demo:
     incoming: { sv: Lampans ljus överst, en: Lamp light above }
     remaining: { sv: Återkastat ljus underst, en: Reflected light below }
     result: { sv: Andel ljus som kommer tillbaka, en: Share of light reflected }
+    axis.value: { sv: "{nm} nm", en: "{nm} nm" }
     reflection: { sv: "Blått vid 450 nm: {blue} %. Rött vid 640 nm: {red} %.", en: "Blue at 450 nm: {blue}%. Red at 640 nm: {red}%." }

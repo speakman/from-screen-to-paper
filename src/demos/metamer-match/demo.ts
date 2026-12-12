@@ -1,6 +1,6 @@
 import { cmf, xyzToLms } from '../../colour/spectral'
 import { invert, mul, type Vec3 } from '../../colour/spaces'
-import { FIRST_NM, LAST_NM } from '../primaries-triangle/geometry'
+import { FIRST_NM, LAST_NM } from '../../ui/chromaticity'
 import type { Demo } from '../types'
 import type { MetamerMatchParams } from './meta'
 

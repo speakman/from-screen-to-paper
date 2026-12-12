@@ -21,9 +21,9 @@ export function paintBins(
   }
   if (marker !== undefined) {
     const x = marker * scale
-    ctx.fillStyle = '#fff'
+    ctx.fillStyle = '#f0f0f0'
     ctx.fillRect(x - 2, 0, 6, height)
-    ctx.fillStyle = '#4e3605'
+    ctx.fillStyle = '#1a1a1a'
     ctx.fillRect(x, 0, 2, height)
   }
 }

@@ -18,6 +18,7 @@ const eyedropper: Demo<EyedropperParams> = {
       }))
     }
     const photo = env.keep(createPhotoView({
+      onError: env.fail,
       url: env.asset(`/photos/${params.photo}.jpg`),
       alt: () => env.t('alt'),
       failedText: () => env.shared('photo.failed'),

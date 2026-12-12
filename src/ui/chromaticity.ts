@@ -1,4 +1,5 @@
-import { P3_TO_XYZ, SRGB_TO_XYZ, type Mat3, type Vec3, type Xy } from '../../colour/spaces'
+import { srgbEncode } from '../colour/transfer'
+import { fromChromaticity, mul, XYZ_TO_SRGB, P3_TO_XYZ, SRGB_TO_XYZ, type Mat3, type Vec3, type Xy } from '../colour/spaces'
 
 export function chromaticity([x, y, z]: Vec3): Xy {
   const total = x + y + z
@@ -89,4 +90,12 @@ export function nearestInPolygon(point: Xy, polygon: readonly Xy[]): Xy {
 
 export function clampToOutline(point: Xy): Xy {
   return nearestInPolygon(point, visibleOutline)
+}
+
+/** Nearest sRGB chromaticity in the x,y diagram, with its brightest channel at full scale. */
+export function spectrumRgb(nm: number): Vec3 {
+  const closest = nearestInPolygon(spectralChromaticity(nm), presets.srgb)
+  const linear = mul(XYZ_TO_SRGB, fromChromaticity(...closest))
+  const peak = Math.max(...linear)
+  return linear.map(value => Math.round(255 * srgbEncode(Math.max(0, value / peak)))) as Vec3
 }

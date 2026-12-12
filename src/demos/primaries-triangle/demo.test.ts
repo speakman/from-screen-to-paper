@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { Xy } from '../../colour/spaces'
 import { presets, visibleOutline, clampToOutline, coverage } from './demo'
-import { spectralChromaticity } from './geometry'
+import { spectralChromaticity } from '../../ui/chromaticity'
 
 test('the 380–700 nm outline gives the same sRGB area share as the CIE reference', () => {
   // Convex hull of the CIE 1931 2° xy coordinates, DOI 10.25039/CIE.DS.mifmy4x4.

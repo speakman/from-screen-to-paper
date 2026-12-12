@@ -1,4 +1,5 @@
 import type { Vec3 } from '../../colour/spaces'
+import { srgbDecode } from '../../colour/transfer'
 import { createPhotoView, loadViewPhotos, type ViewPhotos } from '../../ui/photo'
 import { printMap, viewLevel } from '../print-view'
 import type { Demo } from '../types'
@@ -10,23 +11,24 @@ const demo: Demo<AdjustForPrintParams> = {
     const url = env.asset(`/photos/${params.photo}.jpg`)
     const pending = loadViewPhotos(url)
     let images: ViewPhotos | undefined
+    let view: 'screen' | 'print' = 'print'
     const settings: Adjustments = { shadows: 0, brightness: 0 }
     const level = viewLevel(env.store.get().paperTest, 0, params.paper)
     const map = printMap(params.paper, level.level)
     const tooBright = env.note(() => env.shared('print.too-bright'))
     const assumed = env.note(() => env.shared('print.assumed'), { href: env.stepHref('paper-test'), label: () => env.shared('paper-test.link') })
-    assumed.el.hidden = !level.assumed
     const lower = env.note(() => env.shared('print.lower-bound'))
-    lower.el.hidden = !level.lowerBound
 
     const photo = env.keep(createPhotoView({
+      onError: env.fail,
       url,
       photos: pending,
-      alt: () => env.t('photo.alt'),
+      alt: () => env.t(view === 'screen' ? 'photo.screen.alt' : 'photo.alt'),
       failedText: () => env.shared('photo.failed'),
       onDraw({ overRange }) {
-        stage.dataset.overRange = String(overRange)
-        tooBright.el.hidden = !overRange
+        const beyond = view === 'print' && overRange
+        stage.dataset.overRange = String(beyond)
+        tooBright.el.hidden = !beyond
       },
     }))
     const picture = document.createElement('div')
@@ -39,7 +41,6 @@ const demo: Demo<AdjustForPrintParams> = {
     marker.hidden = true
     picture.append(photo.el, marker)
     stage.append(picture)
-    env.setSimulation(true)
 
     const result = env.readout(() => env.t('result'))
     result.el.classList.add('visually-hidden')
@@ -56,6 +57,12 @@ const demo: Demo<AdjustForPrintParams> = {
       const adjusted: Vec3 = [0, 0, 0]
       photo.setMap((r, g, b, out) => {
         adjust(r, g, b, adjusted)
+        if (view === 'screen') {
+          out[0] = srgbDecode(adjusted[0])
+          out[1] = srgbDecode(adjusted[1])
+          out[2] = srgbDecode(adjusted[2])
+          return
+        }
         map(...adjusted, out)
       }, settled)
       if (settled && images) {
@@ -68,6 +75,27 @@ const demo: Demo<AdjustForPrintParams> = {
       hasCommitted = true
       show(true)
     }
+    const showView = (): void => {
+      const print = view === 'print'
+      stage.dataset.view = view
+      stage.dataset.overRange = 'false'
+      assumed.el.hidden = !print || !level.assumed
+      lower.el.hidden = !print || !level.lowerBound
+      tooBright.el.hidden = true
+      env.setSimulation(print)
+      photo.refresh()
+      show(true)
+    }
+    const choice = env.segmented<'screen' | 'print'>({
+      options: (['screen', 'print'] as const).map(id => ({ id, label: () => env.t(`view.${id}`) })),
+      value: view,
+      label: () => env.t('view'),
+      onChange(id) {
+        view = id
+        env.interacted()
+        showView()
+      },
+    })
     const shadows = env.slider({
       visibleLabel: true,
       min: 0, max: 1, step: 0.05, value: 0,
@@ -90,9 +118,8 @@ const demo: Demo<AdjustForPrintParams> = {
       env.interacted()
       commit()
     })
-    controls.append(shadows.el, brightness.el, result.el, reset.el, assumed.el, lower.el, tooBright.el)
-    tooBright.el.hidden = true
-    show(true)
+    controls.append(choice.el, shadows.el, brightness.el, result.el, reset.el, assumed.el, lower.el, tooBright.el)
+    showView()
     void pending.then((loaded) => {
       if (env.signal.aborted) return
       images = loaded
@@ -100,7 +127,9 @@ const demo: Demo<AdjustForPrintParams> = {
       assessment = assessAdjustment(loaded.full, params.target, params.paper, settings, params.targetDetail)
       stage.dataset.pass = String(assessment.pass)
       redraw()
-    }, () => {})
+    }, () => {
+      // The photo view already reports a load failure in place of its image.
+    }).catch(env.fail)
     return { redraw }
   },
 }

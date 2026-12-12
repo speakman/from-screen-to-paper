@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { D65_XY } from '../../colour/spaces'
-import { lightXy, sheetRgb } from './white'
+import { lightXy, sheetRgb } from '../../ui/illuminant-sheet'
 
 it('matches screen white exactly at D65 and separates warm from cool on either side', () => {
   expect(lightXy(6504)).toEqual(D65_XY)

@@ -2,7 +2,7 @@ import type { Vec3 } from '../../colour/spaces'
 import { createPhotoView, loadViewPhotos } from '../../ui/photo'
 import type { Demo } from '../types'
 import type { EmbeddedProfileParams } from './meta'
-import { fileChannels, modes, profileMap, type ProfileMode } from './profiles'
+import { fileChannels, modes, profileMap, type ProfileMode } from '../profile-maps'
 
 const demo: Demo<EmbeddedProfileParams> = {
   mount({ stage, controls, caption }, params, env) {
@@ -13,6 +13,7 @@ const demo: Demo<EmbeddedProfileParams> = {
     const label = document.createElement('span')
     caption.append(label)
     const view = env.keep(createPhotoView({
+      onError: env.fail,
       url,
       photos,
       alt: () => env.t('photo.alt', { state: env.t(`mode.${selected}`) }),

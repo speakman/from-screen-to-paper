@@ -1,4 +1,4 @@
-import { srgbDecode, srgbEncode } from '../../colour/transfer'
+import { srgbDecode, srgbEncode } from '../colour/transfer'
 
 export const byte = (value: number): number => Math.round(255 * value)
 const decoded = Float64Array.from({ length: 256 }, (_, value) => srgbDecode(value / 255))

@@ -1,8 +1,9 @@
+import { guardCallback } from '../callback'
 import { srgbDecode } from '../../colour/transfer'
 import { createPhotoView, loadViewPhotos, type PixelMap, type ViewPhotos } from '../../ui/photo'
-import { paintBins } from '../histogram/graph'
-import { byte, histogram } from '../histogram/pixels'
-import { paintSurface } from '../paper-does-not-glow/paint'
+import { paintBins } from '../../ui/histogram'
+import { byte, histogram } from '../histogram-pixels'
+import { paintSurface } from '../../ui/illustration'
 import type { Demo } from '../types'
 import type { ShadowsParams } from './meta'
 import { liftTable, shadowLimit } from './shadows'
@@ -18,6 +19,7 @@ const shadowsInPrint: Demo<ShadowsParams> = {
     const figures = document.createElement('div')
     figures.className = 'photo-and-wedge'
     const view = env.keep(createPhotoView({
+      onError: env.fail,
       url,
       photos,
       alt: () => env.t('photo.alt'),
@@ -71,7 +73,7 @@ const shadowsInPrint: Demo<ShadowsParams> = {
         interacted = true
         env.interacted()
         cancelFrame()
-        frame = requestAnimationFrame(() => { if (!env.signal.aborted) render(value, false) })
+        frame = requestAnimationFrame(guardCallback(env, () => render(value, false)))
       },
       onCommit(value) {
         cancelFrame()
@@ -85,7 +87,7 @@ const shadowsInPrint: Demo<ShadowsParams> = {
       if (env.signal.aborted) return
       loaded = images
       render(lift.value, true)
-    }, () => { /* The photo view displays the failure. */ })
+    }, () => { /* The photo view displays the failure. */ }).catch(env.fail)
     return { redraw }
   },
 }

@@ -1,5 +1,5 @@
-import { whiteXy, xyToXyz } from '../../colour/cct'
-import { D65_XY, mul, XYZ_TO_SRGB, type Vec3, type Xy } from '../../colour/spaces'
+import { whiteXy, xyToXyz } from '../colour/cct'
+import { D65_XY, mul, XYZ_TO_SRGB, type Vec3, type Xy } from '../colour/spaces'
 
 export const SCREEN_WHITE_K = 6504
 const daylightWhite = whiteXy(SCREEN_WHITE_K)

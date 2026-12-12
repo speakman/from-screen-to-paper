@@ -1,6 +1,6 @@
-import { axisPoint } from '../../print/gamut'
-import type { PaperId } from '../../print/model'
-import { gamutOutline, mapPixel, type Ab, type PickedColour } from './geometry'
+import { axisPoint } from '../print/gamut'
+import type { PaperId } from '../print/model'
+import { gamutOutline, mapPixel, type Ab, type PickedColour } from '../print/gamut-slice'
 
 const SIZE = 260
 const UNITS = 250
@@ -52,7 +52,9 @@ export function createGamutPlot() {
             const a = (x + 0.5 - SIZE / 2) / SCALE
             let paperBeyond = false
             if (highlight && hasPaper) {
-              const hue = (Math.atan2(b - b0, a - a0) * 180 / Math.PI + 360) % 360
+              const degrees = Math.atan2(b - b0, a - a0) * 180 / Math.PI
+              // Adding 360 to a tiny negative angle can round to exactly 360.
+              const hue = (degrees + 360) % 360
               const lower = Math.floor(hue)
               const radius = radii[lower]! + (radii[(lower + 1) % 360]! - radii[lower]!) * (hue - lower)
               paperBeyond = Math.hypot(a - a0, b - b0) <= radius

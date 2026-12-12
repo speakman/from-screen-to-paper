@@ -53,6 +53,7 @@ const softProof: Demo<SoftProofParams> = {
     let resultKey: string | undefined
     const photo = env.keep(
       createPhotoView({
+        onError: env.fail,
         url,
         alt: () => env.t(choice === 'screen' ? 'photo.screen.alt' : paperWhite ? 'photo.print.alt' : 'photo.print-screen-white.alt'),
         failedText: () => env.shared('photo.failed'),

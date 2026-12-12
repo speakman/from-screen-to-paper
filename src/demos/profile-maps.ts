@@ -1,6 +1,6 @@
-import { A98_TO_XYZ, mul, SRGB_TO_XYZ, XYZ_TO_A98, XYZ_TO_SRGB, type Vec3 } from '../../colour/spaces'
-import { a98Decode, a98Encode, srgbDecode } from '../../colour/transfer'
-import type { PixelMap } from '../../ui/photo'
+import { A98_TO_XYZ, mul, SRGB_TO_XYZ, XYZ_TO_A98, XYZ_TO_SRGB, type Vec3 } from '../colour/spaces'
+import { a98Decode, a98Encode, srgbDecode } from '../colour/transfer'
+import type { PixelMap } from '../ui/photo'
 
 export const modes = ['correct', 'missing', 'wrong'] as const
 export type ProfileMode = typeof modes[number]

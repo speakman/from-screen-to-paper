@@ -8,6 +8,6 @@ const meta: DemoMeta<WarmthParams> = {
   kind: 'two-kinds-of-warm',
   params,
   messageKeys: ['red.alt', 'paper.alt', 'hue', 'cooler', 'warmer', 'shift', 'red', 'lamps', 'result', 'reading'],
-  truthBasis: 'numeric',
+  truthBasis: 'relative',
 }
 export default meta

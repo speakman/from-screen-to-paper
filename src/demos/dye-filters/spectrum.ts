@@ -1,7 +1,7 @@
 import { reflectedXyz } from '../../colour/spectral'
 import type { Vec3 } from '../../colour/spaces'
 import { reflectance, type PaperParams } from '../../print/model'
-import { illuminant } from '../paper-does-not-glow/light'
+import { illuminant } from '../../print/patches'
 
 export function filteredLight(stock: PaperParams, amounts: Vec3) {
   const fractions = reflectance(stock, amounts)

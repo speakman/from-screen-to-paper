@@ -8,8 +8,31 @@ import type { Mat3, Vec3 } from '../colour/spaces'
 import { lightWhite, referenceLight } from '../colour/spectral'
 import type { PaperTest } from '../lib/store'
 import { paper, paperWhite, type IntentId, type PaperId } from '../print/model'
+import { lampWhite } from '../print/patches'
 import { printTable, sampleTable } from '../print/table'
 import type { PixelMap } from '../ui/photo'
+import type { DemoEnv } from './types'
+
+/** Level and explanatory notes for a drawn print patch under the reference light. */
+export function patchView(env: DemoEnv, controls: HTMLElement) {
+  const stored = env.store.get().paperTest
+  const assumed = env.note(() => env.shared('print.assumed'), {
+    href: env.stepHref('paper-test'),
+    label: () => env.shared('paper-test.link'),
+  })
+  const lower = env.note(() => env.shared('print.lower-bound'))
+  controls.append(assumed.el, lower.el)
+  return (white: Vec3): number => {
+    const view = levelFromPaperTest(stored, {
+      lampWhite,
+      paperWhite: white,
+      adaptation: 'lamp',
+    })
+    assumed.el.hidden = !view.assumed
+    lower.el.hidden = !view.lowerBound
+    return view.level
+  }
+}
 
 /**
  * The level to show the print on `paperId` at: the paper test's, the assumed

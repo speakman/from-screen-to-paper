@@ -1,4 +1,5 @@
-import { paintSurface } from '../paper-does-not-glow/paint'
+import { guardCallback } from '../callback'
+import { paintSurface } from '../../ui/illustration'
 import type { Demo } from '../types'
 import type { EyeAdaptsParams } from './meta'
 
@@ -56,7 +57,7 @@ const eyeAdapts: Demo<EyeAdaptsParams> = {
           env.announce(env.t('neutral'))
         } else {
           const end = performance.now() + 1000 * params.seconds
-          const tick = (): void => {
+          const tick = guardCallback(env, (): void => {
             const remaining = Math.ceil((end - performance.now()) / 1000)
             if (remaining <= 0) {
               stop()
@@ -68,7 +69,7 @@ const eyeAdapts: Demo<EyeAdaptsParams> = {
             }
             action.refresh()
             draw()
-          }
+          })
           tick()
         }
         action.refresh()

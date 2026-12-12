@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { spectrumRgb } from './demo'
+import { spectrumRgb } from '../../ui/chromaticity'
 
 test('the patch moves between yellow and blue with wavelength', () => {
   const [r, g, b] = spectrumRgb(580)

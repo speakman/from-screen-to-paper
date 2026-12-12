@@ -1,9 +1,10 @@
 import type { Vec3 } from '../../colour/spaces'
-import { paper, printXyz } from '../../print/model'
+import { paper, paperWhite, printXyz } from '../../print/model'
+import { illuminant, litPrint } from '../../print/patches'
+import { patchView } from '../print-view'
 import type { Demo } from '../types'
-import { illuminant, litPrint } from './light'
 import type { PaperNeedsLightParams } from './meta'
-import { paintColour, paintSurface } from './paint'
+import { paintColour, paintSurface } from '../../ui/illustration'
 
 // A neutral four-tone landscape, drawn in both frames.
 const tones = [0.04, 0.14, 0.35, 0.72]
@@ -31,6 +32,8 @@ function landscape(ctx: CanvasRenderingContext2D, colours: Vec3[]): void {
 const lamp: Demo<PaperNeedsLightParams> = {
   mount({ stage, controls, caption }, params, env) {
     const stock = paper(params.paper)
+    const white = paperWhite(stock, illuminant)
+    let level: number
     const colours = tones.map((amount) => printXyz(stock, [amount, amount, amount], illuminant))
     const screen = paintSurface(240, 160, () => env.t('screen.alt'))
     const print = paintSurface(240, 160, () => env.t('print.alt'))
@@ -45,7 +48,7 @@ const lamp: Demo<PaperNeedsLightParams> = {
 
     const result = env.readout(() => env.t('result'))
     const reading = (value: number) => env.t('level', { percent: env.format(value * 100) })
-    const draw = (value: number): void => landscape(print.ctx, colours.map((xyz) => litPrint(stock, xyz, value)))
+    const draw = (value: number): void => landscape(print.ctx, colours.map((xyz) => litPrint(xyz, white, level, value)))
     const slider = env.slider({
       min: 0, max: 1, step: 0.05, value: 1,
       label: () => env.t('lamp'),
@@ -60,6 +63,7 @@ const lamp: Demo<PaperNeedsLightParams> = {
       onCommit(value) { result.set(reading(value)) },
     })
     controls.append(slider.el, result.el)
+    level = patchView(env, controls)(white)
     env.setSimulation(true)
     const redraw = (): void => {
       screen.refresh()

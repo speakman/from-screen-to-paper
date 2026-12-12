@@ -1,3 +1,4 @@
+import { guardCallback } from '../callback'
 // The room's light: a photograph as the screen shows it beside the same
 // photograph as a print on paper, and one slider for the light in the room, in
 // stops around the recorded or assumed reference light. The print grows
@@ -47,9 +48,10 @@ const roomLight: Demo<RoomLightParams> = {
     let stopsToReport: number | undefined
     // One fetch and decode of the photograph for both views.
     const photos = loadViewPhotos(url)
-    const screen = env.keep(createPhotoView({ url, photos, alt: () => env.t('frame.screen.alt'), failedText }))
+    const screen = env.keep(createPhotoView({ onError: env.fail, url, photos, alt: () => env.t('frame.screen.alt'), failedText }))
     const print = env.keep(
       createPhotoView({
+        onError: env.fail,
         url,
         photos,
         alt: () => env.t('frame.print.alt'),
@@ -97,9 +99,7 @@ const roomLight: Demo<RoomLightParams> = {
       onInput: (v) => {
         env.interacted()
         cancelAnimationFrame(dragFrame)
-        dragFrame = requestAnimationFrame(() => {
-          if (!env.signal.aborted) show(v, false)
-        })
+        dragFrame = requestAnimationFrame(guardCallback(env, () => show(v, false)))
       },
       onCommit: (v) => {
         cancelAnimationFrame(dragFrame)

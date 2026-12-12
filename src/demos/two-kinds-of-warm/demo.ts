@@ -1,5 +1,5 @@
-import { sheetRgb } from '../kelvin/white'
-import { paintColour, paintSurface } from '../paper-does-not-glow/paint'
+import { sheetRgb } from '../../ui/illuminant-sheet'
+import { paintColour, paintSurface } from '../../ui/illustration'
 import type { Demo } from '../types'
 import type { WarmthParams } from './meta'
 import { redAt } from './red'

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { srgbDecode } from '../../colour/transfer'
-import { exposure, histogram, toneBand, warnings } from './pixels'
+import { exposure, histogram, toneBand, warnings } from '../histogram-pixels'
 
 const generated = Uint8ClampedArray.from([
   0, 0, 0, 255, 10, 10, 10, 255, 10, 10, 10, 255,

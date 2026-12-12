@@ -45,6 +45,7 @@ const demo: Demo<AutoCorrectionParams> = {
     const label = document.createElement('span')
     caption.append(label)
     const view = env.keep(createPhotoView({
+      onError: env.fail,
       url,
       photos,
       map: darken,

@@ -1,4 +1,4 @@
-import { spaceLab } from '../colour-space/values'
+import { spaceLab } from '../space-values'
 import type { Demo } from '../types'
 import type { SameNumbersParams } from './meta'
 

@@ -15,6 +15,6 @@ export type AdjustForPrintParams = z.infer<typeof params>
 export default {
   kind: 'adjust-for-print',
   params,
-  messageKeys: ['photo.alt', 'shadows', 'shadows.raise', 'shadows.lower', 'brightness', 'brighter', 'darker', 'result', 'detail', 'clipped', 'pass'],
+  messageKeys: ['view', 'view.screen', 'view.print', 'photo.alt', 'photo.screen.alt', 'shadows', 'shadows.raise', 'shadows.lower', 'brightness', 'brighter', 'darker', 'result', 'detail', 'clipped', 'pass'],
   truthBasis: 'relative',
 } satisfies DemoMeta<AdjustForPrintParams>

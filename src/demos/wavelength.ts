@@ -1,5 +1,5 @@
-import type { DemoEnv } from '../types'
-import { FIRST_NM, LAST_NM } from '../primaries-triangle/geometry'
+import type { DemoEnv } from './types'
+import { FIRST_NM, LAST_NM } from '../ui/chromaticity'
 
 export const startWavelength = 545
 

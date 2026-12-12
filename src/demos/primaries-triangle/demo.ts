@@ -1,9 +1,10 @@
+import { guardCallback } from '../callback'
 import type { Xy } from '../../colour/spaces'
 import type { Demo } from '../types'
-import { clampToOutline, coverage, presets, visibleOutline } from './geometry'
+import { clampToOutline, coverage, presets, visibleOutline } from '../../ui/chromaticity'
 import type { PrimariesTriangleParams } from './meta'
 
-export { clampToOutline, coverage, presets, visibleOutline } from './geometry'
+export { clampToOutline, coverage, presets, visibleOutline } from '../../ui/chromaticity'
 
 const WIDTH = 360
 const HEIGHT = 370
@@ -130,7 +131,7 @@ const demo: Demo<PrimariesTriangleParams> = {
       const rect = canvas.getBoundingClientRect()
       return [(event.clientX - rect.left) / rect.width * WIDTH, (event.clientY - rect.top) / rect.height * HEIGHT]
     }
-    canvas.addEventListener('pointerdown', event => {
+    canvas.addEventListener('pointerdown', guardCallback(env, (event: PointerEvent) => {
       if (event.button !== 0 || pointer !== undefined) return
       pointer = event.pointerId
       canvas.setPointerCapture(pointer)
@@ -145,16 +146,16 @@ const demo: Demo<PrimariesTriangleParams> = {
         corner.value = corners[hit]!
       }
       move(fromCanvas([x, y]))
-    }, { signal: env.signal })
-    canvas.addEventListener('pointermove', event => {
+    }), { signal: env.signal })
+    canvas.addEventListener('pointermove', guardCallback(env, (event: PointerEvent) => {
       if (pointer === event.pointerId) move(fromCanvas(pointerPosition(event)))
-    }, { signal: env.signal })
-    canvas.addEventListener('lostpointercapture', event => {
+    }), { signal: env.signal })
+    canvas.addEventListener('lostpointercapture', guardCallback(env, (event: PointerEvent) => {
       if (pointer !== event.pointerId) return
       pointer = undefined
       commit()
-    }, { signal: env.signal })
-    canvas.addEventListener('keydown', event => {
+    }), { signal: env.signal })
+    canvas.addEventListener('keydown', guardCallback(env, (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
       const directions: Record<string, Xy> = { ArrowLeft: [-0.01, 0], ArrowRight: [0.01, 0], ArrowUp: [0, 0.01], ArrowDown: [0, -0.01] }
       const direction = directions[event.key]
@@ -163,7 +164,7 @@ const demo: Demo<PrimariesTriangleParams> = {
       const [x, y] = points[selected]!
       move([x + direction[0], y + direction[1]])
       commit()
-    }, { signal: env.signal })
+    }), { signal: env.signal })
 
     const redraw = () => {
       canvas.setAttribute('aria-label', env.t('diagram.alt'))

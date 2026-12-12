@@ -1,10 +1,11 @@
+import { guardCallback } from '../callback'
 import { srgbDecode } from '../../colour/transfer'
 import { createPhotoView, loadViewPhotos, type Photo, type PixelMap, type ViewPhotos } from '../../ui/photo'
-import { paintSurface } from '../paper-does-not-glow/paint'
+import { paintSurface } from '../../ui/illustration'
 import type { Demo } from '../types'
-import { paintBins } from './graph'
+import { paintBins } from '../../ui/histogram'
 import type { HistogramParams } from './meta'
-import { byte, exposure, histogram, toneBand, warnings } from './pixels'
+import { byte, exposure, histogram, toneBand, warnings } from '../histogram-pixels'
 
 const highlights = [1, 0.02, 0.02] as const
 const shadows = [0.02, 0.10, 1] as const
@@ -38,6 +39,7 @@ const imageHistogram: Demo<HistogramParams> = {
     }
 
     const photo = env.keep(createPhotoView({
+      onError: env.fail,
       url,
       photos,
       alt: () => env.t('photo.alt'),
@@ -109,15 +111,15 @@ const imageHistogram: Demo<HistogramParams> = {
       const bounds = selector.getBoundingClientRect()
       select(Math.floor(256 * (event.clientX - bounds.left) / bounds.width))
     }
-    selector.addEventListener('click', setSelection, { signal: env.signal })
-    selector.addEventListener('keydown', (event) => {
+    selector.addEventListener('click', guardCallback(env, setSelection), { signal: env.signal })
+    selector.addEventListener('keydown', guardCallback(env, (event: KeyboardEvent) => {
       const at = selected ?? 127
       const candidates = { ArrowLeft: at - 1, ArrowDown: at - 1, ArrowRight: at + 1, ArrowUp: at + 1, Home: 0, End: 255 }
       if (!Object.hasOwn(candidates, event.key)) return
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
       event.preventDefault()
       select(candidates[event.key as keyof typeof candidates])
-    }, { signal: env.signal })
+    }), { signal: env.signal })
 
     const cancelFrame = (): void => cancelAnimationFrame(frame)
     env.signal.addEventListener('abort', cancelFrame, { once: true })
@@ -131,7 +133,7 @@ const imageHistogram: Demo<HistogramParams> = {
       onInput(value) {
         interact()
         cancelFrame()
-        frame = requestAnimationFrame(() => { if (!env.signal.aborted) draw(false, value) })
+        frame = requestAnimationFrame(guardCallback(env, () => draw(false, value)))
       },
       onCommit(value) {
         cancelFrame()
@@ -158,7 +160,7 @@ const imageHistogram: Demo<HistogramParams> = {
       images = loaded
       compute(loaded.full)
       refresh()
-    }, () => { /* The photo view displays the failure. */ })
+    }, () => { /* The photo view displays the failure. */ }).catch(env.fail)
     refresh()
     return { redraw: refresh }
   },

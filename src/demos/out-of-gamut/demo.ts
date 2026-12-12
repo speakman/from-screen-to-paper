@@ -1,3 +1,4 @@
+import { guardCallback } from '../callback'
 import { loadPhoto } from '../../ui/photo'
 import type { Demo } from '../types'
 import type { hatchGamutWarning } from './mask'
@@ -50,7 +51,7 @@ const demo: Demo<OutOfGamutParams> = {
       const worker = new Worker(new URL('./mask.worker.ts', import.meta.url), { type: 'module' })
       env.signal.addEventListener('abort', () => worker.terminate(), { once: true })
       worker.onerror = (error) => env.fail(error)
-      worker.onmessage = ({ data }: MessageEvent<ReturnType<typeof hatchGamutWarning>>) => {
+      worker.onmessage = guardCallback(env, ({ data }: MessageEvent<ReturnType<typeof hatchGamutWarning>>) => {
         worker.terminate()
         if (env.signal.aborted) return
         marked = ctx.createImageData(photo.width, photo.height)
@@ -58,7 +59,7 @@ const demo: Demo<OutOfGamutParams> = {
         markedCount = data.marked
         redraw()
         if (toggle.value) env.announce(resultText())
-      }
+      })
       worker.postMessage({ photo, paper: params.paper }, [photo.encoded.buffer as ArrayBuffer])
     }).catch(env.fail)
     return { redraw }

@@ -2,9 +2,36 @@ import { describe, expect, it } from 'vitest'
 import { ASSUMED_LEVEL, overRange, printToDisplay, whiteFitLevel } from '../colour/display'
 import { luminance, type Vec3 } from '../colour/spaces'
 import { lightWhite, referenceLight } from '../colour/spectral'
+import { createStore } from '../lib/store'
 import { paper, paperWhite } from '../print/model'
+import { illuminant, litPrint } from '../print/patches'
 import { printTable, sampleTable } from '../print/table'
-import { printMap, viewLevel } from './print-view'
+import { createNote } from '../ui/note'
+import { patchView, printMap, viewLevel } from './print-view'
+import type { DemoEnv } from './types'
+
+it('draws bare paper at the saved level or at the labelled fallback', () => {
+  const white = paperWhite(paper('glossy'), illuminant)
+  const store = createStore(null)
+  const env: Partial<DemoEnv> = {
+    store,
+    note: createNote,
+    shared: (key) => key,
+    stepHref: (step) => `/step/${step}/`,
+  }
+  const controls = document.createElement('div')
+  const level = patchView(env as DemoEnv, controls)(white)
+  expect(luminance(litPrint(white, white, level))).toBeCloseTo(ASSUMED_LEVEL, 6)
+  expect(controls.querySelector('a')?.getAttribute('href')).toBe('/step/paper-test/')
+  expect(controls.firstElementChild?.hasAttribute('hidden')).toBe(false)
+  expect(controls.lastElementChild?.hasAttribute('hidden')).toBe(true)
+
+  store.update({ paperTest: { level: 0.25, brighterThanScreen: false, takenAt: '' } })
+  controls.replaceChildren()
+  const saved = patchView(env as DemoEnv, controls)(white)
+  expect(luminance(litPrint(white, white, saved))).toBeCloseTo(0.25, 6)
+  expect(controls.querySelectorAll('[hidden]')).toHaveLength(2)
+})
 
 describe('viewLevel', () => {
   it('takes the assumed level without a paper test and scales a stored one by two to the power of the stops', () => {

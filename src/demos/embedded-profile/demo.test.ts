@@ -3,7 +3,7 @@ import { srgbEncode } from '../../colour/transfer'
 import { xyzToLab } from '../../colour/lab'
 import { WHITE_D65 } from '../../colour/adapt'
 import { mul, SRGB_TO_XYZ, type Vec3 } from '../../colour/spaces'
-import { fileChannels, interpretPixel } from './profiles'
+import { fileChannels, interpretPixel } from '../profile-maps'
 
 const pixels: Vec3[] = [[0.35, 0.3, 0.12], [0.8, 0.3, 0.35], [0.12, 0.35, 0.55], [0.75, 0.56, 0.45]]
 const chroma = (rgb: Vec3): number => {

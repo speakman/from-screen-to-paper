@@ -1,4 +1,5 @@
-import { paintSurface } from '../paper-does-not-glow/paint'
+import { guardCallback } from '../callback'
+import { paintSurface } from '../../ui/illustration'
 import type { Demo } from '../types'
 import type { LabPrintParams } from './meta'
 
@@ -28,12 +29,12 @@ const labPrint: Demo<LabPrintParams> = {
       const label = document.createElement('p')
       frames.append(surface.el)
       caption.append(label)
-      surface.el.addEventListener('click', (event) => {
+      surface.el.addEventListener('click', guardCallback(env, (event: MouseEvent) => {
         const { top, height } = surface.el.getBoundingClientRect()
         const row = Math.min(layers.length - 1, Math.max(0, Math.floor(layers.length * (event.clientY - top) / height)))
         choice.value = layers[row]!
         choose(layers[row]!)
-      }, { signal: env.signal })
+      }), { signal: env.signal })
       return { title, layers, surface, label }
     })
 

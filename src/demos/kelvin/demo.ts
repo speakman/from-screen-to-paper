@@ -1,7 +1,7 @@
-import { paintColour, paintSurface } from '../paper-does-not-glow/paint'
+import { paintColour, paintSurface } from '../../ui/illustration'
 import type { Demo } from '../types'
 import type { KelvinParams } from './meta'
-import { lightXy, SCREEN_WHITE_K, sheetRgb } from './white'
+import { lightXy, SCREEN_WHITE_K, sheetRgb } from '../../ui/illuminant-sheet'
 
 const kelvin: Demo<KelvinParams> = {
   mount({ stage, controls }, _params, env) {

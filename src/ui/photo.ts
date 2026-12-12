@@ -164,6 +164,7 @@ export function createPhotoView(o: {
   map?: PixelMap
   onDraw?(result: { overRange: boolean }): void
   onPick?(x: number, y: number, rgb: Vec3): void
+  onError?(error: unknown): void
   pickLabel?: Text
   failedText: Text
 }): {
@@ -203,7 +204,14 @@ export function createPhotoView(o: {
     o.onDraw?.({ overRange })
   }
 
-  const picker = o.onPick && createPicker(el, canvas, o.onPick, () => photos?.full)
+  const reportError = o.onError ?? ((error: unknown) => console.error(error))
+  const picker = o.onPick && createPicker(el, canvas, (x, y, rgb) => {
+    try {
+      o.onPick!(x, y, rgb)
+    } catch (error) {
+      reportError(error)
+    }
+  }, () => photos?.full)
 
   const refresh = (): void => {
     canvas.setAttribute('aria-label', o.alt())
@@ -213,8 +221,7 @@ export function createPhotoView(o: {
 
   refresh()
 
-  // Only a failed load shows the failure text; an error in a draw (or in the
-  // caller's onDraw) is not a load failure and propagates as such.
+  // Only a failed load shows the failure text. Draw and callback errors go to the host.
   void (o.photos ?? loadViewPhotos(o.url)).then(
     (loaded) => {
       photos = loaded
@@ -227,7 +234,7 @@ export function createPhotoView(o: {
       el.replaceChildren(failed)
       refresh()
     },
-  )
+  ).catch(reportError)
 
   return {
     el,

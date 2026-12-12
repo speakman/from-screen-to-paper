@@ -148,6 +148,22 @@ describe('drawPhoto', () => {
   })
 })
 
+it('reports a draw exception to the host without displaying a load failure', async () => {
+  stubLoad(8, 8, () => [0, 0, 0])
+  const error = new Error('render failure')
+  const onError = vi.fn()
+  const view = createPhotoView({
+    url: '/photo.jpg',
+    alt: () => 'Photo',
+    failedText: () => 'Missing photo',
+    onError,
+    onDraw() { throw error },
+  })
+  await vi.waitFor(() => expect(onError).toHaveBeenCalledExactlyOnceWith(error))
+  expect(view.el.querySelector('canvas')).not.toBeNull()
+  expect(view.el.textContent).not.toContain('Missing photo')
+})
+
 describe('loadPhoto', () => {
   it('rejects for a URL that cannot be loaded', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 404 })))

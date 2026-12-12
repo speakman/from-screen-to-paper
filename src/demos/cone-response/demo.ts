@@ -1,7 +1,7 @@
 import { cmf, xyzToLms } from '../../colour/spectral'
 import type { Vec3 } from '../../colour/spaces'
-import { FIRST_NM, LAST_NM } from '../primaries-triangle/geometry'
-import { startWavelength, wavelengthSlider, wavelengthText } from '../spectrum-band/wavelength'
+import { FIRST_NM, LAST_NM } from '../../ui/chromaticity'
+import { startWavelength, wavelengthSlider, wavelengthText } from '../wavelength'
 import type { Demo } from '../types'
 import type { ConeResponseParams } from './meta'
 

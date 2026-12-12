@@ -63,6 +63,7 @@ const contrastRange: Demo<ContrastRangeParams> = {
     let overBefore = false
     const photo = env.keep(
       createPhotoView({
+        onError: env.fail,
         url,
         alt: () => env.t(`photo.${view}.alt`),
         failedText: () => env.shared('photo.failed'),

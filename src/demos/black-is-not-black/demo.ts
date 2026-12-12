@@ -1,6 +1,7 @@
-import { paper } from '../../print/model'
-import { printRgb } from '../paper-does-not-glow/light'
-import { paintColour, paintSurface } from '../paper-does-not-glow/paint'
+import { paper, paperWhite } from '../../print/model'
+import { illuminant, litPrint } from '../../print/patches'
+import { paintColour, paintSurface } from '../../ui/illustration'
+import { patchView } from '../print-view'
 import type { Demo } from '../types'
 import { densityReading } from './density'
 import type { BlackIsNotBlackParams } from './meta'
@@ -8,6 +9,8 @@ import type { BlackIsNotBlackParams } from './meta'
 const printBlack: Demo<BlackIsNotBlackParams> = {
   mount({ stage, controls }, params, env) {
     const stock = paper(params.paper)
+    const white = paperWhite(stock, illuminant)
+    let level: number
     const chart = paintSurface(300, 176, () => env.t('diagram'))
     stage.append(chart.el)
     const result = env.readout(() => env.t('result'))
@@ -16,7 +19,7 @@ const printBlack: Demo<BlackIsNotBlackParams> = {
       chart.refresh()
       const { xyz, reflectance, density } = densityReading(stock, layers / params.layers)
       const { ctx } = chart
-      ctx.fillStyle = paintColour(printRgb(xyz))
+      ctx.fillStyle = paintColour(litPrint(xyz, white, level))
       ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
       const percent = env.format(Number((reflectance * 100).toPrecision(1)))
       result.set(
@@ -41,6 +44,7 @@ const printBlack: Demo<BlackIsNotBlackParams> = {
     buttons.style.cssText = 'display:flex;flex-wrap:wrap;gap:var(--s-2);'
     buttons.append(next.el, reset.el)
     controls.append(buttons, result.el)
+    level = patchView(env, controls)(white)
     env.setSimulation(true)
     draw()
     return { redraw: draw }

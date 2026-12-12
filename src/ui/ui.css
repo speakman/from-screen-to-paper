@@ -254,14 +254,16 @@ html[data-js] .noscript-note {
 
 /* An expandable row, for "more" and each checklist group: on the raised grey, its chevron disc at the right. */
 .more,
-.checklist details {
+.checklist details,
+.editor-table details {
   background: var(--paper);
   border-radius: var(--r-m);
   box-shadow: var(--shadow-soft);
 }
 
 .more > summary,
-.checklist summary {
+.checklist summary,
+.editor-table summary {
   display: flex;
   gap: var(--s-3);
   align-items: center;
@@ -276,7 +278,8 @@ html[data-js] .noscript-note {
 }
 
 .more > summary::-webkit-details-marker,
-.checklist summary::-webkit-details-marker {
+.checklist summary::-webkit-details-marker,
+.editor-table summary::-webkit-details-marker {
   display: none;
 }
 
@@ -552,6 +555,7 @@ details[open] > summary .disc::before {
  */
 .readout {
   display: flex;
+  container-type: inline-size;
   flex-wrap: wrap;
   gap: var(--s-2) var(--s-5);
   align-items: center;
@@ -573,7 +577,7 @@ details[open] > summary .disc::before {
 .readout-figure {
   flex: none;
   color: var(--ink);
-  font-size: clamp(3rem, 2.4rem + 2.4vw, 4rem);
+  font-size: min(22cqi, clamp(3rem, 2.4rem + 2.4vw, 4rem));
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: -0.04em;
@@ -581,6 +585,7 @@ details[open] > summary .disc::before {
 }
 
 .readout output {
+  min-width: 0;
   flex: 1 1 10em;
   color: var(--ink);
   font-weight: 600;
@@ -838,11 +843,29 @@ details[open] > summary .disc::before {
   text-align: center;
 }
 
+.paper-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--surround-pad);
+}
+
 .slice-sample-frame {
   width: 100%;
   padding: var(--surround-pad);
   background: var(--surround);
   border-radius: var(--r-m);
+}
+
+.paper-comparison > .photo-and-wedge {
+  width: min(100%, 22rem);
+  justify-self: center;
+}
+
+@media (min-width: 75em) {
+  .paper-comparison {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
 }
 
 .chromaticity-diagram {

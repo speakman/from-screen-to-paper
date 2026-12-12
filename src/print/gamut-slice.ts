@@ -1,11 +1,11 @@
-import { bradford, WHITE_D65 } from '../../colour/adapt'
-import { labToXyz, xyzToLab } from '../../colour/lab'
-import { mul, mulMat, XYZ_TO_SRGB, type Vec3 } from '../../colour/spaces'
-import { srgbEncode } from '../../colour/transfer'
-import { axisPoint, inside, maxChroma, type GamutId } from '../../print/gamut'
-import { printColour, toneScaled } from '../../print/mapping'
-import type { PaperId } from '../../print/model'
-import { REFERENCE_WHITE } from '../../print/tone'
+import { bradford, WHITE_D65 } from '../colour/adapt'
+import { labToXyz, xyzToLab } from '../colour/lab'
+import { mul, mulMat, XYZ_TO_SRGB, type Vec3 } from '../colour/spaces'
+import { srgbEncode } from '../colour/transfer'
+import { axisPoint, inside, maxChroma, type GamutId } from './gamut'
+import { printColour, toneScaled } from './mapping'
+import type { PaperId } from './model'
+import { REFERENCE_WHITE } from './tone'
 
 export type Ab = [number, number]
 export interface PickedColour {

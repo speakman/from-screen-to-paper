@@ -12,5 +12,5 @@ export default {
   kind: 'rendering-intents',
   params,
   messageKeys: ['intent', 'intent.relative', 'intent.perceptual', 'screen', 'print', 'result.relative', 'result.perceptual'],
-  truthBasis: 'numeric',
+  truthBasis: 'relative',
 } satisfies DemoMeta<RenderingIntentsParams>

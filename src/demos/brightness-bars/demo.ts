@@ -1,4 +1,5 @@
-import { illustration } from '../../ui/illustration'
+import { guardCallback } from '../callback'
+import { paintSurface } from '../../ui/illustration'
 import type { Demo } from '../types'
 import type { Params } from './meta'
 
@@ -7,7 +8,9 @@ const demo: Demo<Params> = {
     const ids = ['print', 'laptop', 'phone', 'hdr'] as const
     type Source = typeof ids[number]
     let selected: Source = 'print'
-    const { canvas, ctx } = env.keep(illustration(stage, 500, 280, () => env.t('picture')))
+    const picture = env.keep(paintSurface(500, 280, () => env.t('picture')))
+    stage.append(picture.el)
+    const { el: canvas, ctx } = picture
     const result = env.readout(() => env.t('result'))
     const max = Math.max(...ids.map(id => params[id].value))
     const redraw = () => {
@@ -27,7 +30,7 @@ const demo: Demo<Params> = {
       options: ids.map(id => ({ id, label: () => env.t(id) })),
       onChange(id) { selected = id; env.interacted(); redraw() },
     })
-    canvas.addEventListener('click', event => {
+    canvas.addEventListener('click', guardCallback(env, (event: MouseEvent) => {
       const bounds = canvas.getBoundingClientRect()
       const y = (event.clientY - bounds.top) * 280 / bounds.height - 16
       const id = ids[Math.floor(y / 64)]
@@ -35,7 +38,7 @@ const demo: Demo<Params> = {
       selected = choice.value = id
       env.interacted()
       redraw()
-    }, { signal: env.signal })
+    }), { signal: env.signal })
     const reset = env.reset(() => env.shared('reset'), () => {
       selected = choice.value = 'print'
       redraw()

@@ -1,6 +1,6 @@
 import { z } from 'astro/zod'
 import type { DemoMeta } from '../types'
-import { spaces } from '../colour-space/values'
+import { spaces } from '../space-values'
 
 const params = z.strictObject({ devices: z.array(z.enum(spaces)).length(3).refine(values => new Set(values).size === 3) })
 export type SameNumbersParams = z.infer<typeof params>

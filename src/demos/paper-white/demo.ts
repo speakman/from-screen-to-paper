@@ -1,8 +1,8 @@
 import { paper } from '../../print/model'
-import { printRgb } from '../paper-does-not-glow/light'
-import { paintColour, paintSurface } from '../paper-does-not-glow/paint'
+import { litPrint, neutralPatch } from '../../print/patches'
+import { paintColour, paintSurface } from '../../ui/illustration'
 import type { Demo } from '../types'
-import { highlight } from './highlight'
+import { patchView } from '../print-view'
 import type { PaperWhiteParams } from './meta'
 
 const tints = ['cool', 'neutral', 'warm'] as const
@@ -21,15 +21,17 @@ const paperWhite: Demo<PaperWhiteParams> = {
     const dyedLabel = document.createElement('p')
     caption.append(bareLabel, dyedLabel)
     const result = env.readout(() => env.t('result'))
+    let levelForWhite: (white: ReturnType<typeof neutralPatch>) => number
 
     const values = (value: number) => {
       const stock = { ...baseStock, base: params[tint] }
-      return { white: highlight(stock, 0), patch: highlight(stock, value) }
+      return { white: neutralPatch(stock, 0), patch: neutralPatch(stock, value) }
     }
     const draw = (value: number): void => {
       const { white, patch } = values(value)
+      const level = levelForWhite(white)
       for (const [view, xyz] of [[bare, white], [dyed, patch]] as const) {
-        view.ctx.fillStyle = paintColour(printRgb(xyz))
+        view.ctx.fillStyle = paintColour(litPrint(xyz, white, level))
         view.ctx.fillRect(0, 0, view.el.width, view.el.height)
       }
     }
@@ -61,6 +63,7 @@ const paperWhite: Demo<PaperWhiteParams> = {
       },
     })
     controls.append(choice.el, slider.el, result.el)
+    levelForWhite = patchView(env, controls)
     env.setSimulation(true)
     const redraw = (): void => {
       bare.refresh()

@@ -4,7 +4,7 @@ import { xyzToLab } from '../../colour/lab'
 import { mul, SRGB_TO_XYZ } from '../../colour/spaces'
 import { srgbDecode } from '../../colour/transfer'
 import { toneScaled } from '../../print/mapping'
-import { histogram } from '../histogram/pixels'
+import { histogram } from '../histogram-pixels'
 import { liftTable, shadowLimit } from './shadows'
 
 const generated = Uint8ClampedArray.from([10, 10, 10, 255, 60, 60, 60, 255])

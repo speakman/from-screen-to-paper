@@ -1,10 +1,12 @@
-import { illustration } from '../../ui/illustration'
+import { paintSurface } from '../../ui/illustration'
 import type { Demo } from '../types'
 import type { Params } from './meta'
 
 const demo: Demo<Params> = {
   mount({ stage, controls }, _params, env) {
-    const { ctx } = env.keep(illustration(stage, 500, 310, () => env.t('picture')))
+    const picture = env.keep(paintSurface(500, 310, () => env.t('picture')))
+    stage.append(picture.el)
+    const { ctx } = picture
     const state = { window: false, lamp: false, wall: false }
     const keys = ['window', 'lamp', 'wall'] as const
     const notes = keys.map(key => env.readout(() => env.t(key)))

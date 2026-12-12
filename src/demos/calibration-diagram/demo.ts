@@ -1,10 +1,12 @@
-import { illustration } from '../../ui/illustration'
+import { paintSurface } from '../../ui/illustration'
 import type { Demo } from '../types'
 import type { Params } from './meta'
 
 const demo: Demo<Params> = {
   mount({ stage, controls }, _params, env) {
-    const { ctx } = env.keep(illustration(stage, 500, 310, () => env.t('picture')))
+    const picture = env.keep(paintSurface(500, 310, () => env.t('picture')))
+    stage.append(picture.el)
+    const { ctx } = picture
     let phase = 'calibrate'
     const result = env.readout(() => env.t('result'))
     const redraw = () => {
