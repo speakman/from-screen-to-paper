@@ -12,11 +12,13 @@ licence: CC0-1.0
 licenceEvidence: >-
   The asset page names the authors, links the Color Chart bundle and labels the asset CC0.
   Poly Haven's asset licence (https://polyhaven.com/license) covers its published assets.
-  The chart is DSCF5798.RAF from the bundle with MD5 bc5793f75467cf379bbcdec42f225d24,
+  The chart is DSCF5798.RAF from the ZIP bundle. Its ZIP checksum is MD5 bc5793f75467cf379bbcdec42f225d24,
   as listed in the asset API.
+  Reverse-image check on 2026-12-11 (tasks/reviews/photos.md). Google Lens compared a reduced full frame. Similar charts had different hands or backgrounds.
 checkedOn: 2026-12-11
+archiveSnapshot: https://web.archive.org/web/20261017080236/https://polyhaven.com/a/twilight_sunset
 people: unidentifiable
-trademarks: Colour chart maker’s marks on the photographed instrument.
+trademarks: X-Rite and ColorChecker on the instrument. Retained as part of the original colour reference used for white balance.
 modifications: >-
   Developed the RAF at half size with daylight white balance and a uniform 2.2×
   exposure multiplier to a 16-bit sRGB TIFF (tools/photos/prepare-high-bit.py).

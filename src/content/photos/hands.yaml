@@ -12,11 +12,12 @@ licence: CC0-1.0
 licenceEvidence: >-
   The Commons file page records the photograph as the uploader's own work,
   dated 4 March 2025, and includes the uploader's CC0 1.0 dedication.
+  Reverse-image check on 2026-12-11 (tasks/reviews/photos.md). Yandex Images matched Wikimedia categories containing the credited file.
 checkedOn: 2026-12-11
 archiveSnapshot: https://commons.wikimedia.org/w/index.php?oldid=1123916774
 people: unidentifiable
 trademarks: none
 modifications: >-
   Resized from the Commons 1920 × 1122 px PNG rendering of the 2944 × 1720 px
-  original. Saved as JPEG quality 85 with embedded sRGB and other metadata
+  original. Flattened the transparent background onto black. Saved as JPEG quality 85 with embedded sRGB and other metadata
   removed (tools/photos/prepare.ts).

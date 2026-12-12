@@ -1,6 +1,6 @@
 # Photograph provenance review
 
-Checked 11 December 2026. All six source pages identify the credited creators and mark the works CC0. The image URLs below point to files published by the original hosts. The search used public URLs only.
+Checked 11 December 2026. All six source pages identify the credited creators and mark the works CC0. The image URLs below point to files published by the original hosts. Five searches used public URLs. The chart search used a reduced copy of the CC0 photograph with permission.
 
 | Photo | Source and what I found | Public URL for a visual search |
 |---|---|---|
@@ -25,4 +25,4 @@ Five photographs were searched by public image URL in Yandex Images on 11 Decemb
 
 The colour-chart search used a metadata-free 560 × 483 JPEG derived from the course photograph. Google Lens initially selected the chart itself. The final comparison covered the full frame and included both Exact matches and Visual matches. An older image by Eje Gustafsson shows the chart against white. Another result from SLR Lounge shows a person in blue and a bright background. The Poly Haven exposure depicts a chart held over interlocking brick paving, with fingers at both sides and grey cloth at lower left. Neither result matches that exposure. Poly Haven identifies the raw archive and its checksum in its asset manifest. [Gustafsson’s photograph](https://commons.wikimedia.org/wiki/File:X-Rite_ColorChecker_Passport.jpg) · [SLR Lounge photograph](https://www.slrlounge.com/review-x-rite-color-checker-passport/) · [Poly Haven manifest](https://api.polyhaven.com/files/twilight_sunset)
 
-All seven photographs now have documented visual-search checks, including the previous [forest-path check](../../src/content/photos/forest-path.yaml). The reviewed results did not establish an earlier original by a conflicting creator. The owner approved publication of the course with these photographs on 11 December 2026.
+All seven photographs now have documented visual-search checks, including the previous [forest-path check](../../src/content/photos/forest-path.yaml). The reviewed results did not establish an earlier original by a conflicting creator. The owner approved the course for publication on 11 December 2026. The individual image and crop checks remain on the device checklist.
