@@ -11,11 +11,11 @@ notice:
   sv: Vissa färger ryms på blankt papper men inte i sRGB.
   en: Some colours fit on glossy paper but fall outside sRGB.
 body:
-  sv: Vid vissa ljusheter når blankt papper längre än sRGB i delar av det gulgröna området. När papperslinjen ligger utanför sRGB-linjen markerar kartan området med grå skraffering.
-  en: At some lightness levels, glossy paper reaches further than sRGB in parts of the yellow-green area. Where the paper outline extends beyond the sRGB outline, the map marks the area with grey hatching.
+  sv: Vid vissa ljusheter når blankt papper längre än sRGB i delar av området från grönt via cyan till blått. När papperslinjen ligger utanför sRGB-linjen markerar kartan området med grå skraffering.
+  en: At some lightness levels, glossy paper reaches further than sRGB in parts of the range from green through cyan to blue. Where the paper outline extends beyond the sRGB outline, the map marks the area with grey hatching.
 more:
-  sv: Papperets linje hör till kursens modell och sRGB-linjen hör till färgrymden. En verklig skärm eller utskrift kan nå andra färger. Du kan jämföra linjernas form utan att själva färgerna behöver gå att visa på din skärm.
-  en: The paper outline belongs to the course model and the sRGB outline belongs to the colour space. A real screen or print may reach different colours. You can compare the shapes of the outlines even where your screen cannot show the colours themselves.
+  sv: Papperets linje hör till kursens modell och sRGB-linjen visar vad en sRGB-skärm kan återge. En verklig skärm eller utskrift kan nå andra färger. Du kan jämföra linjernas form utan att själva färgerna behöver gå att visa på din skärm.
+  en: The paper outline belongs to the course model and the sRGB outline shows what an sRGB display can reproduce. A real screen or print may reach different colours. You can compare the shapes of the outlines even where your screen cannot show the colours themselves.
 demo:
   kind: gamut-map
   params: { photo: flowers, paper: glossy, lightness: 65, highlight: paper-beyond-screen }

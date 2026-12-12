@@ -14,8 +14,8 @@ body:
   sv: Kartan visar ett snitt av [[cielab|CIELAB]] vid en viss [[lightness|ljushet]]. [[chroma|Kroma]] är färgens styrka och ökar ut från mitten. Riktningen anger [[hue|kulörton]], till exempel från grönt mot gult. Linjerna visar hur långt sRGB och det blanka papperet når i varje riktning.
   en: The map shows a slice of [[cielab|CIELAB]] at one [[lightness|lightness]]. [[chroma|Chroma]] is colour strength and increases away from the centre. The direction gives the [[hue|hue]], for example from green towards yellow. The outlines show how far sRGB and glossy paper reach in each direction.
 more:
-  sv: När du väljer en färg visar kartan den i det snitt där den hamnar efter anpassning till papperets tonomfång. Om den ligger utanför papperslinjen visar pilen den färg modellen ger vid relativ kolorimetrisk återgivning. Pilen följer kulörtonen mot papperets neutrala axel.
-  en: When you pick a colour, the map shows it in the slice where it lands after adaptation to the paper’s tonal range. If it lies outside the paper outline, the arrow shows the colour the model gives with relative colorimetric rendering. The arrow follows the hue towards the paper’s neutral axis.
+  sv: När du väljer en färg visar kartan den i det snitt där den hamnar efter anpassning till papperets kontrastomfång. Om den ligger utanför papperslinjen visar pilen den färg modellen ger när färgen förs in till papperslinjen. Pilen följer kulörtonen mot papperets neutrala axel.
+  en: When you pick a colour, the map shows it in the slice where it lands after adaptation to the paper’s contrast range. If it lies outside the paper outline, the arrow shows the colour the model gives when the colour is moved onto the paper outline. The arrow follows the hue towards the paper’s neutral axis.
 demo:
   kind: gamut-map
   params: { photo: flowers, paper: glossy, lightness: 50 }

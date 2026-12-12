@@ -4,5 +4,5 @@ title:
   sv: Beställ
   en: Order
 goal:
-  sv: 'Lämna en fil som labbet trycker som avsett: format, färgrymd, automatisk korrigering, storlek och en provutskrift.'
+  sv: 'Lämna en fil som labbet skriver ut som avsett: format, färgrymd, automatisk korrigering, storlek och en provutskrift.'
   en: 'Deliver a file that the lab prints as intended: format, colour space, automatic correction, size and a test print.'

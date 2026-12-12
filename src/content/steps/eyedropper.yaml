@@ -9,7 +9,7 @@ notice:
   sv: På handen kan ett kanalvärde vara högre än de andra. När alla tre värden är lika är pixeln neutral i sRGB.
   en: On the hand one channel can be higher than the others. When all three are equal the pixel is neutral in sRGB.
 body:
-  sv: En [[eyedropper|färgpipett]] läser färgkanalernas värden från bilden. Den kan visa om en yta som du väntar dig är grå faktiskt är neutral enligt filen. Hud har många färger. Ett enstaka kanalvärde kan inte säga hur hud ska se ut.
+  sv: En [[eyedropper|färgpipett]] läser färgkanalernas värden från bilden. Den kan visa om en yta som borde vara grå verkligen är neutral i filen. Hud har många färger. Ett enstaka kanalvärde kan inte säga hur hud ska se ut.
   en: An [[eyedropper|eyedropper]] reads the colour-channel values from an image. It can show whether a patch you expect to be grey is neutral in the file. Skin has many colours. One channel value cannot tell you what skin should look like.
 more:
   sv: Siffrorna här är kodade sRGB-värden på skalan 0–255. Läs dem för att jämföra punkter i samma bild. Du kan flytta markören med piltangenterna och läsa av med Enter eller mellanslag.

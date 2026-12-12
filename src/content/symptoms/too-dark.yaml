@@ -17,9 +17,16 @@ causes:
       sv: "Skuggorna flyter ihop"
       en: "Shadows merge"
     check:
-      sv: "Jämför de mörka stegen på blankt och matt papper. Byt sedan bakgrund runt skärmbilden."
-      en: "Compare the dark steps on glossy and matte paper, then change the screen surround."
-    steps: [contrast-range, surround]
+      sv: "Jämför de mörka stegen på blankt och matt papper."
+      en: "Compare the dark steps on glossy and matte paper."
+    steps: [contrast-range]
+  - title:
+      sv: "Du redigerade mot en mörk bakgrund"
+      en: "You edited against a dark background"
+    check:
+      sv: "Byt bakgrund runt skärmbilden och jämför hur ljus bilden ser ut."
+      en: "Change the screen surround and compare how bright the image looks."
+    steps: [surround]
   - title:
       sv: "Bilden redigerades för en annan ljusstyrka"
       en: "The editing brightness was different"

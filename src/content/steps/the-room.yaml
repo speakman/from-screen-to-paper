@@ -14,11 +14,11 @@ body:
   sv: "Håll rumsbelysningen jämn medan du redigerar. Undvik en ljus reflex i skärmen och ge utskriften eget ljus. En neutral vägg ger ögat en lugnare referens när du bedömer färgstick."
   en: "Keep room lighting consistent while editing. Avoid bright reflections on the display and light the print itself. A neutral wall gives your eye a steadier reference when judging a colour cast."
 more:
-  sv: "Kontrollera sedan utskriften på väggen där den ska hänga, vid den tid på dagen då du oftast tittar på den."
-  en: "Then check the print on its intended wall at the time of day when you will usually view it."
+  sv: "Ljuset på väggen där utskriften ska hänga kan ändras över dagen. Samma utskrift kan därför se annorlunda ut där än vid skärmen."
+  en: "The light on the wall where the print will hang can change during the day. The print may therefore look different there than beside the screen."
 practice:
   step: viewing-light
-  text: { sv: "Jämför lampor över samma tryckta färgrutor.", en: "Compare lamps over the same printed patches." }
+  text: { sv: "Jämför lampor över samma utskrivna färgrutor.", en: "Compare lamps over the same printed patches." }
 demo:
   kind: room-toggles
   params: {}

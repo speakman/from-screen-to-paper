@@ -12,8 +12,8 @@ body:
   sv: När en yta omges av mörkare toner kan den upplevas ljusare. När den omges av ljusare toner kan den upplevas mörkare. Det kallas [[simultaneous-contrast|simultankontrast]]. Det spelar roll när du redigerar en bild mot mörk bakgrund och sedan hänger utskriften på en ljus vägg.
   en: A patch can look lighter among darker tones and darker among lighter tones. This is called [[simultaneous-contrast|simultaneous contrast]]. It matters when you edit a picture against a dark background and then hang the print on a light wall.
 more:
-  sv: I ett försök med stillastående grå rutor motsvarade skillnaden i synintryck i genomsnitt ungefär 6 cd/m² på en skärm vars medelluminans var omkring 50 cd/m². Storleken beror på bilden och bakgrunden. Det är ingen korrigering att lägga in i bildfilen.
-  en: In one experiment with stationary grey patches, the average perceptual difference corresponded to about 6 cd/m² on a display with a mean luminance of about 50 cd/m². Its size depends on the image and the surround. It gives you no correction to apply to the image file.
+  sv: I ett försök med stillastående grå rutor motsvarade skillnaden i synintryck i genomsnitt ungefär 6 cd/m² på en skärm vars medelluminans var omkring 50 cd/m². Candela per kvadratmeter (cd/m²) är enheten för luminans. Storleken beror på bilden och bakgrunden. Det är ingen korrigering att lägga in i bildfilen.
+  en: In one experiment with stationary grey patches, the average perceptual difference corresponded to about 6 cd/m² on a display with a mean luminance of about 50 cd/m². The unit of luminance is candelas per square metre (cd/m²). Its size depends on the image and the surround. It gives you no correction to apply to the image file.
 practice:
   text:
     sv: Jämför omgivningens effekt med vad ljuset faktiskt gör med en utskrift.

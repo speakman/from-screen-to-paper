@@ -1,8 +1,8 @@
 part: C
 order: 10
 title:
-  sv: Förhandsgranska trycket
+  sv: Förhandsgranska utskriften
   en: Preview the print
 goal:
-  sv: Använd en simulering av trycket med labbets profil för att justera en kopia av bilden.
+  sv: Använd en simulering av utskriften med labbets profil för att justera en kopia av bilden.
   en: Use a simulation of the print with the lab's profile to adjust a copy of the image.

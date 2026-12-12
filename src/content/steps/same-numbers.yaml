@@ -19,8 +19,8 @@ practice:
     en: Make sure the lab can tell which colour the file numbers describe.
   step: embedded-profile
 more:
-  sv: De tre skärmarna i kartan följer definitionerna för sRGB, Adobe RGB och Display P3. Kartan visar färgaxlarna a* och b* i Lab. Proverna nedan ber webbläsaren visa två olika röda färger. Om en färg ligger utanför skärmens omfång kan webbläsaren ersätta den med en färg som skärmen kan visa.
-  en: The three model displays follow the definitions of sRGB, Adobe RGB and Display P3. The map shows the Lab colour axes a* and b*. The patches below ask the browser to display two different reds. If a colour falls outside the screen’s gamut, the browser may substitute a colour the screen can display.
+  sv: De tre skärmarna i kartan följer definitionerna för sRGB, Adobe RGB och Display P3. Kartan visar färgaxlarna a* och b* i Lab. De röda rutorna nedan använder det starkaste röda i sRGB respektive Display P3. Om P3-rutan ser starkare röd ut tyder det på att din skärm och webbläsare tillsammans kan visa rött utanför sRGB. Om rutorna ser lika ut kan det bero på skärmen eller på hur webbläsaren återger färgerna.
+  en: The three model displays follow the definitions of sRGB, Adobe RGB and Display P3. The map shows the Lab colour axes a* and b*. The patches below use the strongest red in sRGB and Display P3 respectively. If the P3 patch looks more vivid, your display and browser may be able to show reds beyond sRGB. If the patches look alike, this may be due to the display or to how the browser renders the colours.
 demo:
   kind: same-numbers
   params: { devices: [srgb, a98rgb, p3] }

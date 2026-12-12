@@ -1,5 +1,5 @@
 status: ready
-term: { sv: Klippning, en: Clipping }
+term: { sv: klippning, en: Clipping }
 definition:
   sv: När värden som ligger utanför en skala ersätts med skalans lägsta eller högsta värde. Skillnader mellan värden som hamnar på samma gräns går förlorade.
   en: Replacing values outside a scale with its lowest or highest value. Differences between values that land at the same limit are lost.

@@ -8,30 +8,30 @@ task:
   sv: Jämför Adobe RGB-filen med och utan profil. Se vilka färger som ändras och vilka tal som står kvar.
   en: Compare the Adobe RGB file with and without its profile. See which colours change and which numbers stay the same.
 notice:
-  sv: Här blir bilden mattare när samma Adobe RGB-tal tolkas som sRGB.
+  sv: Här blir bilden blekare när samma Adobe RGB-tal tolkas som sRGB.
   en: This picture looks duller when its Adobe RGB numbers are interpreted as sRGB.
 body:
-  sv: En [[embedded-profile|inbäddad profil]] talar om hur filens färger ska tolkas. Det är ofta en [[icc-profile|ICC-profil]]. Om en läsare antar sRGB för en Adobe RGB-bild kan färgerna ändras medan filens RGB-tal står kvar.
-  en: An [[embedded-profile|embedded profile]] tells the reader how to interpret the file's colours. It is often an [[icc-profile|ICC profile]]. When a reader assumes sRGB for an Adobe RGB image, the colours can change while the file's RGB numbers stay the same.
+  sv: En [[embedded-profile|inbäddad profil]] talar om hur filens färger ska tolkas. Det är ofta en [[icc-profile|ICC-profil]]. Om programmet som läser filen antar sRGB för en Adobe RGB-bild kan färgerna ändras medan filens RGB-tal står kvar.
+  en: An [[embedded-profile|embedded profile]] tells the software how to interpret the file's colours. It is often an [[icc-profile|ICC profile]]. When the software assumes sRGB for an Adobe RGB image, the colours can change while the file's RGB numbers stay the same.
 practice:
   text:
     sv: Bädda in rätt färgprofil när du sparar filen till labbet.
     en: Embed the correct colour profile when saving the file for the lab.
   step: export-colour
 more:
-  sv: Webben använder sRGB som standard för otaggade bilder. Vissa labb gör samma antagande, till exempel WhiteWall. Det tredje läget visar det omvända felet med en annan fil som har sRGB-tal. Talen i avläsningen kommer från bildens mitt, avrundade till heltal.
-  en: The web uses sRGB as the default for untagged images. Some labs make the same assumption, including WhiteWall. The third view shows the reverse mistake with a different file carrying sRGB numbers. The displayed numbers come from the middle of the image, rounded to integers.
+  sv: Webben använder sRGB som standard för bilder utan inbäddad profil. Vissa labb gör samma antagande, till exempel WhiteWall. Det tredje läget visar det omvända felet med en annan fil som har sRGB-tal. Talen i avläsningen kommer från bildens mitt, avrundade till heltal.
+  en: The web uses sRGB as the default for images without an embedded profile. Some labs make the same assumption, including WhiteWall. The third view shows the reverse mistake with a different file carrying sRGB numbers. The displayed numbers come from the middle of the image, rounded to integers.
 demo:
   kind: embedded-profile
   params: { photo: still-life }
   messages:
-    photo.alt: { sv: "Ett stilleben. Bilden visar {state}.", en: "A still life. The image shows {state}." }
+    photo.alt: { sv: "Skivad gul drakfrukt i en träskål. Bilden visar {state}.", en: "Sliced yellow dragon fruit in a wooden bowl. The image shows {state}." }
     reading: { sv: Så läses filen, en: How the file is read }
     mode.correct: { sv: Adobe RGB med profil, en: Adobe RGB with profile }
     mode.missing: { sv: Adobe RGB läst som sRGB, en: Adobe RGB read as sRGB }
     mode.wrong: { sv: Annan fil – sRGB läst som Adobe RGB, en: Different file – sRGB read as Adobe RGB }
     effect.correct: { sv: Bilden visas med färgerna som Adobe RGB-filen beskriver., en: The picture shows the colours described by the Adobe RGB file. }
-    effect.missing: { sv: Färgerna blir mattare fast filens RGB-tal är desamma., en: The colours look duller even though the file’s RGB numbers stay the same. }
+    effect.missing: { sv: Färgerna blir blekare trots att filens RGB-tal är desamma., en: The colours look duller even though the file’s RGB numbers stay the same. }
     effect.wrong: { sv: När sRGB-bilden tolkas som Adobe RGB blir färgerna starkare., en: Reading the sRGB picture as Adobe RGB makes its colours more vivid. }
     numbers: { sv: Filens tal i bildens mitt, en: File numbers at the centre }
     numbers.values: { sv: "R {r} · G {g} · B {b}", en: "R {r} · G {g} · B {b}" }

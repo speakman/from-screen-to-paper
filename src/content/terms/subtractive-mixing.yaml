@@ -1,5 +1,5 @@
 status: ready
-term: { sv: Subtraktiv färgblandning, en: Subtractive mixing }
+term: { sv: subtraktiv färgblandning, en: Subtractive colour mixing }
 definition:
   sv: Färgämnen och filter ändrar ljusets färg genom att dämpa vissa våglängder mer än andra.
   en: Dyes and filters change the colour of light by attenuating some wavelengths more than others.

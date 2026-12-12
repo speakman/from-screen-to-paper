@@ -1,5 +1,5 @@
 status: ready
-term: { sv: Histogram, en: Histogram }
+term: { sv: histogram, en: Histogram }
 definition:
   sv: Ett diagram som räknar hur många pixlar som har olika ton- eller färgkanalvärden. Ljusa toner ligger vanligen till höger och mörka till vänster.
   en: A graph that counts the pixels at each tone or channel value. Light tones usually lie to the right and dark tones to the left.

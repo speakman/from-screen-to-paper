@@ -5,7 +5,7 @@ title:
   sv: "Mobilskärmar och HDR"
   en: "Phones and HDR"
 task:
-  sv: "Välj en stapel. Jämför papperets vita med den bärbara skärmen, telefonens vita och en HDR-högdager."
+  sv: "Välj en stapel. Jämför papperets vita med den bärbara datorns skärm, telefonens vita och en HDR-högdager."
   en: "Select a bar. Compare paper white with a laptop screen, phone white and an HDR highlight."
 notice:
   sv: "En högdager på en HDR-skärm kan lysa starkare än övrigt vitt. Papperets ljusaste ton bestäms av papperet och ljuset på det."
@@ -14,8 +14,8 @@ body:
   sv: "[[hdr|HDR]] kan återge högdagrar över skärmens vanliga vita. Staplarnas längd visar exempel på [[luminance|luminans]]. När du förbereder en utskrift, granska också hur högdagrarna återges i den version du skickar till labbet."
   en: "[[hdr|HDR]] can reproduce highlights above ordinary display white. Bar length shows example [[luminance|luminance]] values. When preparing a print, check how the highlights appear in the version you send to the lab."
 more:
-  sv: "Pappersexemplet antar 100 lux och 80 procents diffus reflektion. Datorns stapel avser en uppmätt bärbar dator vid full ljusstyrka. Telefonens två staplar använder tillverkarens specifikation för iPhone 15. Kurvan och ljusstyrkan hos din egen skärm kan vara annorlunda."
-  en: "The paper example assumes 100 lux and 80 percent diffuse reflectance. The laptop bar represents one measured laptop at full brightness. The two phone bars use the manufacturer’s iPhone 15 specifications. Your own display may have a different tone curve and brightness."
+  sv: "Pappersexemplet antar 100 lux belysning och 80 procents diffus reflektans. Datorns stapel avser en uppmätt bärbar dator vid full ljusstyrka. Telefonens två staplar använder tillverkarens specifikation för iPhone 15. Kurvan och ljusstyrkan hos din egen skärm kan vara annorlunda."
+  en: "The paper example assumes 100 lux of illumination and 80 percent diffuse reflectance. The laptop bar represents one measured laptop at full brightness. The two phone bars use the manufacturer’s iPhone 15 specifications. Your own display may have a different tone curve and brightness."
 practice:
   step: soft-proof
   text: { sv: "Jämför skärmbilden med papperets vita.", en: "Compare the screen image with paper white." }

@@ -14,7 +14,7 @@ body:
   en: >-
     [[clipping|Clipping]] happens when values are pushed to either end of the scale. With every channel at the maximum a pixel is fully white. At the minimum it is fully black. When several tones are pushed to the same value their differences are lost in that version of the image.
 more:
-  sv: Varningen i det här steget visar helsvarta pixlar med blått och helvita med rött, som i Lightroom Classic. En enskild färgkanal kan också klippas och ändra en färg även där bilden varken är svart eller vit. Det ingår inte i varningen här. En yta med helt vita bildvärden blir bart papper vid vanlig tonmappning till utskrift.
+  sv: Varningen i det här steget visar helsvarta pixlar med blått och helvita med rött, som i Lightroom Classic. En enskild färgkanal kan också klippas och ändra en färg även där bilden varken är svart eller vit. Det ingår inte i varningen här. En yta med helt vita bildvärden blir bart papper när bilden räknas om för utskrift.
   en: This warning shows fully black pixels in blue and fully white ones in red, as in Lightroom Classic. A single colour channel can also clip and shift a colour where the image is neither black nor white. This warning leaves such pixels unmarked. A patch with fully white image values becomes bare paper in ordinary tonal mapping for a print.
 practice:
   text:

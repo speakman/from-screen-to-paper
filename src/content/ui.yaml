@@ -44,8 +44,8 @@ notice.label:
   sv: Lägg märke till
   en: Notice
 practice.label:
-  sv: Öva
-  en: Practice
+  sv: I praktiken
+  en: In practice
 noscript.note:
   sv: Demonstrationerna på den här sidan behöver JavaScript. Texten går att läsa utan.
   en: The demonstrations on this page need JavaScript. The text can be read without it.
@@ -272,7 +272,7 @@ trouble.causes:
   en: Common causes
 trouble.rank:
   sv: Börja överst. Ordningen är en bedömning av vad som oftast är värt att kontrollera först.
-  en: Start at the top. The order reflects our judgement of what usually helps to check first.
+  en: Start at the top. The checks are ordered by what usually helps most to check first.
 trouble.walk:
   sv: Visa stegen
   en: Follow the steps
@@ -295,8 +295,8 @@ more.red-p3:
   sv: Rött i Display P3
   en: Display P3 red
 about.devices.title:
-  sv: Provade enheter
-  en: Device checks
+  sv: Testning av kursen
+  en: Course testing
 about.devices.text:
-  sv: En manuell genomgång av hela kursen på iPhone och Android återstår.
-  en: A manual check of the full course on iPhone and Android is pending.
+  sv: Kursen har automatiserade tester för dator- och mobilvyer. Hela kursen har ännu inte provats manuellt på iPhone och Android.
+  en: The course has automated tests for desktop and mobile layouts. The full course has yet to be tested manually on iPhone and Android.

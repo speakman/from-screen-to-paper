@@ -5,7 +5,7 @@ title:
   sv: Vad tre grundfärger kan visa
   en: What three primaries can show
 task:
-  sv: Prova den breda skärmen. Flytta sedan ett hörn i taget och försök täcka mer av kartan.
+  sv: Prova skärmen med större färgomfång (P3). Flytta sedan ett hörn i taget och försök täcka mer av kartan.
   en: Try the wide-gamut display. Then move one corner at a time and see how much of the map you can cover.
 notice:
   sv: Triangeln byter form när du flyttar hörnen. Den böjda kanten lämnar alltid en del av kartan utanför.
@@ -20,7 +20,7 @@ practice:
   step: gamut-map
 more:
   sv: Triangeln visar vad som går att blanda om man bortser från hur mycket ljus varje färg ger. Procenttalet gäller yta i just det här diagrammet. Välj ett hörn och tryck på en plats i kartan, dra i hörnet eller använd piltangenterna när kartan har fokus.
-  en: The triangle shows what can be mixed when we set aside how much light each colour gives. The percentage is an area in this particular diagram. Choose a corner and tap a position on the map, drag the corner, or use the arrow keys with the map focused.
+  en: The triangle shows what can be mixed regardless of how much light each colour gives. The percentage is an area in this particular diagram. Choose a corner and tap a position on the map, drag the corner, or use the arrow keys with the map focused.
 demo:
   kind: primaries-triangle
   messages:
@@ -29,7 +29,7 @@ demo:
       en: A map of the visible colour boundary with a triangle inside. Use the arrow keys to move the selected corner.
     presets: { sv: Välj grundfärger, en: Choose primaries }
     preset.srgb: { sv: Vanlig skärm (sRGB), en: Standard display (sRGB) }
-    preset.p3: { sv: Bred skärm (P3), en: Wide-gamut display (P3) }
+    preset.p3: { sv: P3-skärm (större färgomfång), en: Wide-gamut display (P3) }
     preset.custom: { sv: Egna hörn, en: Custom corners }
     corner: { sv: Välj hörn, en: Choose a corner }
     corner.first: { sv: Hörn 1, en: Corner 1 }

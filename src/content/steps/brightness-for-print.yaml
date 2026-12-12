@@ -5,14 +5,14 @@ title:
   sv: "Skärmens ljusstyrka inför utskrift"
   en: "Screen brightness for print"
 task:
-  sv: Jämför papperet med den vita ytan. Justera ljusstyrkan med skärmens egna reglage. Matcha sedan ytan mot papperet och spara.
-  en: Compare the paper with the white patch. Adjust brightness with your display controls. Then match the patch to the paper and save.
+  sv: Sänk skärmens ljusstyrka om den vita ytan är ljusare än papperet. Sikta på ungefär samma ljusstyrka. Matcha sedan med kursens reglage och spara.
+  en: Lower display brightness if screen white looks brighter than the paper. Aim for similar brightness. Refine the match with the course slider and save.
 notice:
   sv: Den sparade matchningen gäller för kursens utskriftsvyer tills du sparar ett nytt resultat.
   en: The course’s print views use your saved match until you save a new result.
 body:
-  sv: Sitt där du brukar redigera. Belys papperet från rummet och undvik reflexer på skärmen. Kontrollera inställningarna nedan om ljusstyrkan eller färgen ändras av sig själv. Ytan börjar vid skärmens vita. Reglaget här ändrar ytan när du gör själva matchningen. Längst till höger visar det skärmens vita igen.
-  en: Sit where you normally edit. Light the paper from the room and avoid reflections on the screen. Check the settings below if brightness or colour changes by itself. The patch starts at screen white. Use the slider here to change the patch for the match. Move it all the way right to see screen white again.
+  sv: Sitt där du brukar redigera. Låt rummets ljus falla på papperet och undvik reflexer på skärmen. Kontrollera inställningarna nedan om ljusstyrkan eller färgen ändras av sig själv. Ytan börjar vid skärmens vita. Reglaget här ändrar ytan när du gör själva matchningen. Längst till höger visar det skärmens vita igen.
+  en: Sit where you normally edit. Let the room light fall on the paper and avoid reflections on the screen. Check the settings below if brightness or colour changes by itself. The patch starts at screen white. Use the slider here to change the patch for the match. Move it all the way right to see screen white again.
 block: { kind: checklist, ref: display-features }
 practice:
   step: test-your-screen

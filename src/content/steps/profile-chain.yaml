@@ -11,7 +11,7 @@ notice:
   sv: Skärm och utskrift utgår från samma bildfil och använder olika profiler för att översätta dess färger.
   en: Display and print start from the same image file and use different profiles to translate its colours.
 body:
-  sv: Kameran kan göra färdiga färger av sensorns mätningar. Sedan anger bildfilens profil hur talen ska tolkas. Skärmprofilen beskriver skärmen och skrivarprofilen beskriver tryckprocessen med det valda papperet.
+  sv: Kameran kan göra färdiga färger av sensorns mätningar. Sedan anger bildfilens profil hur talen ska tolkas. Skärmprofilen beskriver skärmen och skrivarprofilen beskriver utskriftsprocessen med det valda papperet.
   en: The camera can turn sensor measurements into rendered colours. The image file's profile then tells the reader how to interpret the numbers. The display profile describes the screen, and the printer profile describes the print process with the selected paper.
 practice:
   text:
@@ -43,6 +43,6 @@ demo:
     description: { sv: Länkens uppgift, en: What this link does }
     description.camera: { sv: Kameran översätter sensorns mätningar till bildfilens färgrymd., en: The camera translates sensor measurements into the file's colour space. }
     description.screen: { sv: Skärmprofilen hjälper programmet att återge filens färger med skärmens ljus., en: The display profile helps the software reproduce file colours with the light from the display. }
-    description.lab: { sv: Labbets profil beskriver hur tryckprocessen återger färg med ett visst papper., en: The lab profile describes how the print process reproduces colour on a particular paper. }
-    description.stock: { sv: "{profile}. Den här länken beskriver tryckprocessen tillsammans med det valda papperet.", en: "{profile}. This link describes the print process together with the selected paper." }
+    description.lab: { sv: Labbets profil beskriver hur utskriftsprocessen återger färg med ett visst papper., en: The lab profile describes how the print process reproduces colour on a particular paper. }
+    description.stock: { sv: "{profile}. Den här länken beskriver utskriftsprocessen tillsammans med det valda papperet.", en: "{profile}. This link describes the print process together with the selected paper." }
 facts: [icc-colour-transforms, embedded-icc-profiles]

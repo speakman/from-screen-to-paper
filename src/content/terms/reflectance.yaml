@@ -1,5 +1,5 @@
 status: ready
-term: { sv: Reflektans, en: Reflectance }
+term: { sv: reflektans, en: Reflectance }
 definition:
   sv: Andelen av det infallande ljuset som en yta kastar tillbaka.
   en: The fraction of incident light that a surface reflects.

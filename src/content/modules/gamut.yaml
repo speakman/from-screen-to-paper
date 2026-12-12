@@ -1,7 +1,7 @@
 part: B
 order: 6
 title:
-  sv: 'Färgomfång: färger som inte går att trycka'
+  sv: 'Färgomfång: färger som inte går att skriva ut'
   en: 'Gamut: colours that cannot be printed'
 goal:
   sv: Förstå att skärm och papper når olika färger, att det beror på ljusheten, och hur färger utanför förs in.

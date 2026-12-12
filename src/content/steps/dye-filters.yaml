@@ -9,8 +9,8 @@ notice:
   sv: Cyan tog bort mycket av det röda ljuset och lät mer av det blå vara kvar. De andra färgämnena tar bort andra delar.
   en: Cyan removed much of the red light and left more of the blue. The other dyes remove other parts of the light.
 body:
-  sv: Färgämnen absorberar ljus. Cyan tar främst bort rött, magenta grönt och gult blått. Det ljus som återstår kan kastas tillbaka till ögat. Att skapa färg genom att ta bort delar av ljuset kallas [[subtractive-mixing|subtraktiv färgblandning]].
-  en: Dyes absorb light. Cyan mainly removes red, magenta green, and yellow blue. The remaining light can be reflected back to your eye. Making colour by removing parts of the light is called [[subtractive-mixing|subtractive mixing]].
+  sv: Färgämnen absorberar ljus. Cyan tar främst bort rött ljus. Magenta dämpar mest grönt ljus. Gult dämpar mest blått ljus. Det ljus som återstår kan kastas tillbaka till ögat. Att skapa färg genom att ta bort delar av ljuset kallas [[subtractive-mixing|subtraktiv färgblandning]].
+  en: Dyes absorb light. Cyan absorbs mainly red light. Magenta absorbs mainly green light and yellow mainly blue light. The remaining light can be reflected back to your eye. Making colour by removing parts of the light is called [[subtractive-mixing|subtractive colour mixing]].
 more:
   sv: Spektrumen har samma höjdskala. Kortare våglängder, där det blå finns, ligger till vänster. Längre våglängder, där det röda finns, ligger till höger. Staplarna mellan spektrumen visar mängden av varje färgämne. Procenttalen anger hur mycket av lampans ljus vid två utvalda våglängder som kommer tillbaka i modellen.
   en: Both spectra use the same height scale. Shorter wavelengths, where blue lies, are on the left. Longer wavelengths, where red lies, are on the right. The bars between the spectra show the amounts of the dyes. The percentages give the modelled share of lamp light reflected at two selected wavelengths.

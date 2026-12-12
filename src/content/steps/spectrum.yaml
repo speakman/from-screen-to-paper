@@ -19,8 +19,8 @@ practice:
     en: The light falling on a print affects the colours you see.
   step: viewing-light
 more:
-  sv: Det finns inga skarpa gränser för vad som är synligt. Det beror bland annat på hur starkt ljuset är och vem som tittar. Färgprovet här visar skärmfärgen med närmast läge i ett färgdiagram för sRGB, uppdragen tills dess starkaste kanal når max. Med den approximationen visas den violetta änden som blå.
-  en: Visibility has gradual limits that depend, among other things, on the intensity and the observer. The patch here uses the nearest colour position in an sRGB colour diagram, brightened until its strongest channel reaches maximum. With this approximation, the violet end appears blue.
+  sv: Det finns inga skarpa gränser för vad som är synligt. Det beror bland annat på hur starkt ljuset är och vem som tittar. Färgprovet här visar den närmaste färg som sRGB kan visa, uppljusad tills dess starkaste kanal når max. Med den förenklingen visas den violetta änden som blå.
+  en: Visibility has gradual limits that depend, among other things, on the intensity and the observer. The patch here uses the nearest colour that sRGB can show, brightened until its strongest channel reaches maximum. With this approximation, the violet end appears blue.
 demo:
   kind: spectrum-band
   messages:

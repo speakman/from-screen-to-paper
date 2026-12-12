@@ -19,7 +19,7 @@ practice:
     en: The next step uses your saved match to simulate how changes in lighting affect a print.
   step: room-light
 more:
-  sv: Verktyget uppskattar ljuset från ytan med tonkurvan i färgrymden sRGB och utgår från att din skärm följer den. Halvvägs på reglaget ger därför mindre än halva ljuset. Håll papperet som du skulle hålla utskriften. Lutningen påverkar hur ljust det ser ut. Om papperet redan matchar den vita ytan kan du spara direkt. Är det ljusare även när reglaget står längst till höger, spara det som en undre gräns. Gör ett nytt test när belysningen eller skärmens ljusstyrka ändras.
+  sv: Verktyget uppskattar ljuset från ytan med sRGB-tonkurvan och utgår från att din skärm följer den. Halvvägs på reglaget ger därför mindre än halva ljuset. Håll papperet som du skulle hålla utskriften. Lutningen påverkar hur ljust det ser ut. Om papperet redan matchar den vita ytan kan du spara direkt. Är det ljusare även när reglaget står längst till höger, spara det som en undre gräns. Gör ett nytt test när belysningen eller skärmens ljusstyrka ändras.
   en: The tool estimates light from the patch using the sRGB tone curve and assumes your screen follows it. Halfway along the slider gives less than half the light. Hold the paper as you would hold the print. Its angle affects how bright it looks. If the paper already matches the white patch, you can save immediately. If it is brighter even with the slider all the way to the right, save it as a lower bound. Take a new test when the lighting or screen brightness changes.
 demo:
   kind: paper-test

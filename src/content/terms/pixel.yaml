@@ -1,10 +1,10 @@
 status: ready
 term:
-  sv: bildpunkt
+  sv: pixel
   en: pixel
 definition:
   sv: >-
-    Ett enskilt provvärde i en digital bild, eller en plats i rutnätet på en skärm.
+    En punkt i en digital bild med egna bildvärden, eller en plats i rutnätet på en skärm.
   en: >-
-    One sample in a digital image, or one location in the grid of a display.
+    A point with its own image values in a digital image, or a location in the grid of a display.
 introducedIn: subpixels

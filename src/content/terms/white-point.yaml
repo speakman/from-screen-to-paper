@@ -1,0 +1,6 @@
+status: ready
+term: { sv: vitpunkt, en: white point }
+definition:
+  sv: Färgen som används som referens för vitt, till exempel det vita som en skärm är inställd på att visa.
+  en: The colour used as the reference for white, for example the white a display is set to show.
+introducedIn: kelvin

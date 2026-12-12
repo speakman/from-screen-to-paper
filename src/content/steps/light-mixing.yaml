@@ -5,7 +5,7 @@ title:
   sv: Blanda ljus
   en: Mixing light
 task:
-  sv: Öka grönt till max med rött kvar på max. Förutsäg vad som händer i mitten när du också ökar blått till max.
+  sv: Låt rött stå kvar på max och öka grönt till max. Förutsäg vad som händer i mitten när du också ökar blått till max.
   en: Keep red at maximum and raise green to maximum. Predict what happens in the centre when you also raise blue to maximum.
 notice:
   sv: Med rött på max går överlappningen från rött mot gult när du ökar grönt. Med alla tre på max blir mitten vit.

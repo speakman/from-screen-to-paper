@@ -2,7 +2,7 @@ status: ready
 module: screen
 order: 1
 title:
-  sv: Inuti en bildpunkt
+  sv: Inuti en pixel
   en: Inside a pixel
 task:
   sv: Zooma in steg för steg. Se vad som händer med varje färgruta vid den största förstoringen.
@@ -11,7 +11,7 @@ notice:
   sv: Varje färgruta delas upp i röda, gröna och blå staplar med olika ljusnivåer.
   en: Each coloured square separates into red, green and blue bars with different light levels.
 body:
-  sv: På en skärm med vanliga RGB-ränder har varje [[pixel|bildpunkt]] en röd, en grön och en blå [[subpixel|delpixel]]. På normalt avstånd ser vi deras sammanlagda ljus som en färg. Den största förstoringen visar principen med ritade staplar.
+  sv: På en skärm med vanliga RGB-ränder har varje [[pixel|pixel]] en röd, en grön och en blå [[subpixel|subpixel]]. På normalt avstånd smälter deras ljus samman till en färg. Den största förstoringen visar principen med ritade staplar.
   en: On a conventional RGB stripe display, each [[pixel|pixel]] has a red, a green and a blue [[subpixel|subpixel]]. At a normal distance their combined light appears as one colour. At the highest magnification, drawn bars show how the subpixels work.
 practice:
   text:
@@ -19,26 +19,26 @@ practice:
     en: Prints build up the image in different ways.
   step: how-labs-print
 more:
-  sv: Skärmar kan ha olika fysiska mönster. På vissa skärmar finns till exempel även en vit delpixel. Här står varje stapels färgstyrka för motsvarande kanal i fotografiet.
+  sv: Skärmar kan ha olika fysiska mönster. På vissa skärmar finns till exempel även en vit subpixel. Här står varje stapels färgstyrka för motsvarande kanal i fotografiet.
   en: Displays can have different physical layouts. Some displays also have a white subpixel, for example. Here, the strength of the colour in each bar represents its corresponding channel in the photograph.
 demo:
   kind: subpixel-zoom
   params: { photo: flowers }
   messages:
     photo.alt:
-      sv: Röda tulpaner på gröna stjälkar, med en gul och rosa tulpan i förgrunden.
+      sv: Röda tulpaner på gröna stjälkar, med en tulpan som är både gul och rosa i förgrunden.
       en: Red tulips on green stems, with a yellow and pink tulip in the foreground.
     pixel.alt:
-      sv: En förstorad del av blombilden. Bildpunkterna syns som rutor.
+      sv: En förstorad del av blombilden. Pixlarna syns som rutor.
       en: A magnified part of the flower photograph. Individual pixels are visible as squares.
     subpixel.alt:
-      sv: Varje förstorad bildpunkt ritas som tre staplar i rött, grönt och blått. Staplarnas ljusstyrka visar de tre kanalvärdena.
+      sv: Varje förstorad pixel ritas som tre staplar i rött, grönt och blått. Staplarnas ljusstyrka visar de tre kanalvärdena.
       en: Each magnified pixel is drawn as a red, green and blue bar. The brightness of each bar represents its channel value.
     zoom: { sv: Förstoring, en: Zoom level }
     zoom.full: { sv: Hel bild, en: Full image }
     zoom.crop: { sv: Utsnitt, en: Close-up }
-    zoom.pixel: { sv: Bildpunkter, en: Pixels }
-    zoom.subpixel: { sv: Delpixlar, en: Subpixels }
+    zoom.pixel: { sv: Pixlar, en: Pixels }
+    zoom.subpixel: { sv: Subpixlar, en: Subpixels }
     result.full: { sv: "Hela fotografiet visas igen.", en: "The whole photograph is visible again." }
     result.crop: { sv: "Mitten av fotografiet fyller bilden så att detaljerna syns bättre.", en: "The centre of the photo fills the view, making the details easier to see." }
 introduces: [pixel, subpixel]

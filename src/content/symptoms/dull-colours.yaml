@@ -21,9 +21,9 @@ causes:
       en: "Check that the intended profile was embedded on export."
     steps: [embedded-profile, export-colour]
   - title:
-      sv: "Pappersytan påverkar kontrasten"
-      en: "The paper surface changes contrast"
+      sv: "Pappersytan kan återge färre starka färger"
+      en: "The paper surface can reproduce fewer vivid colours"
     check:
-      sv: "Jämför samma skuggor på flera papper."
-      en: "Compare the same shadows on different papers."
+      sv: "Jämför färgkartans linjer för blankt och matt papper."
+      en: "Compare the colour-map outlines for glossy and matte paper."
     steps: [paper-types]

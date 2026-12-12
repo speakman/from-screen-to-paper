@@ -3,13 +3,13 @@ module: read-the-image
 order: 3
 title: { sv: Skuggdetaljer på papper, en: Shadow detail on paper }
 task:
-  sv: Lyft skuggorna och se hur många bildpunkter som lämnar den markerade delen av histogrammet.
+  sv: Lyft skuggorna och se hur många pixlar som lämnar den markerade delen av histogrammet.
   en: Lift the shadows and watch how many pixels leave the shaded part of the histogram.
 notice:
   sv: När skuggorna lyftes flyttade mörka toner bort från den del av skalan där matt papper har svårt att skilja dem åt.
   en: Lifting the shadows moved dark tones away from the part of the scale where matte paper has little room to separate them.
 body:
-  sv: Mörka toner kan vara åtskilda på skärmen men hamna nära papperets [[black-point|svartpunkt]] i en utskrift. Det skuggade området visar vilka gråtoner som ligger nära den svarta änden för matt papper i modellen. Om de innehåller viktiga detaljer kan du prova att lyfta skuggorna i en utskriftskopia.
+  sv: Mörka toner kan vara åtskilda på skärmen men hamna nära papperets [[black-point|svartpunkt]] i en utskrift. Det markerade bandet visar vilka gråtoner som ligger nära den svarta änden för matt papper i modellen. Om de innehåller viktiga detaljer kan du prova att lyfta skuggorna i en utskriftskopia.
   en: Dark tones can look distinct on screen but land near the paper's [[black-point|black point]] in a print. The shaded band shows which greys come close to modelled matte paper black. If they contain important detail, you can try lifting the shadows in a copy for print.
 more:
   sv: Verktyget avgränsar bandet med ett valt avstånd i L* från modellens svartpunkt. Det är en jämförelse mellan gråtoner. En verklig utskrift påverkas även av belysningen och den valda pappersytan. Räkna inte varje pixel i bandet som en förlorad detalj.
@@ -34,5 +34,5 @@ demo:
     more: { sv: Lyft skuggorna mer, en: Lift shadows more }
     value: { sv: "{amount} % av maximalt skugglyft", en: "{amount}% of the maximum shadow lift" }
     result: { sv: Mörka toner nära papperets svärta, en: Dark tones near the paper black }
-    limit: { sv: "Gråtonerna 0–{last} ligger inom {threshold} L* från svartpunkten i modellen.", en: "Greys 0–{last} are within {threshold} L* of the modelled black point." }
-    share: { sv: "{percent} % av pixlarna hamnar i tonerna 0–{last}, nära svart i modellen, inom {threshold} L*.", en: "{percent}% of pixels fall in tones 0–{last}, within {threshold} L* of modelled black." }
+    limit: { sv: "Gråtonerna från 0 till {last} ligger inom {threshold} L* från svartpunkten i modellen.", en: "Greys from 0 to {last} are within {threshold} L* of the modelled black point." }
+    share: { sv: "{percent} % av pixlarna hamnar i tonerna från 0 till {last}, nära svart i modellen, inom {threshold} L*.", en: "{percent}% of pixels fall in tones from 0 to {last}, within {threshold} L* of modelled black." }

@@ -6,15 +6,15 @@ task:
   sv: Ladda ner provbilden. Öppna den i ditt program och använd menyvägen nedan för att växla mellan bilden och korrekturet.
   en: Download the test image. Open it in your editor and use the menu path below to switch between the image and its soft proof.
 body:
-  sv: Installera profilen för produkten och papperet du valt. Stegen finns under Mer om detta. Välj den i korrekturmenyn och använd labbets inställningar för återgivningsmetod och pappersvitt. Kontrollera sedan hudtoner, skuggor och ljusa detaljer. Saknar du en profil eller ett program med skärmkorrektur, gå direkt till en liten provutskrift.
-  en: Install the profile for your chosen product and paper using the steps under More about this. Select it in the proofing menu and use the lab’s settings for rendering intent and paper white. Check skin tones, shadows and highlight detail. If you lack a profile or an editor with soft proofing, go straight to a small test print.
+  sv: Installera profilen för produkten och papperet du valt. Stegen finns under Mer om detta. Välj den i korrekturmenyn och använd labbets inställningar för återgivningsmetod och simulering av papperets vithet. Kontrollera sedan hudtoner, skuggor och ljusa detaljer. Saknar du en profil eller ett program med skärmkorrektur, gå direkt till en liten provutskrift.
+  en: Install the profile for your chosen product and paper using the steps under More about this. Select it in the proofing menu and use the lab’s settings for rendering intent and paper white simulation. Check skin tones, shadows and highlight detail. If you lack a profile or an editor with soft proofing, go straight to a small test print.
 more:
   sv: |
-    Packa upp profilen om den kom i en ZIP-fil. I Windows högerklickar du på profilen och väljer Installera profil. På macOS kopierar du den till Bibliotek → ColorSync → Profiles. Öppna sedan korrekturmenyn enligt listan nedan. I Lightroom Classic kan du välja Profil → Annan för att lägga till den installerade profilen i listan. I Photoshop väljer du den under Enhet för simulering.
+    Packa upp profilen om den kom i en ZIP-fil. I Windows högerklickar du på profilen och väljer Installera profil. På macOS kopierar du den till Bibliotek → ColorSync → Profiles. Öppna sedan korrekturmenyn enligt listan nedan. I Lightroom Classic kan du välja Profil → Annan för att lägga till den installerade profilen i listan. I Photoshop väljer du den under Enhet för simulering. Där heter inställningen för papperets vithet Simulera pappersfärg.
 
-    Vill du prova med ett eget foto, korrekturläs den färdiga beställningsfilen. Skicka samma fil till provutskrift. Följ labbets anvisningar för filformat och inbäddad färgprofil.
+    Vill du prova med ett eget foto, gör ett skärmkorrektur av den färdiga beställningsfilen. Skicka samma fil till provutskrift. Följ labbets anvisningar för filformat och inbäddad färgprofil.
   en: |
-    Unzip the profile if it came in a ZIP file. On Windows, right-click the profile and choose Install Profile. On macOS, copy it to Library → ColorSync → Profiles. Then open the proofing menu using the list below. In Lightroom Classic, choose Profile → Other to add the installed profile to the list. In Photoshop, select it under Device to Simulate.
+    Unzip the profile if it came in a ZIP file. On Windows, right-click the profile and choose Install Profile. On macOS, copy it to Library → ColorSync → Profiles. Then open the proofing menu using the list below. In Lightroom Classic, choose Profile → Other to add the installed profile to the list. In Photoshop, select it under Device to Simulate. Its paper white setting is called Simulate Paper Color.
 
     To practise with your own photograph, soft-proof the finished order file. Send that same file for the test print. Follow the lab’s instructions for file format and embedded colour profile.
 block: { kind: editor-table }

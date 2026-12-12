@@ -8,14 +8,14 @@ task:
   sv: "Välj mörkt eller ljust fält. Läs rutorna radvis från övre vänstra hörnet. Tryck på den första du kan skilja från bakgrunden."
   en: "Choose the dark or light field. Read across each row from the top left. Tap the first patch you can distinguish from the background."
 notice:
-  sv: "Ditt val gäller den här skärmen i just det här ljuset. Prova igen efter att ha skärmat av ett fönster."
-  en: "Your choice applies to this screen in this light. Try again after shielding a window."
+  sv: "Ditt val gäller den här skärmen i just det här ljuset."
+  en: "Your choice applies to this screen in this light."
 body:
-  sv: "Blänk från rummet kan dölja svaga skillnader. Om flera mörka rutor smälter ihop, skärma av ljuset innan du börjar ljusa upp bildens skuggor."
-  en: "Glare can hide small differences. If several dark patches merge, shield the screen from stray light before you start lifting shadows in your picture."
+  sv: "Blänk från rummet kan dölja svaga skillnader. Om flera mörka rutor smälter ihop, skärma av störande ljus och prova igen innan du lyfter bildens skuggor."
+  en: "Glare can hide small differences. If several dark patches merge, shield the screen from stray light and try again before lifting shadows in your picture."
 more:
-  sv: "Den första rutan är identisk med bakgrunden. Varje följande ruta skiljer sig med fyra kodvärden från föregående. Resultatet beskriver den ruta du valde och ger inget mått på skärmens färgnoggrannhet."
-  en: "The first patch matches the background. Each successive patch lies four code values farther from the background. The result describes your choice and gives no measure of colour accuracy."
+  sv: "Den första rutan är identisk med bakgrunden. Varje följande ruta skiljer sig med fyra kodvärden från föregående. Återkopplingen anger om rutan har samma värde som bakgrunden, ligger nära (4–8 kodvärden) eller ligger längre ifrån (12 kodvärden eller mer). Resultatet är en jämförelse mellan rutorna på din skärm i det aktuella ljuset."
+  en: "The first patch matches the background. Each successive patch lies four code values farther from the background. The feedback says whether the patch matches the background, is close (4–8 code values), or is farther away (12 code values or more). The result is a comparison between patches on your display in the current light."
 practice:
   step: shadows-in-print
   text: { sv: "Se vilka skuggor som finns i själva filen.", en: "Check which shadows are in the file itself." }
@@ -32,6 +32,7 @@ demo:
     previous: { sv: "Föregående ruta", en: "Previous patch" }
     next: { sv: "Nästa ruta", en: "Next patch" }
     value: { sv: "Gråvärde {n}", en: "Grey value {n}" }
+    unselected: { sv: "Välj den första rutan du kan skilja från bakgrunden.", en: "Choose the first patch you can distinguish from the background." }
     same: { sv: "Ruta {n} har samma värde som fältet.", en: "Patch {n} has the same value as the field." }
     near: { sv: "Du valde {n}, nära fältets ton.", en: "You chose {n}, close to the field tone." }
     far: { sv: "Du valde {n}, längre från fältets ton. Prova om du ser fler rutor med mindre blänk.", en: "You chose {n}, farther from the field tone. Try reducing glare and see whether more patches appear." }

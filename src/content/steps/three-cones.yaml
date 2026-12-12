@@ -2,13 +2,13 @@ status: ready
 module: light
 order: 2
 title:
-  sv: Ögats tre sorters tappar
+  sv: Tre sorters tappar
   en: Three kinds of cone
 task:
   sv: Flytta reglaget från en kort våglängd till en lång. Följ vilken stapel som är högst.
   en: Move the slider from a short wavelength to a long one. Watch which bar is tallest.
 notice:
-  sv: Flera sorters tappar kan reagera samtidigt. Deras förhållande ändras när du byter våglängd.
+  sv: Flera sorters tappar kan reagera samtidigt. Förhållandet mellan deras signaler ändras när du byter våglängd.
   en: Several kinds of cone can respond at once. Their relative responses change with wavelength.
 body:
   sv: Vid vanligt färgseende ger näthinnans [[cones|tappar]] tre olika signaler. L-tappar är känsligast för längre våglängder, M-tappar för mellanlånga och S-tappar för kortare. Färgseendet bygger på hur mycket varje sort reagerar.
@@ -19,7 +19,7 @@ practice:
     en: The different light from a screen and a print can give the cones similar signals.
   step: metamers
 more:
-  sv: Varje stapel visar hur nära just den sortens tapp är sin största respons i modellen. Känsligheterna är beräknade från CIE:s färgmatchningsfunktioner och beskriver en modellbetraktare. Människors färgseende varierar.
+  sv: Varje stapel visar hur nära just den sortens tapp är sin högsta känslighet i modellen. Känsligheterna är beräknade från CIE:s färgmatchningsfunktioner och beskriver en modellbetraktare. Människors färgseende varierar.
   en: Each bar shows how close that cone type comes to its own peak response in the model. The sensitivities are calculated from the CIE colour-matching functions and describe a model observer. Colour vision varies from person to person.
 demo:
   kind: cone-response

@@ -4,7 +4,7 @@ term:
   en: chromaticity diagram
 definition:
   sv: >-
-    Karta över färgers kromaticitet, alltså egenskaperna som anger kulörton och mättnad oberoende av hur mycket ljus färgen ger.
+    Karta över färgers kromaticitet, alltså färgens läge från till exempel blått till rött och från nära vitt till en stark färg, oberoende av hur mycket ljus färgen ger.
   en: >-
-    A map of chromaticity, the properties that describe hue and saturation independently of how much light the colour gives.
+    A map of chromaticity, where a colour lies, for example from blue to red and from near-white to vivid, independently of how much light it gives.
 introducedIn: almost-all

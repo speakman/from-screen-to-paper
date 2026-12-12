@@ -9,15 +9,15 @@ notice:
   sv: Utan färgämne var högdagern lika ljus som papperet. Mer färgämne gjorde den mörkare.
   en: With no dye, the highlight was as bright as the paper. More dye made it darker.
 body:
-  sv: Den ljusaste tonen i en vanlig fotoutskrift är det bara papperet. Dess ton blir bildens [[paper-white|pappersvita]]. På ett varmt papper får även utskriftens ljusaste partier papperets varma ton. Färgämnen kan minska ljuset som kommer tillbaka.
-  en: The brightest tone in an ordinary photo print is the bare paper. Its tint becomes the image's [[paper-white|paper white]]. On warm paper, even the lightest areas of the print take on the paper's warm tint. Dyes can reduce the light it reflects.
+  sv: Den ljusaste tonen i en vanlig fotoutskrift är bart papper. Papperets egen färg och ljushet blir bildens [[paper-white|pappersvitt]]. På ett varmt papper får även utskriftens ljusaste partier papperets varma nyans. Färgämnen kan minska ljuset som kommer tillbaka.
+  en: The brightest tone in an ordinary photo print is the bare paper. Its colour and lightness become the image's [[paper-white|paper white]]. On warm paper, even the lightest areas of the print take on the paper's warm tint. Dyes can reduce the light it reflects.
 more:
   sv: Papperen här är räkneexempel med olika egen färg, visade under samma ljus. Vissa verkliga papper har optiska vitmedel. De fluorescerar, vilket betyder att de kan ge ifrån sig synligt ljus när de träffas av ultraviolett ljus. Det kan påverka hur vitt papperet ser ut och ingår inte i modellen.
   en: The papers here are examples with different base tints, shown under the same light. Some real papers contain optical brighteners. They fluoresce, which means they can give off visible light when ultraviolet light strikes them. This can affect how white the paper looks and is outside the model.
 practice:
   text:
-    sv: Jämför papperets vita med skärmens vita i skärmkorrekturet.
-    en: Compare paper white with screen white in the soft proof.
+    sv: Jämför papperets vita med skärmens vita i förhandsvisningen av en utskrift.
+    en: Compare paper white with screen white in a print preview.
   step: soft-proof
 introduces: [paper-white]
 facts: [paper-optical-brighteners]
@@ -28,7 +28,7 @@ demo:
     neutral: { level: 0.88, tilt: 0, blueLift: 0 }
     warm: { level: 0.84, tilt: 0.095, blueLift: 0 }
   messages:
-    paper: { sv: Papperets ton, en: Paper tint }
+    paper: { sv: Papperets nyans, en: Paper tint }
     cool: { sv: Svalt, en: Cool }
     neutral: { sv: Neutralt, en: Neutral }
     warm: { sv: Varmt, en: Warm }

@@ -7,13 +7,13 @@ task:
   en: Select different layers. Compare where the colour sits in the photo paper and in the inkjet print.
 notice:
   sv: På fotopapperet bildas färgen i ljuskänsliga lager. En bläckstråleskrivare lägger bläck på papperets yta.
-  en: On photographic paper the colour forms in light-sensitive layers. An inkjet printer deposits ink on the surface of the paper.
+  en: On photographic paper the colour forms in light‑sensitive layers. An inkjet printer deposits ink on the surface of the paper.
 body:
-  sv: Labbet kan exponera ljuskänsligt fotopapper och framkalla bilden eller använda en [[inkjet|bläckstråleskrivare]]. Bläckuppsättningen kan innehålla flera grå och färgade bläck. Bildfilen du lämnar kan ändå vara i RGB. Följ labbets anvisningar för filformat och färgrymd.
-  en: A lab can expose light-sensitive photo paper and develop the image, or use an [[inkjet|inkjet printer]]. The ink set can include several grey and coloured inks. The image file you submit can still be RGB. Follow the lab's instructions for file format and colour space.
+  sv: Labbet kan exponera ljuskänsligt fotopapper och framkalla bilden eller använda en [[inkjet|bläckstråleskrivare]]. Bläckuppsättningen kan innehålla flera grå och färgade bläck. Bildfilen du lämnar kan ändå vara i RGB. Följ labbets anvisningar för bildfilen.
+  en: A lab can expose light‑sensitive photo paper and develop the image, or use an [[inkjet|inkjet printer]]. The ink set can include several grey and coloured inks. The image file you submit can still be RGB. Follow the lab's instructions for the image file.
 more:
   sv: Bilderna visar förenklade tvärsnitt. Exemplet på ljuskänsligt fotopapper följer Fujifilms Crystal Archive Album HD. Efter framkallning ligger färgämnena i ordningen cyan, magenta och gult, räknat från ytan. I en bläckstråleutskrift tas dropparna upp i papperets yta eller beläggning. Labbet omvandlar RGB-filen till det som maskinen behöver.
-  en: The pictures are simplified cross-sections. The light-sensitive photo paper example follows Fujifilm Crystal Archive Album HD. After development, the dye layers are cyan, magenta and yellow, in that order from the surface. In an inkjet print, the paper surface or coating receives the droplets. The lab converts the RGB file into what its machine needs.
+  en: The pictures are simplified cross-sections. The light‑sensitive photo paper example follows Fujifilm Crystal Archive Album HD. After development, the dye layers are cyan, magenta and yellow, in that order from the surface. In an inkjet print, the paper surface or coating receives the droplets. The lab converts the RGB file into what its machine needs.
 practice:
   text:
     sv: Ta reda på vilken färgrymd du ska välja i filen du lämnar.
@@ -40,7 +40,7 @@ demo:
     yellow.detail: { sv: Det blåkänsliga lagret bildar gult färgämne när det framkallas., en: The blue-sensitive layer forms yellow dye during development. }
     magenta.detail: { sv: Det grönkänsliga lagret bildar magentafärgämne när det framkallas., en: The green-sensitive layer forms magenta dye during development. }
     cyan.detail: { sv: Det rödkänsliga lagret bildar cyanfärgämne när det framkallas., en: The red-sensitive layer forms cyan dye during development. }
-    photo-base.detail: { sv: Fotopapperets bas bär de ljuskänsliga lagren., en: The photographic paper base carries the light-sensitive layers. }
+    photo-base.detail: { sv: Fotopapperets bas bär de ljuskänsliga lagren., en: The photographic paper base carries the light‑sensitive layers. }
     ink.detail: { sv: Skrivhuvudet lägger små bläckdroppar där bildens färg ska vara., en: The printhead deposits tiny drops of ink where the image needs colour. }
     coating.detail: { sv: Beläggningen tar emot bläcket på papperets yta., en: The coating receives the ink at the surface of the paper. }
     inkjet-base.detail: { sv: Pappersbasen ger bläckstråleutskriften stadga., en: The paper base gives the inkjet print its support. }

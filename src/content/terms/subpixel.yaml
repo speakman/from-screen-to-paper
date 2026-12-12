@@ -1,10 +1,10 @@
 status: ready
 term:
-  sv: delpixel
+  sv: subpixel
   en: subpixel
 definition:
   sv: >-
-    En del av en fysisk bildpunkt. I en RGB-skärm bidrar den med rött, grönt eller blått ljus.
+    En del av en fysisk pixel. I en RGB-skärm bidrar den med rött, grönt eller blått ljus.
   en: >-
     A part of a physical display pixel. In an RGB display it contributes red, green or blue light.
 introducedIn: subpixels

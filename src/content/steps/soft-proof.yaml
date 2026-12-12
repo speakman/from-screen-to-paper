@@ -14,7 +14,7 @@ body:
   sv: '[[soft-proof|Skärmkorrektur]] ger en uppskattning av hur en bild kan se ut i utskrift. I modellen blir svart papperets svarta och färger som papperet inte når dämpas, så bilden ser mattare ut. Med papperets vithet simulerad ser den också mörkare ut när papperet är mörkare än skärmen.'
   en: '[[soft-proof|Soft proofing]] previews how a picture might look in print. Black becomes the paper''s black and colours the paper cannot reach are toned down, so the picture looks duller. With paper white simulated it also looks darker when the paper is darker than the screen.'
 more:
-  sv: Med Simulera papperets vithet avslaget visas papperets vita som skärmens vita. Då ändras bara den mörka änden och färgerna, och bilden liknar skärmens. Påslaget visas papperets vita i sin egen ton och på nivån från ditt papperstest, eller på en antagen nivå om inget test är sparat. Här används ett schematiskt halvmatt papper, och simuleringen visar skillnaden mellan vyerna, inte exakt hur en verklig utskrift ser ut. Skärmkorrektur i ett bildbehandlingsprogram räknar i stället med en profil som beskriver en viss skrivare och ett visst papper.
+  sv: Med Simulera papperets vithet avslaget visas papperets vita som skärmens vita. Då ändras bara den mörka änden och färgerna, och bilden liknar skärmens. Påslaget visas papperets vita i sin egen ton och på nivån från ditt papperstest, eller på en antagen nivå om inget test är sparat. Här används ett schematiskt halvblank papper, och simuleringen visar skillnaden mellan vyerna, inte exakt hur en verklig utskrift ser ut. Skärmkorrektur i ett bildbehandlingsprogram räknar i stället med en profil som beskriver en viss skrivare och ett visst papper.
   en: With Simulate paper white off, the paper's white is shown as the screen's white. Then only the dark end and the colours change, and the picture resembles the screen's. With it on, the paper's white is shown in its own tone and at the level from your paper test, or at an assumed level if no test is stored. A schematic lustre paper is used here, and the simulation shows the difference between the views, not exactly how a real print looks. Soft proofing in a photo editor instead computes with a profile that describes a particular printer and paper.
 demo:
   kind: soft-proof
@@ -43,10 +43,10 @@ demo:
       sv: Fotografiet som det visas på skärmen, oförändrat. En stig genom skuggig skog i en ravin, med granar, ormbunkar och en liten träbro.
       en: The photograph as the screen shows it, unchanged. A path through shaded woodland in a ravine, with spruces, ferns and a small wooden footbridge.
     photo.print.alt:
-      sv: Samma fotografi som simulerad utskrift på halvmatt papper, med papperets vita i sin egen ton och ljushet.
+      sv: Samma fotografi som simulerad utskrift på halvblank papper, med papperets vita i sin egen ton och ljushet.
       en: The same photograph as a simulated print on lustre paper, with the paper's white in its own tone and brightness.
     photo.print-screen-white.alt:
-      sv: Samma fotografi som simulerad utskrift på halvmatt papper, med papperets vita visat som skärmens vita.
+      sv: Samma fotografi som simulerad utskrift på halvblank papper, med papperets vita visat som skärmens vita.
       en: The same photograph as a simulated print on lustre paper, with the paper's white shown as the screen's white.
     assumed:
       sv: Inget papperstest är sparat, så papperets vita visas med ett antaget förhållande till skärmen.

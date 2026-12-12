@@ -1,5 +1,5 @@
 status: ready
-term: { sv: Vitbalans, en: White balance }
+term: { sv: vitbalans, en: White balance }
 definition:
   sv: En färgjustering som kompenserar för belysningens färg, så att till exempel en grå referens kan återges neutralt.
   en: A colour adjustment that compensates for the illumination so a grey reference, for example, can render as neutral.

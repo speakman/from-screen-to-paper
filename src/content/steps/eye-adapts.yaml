@@ -3,17 +3,17 @@ module: white-light
 order: 2
 title: { sv: Ögat vänjer sig, en: The eye adapts }
 task:
-  sv: Titta på punkten. Använd knappen tills rutan blir grå. Jämför sedan de grå rutorna på olika bakgrunder.
+  sv: Titta på punkten och använd knappen för att visa det grå fältet. Jämför sedan de grå rutorna på olika bakgrunder.
   en: Look at the dot. Use the button to reveal the grey field. Then compare the grey patches on different surrounds.
 notice:
-  sv: Det grå kan dra åt blått efter den varma rutan. Två likadana grå rutor kan också se olika ut mot olika bakgrunder.
+  sv: Det grå fältet kan dra åt blått efter det varma fältet. Två likadana grå rutor kan också se olika ut mot olika bakgrunder.
   en: The grey can look bluish after the warm field. Two identical grey patches can also look different on different surrounds.
 body:
-  sv: Synen ställer om sig efter ljusets färg. Det kallas [[chromatic-adaptation|kromatisk adaptation]] och hjälper oss att känna igen till exempel vitt papper i olika ljus. Det kan ta en stund för synintrycket att ändras när ljuset byts.
-  en: Vision adjusts to the colour of the light. This is called [[chromatic-adaptation|chromatic adaptation]] and helps us recognise white paper, for example, under different lights. The appearance can take a little while to adjust after the light changes.
+  sv: Synen ställer om sig efter ljusets färg. Det kallas [[chromatic-adaptation|kromatisk adaptation]] och gör att till exempel vitt papper känns igen i olika ljus. Det kan ta en stund för synintrycket att ändras när ljuset byts.
+  en: Vision adjusts to the colour of the light. This is called [[chromatic-adaptation|chromatic adaptation]] and lets white paper, for example, be recognised under different lights. The appearance can take a little while to adjust after the light changes.
 more:
-  sv: Efterbilden uppstår i synen. Jämförelsen bredvid varandra handlar i stället om hur den omgivande färgen påverkar synintrycket just nu. Effekterna varierar mellan personer. Vid minskad rörelse kan du själv välja när det grå fältet visas.
-  en: The afterimage arises in your vision. The side-by-side comparison shows the influence of surrounding colour on how a patch looks right now. The effects vary between people. With reduced motion, you choose when the grey field appears.
+  sv: Efterbilden uppstår i synen. Rutorna bredvid varandra visar samtidig färgkontrast. Bakgrundsfärgen påverkar hur grått ser ut medan rutorna visas. Effekterna varierar mellan personer. Vid minskad rörelse kan du själv välja när det grå fältet visas.
+  en: The afterimage arises in your vision. The side-by-side patches show simultaneous colour contrast. The surround affects how grey looks while the patches are on view. The effects vary between people. With reduced motion, you choose when the grey field appears.
 practice:
   text:
     sv: Se hur en utskrift visas när synen ställt om sig till lampans färg.

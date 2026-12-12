@@ -5,16 +5,16 @@ title:
   sv: "Kalibrera och profilera"
   en: "Calibrate and profile"
 task:
-  sv: "Välj kalibrera och sedan profilera. Följ vad mätaren gör i vartdera steget."
+  sv: "Välj Kalibrera och sedan Profilera. Följ vad färgmätaren gör i varje steg."
   en: "Select calibrate and then profile. Follow what the measuring instrument does at each stage."
 notice:
   sv: "Först ställs skärmen in. Sedan beskriver en profil hur den inställda skärmen återger färg."
   en: "First the display is adjusted. A profile then describes how the adjusted display reproduces colour."
 body:
-  sv: "Vid [[calibration|kalibrering]] justeras skärmen mot valda mål, till exempel en vitpunkt. Vid [[profiling|profilering]] mäts resultatet. Ett färghanterat bildprogram använder profilen när det visar bilden på just den skärmen."
-  en: "During [[calibration|calibration]], the display is adjusted to chosen targets such as a white point. [[profiling|Profiling]] measures the result. A colour-managed editor uses the profile when displaying a picture on that screen."
+  sv: "Vid [[calibration|kalibrering]] justeras skärmen mot valda mål, till exempel en [[white-point|vitpunkt]]. Vid [[profiling|profilering]] mäts resultatet. Ett färghanterat bildprogram använder profilen när det visar bilden på just den skärmen."
+  en: "During [[calibration|calibration]], the display is adjusted to chosen targets such as a [[white-point|white point]]. [[profiling|Profiling]] measures the result. A colour-managed editor uses the profile when displaying a picture on that screen."
 more:
-  sv: "Papperstestet hjälper dig jämföra ljusstyrka med ögat. En mätare behövs för att mäta hur skärmen visar färger. Skärmprofilen beskriver skärmen och stannar på din dator."
+  sv: "Papperstestet hjälper dig jämföra ljusstyrka med ögat. En färgmätare behövs för att mäta hur skärmen visar färger. Skärmprofilen beskriver skärmen och stannar på din dator."
   en: "The paper test lets you compare brightness by eye. An instrument measures how the display reproduces colours. The display profile describes your screen and stays on your computer."
 practice:
   step: soft-proof

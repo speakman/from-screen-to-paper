@@ -11,11 +11,11 @@ notice:
   sv: Markeringen visar var utskriften behöver återge färgen på ett annat sätt.
   en: The hatching shows where the print needs to reproduce a colour differently.
 body:
-  sv: Ett [[gamut|färgomfång]] är alla färger ett medium kan återge. Vissa klara färger ryms på skärmen men hamnar utanför papperets omfång. En [[gamut-warning|gamutvarning]] pekar ut dem så att du kan bedöma om skillnaden spelar roll för bilden.
+  sv: Ett [[gamut|färgomfång]] är alla färger ett medium kan återge. Vissa klara färger ryms på skärmen men hamnar utanför papperets omfång. En [[gamut-warning|färgomfångsvarning]] pekar ut dem så att du kan bedöma om skillnaden spelar roll för bilden.
   en: A [[gamut|gamut]] is all the colours a medium can reproduce. Some vivid colours fit on screen but fall outside the paper’s gamut. A [[gamut-warning|gamut warning]] points them out so you can judge whether the difference matters for the picture.
 more:
-  sv: Verktyget anpassar först färgen till papperets tonomfång. Sedan jämför det färgens styrka med vad modellen för blankt papper kan återge vid samma ljushet och kulörton. Skrafferingen är en varning. Du kan låta en märkt färg stå kvar om utskriften bevarar det som är viktigt i bilden.
-  en: The tool first adapts the colour to the paper’s tonal range. It then compares the colour’s strength with what the model of glossy paper can reproduce at the same lightness and hue. The hatching is a warning. A marked colour can stay if the print preserves what matters in the picture.
+  sv: Verktyget anpassar först färgen till papperets kontrastomfång. Sedan jämför det färgens kroma med vad modellen för blankt papper kan återge vid samma ljushet och kulörton. Skrafferingen är en varning. Du kan låta en märkt färg stå kvar om utskriften bevarar det som är viktigt i bilden.
+  en: The tool first adapts the colour to the paper’s contrast range. It then compares the colour’s chroma with what the model of glossy paper can reproduce at the same lightness and hue. The hatching is a warning. A marked colour can stay if the print preserves what matters in the picture.
 demo:
   kind: out-of-gamut
   params: { photo: flowers, paper: glossy }

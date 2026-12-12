@@ -6,8 +6,8 @@ task:
   sv: Ändra exponeringen. Tryck sedan på en ton i diagrammet eller en punkt i bilden och se vad som markeras.
   en: Change the exposure. Then tap a tone in the graph or a point in the picture and see what is marked.
 notice:
-  sv: Högre exponering flyttade fler bildpunkter åt höger. Markeringen kopplar diagrammets värden till platser i bilden.
-  en: Higher exposure moved more pixels to the right. The marker connects tones in the graph to places in the image.
+  sv: Högre exponering flyttar tonerna åt höger. Markeringen kopplar diagrammets värden till platser i bilden.
+  en: Higher exposure moves tones to the right. The marker connects tones in the graph to places in the image.
 body:
   sv: Ett [[histogram|histogram]] räknar pixlar efter ton. Mörka toner ligger till vänster och ljusa till höger. En hög stapel betyder att många pixlar har den tonen. Diagrammet räknas från bildens värden och förändras inte om du ändrar skärmens ljusstyrka.
   en: A [[histogram|histogram]] counts pixels by tone. Dark tones lie on the left and light tones on the right. A tall bar means many pixels have that tone. The graph comes from the image values and stays the same if you change the screen brightness.

@@ -8,10 +8,10 @@ task:
   sv: Välj vad labbet ber om och var bilden kommer ifrån. Jämför bilderna när filen tolkas på olika sätt.
   en: Select the lab's instructions and where the image came from. Compare the examples with different file interpretations.
 notice:
-  sv: En profil ger läsaren rätt ledtråd. Om läsaren gissar sRGB för en annan färgrymd kan färgerna ändras.
-  en: A profile gives the reader the right information. If the reader assumes sRGB for another space, colours can change.
+  sv: En inbäddad profil talar om för programmet hur talen ska tolkas. Om programmet antar sRGB för en annan färgrymd kan färgerna ändras.
+  en: An embedded profile tells the software how to interpret the numbers. If the software assumes sRGB for another colour space, colours can change.
 body:
-  sv: Följ labbets instruktion. Om den saknas, välj sRGB med inbäddad profil. Att [[convert-profile|konvertera till en profil]] räknar om värdena för att bevara bildens utseende där det går. Att [[assign-profile|tilldela en profil]] ger befintliga värden en ny betydelse.
+  sv: Följ labbets instruktion. Om den saknas, välj sRGB med inbäddad profil. När du [[convert-profile|konverterar till en profil]] räknas värdena om för att bevara bildens utseende där det går. När du [[assign-profile|tilldelar en profil]] får befintliga värden en ny betydelse.
   en: Follow the lab's instructions. If none are available, choose sRGB with an embedded profile. [[convert-profile|Converting to a profile]] recalculates the numbers to preserve appearance where possible. [[assign-profile|Assigning a profile]] gives the existing numbers a new meaning.
 practice:
   text:
@@ -39,8 +39,8 @@ demo:
     answer.adobe.phone: { sv: Läs mobilbilden med dess profil. Konvertera till Adobe RGB och bädda in Adobe RGB-profilen., en: Read the phone image with its profile. Convert to Adobe RGB and embed the Adobe RGB profile. }
     answer.unspecified.camera: { sv: Använd sRGB med inbäddad profil om labbet saknar instruktion., en: Use sRGB with an embedded profile when the lab gives no instructions. }
     answer.unspecified.phone: { sv: Kontrollera mobilbildens profil. Utan instruktion från labbet väljer du sRGB och bäddar in sRGB-profilen., en: Check the phone image's profile. When the lab gives no instructions use sRGB and embed the sRGB profile. }
-    photo.alt: { sv: "Stilleben ({state}).", en: "Still life ({state})." }
-    photo.correct: { sv: Lästs med rätt profil, en: Read with the correct profile }
+    photo.alt: { sv: "Skivad gul drakfrukt i en träskål ({state}).", en: "Sliced yellow dragon fruit in a wooden bowl ({state})." }
+    photo.correct: { sv: Läst med rätt profil, en: Read with the correct profile }
     photo.assumed: { sv: Tolkas som sRGB, en: Interpreted as sRGB }
     photo.assumed-p3: { sv: Display P3 tolkas som sRGB, en: Display P3 interpreted as sRGB }
 introduces: [convert-profile, assign-profile]

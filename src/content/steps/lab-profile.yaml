@@ -11,16 +11,16 @@ notice:
   sv: Papperet hör ihop med profilen. När du väljer ett annat papper ändras profilnamnet.
   en: The profile belongs to the paper. Its name changes when you choose a different paper.
 body:
-  sv: Labbets [[printer-profile|skrivarprofil]] beskriver en tryckprocess på ett visst papper. Välj först produkt och papper. Hämta deras ICC-profil från labbets produkt- eller färghanteringssida. Anteckna vad labbet anger om återgivningsmetod och simulering av pappersvitt. Välj profilen i skärmkorrekturet och följ labbets separata färgrymdskrav för beställningsfilen.
-  en: The lab’s [[printer-profile|printer profile]] describes a print process on a particular paper. Choose the product and paper first. Download their ICC profile from the lab’s product or colour management page. Note its settings for rendering intent and paper white simulation. Select the profile for proofing and follow the lab’s separate colour space requirements for the order file.
+  sv: Labbets [[printer-profile|skrivarprofil]] beskriver en utskriftsprocess på ett visst papper. Välj först produkt och papper. Hämta ICC-profilen för kombinationen. Läs labbets inställningar för återgivningsmetod och simulering av papperets vithet. Använd profilen för skärmkorrekturet. Spara beställningsfilen i den färgrymd labbet anger för leverans.
+  en: The lab’s [[printer-profile|printer profile]] describes a print process on a particular paper. Choose the product and paper first. Download the ICC profile for that combination. Check the lab’s settings for rendering intent and paper white simulation. Use that profile for soft proofing. Save the order file in the colour space the lab specifies for submission.
 practice:
   text:
     sv: Installera labbets profil och prova den på filen som ska till labbet.
     en: Install the lab’s profile and try it with the file you plan to send.
   step: in-your-editor
 more:
-  sv: Öppna till exempel Saal Digitals sida Skärmkorrektur och ICC-profil. Leta upp produkten under ICC-profiler och välj din pappersyta. På sidan för ytan finns nedladdningen och inställningarna. För fotoutskrift på Fujifilm Crystal Archive DP II Professional Glossy anger Saal relativ kolorimetri, svartpunktskompensation och simulering av pappersfärg. Lämna Bevara RGB-värden avmarkerat i Photoshop. Det gäller den kombinationen. Läs vad ditt labb anger för din produkt och yta. Hos Saal används labbprofilen för skärmkorrekturet och beställningsfilen sparas i en RGB-färgrymd.
-  en: As an example, open Saal Digital’s Softproof and ICC profile page. Find the product under ICC profiles and choose your paper surface. The surface page gives the download and settings. For photo prints on Fujifilm Crystal Archive DP II Professional Glossy, Saal specifies relative colorimetric intent, black point compensation and paper colour simulation. Leave Preserve RGB Numbers off in Photoshop. These settings apply to that combination. Check what your own lab specifies for your product and surface. For Saal, use the lab profile for proofing and keep the order file in an RGB colour space.
+  sv: Öppna till exempel Saal Digitals sida Skärmkorrektur och ICC-profil. Leta upp produkten under ICC-profiler och välj din pappersyta. På sidan för ytan finns nedladdningen och inställningarna. För fotoutskrift på Fujifilm Crystal Archive DP II Professional Glossy anger Saal relativ kolorimetrisk återgivning, svartpunktskompensation och simulering av papperets vithet. Lämna Bevara RGB-värden avmarkerat i Photoshop. Det gäller den kombinationen. Läs vad ditt labb anger för din produkt och yta. Hos Saal används labbprofilen bara för skärmkorrekturet. Beställningsfilen sparas i en RGB-färgrymd som Saal anger.
+  en: As an example, open Saal Digital’s Softproof and ICC profile page. Find the product under ICC profiles and choose your paper surface. The surface page gives the download and settings. For photo prints on Fujifilm Crystal Archive DP II Professional Glossy, Saal specifies relative colorimetric intent, black point compensation and paper white simulation. Leave Preserve RGB Numbers off in Photoshop. These settings apply to that combination. Check what your own lab specifies for your product and surface. For Saal, use the lab profile only for proofing. Save the order file in an RGB colour space specified by Saal.
 demo:
   kind: profile-chain
   params: { highlight: lab, choosePaper: true }
@@ -44,7 +44,7 @@ demo:
     description: { sv: Länkens uppgift, en: What this link does }
     description.camera: { sv: Kameran översätter sensorns mätningar till bildfilens färgrymd., en: The camera translates sensor measurements into the file's colour space. }
     description.screen: { sv: Skärmprofilen hjälper programmet att återge filens färger med skärmens ljus., en: The display profile helps the software reproduce file colours with the light from the display. }
-    description.lab: { sv: Labbets profil beskriver hur tryckprocessen återger färg med ett visst papper., en: The lab profile describes how the print process reproduces colour on a particular paper. }
-    description.stock: { sv: "{profile}. Den här länken beskriver tryckprocessen tillsammans med det valda papperet.", en: "{profile}. This link describes the print process together with the selected paper." }
+    description.lab: { sv: Labbets profil beskriver hur utskriftsprocessen återger färg med ett visst papper., en: The lab profile describes how the print process reproduces colour on a particular paper. }
+    description.stock: { sv: "{profile}. Den här länken beskriver utskriftsprocessen tillsammans med det valda papperet.", en: "{profile}. This link describes the print process together with the selected paper." }
 introduces: [printer-profile]
 facts: [icc-colour-transforms, saal-profile-downloads, saal-glossy-proof-settings, saal-soft-proof-profile]

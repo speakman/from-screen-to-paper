@@ -6,18 +6,18 @@ task:
   sv: Gör den röda rutan varmare och sedan kallare. Jämför med de två fasta exemplen på papper i olika ljus.
   en: Make the red patch warmer and then cooler. Compare it with the fixed examples of paper under different lights.
 notice:
-  sv: Den röda tonen vred sig mellan blåaktigt och orangeaktigt. Papperet till höger visade i stället två färger på ljus.
-  en: The red hue swung between bluish and orangish. The paper on the right showed two colours of light.
+  sv: Det röda skiftade mellan blåaktigt och orangeaktigt. Papperet visade två olika ljusfärger.
+  en: The red shifted between bluish and orangish. The paper showed two different colours of light.
 body:
-  sv: En varmare röd ton drar åt orange. En kallare röd drar åt blått. Det gäller färgens [[hue|kulörton]]. När vi kallar ljuset från en lampa varmt talar vi i stället om [[colour-temperature|färgtemperatur]]. Ett varmare vitt ljus har ett lägre kelvintal.
-  en: A warmer red tends towards orange. A cooler red tends towards blue. This describes the colour's [[hue|hue]]. When we call a lamp warm, we mean its [[colour-temperature|colour temperature]]. Warmer white light has a lower kelvin value.
+  sv: En varmare röd ton drar åt orange. En kallare röd drar åt blått. Det gäller färgens [[hue|kulörton]]. En lampas varma ljus beskrivs med dess [[colour-temperature|färgtemperatur]]. Ett varmare vitt ljus har ett lägre kelvintal.
+  en: A warmer red tends towards orange. A cooler red tends towards blue. This describes the colour's [[hue|hue]]. A lamp's warm light is described by its [[colour-temperature|colour temperature]]. Warmer white light has a lower kelvin value.
 more:
-  sv: Reglaget vrider det röda fältets kulörton i färgrymden Lab och håller dess ljushet och färgstyrka oförändrade i modellen. På papperet till höger ser du två exempel från färgtemperatursteget.
-  en: The slider rotates the red patch's hue in Lab and keeps its modelled lightness and chroma fixed. The paper on the right shows two examples from the colour-temperature step.
+  sv: Reglaget för det röda mot orange eller blått. I modellen är det röda hela tiden lika ljust och lika långt från grått. På papperet till höger ser du två exempel från färgtemperatursteget.
+  en: The slider shifts the red towards orange or blue. In the model the colour stays equally light and equally far from grey. The paper on the right shows two examples from the colour-temperature step.
 practice:
   text:
     sv: Prova hur lampans färg påverkar flera färger i samma utskrift.
-    en: Try changing how one lamp illuminates several colours in the same print.
+    en: See how a lamp's colour affects several colours in the same print.
   step: viewing-light
 introduces: [hue]
 facts: [household-lamp-temperatures, daylight-locus, planckian-locus]
@@ -33,4 +33,4 @@ demo:
     red: { sv: Den röda färgen, en: The red colour }
     lamps: { sv: "Papper i 3 000 K och 8 000 K", en: "Paper in 3,000 K and 8,000 K" }
     result: { sv: Kulörton i modellen, en: Hue in the model }
-    reading: { sv: "{hue}° med samma ljushet och färgstyrka.", en: "{hue}° at the same lightness and chroma." }
+    reading: { sv: "{hue}°. Det röda är lika ljust och lika långt från grått.", en: "{hue}°. The red is equally light and equally far from grey." }

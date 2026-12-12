@@ -1,5 +1,5 @@
 status: ready
-term: { sv: Kromatisk adaptation, en: Chromatic adaptation }
+term: { sv: kromatisk adaptation, en: Chromatic adaptation }
 definition:
   sv: Synens anpassning till ljusets färg. Den bidrar till att samma yta upplevs ha ungefär samma färg i olika belysningar.
   en: The visual system's adjustment to the colour of the light. It helps the same surface retain roughly the same perceived colour under different lighting.

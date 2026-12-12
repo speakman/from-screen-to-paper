@@ -5,13 +5,13 @@ title:
   sv: Välj papper
   en: Choose a paper
 task:
-  sv: Växla mellan blankt, halvblankt och matt. Jämför de mörka rutorna och färgkartans linjer.
-  en: Switch between glossy, lustre and matte. Compare the dark patches and the outlines on the colour map.
+  sv: Växla mellan blankt, halvblankt och matt. Jämför de mörka rutorna och färgkartans linjer. Titta sedan på skärmbilden.
+  en: Switch between glossy, lustre and matte. Compare the dark patches and outlines on the colour map. Then view the screen version.
 notice:
   sv: Matt papper får ljusare svart i modellen. Skillnaden märks mest i mörka och starka färger.
   en: In the model, matte paper has a lighter black. The difference is clearest in dark and strong colours.
 body:
-  sv: Ytan påverkar vilka toner och färger en utskrift kan återge. Modellens tre papper har samma pappersvitt. Den matta ytan ger ljusare svart och når kortare i många mörka, starka färger. I ljusa toner är skillnaden mindre.
+  sv: Ytan påverkar vilka toner och färger en utskrift kan återge. Modellens tre papper har samma pappersvitt. Den matta ytan ger ljusare svart och når inte lika långt i många mörka, starka färger. I ljusa toner är skillnaden mindre.
   en: The surface affects which tones and colours a print can reproduce. The three papers in the model share the same paper white. The matte surface has a lighter black and reaches less far in many dark, strong colours. In light tones the difference is smaller.
 more:
   sv: Bilden och den mörka stegkilen visar hur kursens tre pappersytor skiljer sig i samma ljus. Färgkartan visar ett snitt där den heldragna linjen är papperet och den streckade linjen är sRGB. Välj ett papper som passar det du vill få fram i bilden och bedöm en provutskrift i ljuset där den ska visas.
@@ -21,16 +21,19 @@ demo:
   params: { photo: forest-path, paper: glossy, lightness: 55 }
   messages:
     paper: { sv: Pappersyta, en: Paper surface }
+    paper.screen: { sv: Skärm, en: Screen }
     paper.glossy: { sv: Blank, en: Glossy }
     paper.lustre: { sv: Halvblank, en: Lustre }
     paper.matte: { sv: Matt, en: Matte }
+    photo.screen.alt: { sv: Skogsstigen som den visas på skärmen., en: The forest path as shown on screen. }
     photo.alt: { sv: Simulerad utskrift av en stig i skogen., en: Simulated print of a path through the woods. }
     map.alt: { sv: Färgkarta med vald pappersyta som heldragen linje och sRGB som streckad linje., en: Colour map with a solid outline for the selected paper surface and a dashed outline for sRGB. }
     wedge.alt: { sv: Stegkil av mörka gråtoner på det valda papperet., en: Step wedge of dark greys on the selected paper. }
     diagram.caption: { sv: Papperets färgomfång, en: Paper gamut }
     picture.caption: { sv: Simulerad utskrift och mörka toner, en: Simulated print and dark tones }
-    result.glossy: { sv: "På blankt papper i modellen blir skuggorna djupast. Färgkartan visar ett bredare omfång i många riktningar än för matt papper.", en: "In the model, glossy paper gives the deepest shadows. Its colour outline extends further than matte in many directions." }
-    result.lustre: { sv: "På halvblankt papper ligger de mörkaste tonerna mellan blankt och matt. Färgkartan ligger nära den för blankt papper.", en: "On lustre paper, the darkest tones sit between glossy and matte. Its colour outline is close to glossy." }
-    result.matte: { sv: "På matt papper blir de mörkaste tonerna ljusare. Färgkartan visar ett snävare omfång i många riktningar.", en: "On matte paper, the darkest tones are lighter. The colour outline sits further in across many hues." }
+    result.screen: { sv: Skärmversionen visas., en: Showing the screen version. }
+    result.glossy: { sv: "På blankt papper i modellen blir skuggorna djupast. Linjen för blankt papper ligger längre ut än linjen för matt papper i många riktningar.", en: "In the model, glossy paper gives the deepest shadows. Its colour outline extends further than matte in many directions." }
+    result.lustre: { sv: "På halvblankt papper ligger de mörkaste tonerna mellan blankt och matt. Linjen ligger nära linjen för blankt papper.", en: "On lustre paper, the darkest tones sit between glossy and matte. Its colour outline is close to glossy." }
+    result.matte: { sv: "På matt papper blir de mörkaste tonerna ljusare. Linjen ligger längre in i många riktningar.", en: "On matte paper, the darkest tones are lighter. The colour outline sits further in across many hues." }
 introduces: []
 facts: [lab-paper-maximum-density, deep-matte-lab-paper-maximum-density]

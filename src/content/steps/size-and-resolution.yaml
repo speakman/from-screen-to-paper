@@ -5,33 +5,33 @@ title:
   sv: Storlek och upplösning
   en: Size and resolution
 task:
-  sv: Välj bildens längsta sida i bildpunkter. Öka sedan utskriftens längd och följ hur tätheten ändras.
-  en: Choose the image's long edge in pixels. Then increase the print length and watch the density change.
+  sv: Välj bildens längsta sida i pixlar. Öka sedan utskriftens längd och följ hur upplösningen ändras.
+  en: Choose the image's long edge in pixels. Then increase the print length and watch the resolution change.
 notice:
-  sv: Samma bildpunkter fördelas över en längre yta. Då ryms det färre bildpunkter per tum.
+  sv: Samma pixlar fördelas över en längre yta. Då ryms det färre pixlar per tum.
   en: The same pixels spread across a longer distance. Fewer pixels fit into each inch.
 body:
-  sv: Bildens [[pixels-per-inch|bildpunkter per tum]] beror på hur många bildpunkter som fördelas över utskriften. En större bild behöver högre pixelantal för att ge samma täthet. När bilden betraktas längre bort kan en lägre täthet se skarp ut.
-  en: The print's [[pixels-per-inch|pixels per inch]] depend on how many image pixels spread across it. A larger print needs more pixels to maintain the same density. At a greater viewing distance, a lower density can look sharp.
+  sv: Bildens [[pixels-per-inch|pixlar per tum]] beror på hur många pixlar som fördelas över utskriften. En större bild behöver högre pixelantal för att ge samma upplösning. När bilden betraktas längre bort kan en lägre upplösning se skarp ut.
+  en: The print's [[pixels-per-inch|pixels per inch]] depend on how many image pixels spread across it. A larger print needs more pixels to maintain the same resolution. At a greater viewing distance, a lower resolution can look sharp.
 practice:
   text:
     sv: Granska skärpan på det avstånd där utskriften ska ses.
     en: Check sharpness at the distance from which the print will be viewed.
   step: test-print
 more:
-  sv: Övningen jämför med 300 ppi som riktvärde för en bild som granskas på nära håll. Här använder övningen 30 cm, ungefär som för en bild i handen. Dela antalet bildpunkter på längsta sidan med sidans längd i tum. En tum motsvarar exakt 2,54 cm.
+  sv: Övningen jämför med 300 ppi som riktvärde för en bild som granskas på nära håll. Här använder övningen 30 cm, ungefär som för en bild i handen. Dela antalet pixlar på längsta sidan med sidans längd i tum. En tum motsvarar exakt 2,54 cm.
   en: The exercise uses 300 ppi as a target for close viewing. It uses 30 cm as an example distance, like a print held in the hand. Divide the pixel count along the long edge by the length of that edge in inches. An inch is exactly 2.54 cm.
 demo:
   kind: print-size
   messages:
     diagram: { sv: En ritad utskrift vars storlek följer reglaget., en: A drawn print that changes size with the slider. }
-    pixels: { sv: Bildpunkter på längsta sidan, en: Pixels along the long edge }
+    pixels: { sv: Pixlar på längsta sidan, en: Pixels along the long edge }
     pixels.value: { sv: "{pixels} px", en: "{pixels} px" }
     length: { sv: Utskriftens längsta sida, en: Long edge of the print }
     length.decrease: { sv: Kortare utskrift, en: Shorter print }
     length.increase: { sv: Längre utskrift, en: Longer print }
     length.value: { sv: "{cm} cm", en: "{cm} cm" }
-    resolution: { sv: Täthet vid 30 cm synavstånd, en: Density at 30 cm viewing distance }
+    resolution: { sv: Upplösning vid 30 cm synavstånd, en: Resolution at 30 cm viewing distance }
     resolution.value: { sv: "{ppi} ppi · {verdict}", en: "{ppi} ppi · {verdict}" }
     verdict.pass: { sv: Når riktvärdet 300 ppi, en: Meets the 300 ppi target }
     verdict.below: { sv: Under riktvärdet 300 ppi, en: Below the 300 ppi target }

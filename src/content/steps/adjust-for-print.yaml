@@ -8,13 +8,13 @@ task:
   sv: Justera skuggorna och ljusstyrkan så att detaljerna i rutan vid bron syns i utskriften.
   en: Adjust shadows and brightness to keep the details in the box beside the bridge visible in the print.
 notice:
-  sv: Lyft skuggorna där detaljerna behövs. Håll samtidigt ett öga på bildens ljusaste delar.
-  en: Lift shadows where you need to keep detail. Keep an eye on the brightest parts of the picture as well.
+  sv: När skuggorna lyfts kan detaljerna i rutan bli tydligare. För hög ljusstyrka kan få de ljusaste partierna att flyta ihop med papperets vita.
+  en: Lifting shadows can reveal detail in the box. Raising brightness too far can make the lightest areas merge with paper white.
 body:
   sv: Använd förhandsvisningen för att avgöra vilka detaljer som ska synas. Justera en kopia för utskrift så att du kan behålla originalet. Här kontrollerar verktyget att tonerna i rutan går att skilja åt och att de ljusaste partierna inte flyter ihop med papperets vita.
   en: Use the preview to decide which details should remain visible. Adjust a copy for print so that you keep the original. Here the tool checks whether the tones inside the box are distinguishable and the brightest areas keep their separation from the paper’s white.
 more:
-  sv: Målet är att behålla det som betyder något i bilden. Du kan låta en djup skugga förbli mörk om det passar motivet och en gamutvarning ligga kvar om färgändringen fungerar. Här lyfter reglaget Skuggor de mörka delarna mer än de ljusa. Ljusstyrka påverkar hela bilden. Verktyget godkänner när rutan har tillräckligt med variation och bara en liten del av bilden når papperets vita.
+  sv: Målet är att behålla det som betyder något i bilden. Du kan låta en djup skugga förbli mörk om det passar motivet och en färgomfångsvarning ligga kvar om färgändringen fungerar. Här lyfter reglaget Skuggor de mörka delarna mer än de ljusa. Ljusstyrka påverkar hela bilden. Verktyget godkänner när rutan har tillräckligt med variation och bara en liten del av bilden når papperets vita.
   en: The aim is to keep what matters in the picture. A deep shadow can stay dark if it suits the subject and a gamut warning can stay if the colour change works. Here the Shadows slider lifts dark areas more than light ones. Brightness affects the whole picture. The check passes when the box has enough tonal variation and only a small share of the picture reaches paper white.
 demo:
   kind: adjust-for-print
@@ -24,6 +24,10 @@ demo:
     target: { x: 0.49, y: 0.83, width: 0.105, height: 0.075 }
     targetDetail: 28
   messages:
+    view: { sv: Visning, en: View }
+    view.screen: { sv: Skärm, en: Screen }
+    view.print: { sv: Utskrift, en: Print }
+    photo.screen.alt: { sv: Skogsstigen som den visas på skärmen., en: The forest path as shown on screen. }
     photo.alt: { sv: Simulerad matt utskrift med en ruta runt skuggan vid den lilla skogsbron., en: Simulated matte print with a box around the shadow beside the small woodland bridge. }
     shadows: { sv: Skuggor, en: Shadows }
     shadows.raise: { sv: Lyft skuggorna, en: Lift the shadows }
