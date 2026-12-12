@@ -8,16 +8,16 @@ GitHub Pages deployed commit `e821c19` from `main` with `RELEASED=true`. All 64 
 
 All 12 jobs in the release workflow passed. Against the public Pages URL, 1,489 browser tests passed across Chromium, Firefox, desktop WebKit and mobile WebKit. Chromium ran the keyboard walk on every lesson and the accessibility and same-origin request checks on all 64 pages.
 
-## Local corrections after the 12 December review
+## Corrections after the 12 December review
 
-The publication approval above applies to the 11 December course. The changes
-below were checked locally on `fix/course-review-december`. They have no new
-publication decision or GitHub Actions result.
+On 12 December 2026 the owner approved merging the corrections from
+`fix/course-review-december` into `main` and publishing them on GitHub Pages.
+The table below records the checks before integration. The [Pages workflow](https://github.com/speakman/from-screen-to-paper/actions/workflows/pages.yml) records the deployment and browser results for each commit.
 
 - The bilingual corrections cover rendering intents, P3 displays, the shape of the model paper gamut, terminology, model assumptions and editor instructions. The [fact review](facts.md) distinguishes direct and indirect evidence. Direct inspection of all originals and comparison with installed editors remain incomplete.
 - The exercises now use the paper-test level or explain the assumption. The dye plot has a wavelength scale, the selected grey patch has a marker, and the print comparisons have a screen view. A range tap can complete a pending change even if the native change event is missing.
 - The [photograph review](photos.md) records the earlier image searches. The chart retains the maker's marks. An archive snapshot for the sky source is still missing.
-- The browser suite now covers narrow layouts across the course, missing photographs and a touch interaction. The workflow adds a Chromium check on the packaged release before deployment. These new Playwright checks await a Linux run. The local browser exercises below were separate checks.
+- The browser suite now covers narrow layouts across the course, missing photographs and a touch interaction. The workflow adds a Chromium check on the packaged release before deployment. GitHub Actions runs Playwright on Linux. The local browser exercises below were separate checks.
 
 | Local check | Observed result |
 |---|---|
