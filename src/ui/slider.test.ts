@@ -68,6 +68,21 @@ describe('createSlider', () => {
     expect(commits).toEqual([0.3])
   })
 
+  it('commits a tap even without change, and does not commit twice when change also fires', () => {
+    const commits: number[] = []
+    const slider = createSlider({
+      min: 0, max: 10, step: 1, value: 0, label: () => 'L', ...names,
+      onInput() {}, onCommit: (v) => commits.push(v),
+    })
+    const input = slider.el.querySelector('input')!
+    input.value = '5'
+    input.dispatchEvent(new Event('input'))
+    input.click()
+    expect(commits).toEqual([5])
+    input.dispatchEvent(new Event('change'))
+    expect(commits).toEqual([5])
+  })
+
   it('formats the value for assistive technology and follows the language on refresh', () => {
     let unit = 'procent'
     const s = createSlider({

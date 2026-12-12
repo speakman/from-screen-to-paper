@@ -77,6 +77,7 @@ export function createSlider(o: SliderOptions): { el: HTMLElement; value: number
   }
 
   let value = snap(o.value)
+  let pendingCommit = false
 
   const show = (): void => {
     input.value = String(value)
@@ -91,15 +92,24 @@ export function createSlider(o: SliderOptions): { el: HTMLElement; value: number
     if (snapped === value) return
     value = snapped
     show()
+    pendingCommit = true
     o.onInput(value)
-    if (commit) o.onCommit?.(value)
+    if (commit) finish()
+  }
+
+  const finish = (): void => {
+    if (!pendingCommit) return
+    pendingCommit = false
+    o.onCommit?.(value)
   }
 
   down.addEventListener('click', () => change(value - o.step, true))
   up.addEventListener('click', () => change(value + o.step, true))
   for (const { button, stop } of stops) button.addEventListener('click', () => change(stop.value, true))
   input.addEventListener('input', () => change(Number(input.value), false))
-  input.addEventListener('change', () => o.onCommit?.(value))
+  input.addEventListener('change', finish)
+  // WebKit can deliver a touch tap as input + click without a change event.
+  input.addEventListener('click', finish)
 
   const refresh = (): void => {
     const label = o.label()
@@ -119,6 +129,7 @@ export function createSlider(o: SliderOptions): { el: HTMLElement; value: number
     },
     /** Sets the value without reporting it, for example on reset. */
     set value(next: number) {
+      pendingCommit = false
       value = snap(next)
       show()
     },
