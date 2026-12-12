@@ -22,7 +22,8 @@ test('at a quarter of the lamp light the drawn print has a quarter of the lumina
   const print = canvas(page).last()
   const screenBefore = await pixel(screen)
   const full = light(await pixel(print))
-  expect(full).toBeGreaterThan(0.5)
+  // The assumed paper white is 0.4. The lightest patch reflects about 80% of it.
+  expect(full).toBeCloseTo(0.32, 2)
   await controls(page).locator('[data-stop="0.25"]').click()
   expect(light(await pixel(print)) / full).toBeCloseTo(0.25, 2)
   expect(await pixel(screen)).toEqual(screenBefore)
@@ -38,12 +39,12 @@ test('the cyan slider leaves more of the short-wavelength blue light than the lo
   await cyan.focus()
   await cyan.press('End')
   await expect(readout(page)).toHaveText('Blått vid 450 nm: 61 %. Rött vid 640 nm: 4 %.')
-  const tint = await pixel(canvas(page), 220, 230)
+  const tint = await pixel(canvas(page), 220, 285)
   expect(tint[0]).toBeLessThan(tint[1]!)
   expect(tint[0]).toBeLessThan(tint[2]!)
   await controls(page).getByRole('slider', { name: 'Magenta' }).press('End')
   await controls(page).getByRole('slider', { name: 'Gult' }).press('End')
-  expect(light(await pixel(canvas(page), 220, 230))).toBeLessThan(light(tint))
+  expect(light(await pixel(canvas(page), 220, 285))).toBeLessThan(light(tint))
 })
 
 test('each highlight matches its bare paper at zero dye and grows darker with dye', async ({ page }) => {
@@ -68,7 +69,7 @@ test('full dye still reflects light, and the density reading and patch return on
   const add = controls(page).getByRole('button', { name: 'Lägg på färgämne' })
   for (let i = 0; i < 5; i++) await add.click()
   await expect(add).toBeDisabled()
-  await expect(readout(page)).toContainText('Reflekterar cirka 0,5 % av ljuset. Täthet 2,29.')
+  await expect(readout(page)).toContainText('Reflekterar cirka 0,5 % av ljuset. Densitet 2,29.')
   const black = light(await pixel(canvas(page)))
   expect(black).toBeGreaterThan(0)
   expect(black).toBeLessThan(light(before))

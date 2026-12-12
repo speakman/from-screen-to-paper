@@ -171,6 +171,18 @@ test('at 320 px the position keeps to the last word of the module title, in both
   for (const lang of ['sv', 'en'] as const) {
     await page.goto(step('one', lang))
     expect(await positionKeepsToTitle(page), lang).toBe(true)
+    for (const spacing of ['', widerGlyphs, widestGlyphs]) {
+      const style = await page.addStyleTag({ content: `html { font-size: 200% } ${spacing}` })
+      const lines = await page.locator('.position:visible').evaluate(element => {
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        return new Set([...range.getClientRects()].map(box => Math.round(box.top))).size
+      })
+      expect(lines, lang).toBe(1)
+      await expect(page.locator('.position:visible')).toHaveCSS('white-space', 'nowrap')
+      expect(await overflowProblems(page), lang).toEqual([])
+      await style.evaluate(node => { node.parentNode?.removeChild(node) })
+    }
   }
 })
 

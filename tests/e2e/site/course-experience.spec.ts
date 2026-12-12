@@ -73,7 +73,8 @@ for (const [step, control] of [
     expect(controls.y + controls.height).toBeLessThanOrEqual(bottom.y)
     if (step === 'paper-types') {
       const wedge = (await page.locator('canvas.wedge').boundingBox())!
-      expect(wedge.y + wedge.height).toBeLessThanOrEqual(bottom.y)
+      expect(wedge.y).toBeGreaterThan(chart.y + chart.height)
+      expect(wedge.y + wedge.height).toBeLessThan(controls.y)
     } else {
       const legend = page.locator('[data-stage-caption]')
       await expect(legend).toContainText('Heldragen')
@@ -90,11 +91,11 @@ for (const [step, control] of [
 test('the simulated paper sample keeps its grey surround at 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 })
   await page.goto('./step/paper-types/?lang=en')
-  const sample = page.locator('.slice-sample')
-  const frame = sample.locator('.slice-sample-frame')
+  const frame = page.locator('.surround')
+  await expect(frame.locator('.photo-and-wedge canvas.wedge')).toBeVisible()
   await expect(frame).toHaveCSS('padding-left', '12px')
   await expect(frame).toHaveCSS('background-color', 'rgb(119, 119, 119)')
-  await expect(sample.locator('figcaption')).toContainText('Simulated print')
+  await expect(page.locator('[data-stage-caption]')).toContainText('Simulated print')
   const { x, width } = (await frame.boundingBox())!
   expect(x).toBeGreaterThanOrEqual(0)
   expect(x + width).toBeLessThanOrEqual(320)
@@ -151,7 +152,7 @@ for (const step of ['almost-all', 'colour-space']) {
 
 for (const [step, initial, action, result] of [
   ['subpixels', '[data-option="full"]', 'ArrowRight', 'result.crop'],
-  ['paper-types', '[data-option="glossy"]', 'ArrowLeft', 'result.matte'],
+  ['paper-types', '[data-option="glossy"]', 'ArrowLeft', 'result.screen'],
   ['rendering-intents', '[data-option="relative"]', 'ArrowRight', 'result.perceptual'],
   ['auto-correction', '[role="switch"]', 'Space', 'result.on'],
 ] as const) {

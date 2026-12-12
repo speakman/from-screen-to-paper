@@ -92,3 +92,15 @@ test('the wider preset covers more and a corner moves with keys and a pointer', 
   await diagram.click({ position: { x: 70, y: 120 } })
   expect(await share()).not.toBe(before)
 })
+
+test('a tap on the spectrum track updates the wavelength readout', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'Touch WebKit regression')
+  await page.goto('./step/spectrum/?lang=sv')
+  const track = page.getByRole('slider')
+  await expect(track).toBeVisible()
+  const before = await track.inputValue()
+  const box = (await track.boundingBox())!
+  await track.tap({ position: { x: box.width * 0.2, y: box.height / 2 } })
+  await expect(track).not.toHaveValue(before)
+  await expect(readout(page)).toHaveText(`${await track.inputValue()} nm`)
+})

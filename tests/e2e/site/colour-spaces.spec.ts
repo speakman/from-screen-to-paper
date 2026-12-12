@@ -11,6 +11,10 @@ test('the same numbers occupy three distinct Lab points', async ({ page }) => {
   await expect(readout(page)).toContainText('71.68')
   await page.getByRole('radio', { name: 'Display P3' }).click()
   await expect(readout(page)).toContainText('72.62')
+  await page.locator('details.more summary').click()
+  const samples = page.locator('.red-samples')
+  await expect(samples.locator('.srgb')).toHaveCSS('background-color', 'rgb(255, 0, 0)')
+  await expect(samples.locator('.p3')).toHaveCSS('background-color', 'color(display-p3 1 0 0)')
   expect((await greyProblems(page)).filter(problem => !problem.includes('class="srgb"') && !problem.includes('class="p3"'))).toEqual([])
 })
 

@@ -73,7 +73,7 @@ test('a shadow lift takes the darkest available test pixels outside the matte ba
   await useBands(page, 'forest-path', [[10, 10, 10], [60, 60, 60]])
   await open(page, 'shadows-in-print')
   await expect(image(page)).toHaveJSProperty('width', width)
-  await expect(readout(page)).toContainText('0–28')
+  await expect(readout(page)).toContainText('från 0 till 28')
   const lift = controls(page).getByRole('slider')
   await lift.press('ArrowRight')
   await expect(readout(page)).toContainText('50,0 % av pixlarna')
