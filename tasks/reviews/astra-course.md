@@ -6,7 +6,7 @@
 
 På `c57c7b1` rekommenderade Astra att vänta med publicering. Framför allt behövde papperstestet och våglängdsdiagrammet rättas. En elev som följde instruktionerna kunde få ett missvisande resultat i båda. Fynden nedan beskriver den versionen.
 
-Tre oberoende granskningar med GPT-6.2 Astra täckte pedagogik och språk, färgmodeller och demonstrationer samt faktisk användning och tillgänglighet. Granskningen utgick från kursens mål och omfattade introduktionen, alla 50 numrerade lektioner på svenska och engelska, de nio felsökningsvägarna, ordlistan, guiden till bildprogrammen och provutskriften. Kontrollerna nedan skiljer på vad som reproducerats i körning och vad som framgår av läsning av text och kod.
+Tre granskningar inom projektet med GPT-6.2 Astra täckte pedagogik och språk, färgmodeller och demonstrationer samt faktisk användning och tillgänglighet. Granskningen utgick från kursens mål och omfattade introduktionen, alla 50 numrerade lektioner på svenska och engelska, de nio felsökningsvägarna, ordlistan, guiden till bildprogrammen och provutskriften. Kontrollerna nedan skiljer på vad som reproducerats i körning och vad som framgår av läsning av text och kod.
 
 ## Rätta före publicering
 

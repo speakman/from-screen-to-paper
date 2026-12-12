@@ -8,9 +8,30 @@ GitHub Pages deployed commit `e821c19` from `main` with `RELEASED=true`. All 64 
 
 All 12 jobs in the release workflow passed. Against the public Pages URL, 1,489 browser tests passed across Chromium, Firefox, desktop WebKit and mobile WebKit. Chromium ran the keyboard walk on every lesson and the accessibility and same-origin request checks on all 64 pages.
 
-## Final local candidate
+## Local corrections after the 12 December review
 
-The complete Astra correction pass was integrated on `foundation` at `bfc9e81`. The [Astra report](astra-course.md#omprov-efter-rättningarna) records the findings, their independent retests and a mobile screenshot. The [photo review](photos.md) records visual-search comparisons and licensing evidence for all seven photographs.
+The publication approval above applies to the 11 December course. The changes
+below were checked locally on `fix/course-review-december`. They have no new
+publication decision or GitHub Actions result.
+
+- The bilingual corrections cover rendering intents, P3 displays, the shape of the model paper gamut, terminology, model assumptions and editor instructions. The [fact review](facts.md) distinguishes direct and indirect evidence. Direct inspection of all originals and comparison with installed editors remain incomplete.
+- The exercises now use the paper-test level or explain the assumption. The dye plot has a wavelength scale, the selected grey patch has a marker, and the print comparisons have a screen view. A range tap can complete a pending change even if the native change event is missing.
+- The [photograph review](photos.md) records the earlier image searches. The chart retains the maker's marks. An archive snapshot for the sky source is still missing.
+- The browser suite now covers narrow layouts across the course, missing photographs and a touch interaction. The workflow adds a Chromium check on the packaged release before deployment. These new Playwright checks await a Linux run. The local browser exercises below were separate checks.
+
+| Local check | Observed result |
+|---|---|
+| `npm run check:content` and `npm run check:release` | Both exited 0. The course contains 51 steps, 55 terms and 84 fact records. |
+| `npm run check` and `npx tsc --noEmit` | Both exited 0. Astro checked 309 files with zero errors, warnings or hints. |
+| `npm test -- --maxWorkers=1` | 607 tests passed in 74 files. |
+| `RELEASED=true npm run build` and the fixture build under the Pages base path | 64 and 12 pages. The fixture loader warned about its absent facts directory. All 3,771 local course references and 207 fixture references resolved, including fragments. |
+| Chrome, one isolated tab | Axe checks on 64 pages, keyboard walkthrough on 51 steps and all nine troubleshooting routes completed without reported errors. Checked 320 and 390 px with doubled type and wider lettering in both languages on the lessons and troubleshooting pages. Simulated missing photo responses in all 19 photo lessons and checked both languages. |
+| Firefox, one isolated window | Checked 51 steps at 390 × 844 with Tab, and internal overflow at 320 px with double type and extra spacing in both languages. No remaining overlaps with sticky bars or internal overflow were observed in that pass. |
+| Simulated touch in Chrome | A tap changed both the spectrum value and the visible readout from 545 to 422 nm. WebKit and the [physical iPhone check](../../docs/device-checklist.md) remain open. |
+
+## Local candidate for the 11 December publication
+
+The complete Astra correction pass was integrated on `foundation` at `bfc9e81`. The [Astra report](astra-course.md#omprov-efter-rättningarna) records the findings, their retests and a mobile screenshot. The [photo review](photos.md) records visual-search comparisons and licensing evidence for all seven photographs.
 
 | Verification | Result |
 |---|---|
@@ -46,7 +67,7 @@ Verified on 11 December 2026 against course commit `922bce5`. The branch contain
 | Targeted interactions | Checked the editor fixture in both languages, the glossary’s no-match and clear feedback, and the print-adjustment verdict after a shadow lift and highlight clipping |
 | Network and page weight | No off-origin HTTP requests during the course walkthrough. Largest step loaded 30,621 bytes of gzipped JavaScript against a 60,000-byte budget |
 
-The browser check used Chrome’s debugging interface. The full Playwright matrix was omitted at the owner’s request. Windows, Safari/WebKit, Firefox, and physical phones have not been independently retested on this completed version. The automated accessibility pass does not substitute for hands-on testing with a screen reader.
+The browser check used Chrome’s debugging interface. The owner asked to avoid running Playwright on the Mac after a crash. This local pass used a single browser. GitHub Actions subsequently ran the full browser matrix on Linux before deployment and repeated the course tests on Pages. The automated accessibility pass does not substitute for hands-on testing with a screen reader.
 
 ## Scope against the design
 
@@ -61,7 +82,7 @@ The course uses predefined photos and model papers, keeps a single local storage
 ## Gates recorded on the earlier build
 
 - Complete the [device checklist](../../docs/device-checklist.md) and approve the photos. All seven original source pages were reopened successfully. The [photo review](photos.md) gives the later visual-search results.
-- Cross-browser verification was pending at that point. The final candidate results above cover Chrome, WebKit and Firefox. Merge and release approval are still required before changing GitHub Pages.
+- Cross-browser verification was pending at that point. The final candidate results above cover Chrome, WebKit and Firefox. The publication decision and deployment are recorded above.
 
 ## JavaScript by step on the corrected build
 

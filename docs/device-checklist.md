@@ -10,6 +10,9 @@ checks below on your computer.
 
 - [ ] Read the introductory step and all 50 numbered steps in Swedish on the phone.
 - [ ] Try each demonstration by touch, and repeat the controls with a keyboard on the computer. Note the step, device and browser for any blocked control.
+- [ ] On an iPhone in Safari, tap the track away from the thumb without dragging. In Spectrum, check that the wavelength changes with the patch. Repeat in Size and resolution, Light mixing, Metamers, Dye filters, White balance and Histogram. Record any picture that changes while its readout stays behind.
+- [ ] In 9.2, compare the selected corners with the slider value on both backgrounds. In 10.2 and 10.4, compare the screen and print views and check the simulation label.
+- [ ] In 10.5, compare the menu paths with the installed editor. Record the program, version, operating system and interface language for any mismatch.
 - [ ] Follow each of the nine troubleshooting paths, including the link back to its symptom. On one path, switch language partway through.
 - [ ] Filter the glossary for HDR and ppi in both languages and open a term from the results.
 - [ ] In 6.3, judge the complete map while using the slider. In 6.1 and 6.4, use a screen reader and listen to what changed after using the control.

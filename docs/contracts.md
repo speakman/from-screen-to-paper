@@ -39,7 +39,7 @@ a file's id is its name without `.yaml`.
 | `photos/<id>.yaml` | `photoSchema` | see section 6 |
 | `checklists/<id>.yaml` | `checklistSchema` | `groups: [{ id, title?, items: [bilingual, …] }]` |
 | `editors/table.yaml` | `editorsSchema` | the menu table; only this one file may exist in the folder. `EditorTable.astro` renders its paths, caveats, date and list of tools without proofing |
-| `symptoms/<id>.yaml` | `symptomSchema` | not used by the course pages yet |
+| `symptoms/<id>.yaml` | `symptomSchema` | troubleshooting index, symptom pages and step navigation (§11) |
 | `ui.yaml` | `bilingual` per top-level key | interface strings shared by every page (section 3.2) |
 
 The real site reads `src/content/`; the fixture site sets `CONTENT_ROOT` to
@@ -60,6 +60,7 @@ practice:                   # optional: a link forward to a step that practises 
   text: { sv: …, en: … }
   step: room-light
 more:    { sv: …, en: … }   # ≤ 150 words; "Mer om detta", expands in place, never a control
+moreSamples: wide-gamut-reds  # optional swatches inside the disclosure (§11)
 demo:
   kind: room-light          # a demonstration folder under src/demos/
   params: { photo: forest-path, paper: glossy }
@@ -347,7 +348,7 @@ export interface Demo<P> {
 
 | Member | What it does |
 |---|---|
-| `slider`, `segmented`, `readout`, `reset`, `toggle`, `button`, `note` | Make the shared controls of `src/ui/` (section 5). The host keeps each one and calls its `refresh()` on a language change, before `redraw()`. Callbacks given to them run under the host's guard: one that throws stops the demonstration as `fail()` does. **Asynchronous callbacks are not under the guard**: a photo view's first `onDraw` runs in a promise's `then`, and a demonstration's own `requestAnimationFrame` or `then` runs outside it, so an exception there is an unhandled error, not a stop. Catch it in your own asynchronous callbacks and call `env.fail(error)`. A demonstration puts their `el` into `parts.controls` itself, in the order it wants. |
+| `slider`, `segmented`, `readout`, `reset`, `toggle`, `button`, `note` | Make the shared controls of `src/ui/` (section 5). The host keeps each one and calls its `refresh()` on a language change, before `redraw()`. Callbacks given to them run under the host's guard: one that throws stops the demonstration as `fail()` does. The host guard ends at the callback boundary. Pass `onError: env.fail` to a photo view. Guard canvas handlers and animation frames with `guardCallback` and route promise rejections to `env.fail`. A demonstration puts their `el` into `parts.controls` itself, in the order it wants. |
 | `keep(part)` | Hands the host any other part with `refresh()` (a photo view, for its alt and failure texts). Controls and kept parts are made once, during `mount`. A photo view reads its `alt` again only on `refresh()`: where the alt text depends on the state, call `view.refresh()` when the state changes, as `contrast-range` and `soft-proof` do. |
 | `fail(error)` | For a failure found after `mount`: logs once, aborts `signal`, removes the stage, the live region, the controls and the caption, clears the simulation label, and shows the step's `demo.failed` text. |
 | `stepHref(id)` | `href('/step/<id>/')`. |
@@ -469,7 +470,10 @@ and a simulated view) used only by the fixture site. It calls
 
 `src/components/Stage.astro`: the surround (`--surround`, `#777777`) with
 `--surround-pad` (at least 12 px) around what it holds, rounded corners, a
-hanging shadow (`--shadow-hang`), no text and no control on it. The caption area under it is
+hanging shadow (`--shadow-hang`), no text or separate controls on the grey surround. A picture may itself be
+interactive. The histogram uses a keyboard-operable slider and the primaries
+diagram and photo pickers handle focus and keyboard input on the canvas.
+Keep their instructions and readouts outside the picture. The caption area is
 empty and takes no room until a demonstration fills it. The simulation label
 is a tab under the stage's lower left edge, shown by `.surround[data-simulated]`;
 with `.surround[data-simulation-room]` it keeps its room while hidden
@@ -519,7 +523,7 @@ host keeps and refreshes them; in a unit test, call the `create…` function.
 
 | File | Created element | Options and members | Accessibility |
 |---|---|---|---|
-| `slider.ts` `createSlider(o: SliderOptions)` | `div.slider`: a row `−` button, `input[type=range]`, `+` button; optional `div.slider-stops` of buttons | `min, max, step, value, label, decrease, increase, format?, stops?: { value, label }[], onInput(v), onCommit?(v)`; `value` get/set (set does not report) | The input is named by `label`, `aria-valuetext` from `format`; the step buttons are named by `decrease`/`increase` (glyphs hidden); a stop has `aria-pressed`; values snap to `step` |
+| `slider.ts` `createSlider(o: SliderOptions)` | `div.slider`: a row `−` button, `input[type=range]`, `+` button; optional `div.slider-stops` of buttons | `min, max, step, value, label, visibleLabel?, decrease, increase, format?, stops?: { value, label }[], onInput(v), onCommit?(v)`; `value` get/set (set does not report) | The input is named by `label`, `aria-valuetext` from `format`; the step buttons are named by `decrease`/`increase` (glyphs hidden); a stop has `aria-pressed`; values snap to `step` |
 | `segmented.ts` `createSegmented<T>(o)` | `div.segmented[role=radiogroup]` of buttons `[role=radio][data-option=<id>]` | `options: { id, label }[], value, label, onChange(id)`; `value` get/set; throws on an unknown id | Arrow keys move and wrap; only the chosen option is in the tab order |
 | `switch.ts` `createSwitch(o)` | `button.switch[role=switch]`: label, then track and knob | `label, value, onChange(on)`; `value` and `disabled` get/set; disabled keeps its state | `aria-checked`; Space/Enter as a button; the whole row is the target |
 | `readout.ts` `createReadout(label)` | `p.readout`: small label, optional large figure, `output` | `set(text, figure?)`, `announceChanges()` | The output is named by the label; the figure is `aria-hidden`; setting the same text again announces nothing. **Silent while the demonstration mounts**: the output, a live region by its role (`status`), starts as `aria-live="off"`; the host calls `announceChanges()` (which makes it `aria-live="polite"`) once `mount` has returned. Set the initial text synchronously in `mount`. A later asynchronous update can be announced even during page load, so defer it until interaction if it should stay silent. A readout made with `createReadout` outside the host stays silent until `announceChanges()` is called |
@@ -529,8 +533,17 @@ host keeps and refreshes them; in a unit test, call the `create…` function.
 | `canvas.ts` `fitCanvas(canvas, maxDpr = 2)` | — | Sizes the backing store to the shown size × device pixel ratio (at most 2), scales the context to CSS pixels and returns the 2D context | — |
 | `photo.ts` | see 5.1 | | |
 
+Shared drawing helpers live in `illustration.ts` (fixed canvas coordinates and
+linear sRGB paint), `chromaticity.ts` (xy coordinates and presets) and
+`gamut-plot.ts` (Lab sections and outlines). Neutral print patches and
+their illumination are in `src/print/patches.ts`.
+
 Rules for using them:
 
+- For a group of sliders, pass `visibleLabel: true` to each slider. Its
+  translated name appears above the track and remains its accessible name.
+- A click also commits a pending range change when a touch tap omits
+  the native change event. A subsequent change cannot commit it twice.
 - A slider reports every drag event through `onInput` and a release, a step
   button, a stop or a key through `onCommit` (keys report both). Update a
   readout on commit, not on every input; the range input announces its own
@@ -634,6 +647,10 @@ own; a new shared rule is a shared change.
   `.photo-alone` (ratio 0.72). A new picture shape adds its class to that
   rule's selector with its own ratio (a shared change). `.frames` is not
   capped.
+- `.lab-slice` and `.slice-legend` show the gamut plot and its key.
+  `.slice-sample` groups the selected sample, its grey `.slice-sample-frame`
+  and its label. `.paper-comparison` pairs the plot with the photograph and
+  wedge. `.chromaticity-diagram` sizes an xy plot to the available room.
 - No animation, no transition, nothing on hover, no dark theme.
 
 ---
@@ -651,6 +668,8 @@ own; a new shared rule is a shared change.
   served as a plain file through `asset()`. **Never through `astro:assets`**:
   it strips the profile, and Firefox on Windows and Linux colour-manages only
   images that carry one.
+- For the chart RAF and sky EXR, first run `tools/photos/prepare-high-bit.py`
+  with the example arguments in its docstring to make 16-bit sRGB TIFFs.
 - Prepared offline: `npm run photos:prepare -- <input> <output> [--long-edge 1600] [--crop left,top,width,height]`
   (`tools/photos/prepare.ts`: upright, cropped, resized, sRGB, JPEG quality
   85, profile embedded, other metadata removed). Originals stay outside the
@@ -1111,21 +1130,22 @@ the notes per paper-test state and the values kept across a language change
    check, 1.4, after a fixture file), then the full chain.
    Look at the step in both languages on a phone width and at 1280 px.
 
-For a group of sliders, pass `visibleLabel: true` to each slider. Its translated
-name appears above the track and remains its accessible name.
-
 ## 11. Course navigation and reference material
 
 The troubleshooting index lists symptom records in order. Each symptom page shows
 the fix first. Its walk follows the unique step IDs in cause order. A recognised
 `?via=` on a step selects the matching navigation, with a way back to the
 symptom and a link into ordinary course order. An unknown ID leaves ordinary
-navigation in place. The same step and its controls serve both routes. Links to other lessons on
+navigation in place. `ViaBanner.astro` clones the matching `template[data-via]`,
+replaces the contents of `.place` and `.step-nav` and appends route links
+to `.head`. The same step and its controls serve both routes. Links to other lessons on
 the active route retain its ID unless they explicitly leave the route.
 
 The glossary filters the current language’s term names and shared aliases. An
 exact alias takes precedence over substring matches. Clearing the search restores
 the full list. The editor-table block reads its dated paths and caveats
-from `editors/table.yaml`. The two red swatches in the “more” disclosure of
-`same-numbers` use sRGB and Display P3. The reference JPEG for the last step
-is prepared by `tools/photos/build-reference.ts` before the production build.
+from `editors/table.yaml`. The optional `moreSamples: wide-gamut-reds` field
+places sRGB and Display P3 samples inside the disclosure in `same-numbers`.
+These samples are the only chromatic lesson content outside a demonstration.
+The last step serves the committed reference JPEG unchanged. Regenerate it
+explicitly with `npm run photos:reference` when its source changes.

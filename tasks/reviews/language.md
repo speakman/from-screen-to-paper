@@ -1,6 +1,6 @@
 # Swedish and English language review
 
-Two reviewers read the course in both languages on 11 December 2026. Each reviewed lessons written by other contributors.
+Two project agents reviewed Swedish and English content on 11 December 2026. Their work included revisions to their own material. These reports document the issues identified during that pass.
 
 | Material | Detailed findings |
 |---|---|

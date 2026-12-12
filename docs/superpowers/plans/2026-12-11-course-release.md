@@ -9,6 +9,8 @@ Arbetet följer projektets [globala regler](../../../tasks/todo.md) och [gränss
 3. [x] **Navigering och läsbarhet.** Behåll språk och giltig felsökningsväg i interna länkar. Lägg karta och reglage intill varandra. Visa aktiv lektion och hela diagram på dator. Testa förkortningar i ordlistan samt resultattexter efter tangentbordsval.
 4. [x] **Gamutvarning.** Flytta den tunga bildberäkningen från klickhanteringen. Visa bara relevanta markeringar och ge en uppläst beskrivning av de utpekade delarna av bilden. Prova första klick, snabba omval och sidbyte med det riktiga fotot.
 5. [x] **Integrera och omprova.** Kör publiceringskontroll, typkontroll, enhetstester, produktions- och fixturbyggen. Kontrollera de tidigare felstegen i isolerad webbläsare med en process i taget och låt Astra ompröva resultatet. Dokumentera mätvärden och eventuella öppna frågor.
-6. [ ] **Godkänn den fysiska upplevelsen och publiceringen.** Genomför tillgängliga kontroller och redovisa vad som kräver fysisk utrustning, bildgodkännande eller ägarens publiceringsbeslut.
+6. [x] **Publicera den godkända kursen.** Ägaren godkände publiceringen den 11 december 2026 och valde att följa upp de praktiska proven senare.
 
-De automatiska omproven och Astras slutbedömning finns i [verifieringsrapporten](../../../tasks/reviews/release.md) och [granskningen](../../../tasks/reviews/astra-course.md#omprov-efter-rättningarna). Den fysiska genomgången och publiceringsbeslutet återstår.
+De automatiska omproven och Astras slutbedömning finns i [verifieringsrapporten](../../../tasks/reviews/release.md) och [granskningen](../../../tasks/reviews/astra-course.md#omprov-efter-rättningarna). GitHub Actions körde hela webbläsarmatrisen på Linux före publiceringen och testade därefter kursen på Pages. [Körning och resultat](https://github.com/speakman/from-screen-to-paper/actions/runs/48810130193)
+
+- [ ] **Praktisk uppföljning.** Genomför [proven på mobil och dator, med skärmläsare och med en fysisk utskrift](../../device-checklist.md).

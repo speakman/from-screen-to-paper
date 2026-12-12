@@ -37,7 +37,7 @@ What phases 1–2 built differs in places from what the tables below were first 
 ## Preparation — once, by the main session, before wave 1
 
 - [x] **Step inventory.** All 46 missing steps were declared and then filled. Terms were added with the relevant lessons. The completed course passes the release content check.
-- [ ] **Shared photographs.** Source, prepare and record the photographs in the table below, following spec §9.5, so that no package waits for another's photograph. Verify: `npm run check:content` exits 0 and `CREDITS.md` lists each one.
+- [x] **Shared photographs.** Source, prepare and record the photographs in the table below, following spec §9.5, so that no package waits for another's photograph. Verify: `npm run check:content` exits 0 and `CREDITS.md` lists each one.
 - [x] **Shared component for step 10.5.** Add `src/components/EditorTable.astro`, which renders an `editor-table` block from `editors/table.yaml`; no task in phases 1–2 creates it, and until it exists such a block renders nothing. Verify: the fixture site's editor table shows its rows, caveats and date in both languages.
 - [ ] **Step-level plans.** Write one for each package from this file and `docs/contracts.md`.
 
@@ -201,12 +201,12 @@ To verify: file formats and colour spaces labs accept; whether their automatic c
 
 # Phase 5 — review and release
 
-- [x] **Fact review.** An agent with web access, other than the authors, opens the primary source of every fact file and confirms the claim as worded in the tool. No fact cites a site's front page. Output: `tasks/reviews/facts.md` with each fact's verdict; each confirmed fact is set to `verified` with its date.
-- [x] **Language review.** An agent other than the authors reads all 51 steps, the symptoms and the glossary in both languages for plain language, consistent terms and equivalence. Output: `tasks/reviews/language.md`.
+- [x] **Fact review.** The [fact record](reviews/facts.md) separates earlier reviews from the follow-up on disputed sources. Some checks relied on indexed material or another official page. Direct inspection of all originals and installed editor menus remains open.
+- [x] **Language review.** Project agents reviewed the steps, symptoms and glossary in both languages, including some of their own material. Output: `tasks/reviews/language.md`.
 - [ ] **Accessibility pass.** Keyboard-only walk through every step in the end-to-end suite; automated checks with `@axe-core/playwright` (a devDependency) on every page; every demonstration's text result is announced. The corrected build passed a one-tab keyboard walkthrough and axe-core checks on all 64 pages in two language states. Native browser checks follow the owner’s instruction to avoid Playwright. Listening with an actual screen reader remains on the [device checklist](../docs/device-checklist.md).
 - [x] **Weight.** A step page's JavaScript is at most 60 kB gzipped, not counting photographs; reported per page from the build.
 - [x] **Release check.** `npm run check:release` exits 0: no stub and no unverified fact remains.
 - [x] **Owner approval.** The owner approved the complete Pages course on 11 December 2026. Hands-on device checks, screen-reader listening and the physical print comparison remain on the [follow-up checklist](../docs/device-checklist.md).
-- [x] **Merge review.** The [Astra review](reviews/astra-course.md) and correction pass preceded integration into `main`. The public release uses the course content approved on `foundation`.
+- [x] **Integration.** The [Astra review](reviews/astra-course.md) and correction pass preceded integration into `main`. The public release uses the course content approved on `foundation`.
 - [x] **Release.** GitHub Pages serves the approved course from `main` with `RELEASED=true`. All 64 public routes and all four live browser profiles passed the [release checks](reviews/release.md#publication-approval).
 - [x] **Check the plan off** item by item against the spec's goals and anti-goals (§2) and report gaps.
